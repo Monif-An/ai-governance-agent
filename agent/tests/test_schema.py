@@ -1,0 +1,67 @@
+"""Hermetic schema validation tests using Draft202012Validator."""
+
+import copy
+import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+SCHEMA = json.loads(
+    (Path("corpus/schema/v1.0.0.json")).read_text(encoding="utf-8")
+)
+VALIDATOR = Draft202012Validator(SCHEMA)
+
+VALID_RULE = {
+    "rule_id":           "EU-14(1)-0045-R01",
+    "clause_id":         "EU-14(1)-0045",
+    "framework":         "EU_AI_ACT",
+    "source_anchor":     "EU-Art14(1)",
+    "actor":             "provider",
+    "obligation":        "mandatory",
+    "action":            "ensure human oversight",
+    "condition":         None,
+    "sanction":          None,
+    "confidence":        1.0,
+    "raw_sentence":      "The provider shall ensure human oversight.",
+    "category":          "oversight",
+    "severity":          "high",
+    "action_class":      "mandate",
+    "oversight_required": True,
+    "affected_actors":   ["provider"],
+    "applicable_domains": ["general", "high_risk_systems"],
+    "ethical_principle": ["human_oversight"],
+}
+
+
+def test_valid_rule_passes():
+    assert VALIDATOR.is_valid(VALID_RULE)
+
+
+def test_missing_required_field_fails():
+    rule = copy.deepcopy(VALID_RULE)
+    del rule["rule_id"]
+    assert not VALIDATOR.is_valid(rule)
+
+
+def test_invalid_obligation_enum_fails():
+    rule = copy.deepcopy(VALID_RULE)
+    rule["obligation"] = "optional"
+    assert not VALIDATOR.is_valid(rule)
+
+
+def test_invalid_severity_enum_fails():
+    rule = copy.deepcopy(VALID_RULE)
+    rule["severity"] = "extreme"
+    assert not VALIDATOR.is_valid(rule)
+
+
+def test_null_actor_passes():
+    rule = copy.deepcopy(VALID_RULE)
+    rule["actor"] = None
+    assert VALIDATOR.is_valid(rule)
+
+
+def test_null_category_passes():
+    rule = copy.deepcopy(VALID_RULE)
+    rule["category"] = None
+    assert VALIDATOR.is_valid(rule)
