@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Scholar** | Monif Anwar Khan |
+| **Scholar** | Monif ANWAR |
 | **Supervisor** | Md. Khalid Pervez |
 | **Institution** | Indian Institute of Technology Patna |
 | **Stack** | Angular 19 · TypeScript 5.7 |

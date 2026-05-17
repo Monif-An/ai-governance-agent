@@ -1,0 +1,481 @@
+================================================================================
+  AI GOVERNANCE AGENT — COMMAND REFERENCE
+  Scholar    : Monif ANWAR
+  Supervisor : Md. Khalid Pervez
+  Institution: Indian Institute of Technology Patna
+================================================================================
+
+This file lists every command needed to set up, run, test, and build both
+sub-projects in this monorepo.  Run all commands from inside the sub-project
+folder unless stated otherwise.
+
+================================================================================
+PART 1 — AGENT  (Python preprocessor and governance agent core)
+Folder: ai-governance-agent/agent/
+================================================================================
+
+All Python commands use the virtual environment in agent/.venv/.
+Activate it once per terminal session before running anything else.
+
+--------------------------------------------------------------------------------
+SETUP (one-time)
+--------------------------------------------------------------------------------
+
+COMMAND:
+  python -m venv .venv
+
+WHAT IT DOES:
+  Creates an isolated Python virtual environment in a folder called .venv/.
+  This keeps the project's dependencies separate from the system Python so
+  different projects never interfere with each other.
+
+WHEN TO RUN:
+  Once, the first time you work on this sub-project, or after cloning the repo.
+
+--------------------------------------------------------------------------------
+
+COMMAND (Windows PowerShell):
+  .\.venv\Scripts\Activate.ps1
+
+WHAT IT DOES:
+  Activates the virtual environment in the current terminal session.
+  After activation, "python" and "pip" refer to the versions inside .venv/
+  rather than the system-wide ones.  Your prompt gains a (.venv) prefix to
+  confirm activation.
+
+WHEN TO RUN:
+  Every time you open a new terminal to work on the agent sub-project.
+
+NOTE:
+  If PowerShell blocks the script, run this once to allow local scripts:
+    Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  pip install -r requirements.txt
+
+WHAT IT DOES:
+  Installs all Python packages listed in requirements.txt into the active
+  virtual environment.  Packages installed:
+    pdfplumber  — extracts text from PDFs page by page
+    pytest      — test runner for unit tests in tests/
+    jupyter     — notebook server for interactive exploration
+    pandas      — data manipulation in the exploration notebook
+    matplotlib  — plotting in the exploration notebook
+
+WHEN TO RUN:
+  Once after creating the venv, and again whenever requirements.txt changes.
+
+--------------------------------------------------------------------------------
+RUNNING THE PREPROCESSOR PIPELINE
+--------------------------------------------------------------------------------
+
+COMMAND:
+  python -m src.preprocess
+
+WHAT IT DOES:
+  Runs the end-to-end corpus-preprocessing pipeline:
+    1. Reads each of the six source policy files (PDFs and TXT) from the
+       default input directory  ../policies/core/
+    2. Applies a framework-specific cleaner to strip running headers,
+       page numbers, and publisher footers from the raw extracted text.
+    3. Saves the cleaned plain text per framework to  corpus/processed/
+       (one .txt file per framework, useful for inspection).
+    4. Applies a framework-specific regex to find every article or section
+       heading and extract its body text.
+    5. Splits each article body on paragraph markers (1), (2), (a), (b) ...
+       so each numbered or lettered sub-point becomes its own clause.
+    6. Writes one JSON object per clause to  corpus/clauses/clauses.jsonl
+
+  Each JSON object has:
+    clause_id              — stable identifier,  e.g. EU-14(1)-0045
+    framework              — EU_AI_ACT | NIST_AI_RMF | NITI_PART1 |
+                             NITI_PART2 | CAC_ALGO | CAC_DEEP
+    source_anchor          — human-readable citation, e.g. EU-Art14(1)
+    raw_text               — the clause text
+    manual_review_required — true if the clause is <10 or >200 tokens
+
+WHEN TO RUN:
+  After downloading the source PDFs into policies/core/ (see policies/README.md).
+  Re-run any time a cleaner or segmenter regex in src/ is changed.
+
+OPTIONAL ARGUMENTS:
+  --raw       <path>   Override the input directory (default: ../policies/core)
+  --processed <path>   Override the cleaned-text output directory
+                       (default: corpus/processed)
+  --out       <path>   Override the JSONL output file
+                       (default: corpus/clauses/clauses.jsonl)
+
+  Example with custom paths:
+    python -m src.preprocess --raw "C:\MyPolicies" --out "C:\output\clauses.jsonl"
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  python -m src.preprocess 2>&1
+
+WHAT IT DOES:
+  Same as above, but "2>&1" merges error output (stderr) into the normal output
+  (stdout) so both appear together in the terminal.  Useful when piping the
+  output to a file or when running in environments that separate the two streams.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  Get-Content corpus\clauses\clauses.jsonl | Measure-Object -Line
+
+WHAT IT DOES:
+  Counts the number of lines (= number of clauses) in the JSONL output file.
+  Use this as a quick sanity check after running the preprocessor.
+  Expected output: around 884 lines for the current six-framework corpus.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  Get-Content corpus\clauses\clauses.jsonl -TotalCount 5
+
+WHAT IT DOES:
+  Prints the first 5 lines of clauses.jsonl so you can visually inspect the
+  JSON structure and confirm the pipeline produced valid output.
+
+--------------------------------------------------------------------------------
+RUNNING THE TESTS
+--------------------------------------------------------------------------------
+
+COMMAND:
+  python -m pytest tests/ -v
+
+WHAT IT DOES:
+  Runs the pytest unit-test suite in the tests/ directory.
+  The -v flag (verbose) prints each test name and its pass/fail result.
+
+  Tests included:
+    test_eu_article_segmentation         — EU AI Act article boundary detection
+    test_eu_paragraph_split              — EU numbered paragraph splitting
+    test_cac_article_segmentation        — CAC article boundary detection
+    test_nist_subcategory_segmentation   — NIST GOVERN/MAP/MEASURE/MANAGE codes
+    test_niti_part1_principle_segmentation — NITI Part 1 "N. Principle of" format
+    test_split_paragraphs_with_preamble  — preamble + numbered paragraph split
+
+  Expected result: 6 passed in <1s
+
+WHEN TO RUN:
+  After any change to src/segment.py or src/clean.py.
+  Before committing code.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  python -m pytest tests/ -v --tb=short
+
+WHAT IT DOES:
+  Same as above but shows a shorter traceback on failure (just the failing
+  assertion and the surrounding lines) instead of the full call stack.
+  Useful when you want to see all failures at a glance.
+
+--------------------------------------------------------------------------------
+RUNNING THE JUPYTER NOTEBOOK
+--------------------------------------------------------------------------------
+
+COMMAND:
+  jupyter notebook notebooks/
+
+WHAT IT DOES:
+  Starts the Jupyter notebook server and opens a browser tab pointing at the
+  notebooks/ directory.  From there, open 01_explore_corpus.ipynb to
+  interactively inspect cleaned text, prototype regex changes, and visualise
+  clause-length distributions before committing changes to src/.
+
+WHEN TO RUN:
+  During exploratory analysis and regex development.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  jupyter lab notebooks/
+
+WHAT IT DOES:
+  Same as above but uses JupyterLab — a more modern interface with a file
+  browser panel, multi-tab layout, and integrated terminal.  Either interface
+  works; choose whichever you prefer.
+
+--------------------------------------------------------------------------------
+DEACTIVATING THE VIRTUAL ENVIRONMENT
+--------------------------------------------------------------------------------
+
+COMMAND:
+  deactivate
+
+WHAT IT DOES:
+  Deactivates the virtual environment for the current terminal session,
+  returning "python" and "pip" to the system-level versions.
+
+================================================================================
+PART 2 — DASHBOARD  (Angular human-oversight UI)
+Folder: ai-governance-agent/dashboard/
+================================================================================
+
+All Node/Angular commands require Node.js and npm to be installed globally.
+No virtual environment is needed; npm manages dependencies in node_modules/.
+
+--------------------------------------------------------------------------------
+SETUP (one-time)
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npm install
+
+WHAT IT DOES:
+  Reads package.json and installs every dependency listed under "dependencies"
+  and "devDependencies" into a local node_modules/ folder.
+  Key packages installed:
+    @angular/core, @angular/common, @angular/router — Angular framework
+    rxjs           — Reactive Extensions (event streams used by Angular)
+    zone.js        — Angular's change-detection mechanism
+    typescript     — TypeScript compiler
+    karma, jasmine — unit test runner and assertion library
+    @angular/cli   — Angular build and scaffolding tool (ng commands)
+
+WHEN TO RUN:
+  Once after cloning the repo, and again whenever package.json changes.
+  node_modules/ is gitignored and must be recreated on each fresh checkout.
+
+--------------------------------------------------------------------------------
+DEVELOPMENT SERVER (live reload)
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npm start
+  — or —
+  npx ng serve
+
+WHAT IT DOES:
+  Starts the Angular development server on http://localhost:4200/
+  The server watches all source files in src/ for changes.  When you save a
+  file, the browser automatically reloads with the latest code — no manual
+  refresh needed.
+  TypeScript is compiled in-memory; no dist/ folder is written.
+
+WHEN TO RUN:
+  Whenever you are actively developing or reviewing the dashboard UI.
+  Keep this running in a dedicated terminal while you edit source files.
+
+NOTE:
+  Press Ctrl+C in the terminal to stop the server.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npx ng serve --open
+
+WHAT IT DOES:
+  Same as "ng serve" but also opens http://localhost:4200/ in the default
+  browser automatically as soon as the server is ready.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npx ng serve --port 4300
+
+WHAT IT DOES:
+  Starts the development server on port 4300 instead of the default 4200.
+  Use this if port 4200 is already in use by another process.
+
+--------------------------------------------------------------------------------
+PRODUCTION BUILD
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npm run build
+  — or —
+  npx ng build --configuration production
+
+WHAT IT DOES:
+  Compiles the Angular application for production deployment.
+  What happens:
+    1. TypeScript is compiled to JavaScript and type-checked.
+    2. Templates are compiled to optimised JavaScript.
+    3. JavaScript bundles are minified and tree-shaken (unused code removed).
+    4. CSS is minified.
+    5. All output files are written to dist/governance-dashboard/
+  The resulting bundle is what you upload to a web server or host on GitHub Pages.
+  Expected output: ~297 kB main bundle, ~35 kB polyfills, <1 kB styles.
+
+WHEN TO RUN:
+  When preparing a release or deploying the dashboard.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npm run build -- --configuration development
+
+WHAT IT DOES:
+  Same compile step but skips minification and keeps source maps, making it
+  easier to debug the built output.  Not for deployment; for checking the
+  unoptimised build locally.
+
+--------------------------------------------------------------------------------
+RUNNING UNIT TESTS
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npm test
+  — or —
+  npx ng test
+
+WHAT IT DOES:
+  Compiles the application and runs all *.spec.ts files using the Karma test
+  runner with Jasmine assertions.  A Chrome browser window is launched to
+  execute the tests; results appear both in the browser and in the terminal.
+  The runner stays alive and re-runs tests when source files change.
+
+WHEN TO RUN:
+  During active development to keep tests green.
+  Before committing TypeScript/HTML changes.
+
+NOTE:
+  Requires Chrome (or Chromium) to be installed.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npx ng test --no-watch --browsers=ChromeHeadless
+
+WHAT IT DOES:
+  Runs the test suite once (no-watch) in a headless Chrome process (no visible
+  window) and exits.  Suitable for CI pipelines or a one-shot check before
+  committing.
+
+--------------------------------------------------------------------------------
+CODE SCAFFOLDING
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npx ng generate component src/app/<folder>/<component-name>
+
+WHAT IT DOES:
+  Generates a new Angular standalone component with four files:
+    <name>.component.ts   — component class and @Component decorator
+    <name>.component.html — template
+    <name>.component.css  — component-scoped styles
+    <name>.component.spec.ts — Jasmine unit test stub
+
+  Example — add a new component to the healthcare domain:
+    npx ng generate component src/app/healthcare/health-risk-summary
+
+WHEN TO USE:
+  Any time a new UI section needs its own component.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npx ng generate service src/app/services/<service-name>
+
+WHAT IT DOES:
+  Generates a new Angular service with a class decorated with @Injectable,
+  plus a .spec.ts test stub.  Services hold business logic and data access
+  that is shared across multiple components.
+
+  Example:
+    npx ng generate service src/app/services/governance-rule
+
+--------------------------------------------------------------------------------
+LINTING AND TYPE-CHECKING
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npx ng lint
+
+WHAT IT DOES:
+  Runs ESLint over all TypeScript and HTML files in the project and reports
+  style and correctness issues.  Requires @angular-eslint to be configured;
+  add it with:  npx ng add @angular-eslint/schematics
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  npx tsc --noEmit
+
+WHAT IT DOES:
+  Runs the TypeScript compiler in check-only mode: it reports every type error
+  but writes no output files.  Faster than a full build when you just want to
+  confirm the types are consistent.
+
+================================================================================
+PART 3 — RUNNING BOTH TOGETHER (full-stack local development)
+================================================================================
+
+Open two terminals side by side.
+
+TERMINAL 1 — agent backend (when the HTTP API is added in M5):
+
+  cd ai-governance-agent/agent
+  .\.venv\Scripts\Activate.ps1
+  python -m src.preprocess          # rebuild clauses.jsonl if policies changed
+  python -m src.engine              # start the governance agent API server (M5)
+
+TERMINAL 2 — Angular dashboard:
+
+  cd ai-governance-agent/dashboard
+  npm start                         # serves http://localhost:4200/
+
+The dashboard currently uses hardcoded mock data.  When the agent HTTP API is
+wired in (Milestone M5), the dashboard will call the agent server at the URL
+configured in src/environments/environment.ts.
+
+================================================================================
+PART 4 — GIT WORKFLOW
+================================================================================
+
+COMMAND:
+  git status
+
+WHAT IT DOES:
+  Shows which files have been modified, which are staged for commit, and which
+  are untracked.  Run this before every commit to confirm only the intended
+  files are included.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  git add <file-or-folder>
+
+WHAT IT DOES:
+  Stages one or more files for the next commit.  Only staged files are included
+  in the commit.  Add specific files by name rather than "git add ." to avoid
+  accidentally committing generated or sensitive files.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  git commit -m "M2a: <short description of what changed and why>"
+
+WHAT IT DOES:
+  Creates a new commit containing all staged changes.  The -m flag provides the
+  commit message inline.  Follow the project convention of prefixing the message
+  with the milestone code (M2a, M2b, M3a, M4, etc.) so the git log reflects the
+  project structure.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  git push origin master
+
+WHAT IT DOES:
+  Pushes the local master branch to the GitHub remote repository at
+  https://github.com/Monif-An/ai-governance-agent
+  making all commits visible online.
+
+--------------------------------------------------------------------------------
+
+COMMAND:
+  git log --oneline
+
+WHAT IT DOES:
+  Shows a compact one-line-per-commit summary of the commit history.
+  Use this to confirm your latest commit was recorded correctly.
+
+================================================================================
+  End of command reference.
+================================================================================

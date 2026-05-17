@@ -1,6 +1,6 @@
 ================================================================================
   AI GOVERNANCE AGENT — PROJECT NOTES
-  Scholar  : Monif Anwar Khan
+  Scholar  : Monif ANWAR
   Supervisor: Md. Khalid Pervez
   Institute : Indian Institute of Technology Patna
   Year      : 2025-26 (M.Tech Thesis)

@@ -6,7 +6,7 @@ An M.Tech research project that explores how structured human oversight can be e
 
 | | |
 |---|---|
-| **Scholar** | Monif Anwar Khan |
+| **Scholar** | Monif ANWAR |
 | **Supervisor** | Md. Khalid Pervez |
 | **Institution** | Indian Institute of Technology Patna |
 | **Department** | Artificial Intelligence and Data Science |
@@ -138,7 +138,7 @@ If you use this work in academic publications, please cite:
 ```bibtex
 @mastersthesis{khan2026governance,
   title  = {AI Governance Agent: Ensuring Human Oversight in Autonomous Systems},
-  author = {Khan, Monif Anwar},
+  author = {ANWAR, Monif},
   school = {Indian Institute of Technology Patna},
   year   = {2026},
   type   = {M.Tech. Thesis},

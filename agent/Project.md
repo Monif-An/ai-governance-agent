@@ -8,7 +8,7 @@ intended to be read at the start of any working session in this folder.
 ## Project
 
 **Title:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
-**Scholar:** Monif Anwar Khan
+**Scholar:** Monif ANWAR
 **Supervisor:** Md. Khalid Pervez
 **Institution:** Indian Institute of Technology Patna
 **Academic Year:** 2025–26 (M.Tech thesis)
