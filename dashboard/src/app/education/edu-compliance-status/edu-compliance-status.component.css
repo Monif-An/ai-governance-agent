@@ -1,0 +1,58 @@
+.compliance-card {
+  background-color: #ecf0f1;
+  border: 1px solid #bdc3c7;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.compliance-card h4 {
+  margin: 0 0 15px;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+.status-section {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.status-icon {
+  font-size: 1.5rem;
+  margin-right: 10px;
+  color: #27ae60;
+}
+.status-text {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #27ae60;
+}
+
+.cases-section {
+  margin-bottom: 15px;
+}
+.cases-label {
+  font-weight: 500;
+  color: #34495e;
+}
+.cases-value {
+  font-weight: bold;
+  margin-left: 5px;
+  color: #2980b9;
+}
+
+.policies-section {
+  margin-top: 10px;
+}
+.policies-label {
+  font-weight: 500;
+  color: #34495e;
+}
+.policies-section ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}
+.policies-section li {
+  margin-bottom: 5px;
+  color: #2c3e50;
+}

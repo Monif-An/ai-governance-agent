@@ -1,0 +1,38 @@
+.dashboard {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 20px;
+  background-color: #f4f6f9;
+  color: #2c3e50;
+}
+
+.alert-banner {
+  margin-bottom: 20px;
+}
+.alert-banner app-edu-alert-box {
+  display: block;
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+
+.left-column,
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+app-edu-compliance-status,
+app-flagged-incidents-table,
+app-edu-incident-review,
+app-edu-intervention-log {
+  background-color: #fff;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}

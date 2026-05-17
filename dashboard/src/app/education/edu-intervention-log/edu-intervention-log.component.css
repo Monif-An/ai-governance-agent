@@ -1,0 +1,17 @@
+.intervention-log {
+  background-color: #fafafa;
+  border: 1px solid #dcdcdc;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.intervention-log h4 { margin: 0 0 10px; color: #2c3e50; }
+.intervention-log table { width: 100%; border-collapse: collapse; }
+.intervention-log th,
+.intervention-log td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  text-align: left;
+}
+.intervention-log th { background-color: #f0f0f0; }

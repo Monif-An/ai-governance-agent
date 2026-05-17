@@ -1,0 +1,40 @@
+.dashboard {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  padding: 20px;
+  background-color: #f4f6f9;
+  color: #2c3e50;
+}
+
+/* Alert banner styling */
+.alert-banner {
+  margin-bottom: 20px;
+}
+.alert-banner app-health-alert-box {
+  display: block;
+  width: 100%;
+}
+
+/* Grid layout for rest of dashboard */
+.grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr; /* left wider, right narrower */
+  gap: 20px;
+}
+
+.left-column, .right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Card style for all child components */
+app-health-compliance-status,
+app-flagged-incidents-table,
+app-health-incident-review,
+app-health-intervention-log {
+  background-color: #fff;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}

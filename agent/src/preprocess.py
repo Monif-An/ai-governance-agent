@@ -1,0 +1,171 @@
+"""End-to-end preprocessor: source PDF/TXT files -> clauses.jsonl.
+
+This is the M2a step-3 deliverable. It reads each of the six policy sources,
+applies the framework-specific cleaner, runs the framework-specific article
+segmenter, splits multi-paragraph articles, and writes one clause per line
+into ``corpus/clauses/clauses.jsonl``.
+
+Run from the project root:
+
+    python -m src.preprocess
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import List, Tuple
+
+try:
+    import pdfplumber
+except ImportError:
+    print(
+        "ERROR: pdfplumber not installed.\n"
+        "Run: pip install -r requirements.txt",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+
+from .clean import CLEANERS
+from .segment import PATTERNS, split_paragraphs
+
+
+# Source filenames (in `Policies Docuement/Core/`) → (framework, anchor prefix)
+SOURCES: List[Tuple[str, str, str]] = [
+    ("EU AI Act.pdf",                              "EU_AI_ACT",    "EU"),
+    ("nist.ai.100-1.pdf",                          "NIST_AI_RMF",  "NIST"),
+    ("Responsible-AI-22022021.pdf",                "NITI_PART1",   "NITI1"),
+    ("Part2-Responsible-AI-12082021.pdf",          "NITI_PART2",   "NITI2"),
+    ("cac_algorithmic_recommendations.ocr.txt",    "CAC_ALGO",     "CAC-ALGO"),
+    ("cac_deep_synthesis.ocr.txt",                 "CAC_DEEP",     "CAC-DEEP"),
+]
+
+
+def extract_text(path: Path) -> str:
+    """Extract raw text from a PDF or TXT source file."""
+    suffix = path.suffix.lower()
+    if suffix == ".pdf":
+        with pdfplumber.open(path) as pdf:
+            return "\n\n".join((page.extract_text() or "") for page in pdf.pages)
+    if suffix == ".txt":
+        return path.read_text(encoding="utf-8")
+    raise ValueError(f"Unsupported file extension: {suffix} ({path.name})")
+
+
+def build_anchor(framework: str, prefix: str, section: str, para_suffix: str) -> str:
+    """Build a human-readable source anchor.
+
+    Examples: ``EU-Art14(1)``, ``NIST-GOVERN1.5``, ``NITI1-P3``, ``NITI2-S4.2``,
+    ``CAC-ALGO-Art16``.
+    """
+    if framework in ("EU_AI_ACT", "CAC_ALGO", "CAC_DEEP"):
+        return f"{prefix}-Art{section}{para_suffix}"
+    if framework == "NIST_AI_RMF":
+        return f"NIST-{section.replace(' ', '')}{para_suffix}"
+    if framework == "NITI_PART1":
+        return f"NITI1-P{section}{para_suffix}"
+    if framework == "NITI_PART2":
+        return f"NITI2-S{section}{para_suffix}"
+    return f"{prefix}-{section}{para_suffix}"
+
+
+def needs_manual_review(text: str) -> bool:
+    """Flag clauses that are unusually short or long for human spot-check."""
+    tokens = text.split()
+    return len(tokens) < 10 or len(tokens) > 200
+
+
+def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path) -> int:
+    """Run the full pipeline. Returns the number of clauses written."""
+    if not raw_dir.exists():
+        print(f"ERROR: source directory not found: {raw_dir}", file=sys.stderr)
+        sys.exit(1)
+
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+
+    total_clauses = 0
+    total_flagged = 0
+    per_framework_counts = {}
+
+    with out_file.open("w", encoding="utf-8") as out:
+        for filename, framework, prefix in SOURCES:
+            source_path = raw_dir / filename
+            if not source_path.exists():
+                print(f"  WARN: missing source file: {source_path}", file=sys.stderr)
+                continue
+
+            print(f"  Processing {filename} ({framework})...")
+            raw_text = extract_text(source_path)
+            cleaned_text = CLEANERS[framework](raw_text)
+
+            # Persist cleaned text for inspection in the notebook
+            cleaned_path = processed_dir / f"{prefix.lower()}.txt"
+            cleaned_path.write_text(cleaned_text, encoding="utf-8")
+
+            framework_count = 0
+            for match in PATTERNS[framework].finditer(cleaned_text):
+                section = match.group(1).strip()
+                body = match.group(2).strip()
+
+                for para_suffix, para_text in split_paragraphs(body):
+                    if not para_text:
+                        continue
+                    total_clauses += 1
+                    framework_count += 1
+                    anchor = build_anchor(framework, prefix, section, para_suffix)
+                    flag = needs_manual_review(para_text)
+                    if flag:
+                        total_flagged += 1
+
+                    out.write(json.dumps({
+                        "clause_id": f"{prefix}-{section}{para_suffix}-{total_clauses:04d}",
+                        "framework": framework,
+                        "source_anchor": anchor,
+                        "raw_text": para_text,
+                        "manual_review_required": flag,
+                    }, ensure_ascii=False) + "\n")
+
+            per_framework_counts[framework] = framework_count
+            print(f"    -> {framework_count} clauses")
+
+    print()
+    print(f"Done. Wrote {total_clauses} clauses to {out_file}")
+    print(f"  {total_flagged} flagged for manual review (too short or too long)")
+    print()
+    print("Per-framework breakdown:")
+    for framework, count in per_framework_counts.items():
+        print(f"  {framework:14s}  {count:4d}")
+    return total_clauses
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Preprocess governance corpus into clauses.jsonl"
+    )
+    parser.add_argument(
+        "--raw",
+        type=Path,
+        default=Path("../Policies Docuement/Core"),
+        help="Directory containing source PDF and TXT files "
+             "(default: ../Policies Docuement/Core)",
+    )
+    parser.add_argument(
+        "--processed",
+        type=Path,
+        default=Path("corpus/processed"),
+        help="Output directory for cleaned plain-text per framework",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path("corpus/clauses/clauses.jsonl"),
+        help="Output JSONL file path",
+    )
+    args = parser.parse_args()
+    preprocess(args.raw, args.processed, args.out)
+
+
+if __name__ == "__main__":
+    main()

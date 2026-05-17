@@ -1,0 +1,61 @@
+<div class="audit-log-page">
+  <h2>Audit Log</h2>
+
+  <!-- Healthcare Section -->
+  <div class="audit-section">
+    <div class="section-header" (click)="toggleHealthcare()">
+      <span class="section-title">🏥 Healthcare</span>
+      <span class="section-count">({{ healthcareLogs().length }})</span>
+      <span class="toggle-icon">{{ healthcareExpanded ? '▲' : '▼' }}</span>
+    </div>
+    @if (healthcareExpanded) {
+      @if (healthcareLogs().length > 0) {
+        <table class="audit-table">
+          <thead>
+            <tr><th>Action Taken</th><th>Supervisor</th><th>Time</th></tr>
+          </thead>
+          <tbody>
+            @for (log of healthcareLogs(); track $index) {
+              <tr>
+                <td>{{ log.action }}</td>
+                <td>{{ log.supervisor }}</td>
+                <td>{{ log.time }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="empty-msg">No healthcare interventions logged yet.</p>
+      }
+    }
+  </div>
+
+  <!-- Education Section -->
+  <div class="audit-section">
+    <div class="section-header" (click)="toggleEducation()">
+      <span class="section-title">🎓 Education</span>
+      <span class="section-count">({{ educationLogs().length }})</span>
+      <span class="toggle-icon">{{ educationExpanded ? '▲' : '▼' }}</span>
+    </div>
+    @if (educationExpanded) {
+      @if (educationLogs().length > 0) {
+        <table class="audit-table">
+          <thead>
+            <tr><th>Action Taken</th><th>Supervisor</th><th>Time</th></tr>
+          </thead>
+          <tbody>
+            @for (log of educationLogs(); track $index) {
+              <tr>
+                <td>{{ log.action }}</td>
+                <td>{{ log.supervisor }}</td>
+                <td>{{ log.time }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="empty-msg">No education interventions logged yet.</p>
+      }
+    }
+  </div>
+</div>

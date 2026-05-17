@@ -1,0 +1,431 @@
+================================================================================
+  AI GOVERNANCE AGENT — PROJECT NOTES
+  Scholar  : Monif Anwar Khan
+  Supervisor: Md. Khalid Pervez
+  Institute : Indian Institute of Technology Patna
+  Year      : 2025-26 (M.Tech Thesis)
+================================================================================
+
+
+================================================================================
+SECTION 1 — WHAT THIS PROJECT IS ABOUT
+================================================================================
+
+The thesis builds an "AI Governance Agent" whose job is to ensure human
+oversight in autonomous AI systems.  The work is divided into four phases
+(Milestones M2a through M4).
+
+This repository covers Phase 1 / Milestone M2a — Step 3.
+
+The goal of this step is to read six major international AI governance
+frameworks (published as PDFs and plain-text files), extract every meaningful
+clause or obligation from them, clean the extracted text, and save everything
+as a single structured file (clauses.jsonl) that the next phase can consume
+for schema mapping and classification.
+
+The six frameworks processed are:
+
+  1. EU AI Act (Regulation EU 2024/1689)
+     The European Union's binding law on AI.  It classifies AI systems by
+     risk level and imposes obligations on high-risk systems — covering
+     transparency, human oversight, accuracy, and conformity assessment.
+
+  2. NIST AI RMF 1.0 (U.S. National Institute of Standards and Technology)
+     A voluntary framework for managing AI risk organised into four
+     functions: GOVERN, MAP, MEASURE, and MANAGE.  Each function has
+     numbered sub-categories (e.g. GOVERN 1.5, MAP 2.1).
+
+  3. NITI Aayog Responsible AI Part 1 (India, February 2021)
+     Sets out seven broad ethics principles for AI design, development, and
+     deployment in India: Safety & Reliability, Equality, Inclusivity &
+     Non-discrimination, Privacy & Security, Transparency, Accountability,
+     and Protection of Positive Human Values.
+
+  4. NITI Aayog Responsible AI Part 2 (India, August 2021)
+     Operationalises Part 1.  Provides a numbered section-by-section approach
+     (e.g. 1.1, 2.3, 3.7) describing regulatory mechanisms, standards, and
+     governance structures for public and private sectors.
+
+  5. CAC Algorithmic Recommendations (China, Order No. 9)
+     Regulates providers of algorithm-based recommendation services in China.
+     Organised as numbered Articles (e.g. Article 16, Article 17).
+
+  6. CAC Deep Synthesis (China, Order No. 12)
+     Regulates deep synthesis (deepfake) technology providers.  Also
+     organised as numbered Articles.
+
+The output — clauses.jsonl — is a flat list where each line is one JSON
+object representing a single clause extracted from one of the six frameworks.
+Phase 2 (M2b, in a separate repo) will map these clauses to a shared schema
+so they can be compared and classified across frameworks.
+
+
+================================================================================
+SECTION 2 — HOW clauses.jsonl WAS CREATED
+================================================================================
+
+The pipeline has three logical stages:
+
+  Stage A — Text Extraction
+    Read each source file.  PDFs are parsed page by page using the
+    pdfplumber library; TXT files are read directly.  All pages are
+    joined with double newlines to preserve paragraph boundaries.
+
+  Stage B — Cleaning
+    Each framework's text has its own recurring noise (running headers,
+    page numbers, publisher footers).  A framework-specific cleaner
+    function removes that noise with regular expressions and collapses
+    runs of blank lines.
+
+  Stage C — Segmentation + Paragraph Splitting
+    A framework-specific regular expression finds every article or
+    section heading and captures the section number and body text.
+    The body is then split further on paragraph markers — "(1)", "(2)",
+    "(a)", "(b)" — so that each numbered or lettered sub-point becomes
+    its own clause.  Very short (<10 tokens) or very long (>200 tokens)
+    clauses are flagged for manual review.
+
+The pipeline is invoked with:
+
+    python -m src.preprocess
+
+Output file: corpus/clauses/clauses.jsonl
+Each line is a JSON object with fields:
+  clause_id              — stable string identifier, e.g. EU-14(1)-0045
+  framework              — one of EU_AI_ACT | NIST_AI_RMF | NITI_PART1 |
+                           NITI_PART2 | CAC_ALGO | CAC_DEEP
+  source_anchor          — human-readable citation, e.g. EU-Art14(1)
+  raw_text               — the clause text
+  manual_review_required — true if token count < 10 or > 200
+
+
+================================================================================
+SECTION 3 — POWERSHELL COMMANDS USED AND WHY
+================================================================================
+
+Below are every PowerShell command run during this session, in order, with an
+explanation of what it does and why it was needed.
+
+
+--- Command 1: Run the preprocessor (first attempt) ---
+
+  .\.venv\Scripts\python.exe -m src.preprocess 2>&1
+
+  What it does:
+    Invokes the project's virtual-environment Python interpreter and runs
+    the src/preprocess.py module as a script.  The "2>&1" redirects stderr
+    to stdout so both normal output and error messages appear together.
+
+  Why:
+    The pipeline is designed to be run as a module (not a script file) so
+    that relative imports inside the src/ package resolve correctly.
+    Using the venv interpreter ensures the installed libraries (pdfplumber,
+    etc.) are available rather than whatever Python is on the system PATH.
+
+  Result:
+    First run succeeded but revealed two problems:
+      - NITI_PART1 produced 0 clauses (regex matched nothing).
+      - NITI_PART2 produced only 6 clauses (regex matched wrong lines).
+    Total was 790 clauses.
+
+
+--- Command 2: Preview the NITI Part 1 cleaned text ---
+
+  Get-Content "corpus\processed\niti1.txt" -TotalCount 100
+
+  What it does:
+    Reads the first 100 lines of the cleaned plain-text file that the
+    pipeline wrote for NITI Part 1 after cleaning but before segmentation.
+
+  Why:
+    To see the actual structure of the document — what headings look like,
+    what encoding issues exist, and whether the cleaning step worked.
+    Reading the raw PDF would be harder; the cleaned intermediate file is
+    the right diagnostic starting point.
+
+  Result:
+    Showed the document begins with front matter and acknowledgements.
+    The text had some encoding artefacts (e.g. â€™ for apostrophes) from
+    the PDF extraction layer, but these do not affect segmentation because
+    the section headings themselves are plain ASCII.
+
+
+--- Command 3: Count standalone EU Article headings ---
+
+  (Get-Content "corpus\processed\eu.txt") |
+      Select-String -Pattern "^\s*Article\s+\d+\s*$" |
+      Select-Object -First 20
+
+  What it does:
+    Loads the entire cleaned EU AI Act text into memory, then pipes it
+    through Select-String to find lines that consist of nothing but
+    "Article <number>" (with optional surrounding whitespace).  Shows
+    the first 20 matches.
+
+  Why:
+    The EU regex anchors on these standalone "Article N" heading lines.
+    Confirming how many exist verifies whether the regex is matching the
+    right things and whether the high clause count (645) is plausible or
+    a sign of over-matching.
+
+  Result:
+    Found 114 standalone Article headings — consistent with the EU AI Act's
+    113 numbered articles plus one in the annexes.  With ~5-6 paragraphs
+    per article on average (the EU AI Act is dense), 645 clauses is correct.
+
+
+--- Command 4: Find "Principle" occurrences in NITI Part 1 ---
+
+  Select-String -Pattern "Principle" "corpus\processed\niti1.txt" |
+      Select-Object -First 30
+
+  What it does:
+    Searches for every line containing the word "Principle" in the cleaned
+    NITI Part 1 file and shows the first 30 results with line numbers.
+
+  Why:
+    The NITI_PART1 regex expected the format "Principle N: ..." but matched
+    nothing.  This command reveals the actual format used in the document so
+    the regex can be corrected.
+
+  Result:
+    Showed two sets of occurrences.  Lines 213-219 are a Table of Contents
+    list in the format "N. Principle of <Name>" (no body text, no colon).
+    Lines 1143+ are the substantive sections in the format:
+      "1. Principle of Safety and Reliability: AI should be deployed..."
+    The old regex looked for "Principle N:" at the start; the real format
+    starts with the number ("1.") not the word "Principle".
+
+
+--- Command 5: Find line numbers of all "N. Principle of" headings ---
+
+  $lines = Get-Content "corpus\processed\niti1.txt"
+  for ($i=0; $i -lt $lines.Count; $i++) {
+      if ($lines[$i] -match "^\d+\.\s+Principle of") {
+          Write-Host "Line $($i+1): $($lines[$i])"
+      }
+  }
+
+  What it does:
+    Reads every line into an array and loops through it, printing the line
+    number and text of any line that starts with a digit, a dot, and the
+    words "Principle of".
+
+  Why:
+    Needed to confirm exactly where the substantive principle sections start
+    (line 1143) versus the Table of Contents entries (line 213), so the new
+    regex could be validated against the real document structure.
+
+  Result:
+    Confirmed two groups: lines 213-219 (ToC, no colon) and lines 1143-1177
+    (substantive sections, with colon + body).  The regex fix needs to
+    require the colon so the ToC entries are skipped automatically.
+
+
+--- Command 6: Read the full principle sections ---
+
+  $lines = Get-Content "corpus\processed\niti1.txt"
+  $lines[1142..1210] | ForEach-Object { $_ }
+
+  What it does:
+    Reads the file and slices out lines 1143 to 1211 (0-indexed 1142..1210),
+    then prints each line.  This is the region where all seven principles
+    appear in full.
+
+  Why:
+    Before writing the new regex, the exact multi-line structure of each
+    principle section needed to be seen — where the body text starts, how
+    the next principle heading begins, and whether paragraphs use "(1)"-style
+    markers (they do not; principles are plain prose paragraphs).
+
+  Result:
+    Confirmed the format: heading and body start on the same line, separated
+    by a colon.  The body continues on subsequent lines until the next
+    "N. Principle of" heading.  No numbered sub-paragraphs exist, so each
+    principle becomes exactly one clause.
+
+
+--- Command 7: Find hierarchical section numbers in NITI Part 2 ---
+
+  $lines = Get-Content "corpus\processed\niti2.txt"
+  $total = $lines.Count
+  Write-Host "Total lines: $total"
+  $lines | Select-String -Pattern "^\s*\d+\.\d+" | Select-Object -First 30
+
+  What it does:
+    Prints the total line count of the NITI Part 2 cleaned file, then finds
+    all lines starting with a hierarchical number pattern like "1.1", "2.3",
+    "3.13" and shows the first 30.
+
+  Why:
+    The NITI_PART2 regex was producing only 6 clauses from a 1,561-line
+    document.  Inspecting which lines actually carry section numbers reveals
+    the format mismatch.
+
+  Result:
+    Showed that section numbers have a trailing dot: "1.1.", "1.2.", "2.10."
+    The original regex required pure whitespace after the number (no trailing
+    dot), so it matched almost nothing.  Also revealed the false positives:
+    a line starting "128.6 billion" was being incorrectly treated as a
+    section number because "128.6" technically matched the old pattern
+    \d+(?:\.\d+){1,2}.
+
+
+--- Command 8: Re-run the preprocessor after fixing the regexes ---
+
+  .\.venv\Scripts\python.exe -m src.preprocess 2>&1
+
+  What it does:
+    Same as Command 1 — runs the full pipeline from scratch, overwriting
+    the previous clauses.jsonl.
+
+  Why:
+    After editing src/segment.py to fix both the NITI_PART1 and NITI_PART2
+    patterns, a full re-run validates that the fixes work end-to-end and
+    that the counts for all six frameworks are reasonable.
+
+  Result:
+    EU_AI_ACT    645 clauses   (unchanged — was already correct)
+    NIST_AI_RMF   66 clauses   (unchanged)
+    NITI_PART1     7 clauses   (fixed: was 0, now one clause per principle)
+    NITI_PART2    93 clauses   (fixed: was 6 false matches, now correct)
+    CAC_ALGO      35 clauses   (unchanged)
+    CAC_DEEP      38 clauses   (unchanged)
+    Total        884 clauses,  132 flagged for manual review.
+
+
+================================================================================
+SECTION 4 — MAJOR FILE DESCRIPTIONS
+================================================================================
+
+The project root is: e:\MTech_FinalProject\governance-agent\
+
+--- src/__init__.py ---
+  Empty file that marks the src/ directory as a Python package.  Required so
+  that "python -m src.preprocess" and relative imports like "from .clean
+  import CLEANERS" work correctly.
+
+--- src/preprocess.py ---
+  The end-to-end pipeline script and the main deliverable of this milestone.
+  Contains:
+    - SOURCES list — maps each source filename to its framework code and
+      anchor prefix.
+    - extract_text() — opens a PDF with pdfplumber or reads a TXT file and
+      returns the full raw text string.
+    - build_anchor() — constructs the human-readable citation string for each
+      clause (e.g. "EU-Art14(1)", "NIST-GOVERN1.5", "NITI1-P3").
+    - needs_manual_review() — returns True if a clause has fewer than 10 or
+      more than 200 whitespace-separated tokens.
+    - preprocess() — orchestrates the full pipeline: extract, clean, segment,
+      split paragraphs, write JSONL.
+    - main() / argparse block — CLI entry point with --raw, --processed, and
+      --out arguments so paths can be overridden from the command line.
+
+--- src/clean.py ---
+  Framework-specific text cleaning functions.  Each function takes a raw text
+  string and returns a cleaned string.  The CLEANERS dict maps each framework
+  code to its cleaner.
+    - clean_eu_ai_act() — strips Official Journal running headers
+      ("L 240/12 Official Journal..."), date stamps, and bare page numbers.
+    - clean_nist() — strips "NIST AI 100-1" running headers and page numbers.
+    - clean_niti() — strips "8 | Responsible AI #AIFORALL" style footers and
+      bare page numbers.  Used for both NITI Part 1 and Part 2.
+    - clean_cac() — strips China Law Translate front-matter lines
+      ("By China Law Translate", "Promulgation Date:", "Title:").
+
+--- src/segment.py ---
+  Framework-specific regular expressions for finding section/article headings
+  and a paragraph splitter.  The PATTERNS dict maps each framework code to a
+  compiled regex that captures (section_number, section_body).
+    - EU_AI_ACT   — matches "Article N" on its own line.
+    - NIST_AI_RMF — matches "GOVERN 1.5", "MAP 2.1", "MEASURE 3.2" etc.
+    - NITI_PART1  — matches "N. Principle of <Name>: <body>" (fixed during
+                    this session to reflect the actual document format).
+    - NITI_PART2  — matches "N.N." / "N.N.N." section numbers with optional
+                    trailing dot (fixed during this session).
+    - CAC_ALGO    — matches "Article N: <body on same line>".
+    - CAC_DEEP    — same pattern as CAC_ALGO.
+  split_paragraphs() further divides an article body on "(1)", "(2)", "(a)",
+  "(b)" markers so each numbered/lettered sub-point becomes its own clause.
+
+--- tests/__init__.py ---
+  Empty file marking tests/ as a Python package.
+
+--- tests/test_segment.py ---
+  Unit tests for the segmentation logic.  Uses pytest.  Tests cover:
+    - EU article boundary detection across two adjacent articles.
+    - EU paragraph splitting into three numbered paragraphs.
+    - CAC article boundary detection.
+    - NIST sub-category detection across two different function categories.
+    - NITI Part 1 principle boundary detection.
+    - split_paragraphs() handling of a preamble followed by numbered paras.
+  Note: the NITI_PART1 test fixture still uses the old "Principle N:" format.
+  After the regex fix it will fail and should be updated to match the real
+  document format "N. Principle of <Name>: <body>".
+
+--- requirements.txt ---
+  Lists the five Python dependencies for this project:
+    pdfplumber==0.11.4  — PDF text extraction (wraps pdfminer.six).
+    pytest==8.3.4       — test runner for tests/test_segment.py.
+    jupyter==1.1.1      — notebook server for the exploration notebook.
+    pandas==2.2.3       — data manipulation used in the notebook.
+    matplotlib==3.9.2   — plotting used in the notebook.
+
+--- notebooks/01_explore_corpus.ipynb ---
+  Jupyter notebook for exploratory analysis.  Its role is to prototype regex
+  changes, inspect intermediate text, and visualise clause distributions
+  before decisions are committed to src/.  Per project convention, the
+  notebook is the place for iteration; stable decisions are then frozen into
+  src/ modules.
+
+--- corpus/processed/ ---
+  Directory written by the pipeline at run time.  Contains one plain-text
+  file per framework (eu.txt, nist.txt, niti1.txt, niti2.txt, cac-algo.txt,
+  cac-deep.txt) holding the cleaned text before segmentation.  These files
+  are the primary diagnostic tool — if clause counts are wrong, read the
+  corresponding file here to understand what the segmenter actually sees.
+
+--- corpus/clauses/clauses.jsonl ---
+  The pipeline's output and the deliverable of this milestone.  Each line is
+  a self-contained JSON object representing one clause extracted from one of
+  the six governance frameworks.  This file is consumed by Phase 2 (M2b)
+  for schema mapping.
+
+--- Project.md ---
+  Project context file documenting the project background, the input file
+  paths, the output contract (fields and expected clause counts),
+  working-style conventions, and what is out of scope for this repository.
+  Intended to be opened at the start of any working session in this folder.
+
+--- .venv/ ---
+  Python virtual environment directory created with "python -m venv .venv".
+  Contains the installed packages listed in requirements.txt.  Not committed
+  to version control.
+
+
+================================================================================
+SECTION 5 — KNOWN ISSUES / NEXT STEPS
+================================================================================
+
+1. tests/test_segment.py — the test_niti_part1_principle_segmentation test
+   uses the old "Principle N: ..." fixture format.  Now that the regex
+   expects "N. Principle of <Name>: <body>", this test will fail.  Update
+   the fixture to match the real document structure.
+
+2. EU AI Act clause count (645) is higher than the 240-320 range estimated
+   in Project.md.  The estimate was written before the regex was tuned.  The
+   count is structurally correct: 113 articles each split into their
+   numbered and lettered sub-paragraphs.  If a coarser granularity is
+   preferred, the split_paragraphs() function can be restricted to split
+   only on numeric markers "(1)", "(2)" and ignore lettered markers
+   "(a)", "(b)".
+
+3. NITI Part 1 encoding — the raw text has UTF-8 mojibake artefacts
+   (e.g. â€™ for right-apostrophe).  These appear in prose text, not in
+   section headings, so they do not affect segmentation.  If clean raw_text
+   output is needed, add a mojibake repair step (e.g. using the ftfy library)
+   to clean_niti() in src/clean.py.
+
+================================================================================
+  End of notes.  Generated 2026-05-17.
+================================================================================

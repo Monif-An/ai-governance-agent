@@ -1,0 +1,19 @@
+.app-nav {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #1a1a2e;
+}
+
+.app-nav a {
+  color: #ccc;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.app-nav a.active {
+  color: #fff;
+  border-bottom: 2px solid #4a90e2;
+  padding-bottom: 2px;
+}

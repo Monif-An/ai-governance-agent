@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+
+# Project artefacts that are regenerated from source
+corpus/processed/
+# corpus/clauses/clauses.jsonl is committed — it is the M2a pipeline deliverable
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Logs
+*.log
