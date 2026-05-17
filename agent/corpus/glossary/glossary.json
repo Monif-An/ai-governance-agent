@@ -1,0 +1,136 @@
+{
+  "terms": [
+    {
+      "term": "high_risk",
+      "definition": "An AI system classified under Annex III of the EU AI Act as posing significant risk to health, safety, or fundamental rights.",
+      "aliases": ["high-risk", "high risk", "high-risk AI", "high risk AI", "high-risk AI system", "high risk AI system"],
+      "frameworks": ["EU_AI_ACT"]
+    },
+    {
+      "term": "foundation_model",
+      "definition": "A large AI model trained on broad data at scale that can be adapted to a wide range of downstream tasks.",
+      "aliases": ["foundation model", "general-purpose AI model", "general purpose AI model", "GPAI model", "general-purpose AI", "general purpose AI", "GPAI"],
+      "frameworks": ["EU_AI_ACT"]
+    },
+    {
+      "term": "deep_synthesis",
+      "definition": "Technology that uses AI to generate or significantly alter audio, video, text or images, including deepfakes.",
+      "aliases": ["deep synthesis", "deep-synthesis", "deepfake", "deep fake"],
+      "frameworks": ["CAC_DEEP"]
+    },
+    {
+      "term": "provider",
+      "definition": "A natural or legal person that develops or places an AI system on the market under their own name or trademark.",
+      "aliases": ["provider", "providers", "AI provider", "system provider"],
+      "frameworks": ["EU_AI_ACT", "CAC_ALGO", "CAC_DEEP"]
+    },
+    {
+      "term": "deployer",
+      "definition": "A natural or legal person that uses an AI system under their authority in a professional context.",
+      "aliases": ["deployer", "deployers", "operator", "operators"],
+      "frameworks": ["EU_AI_ACT"]
+    },
+    {
+      "term": "human_oversight",
+      "definition": "The ability of natural persons to monitor, understand, intervene in, or stop an AI system's operation.",
+      "aliases": ["human oversight", "human-oversight", "human control", "human supervision", "human review", "human-in-the-loop", "human in the loop"],
+      "frameworks": ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2"]
+    },
+    {
+      "term": "transparency",
+      "definition": "The property of AI systems whereby their operation, data sources, and decision logic can be understood by affected parties.",
+      "aliases": ["transparency", "transparent", "explainability", "explainable", "interpretability", "interpretable"],
+      "frameworks": ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2", "CAC_ALGO", "CAC_DEEP"]
+    },
+    {
+      "term": "conformity_assessment",
+      "definition": "The process by which an AI system is evaluated against applicable legal requirements before market placement.",
+      "aliases": ["conformity assessment", "conformity-assessment", "conformity", "compliance assessment"],
+      "frameworks": ["EU_AI_ACT"]
+    },
+    {
+      "term": "risk_management",
+      "definition": "A systematic process of identifying, analysing, and mitigating risks associated with an AI system throughout its lifecycle.",
+      "aliases": ["risk management", "risk-management", "risk assessment", "risk mitigation", "risk framework"],
+      "frameworks": ["EU_AI_ACT", "NIST_AI_RMF"]
+    },
+    {
+      "term": "accountability",
+      "definition": "The obligation of persons or organisations responsible for AI systems to answer for outcomes and remedy harms.",
+      "aliases": ["accountability", "accountable", "responsibility", "liable", "liability"],
+      "frameworks": ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2", "CAC_ALGO", "CAC_DEEP"]
+    },
+    {
+      "term": "bias",
+      "definition": "Systematic and unfair discrimination in AI outputs arising from skewed data, model design, or deployment context.",
+      "aliases": ["bias", "biased", "unfair", "unfairness", "discriminatory", "discrimination"],
+      "frameworks": ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2"]
+    },
+    {
+      "term": "data_governance",
+      "definition": "Policies and practices that ensure data used to train or operate AI systems is accurate, representative, and compliant.",
+      "aliases": ["data governance", "data-governance", "data quality", "data management", "training data"],
+      "frameworks": ["EU_AI_ACT", "NIST_AI_RMF", "CAC_ALGO", "CAC_DEEP"]
+    },
+    {
+      "term": "algorithmic_recommendation",
+      "definition": "An automated process that selects or ranks content, products, or services for users based on AI-generated predictions.",
+      "aliases": ["algorithmic recommendation", "algorithmic-recommendation", "recommendation algorithm", "content recommendation", "algorithmic system"],
+      "frameworks": ["CAC_ALGO"]
+    },
+    {
+      "term": "safety",
+      "definition": "The property of an AI system that it operates without causing physical, psychological, or societal harm.",
+      "aliases": ["safety", "safe", "safeguard", "safeguards", "reliability", "reliable"],
+      "frameworks": ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1"]
+    },
+    {
+      "term": "fairness",
+      "definition": "The principle that AI systems should treat individuals equitably and not perpetuate or amplify unjust outcomes.",
+      "aliases": ["fairness", "fair", "equity", "equitable", "non-discrimination", "non-discriminatory"],
+      "frameworks": ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2"]
+    },
+    {
+      "term": "privacy",
+      "definition": "The right of individuals to control their personal data and to be protected from undue surveillance by AI systems.",
+      "aliases": ["privacy", "private", "personal data", "data protection", "GDPR"],
+      "frameworks": ["EU_AI_ACT", "NITI_PART1", "CAC_ALGO", "CAC_DEEP"]
+    },
+    {
+      "term": "robustness",
+      "definition": "The ability of an AI system to maintain acceptable performance under adversarial conditions, distribution shift, or unexpected inputs.",
+      "aliases": ["robustness", "robust", "resilience", "resilient", "adversarial"],
+      "frameworks": ["EU_AI_ACT", "NIST_AI_RMF"]
+    },
+    {
+      "term": "technical_documentation",
+      "definition": "Records that describe the design, development, performance, and intended purpose of an AI system.",
+      "aliases": ["technical documentation", "technical-documentation", "documentation", "record-keeping", "record keeping", "audit trail"],
+      "frameworks": ["EU_AI_ACT"]
+    },
+    {
+      "term": "market_surveillance",
+      "definition": "Activities by competent authorities to verify that AI systems on the market comply with applicable regulation.",
+      "aliases": ["market surveillance", "market-surveillance", "post-market surveillance", "post market surveillance", "supervisory authority", "national authority"],
+      "frameworks": ["EU_AI_ACT"]
+    },
+    {
+      "term": "notified_body",
+      "definition": "A conformity assessment body designated by a member state to carry out third-party conformity assessments.",
+      "aliases": ["notified body", "notified-body", "notified bodies", "third-party assessment", "third party assessment"],
+      "frameworks": ["EU_AI_ACT"]
+    },
+    {
+      "term": "user_rights",
+      "definition": "Entitlements of individuals affected by AI decisions, including the right to explanation and to contest automated outcomes.",
+      "aliases": ["user rights", "individual rights", "rights of users", "right to explanation", "right to contest", "appeal"],
+      "frameworks": ["EU_AI_ACT", "CAC_ALGO", "CAC_DEEP"]
+    },
+    {
+      "term": "prohibited_practice",
+      "definition": "An AI application or technique that is outright forbidden under a governance framework due to unacceptable risk.",
+      "aliases": ["prohibited", "prohibition", "forbidden", "banned", "not permitted", "shall not", "must not"],
+      "frameworks": ["EU_AI_ACT", "CAC_ALGO", "CAC_DEEP"]
+    }
+  ]
+}
