@@ -1,0 +1,162 @@
+"""Semantic enrichment pass — adds category, severity, action_class, oversight_required,
+affected_actors, applicable_domains, ethical_principle to each rule."""
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+from src.parse import ACTOR_PATTERNS
+
+ACTION_CLASS_MAP: dict[str, str] = {
+    "prohibited":  "prohibit",
+    "mandatory":   "mandate",
+    "recommended": "recommend",
+    "permitted":   "permit",
+}
+
+# Ordered list so priority is enforced: safety > oversight > autonomy > transparency > ethics
+_CATEGORY_ORDER = ["safety", "oversight", "autonomy", "transparency", "ethics"]
+CATEGORY_TERM_MAP: dict[str, set[str]] = {
+    "safety":       {"safety", "robustness", "risk_management", "high_risk"},
+    "oversight":    {"human_oversight", "accountability", "conformity_assessment",
+                     "market_surveillance", "notified_body"},
+    "autonomy":     {"prohibited_practice"},
+    "transparency": {"transparency", "technical_documentation",
+                     "algorithmic_recommendation", "deep_synthesis"},
+    "ethics":       {"fairness", "bias", "privacy", "user_rights", "data_governance"},
+}
+
+HIGH_SEVERITY_TERMS: set[str] = {
+    "human_oversight", "safety", "high_risk", "prohibited_practice",
+    "robustness", "bias", "privacy",
+}
+
+OVERSIGHT_ACTORS: set[str] = {
+    "supervisory authority", "supervisory authorities",
+    "national authority", "national authorities",
+    "notified body", "notified bodies",
+    "the commission",
+}
+OVERSIGHT_TERMS: set[str] = {"human_oversight"}
+OVERSIGHT_REGEX: re.Pattern = re.compile(
+    r"\bhuman\s+(oversight|review|control|intervention)\b", re.IGNORECASE
+)
+
+DOMAIN_MAP: dict[str, list[str]] = {
+    "EU_AI_ACT":   ["general", "high_risk_systems"],
+    "NIST_AI_RMF": ["general"],
+    "NITI_PART1":  ["general", "india"],
+    "NITI_PART2":  ["general", "india", "healthcare", "education"],
+    "CAC_ALGO":    ["algorithmic_recommendation", "internet_services"],
+    "CAC_DEEP":    ["deep_synthesis", "internet_services"],
+}
+
+ETHICAL_TERMS: set[str] = {
+    "fairness", "bias", "privacy", "accountability", "transparency",
+    "human_oversight", "user_rights", "safety", "robustness",
+    "prohibited_practice",
+}
+
+IN_RULES   = Path("corpus/rules/rules.jsonl")
+IN_CLAUSES = Path("corpus/clauses/clauses_tagged.jsonl")
+OUT_PATH   = Path("corpus/rules/rules_enriched.jsonl")
+
+
+def derive_action_class(obligation: str) -> str:
+    return ACTION_CLASS_MAP.get(obligation, "mandate")
+
+
+def classify_category(terms: list[str]) -> str | None:
+    term_set = set(terms)
+    for cat in _CATEGORY_ORDER:
+        if term_set & CATEGORY_TERM_MAP[cat]:
+            return cat
+    return None
+
+
+def classify_severity(obligation: str, terms: list[str]) -> str:
+    if obligation == "prohibited":
+        return "critical"
+    if obligation == "mandatory" and any(t in HIGH_SEVERITY_TERMS for t in terms):
+        return "high"
+    if obligation == "mandatory":
+        return "medium"
+    return "low"
+
+
+def derive_oversight_required(
+    terms: list[str], actor: str | None, raw_sentence: str
+) -> bool:
+    if any(t in OVERSIGHT_TERMS for t in terms):
+        return True
+    if actor and actor.lower() in OVERSIGHT_ACTORS:
+        return True
+    if OVERSIGHT_REGEX.search(raw_sentence):
+        return True
+    return False
+
+
+def derive_affected_actors(raw_sentence: str) -> list[str]:
+    found: set[str] = set()
+    for pattern in ACTOR_PATTERNS:
+        for m in re.finditer(pattern, raw_sentence, re.IGNORECASE):
+            found.add(m.group(1).lower())
+    return sorted(found)
+
+
+def derive_applicable_domains(framework: str) -> list[str]:
+    return DOMAIN_MAP.get(framework, ["general"])
+
+
+def derive_ethical_principle(terms: list[str]) -> list[str]:
+    return sorted(t for t in terms if t in ETHICAL_TERMS)
+
+
+def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
+    obligation = rule.get("obligation", "")
+    enriched = dict(rule)
+    enriched["category"]           = classify_category(clause_terms)
+    enriched["severity"]           = classify_severity(obligation, clause_terms)
+    enriched["action_class"]       = derive_action_class(obligation)
+    enriched["oversight_required"] = derive_oversight_required(
+        clause_terms, rule.get("actor"), rule.get("raw_sentence", "")
+    )
+    enriched["affected_actors"]    = derive_affected_actors(rule.get("raw_sentence", ""))
+    enriched["applicable_domains"] = derive_applicable_domains(rule.get("framework", ""))
+    enriched["ethical_principle"]  = derive_ethical_principle(clause_terms)
+    return enriched
+
+
+def enrich_all(rules_file: Path, clauses_file: Path, out_file: Path) -> int:
+    clause_terms: dict[str, list[str]] = {}
+    with clauses_file.open(encoding="utf-8") as f:
+        for line in f:
+            c = json.loads(line)
+            clause_terms[c["clause_id"]] = c.get("terms", [])
+
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with rules_file.open(encoding="utf-8") as fin, \
+         out_file.open("w", encoding="utf-8") as fout:
+        for line in fin:
+            rule = json.loads(line)
+            terms = clause_terms.get(rule.get("clause_id", ""), [])
+            fout.write(json.dumps(enrich_rule(rule, terms), ensure_ascii=False) + "\n")
+            count += 1
+    return count
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Enrich extracted rules with semantic fields.")
+    parser.add_argument("--in",      dest="in_file",      default=str(IN_RULES))
+    parser.add_argument("--clauses", dest="clauses_file", default=str(IN_CLAUSES))
+    parser.add_argument("--out",     dest="out_file",     default=str(OUT_PATH))
+    args = parser.parse_args()
+
+    n = enrich_all(Path(args.in_file), Path(args.clauses_file), Path(args.out_file))
+    print(f"Enriched {n} rules -> {args.out_file}")
+
+
+if __name__ == "__main__":
+    main()
