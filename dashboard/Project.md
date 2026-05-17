@@ -1,3 +1,4 @@
+<!-- dashboard project description -->
 # Project Context — dashboard/
 
 This file documents the dashboard sub-project's context, current state, and

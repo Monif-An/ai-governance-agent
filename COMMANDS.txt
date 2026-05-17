@@ -1,3 +1,4 @@
+  command reference for agent and dashboard
 ================================================================================
   AI GOVERNANCE AGENT — COMMAND REFERENCE
   Scholar    : Monif ANWAR

@@ -1,3 +1,4 @@
+<!-- agent project description -->
 # Project Context — agent/
 
 This file documents the agent sub-project's context and conventions. It is

@@ -1,3 +1,4 @@
+<!-- dashboard readme -->
 # AI Governance Agent — Human-Oversight Dashboard
 
 **Milestone M4** of the M.Tech thesis project: *AI Governance Agent — Ensuring Human Oversight in Autonomous Systems*.

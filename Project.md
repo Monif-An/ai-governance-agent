@@ -1,3 +1,4 @@
+<!-- project description -->
 # Project Context
 
 This file documents project-wide context and coding conventions for the
