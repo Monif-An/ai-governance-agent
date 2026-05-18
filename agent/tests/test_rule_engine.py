@@ -1,0 +1,324 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from src.models import Action
+from src.policy_loader import PolicyLoader
+from src.rule_engine import _OBLIGATION_RANK, _SEVERITY_RANK, RuleEngine
+
+# ---------------------------------------------------------------------------
+# Shared fixtures
+# ---------------------------------------------------------------------------
+
+_VALID_RULE_DICT: dict = {
+    "rule_id": "EU-14(1)-0045-R01",
+    "clause_id": "EU-14(1)-0045",
+    "framework": "EU_AI_ACT",
+    "source_anchor": "EU-Art14(1)",
+    "actor": "provider",
+    "obligation": "mandatory",
+    "action": "ensure human oversight",
+    "condition": None,
+    "sanction": None,
+    "confidence": 1.0,
+    "raw_sentence": "The provider shall ensure human oversight.",
+    "category": "oversight",
+    "severity": "high",
+    "action_class": "mandate",
+    "oversight_required": True,
+    "affected_actors": ["provider"],
+    "applicable_domains": ["general", "high_risk_systems"],
+    "ethical_principle": ["human_oversight"],
+}
+
+
+def _make_rule(**overrides) -> dict:
+    return {**_VALID_RULE_DICT, **overrides}
+
+
+def _make_loader(rules: list[dict], tmp_path: Path) -> PolicyLoader:
+    p = tmp_path / "rules.jsonl"
+    p.write_text("\n".join(json.dumps(r) for r in rules), encoding="utf-8")
+    return PolicyLoader(rules_path=p)
+
+
+def _make_engine(rules: list[dict], tmp_path: Path) -> RuleEngine:
+    return RuleEngine(_make_loader(rules, tmp_path))
+
+
+def _make_action(**overrides) -> Action:
+    defaults = {
+        "intent": "test_action",
+        "actor": "provider",
+        "target": "system",
+        "domain": "general",
+    }
+    return Action(**{**defaults, **overrides})
+
+
+# ---------------------------------------------------------------------------
+# TestDomainMatching
+# ---------------------------------------------------------------------------
+
+
+class TestDomainMatching:
+    def test_matching_domain_returns_rule(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        result = engine.evaluate(_make_action(domain="general"))
+        assert len(result) == 1
+
+    def test_non_matching_domain_returns_empty(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        result = engine.evaluate(_make_action(domain="education"))
+        assert result == []
+
+    def test_multi_domain_rule_matched_by_either_domain(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        assert len(engine.evaluate(_make_action(domain="general"))) == 1
+        assert len(engine.evaluate(_make_action(domain="high_risk_systems"))) == 1
+
+    def test_two_rules_same_domain_both_returned(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", applicable_domains=["general"]),
+            _make_rule(rule_id="R02", applicable_domains=["general"], severity="low"),
+        ]
+        engine = _make_engine(rules, tmp_path)
+        result = engine.evaluate(_make_action(domain="general"))
+        assert len(result) == 2
+
+    def test_unknown_domain_returns_empty(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        result = engine.evaluate(_make_action(domain="nonexistent_domain"))
+        assert result == []
+
+
+# ---------------------------------------------------------------------------
+# TestActorMatching
+# ---------------------------------------------------------------------------
+
+
+class TestActorMatching:
+    def test_empty_affected_actors_matches_any_actor(self, tmp_path: Path) -> None:
+        universal = _make_rule(affected_actors=[])
+        engine = _make_engine([universal], tmp_path)
+        assert len(engine.evaluate(_make_action(actor="anyone"))) == 1
+        assert len(engine.evaluate(_make_action(actor="other_actor"))) == 1
+
+    def test_specific_actor_matches(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        result = engine.evaluate(_make_action(actor="provider"))
+        assert len(result) == 1
+
+    def test_wrong_actor_excluded(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        result = engine.evaluate(_make_action(actor="deployer"))
+        assert result == []
+
+    def test_multi_actor_rule_matches_any_listed_actor(self, tmp_path: Path) -> None:
+        rule = _make_rule(affected_actors=["provider", "deployer", "importer"])
+        engine = _make_engine([rule], tmp_path)
+        assert len(engine.evaluate(_make_action(actor="provider"))) == 1
+        assert len(engine.evaluate(_make_action(actor="deployer"))) == 1
+        assert len(engine.evaluate(_make_action(actor="importer"))) == 1
+
+    def test_actor_not_in_any_rule_returns_empty(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", affected_actors=["provider"]),
+            _make_rule(rule_id="R02", affected_actors=["deployer"]),
+        ]
+        engine = _make_engine(rules, tmp_path)
+        result = engine.evaluate(_make_action(actor="unknown_actor"))
+        assert result == []
+
+
+# ---------------------------------------------------------------------------
+# TestMostRestrictiveOrdering
+# ---------------------------------------------------------------------------
+
+
+class TestMostRestrictiveOrdering:
+    def test_critical_before_high_before_medium_before_low(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="LOW", severity="low", obligation="permitted"),
+            _make_rule(rule_id="CRIT", severity="critical", obligation="prohibited"),
+            _make_rule(rule_id="MED", severity="medium", obligation="recommended"),
+            _make_rule(rule_id="HIGH", severity="high", obligation="mandatory"),
+        ]
+        engine = _make_engine(rules, tmp_path)
+        result = engine.evaluate(_make_action())
+        assert [r.rule_id for r in result] == ["CRIT", "HIGH", "MED", "LOW"]
+
+    def test_obligation_tiebreaks_same_severity(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="MAND", severity="high", obligation="mandatory"),
+            _make_rule(rule_id="PROH", severity="high", obligation="prohibited"),
+            _make_rule(rule_id="PERM", severity="high", obligation="permitted"),
+            _make_rule(rule_id="RECD", severity="high", obligation="recommended"),
+        ]
+        engine = _make_engine(rules, tmp_path)
+        result = engine.evaluate(_make_action())
+        assert [r.rule_id for r in result] == ["PROH", "MAND", "RECD", "PERM"]
+
+    def test_single_match_returns_list_of_one(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        result = engine.evaluate(_make_action())
+        assert len(result) == 1
+
+    def test_severity_rank_non_increasing(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id=f"R{i:02d}", severity=s, obligation="mandatory")
+            for i, s in enumerate(["low", "critical", "medium", "high"])
+        ]
+        engine = _make_engine(rules, tmp_path)
+        result = engine.evaluate(_make_action())
+        ranks = [_SEVERITY_RANK[r.severity] for r in result]
+        assert ranks == sorted(ranks, reverse=True)
+
+
+# ---------------------------------------------------------------------------
+# TestCombinedMatching
+# ---------------------------------------------------------------------------
+
+
+class TestCombinedMatching:
+    def test_domain_and_actor_both_match(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        result = engine.evaluate(_make_action(domain="general", actor="provider"))
+        assert len(result) == 1
+
+    def test_domain_matches_actor_does_not(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        result = engine.evaluate(_make_action(domain="general", actor="deployer"))
+        assert result == []
+
+    def test_actor_matches_domain_does_not(self, tmp_path: Path) -> None:
+        engine = _make_engine([_VALID_RULE_DICT], tmp_path)
+        result = engine.evaluate(_make_action(domain="education", actor="provider"))
+        assert result == []
+
+    def test_universal_rule_included_when_domain_matches(self, tmp_path: Path) -> None:
+        universal = _make_rule(rule_id="UNIV", affected_actors=[])
+        specific = _make_rule(rule_id="SPEC", affected_actors=["provider"])
+        engine = _make_engine([universal, specific], tmp_path)
+        result = engine.evaluate(_make_action(domain="general", actor="deployer"))
+        ids = {r.rule_id for r in result}
+        assert "UNIV" in ids
+        assert "SPEC" not in ids
+
+    def test_mixed_universal_and_specific_rules(self, tmp_path: Path) -> None:
+        universal = _make_rule(rule_id="UNIV", affected_actors=[], severity="medium")
+        specific = _make_rule(rule_id="SPEC", affected_actors=["provider"], severity="critical")
+        engine = _make_engine([universal, specific], tmp_path)
+        result = engine.evaluate(_make_action(domain="general", actor="provider"))
+        assert len(result) == 2
+        assert result[0].rule_id == "SPEC"
+
+
+# ---------------------------------------------------------------------------
+# TestDeterminism
+# ---------------------------------------------------------------------------
+
+
+class TestDeterminism:
+    def test_same_action_same_result_twice(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", severity="high"),
+            _make_rule(rule_id="R02", severity="critical"),
+            _make_rule(rule_id="R03", severity="low"),
+        ]
+        engine = _make_engine(rules, tmp_path)
+        action = _make_action()
+        first = engine.evaluate(action)
+        second = engine.evaluate(action)
+        assert [r.rule_id for r in first] == [r.rule_id for r in second]
+
+    def test_two_engines_same_data_same_order(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", severity="high", obligation="prohibited"),
+            _make_rule(rule_id="R02", severity="critical", obligation="mandatory"),
+        ]
+        p = tmp_path / "rules.jsonl"
+        p.write_text("\n".join(json.dumps(r) for r in rules), encoding="utf-8")
+        engine_a = RuleEngine(PolicyLoader(rules_path=p))
+        engine_b = RuleEngine(PolicyLoader(rules_path=p))
+        action = _make_action()
+        assert [r.rule_id for r in engine_a.evaluate(action)] == [
+            r.rule_id for r in engine_b.evaluate(action)
+        ]
+
+
+# ---------------------------------------------------------------------------
+# TestEdgeCases
+# ---------------------------------------------------------------------------
+
+
+class TestEdgeCases:
+    def test_empty_corpus_returns_empty(self, tmp_path: Path) -> None:
+        p = tmp_path / "empty.jsonl"
+        p.write_text("", encoding="utf-8")
+        engine = RuleEngine(PolicyLoader(rules_path=p))
+        assert engine.evaluate(_make_action()) == []
+
+    def test_general_domain_matches_all_general_rules(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", applicable_domains=["general"], affected_actors=[]),
+            _make_rule(rule_id="R02", applicable_domains=["general"], affected_actors=[]),
+            _make_rule(rule_id="R03", applicable_domains=["healthcare"], affected_actors=[]),
+        ]
+        engine = _make_engine(rules, tmp_path)
+        result = engine.evaluate(_make_action(domain="general", actor="anyone"))
+        assert len(result) == 2
+        assert all("general" in r.applicable_domains for r in result)
+
+
+# ---------------------------------------------------------------------------
+# TestRealCorpus
+# ---------------------------------------------------------------------------
+
+
+class TestRealCorpus:
+    def test_education_provider_returns_matches(self) -> None:
+        engine = RuleEngine(PolicyLoader())
+        action = Action(
+            intent="grade_override",
+            actor="provider",
+            target="student",
+            domain="education",
+        )
+        result = engine.evaluate(action)
+        assert len(result) > 0
+
+    def test_all_results_have_matching_domain(self) -> None:
+        engine = RuleEngine(PolicyLoader())
+        action = Action(
+            intent="grade_override",
+            actor="provider",
+            target="student",
+            domain="education",
+        )
+        result = engine.evaluate(action)
+        assert all("education" in r.applicable_domains for r in result)
+
+    def test_result_is_sorted_most_restrictive_first(self) -> None:
+        engine = RuleEngine(PolicyLoader())
+        action = Action(
+            intent="grade_override",
+            actor="provider",
+            target="student",
+            domain="education",
+        )
+        result = engine.evaluate(action)
+        if len(result) > 1:
+            ranks = [(_SEVERITY_RANK[r.severity], _OBLIGATION_RANK[r.obligation]) for r in result]
+            assert ranks == sorted(ranks, reverse=True)
+
+    def test_unknown_domain_returns_empty(self) -> None:
+        engine = RuleEngine(PolicyLoader())
+        action = Action(
+            intent="unknown_action",
+            actor="provider",
+            target="system",
+            domain="nonexistent_domain_xyz",
+        )
+        assert engine.evaluate(action) == []
