@@ -1,4 +1,5 @@
 """Unit tests for the article/paragraph segmenter."""
+
 from __future__ import annotations
 
 from src.segment import PATTERNS, split_paragraphs

@@ -1,0 +1,46 @@
+# Exclude non-Python project directories from all hooks.
+# dashboard/ is an Angular project with JSONC files (comments in JSON).
+# "Policies Docuement/" is a raw document store, not source code.
+exclude: ^(dashboard/|Policies Docuement/|policies/)
+
+repos:
+  # 1. General hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+        exclude: ^agent/\.vscode/   # VS Code JSON files use JSONC (comments allowed)
+      - id: check-merge-conflict
+      - id: debug-statements
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  # 2. ruff — lint + auto-fix (runs before black so fixed code is then formatted)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.0
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+        types_or: [python, pyi]
+
+  # 3. black — formatting (sole authority on line length = 100)
+  - repo: https://github.com/psf/black
+    rev: 25.1.0
+    hooks:
+      - id: black
+        args: [--line-length=100]
+
+  # 4. mypy — static type checking on src/ only
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.16.0
+    hooks:
+      - id: mypy
+        args: [--ignore-missing-imports, --no-strict-optional]
+        files: ^agent/src/
+        additional_dependencies:
+          - types-jsonschema>=4.23

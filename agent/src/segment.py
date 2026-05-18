@@ -4,10 +4,11 @@ Each pattern returns matches of (section_number, section_body). Sections are
 later split into paragraphs by ``split_paragraphs()``, so EU Article 14 with
 five numbered paragraphs becomes six clauses (preamble + (1) through (5)).
 """
+
 from __future__ import annotations
 
 import re
-from typing import Iterator, Tuple
+from collections.abc import Iterator
 
 PATTERNS = {
     # EU AI Act articles: "Article 14" on its own line, body follows
@@ -50,7 +51,7 @@ PATTERNS = {
 _PARA_PATTERN = re.compile(r"^\s*\((\d+|[a-z])\)\s*", re.MULTILINE)
 
 
-def split_paragraphs(article_body: str) -> Iterator[Tuple[str, str]]:
+def split_paragraphs(article_body: str) -> Iterator[tuple[str, str]]:
     """Split an article body on numbered/lettered paragraph markers.
 
     Yields ``(anchor_suffix, paragraph_text)`` pairs where ``anchor_suffix``
@@ -67,7 +68,7 @@ def split_paragraphs(article_body: str) -> Iterator[Tuple[str, str]]:
                 yield f"({parts[i]})", text
 
 
-def segment(framework: str, text: str) -> Iterator[Tuple[str, str]]:
+def segment(framework: str, text: str) -> Iterator[tuple[str, str]]:
     """Yield ``(section_number, section_body)`` tuples for the given framework."""
     pattern = PATTERNS[framework]
     for match in pattern.finditer(text):

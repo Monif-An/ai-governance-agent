@@ -1,11 +1,12 @@
 import json
 from pathlib import Path
+
 from jsonschema import Draft202012Validator
 
 SCHEMA_FILE = Path("corpus/schema/clause_map_schema.json")
-MAP_FILE    = Path("corpus/clauses/clause_map.jsonl")
+MAP_FILE = Path("corpus/clauses/clause_map.jsonl")
 
-schema    = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
+schema = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
 validator = Draft202012Validator(schema)
 
 total = valid = invalid = 0

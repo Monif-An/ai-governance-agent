@@ -4,8 +4,10 @@ import sqlite3
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.path as _mpath
+
 
 # Fix: Python 3.14 + matplotlib 3.9.2 — Path.__deepcopy__ calls
 # copy.deepcopy(super(), memo) which recurses infinitely in Python 3.14.
@@ -16,23 +18,32 @@ def _fixed_path_deepcopy(self, memo):
     new_obj.__dict__ = _copy.deepcopy(self.__dict__, memo)
     return new_obj
 
+
 _mpath.Path.__deepcopy__ = _fixed_path_deepcopy
 
 import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np               # noqa: E402
+import numpy as np  # noqa: E402
 
-DB_FILE    = Path("corpus/overlay/overlay.db")
+DB_FILE = Path("corpus/overlay/overlay.db")
 RULES_FILE = Path("corpus/rules/rules_enriched.jsonl")
-OUT_DIR    = Path("corpus/overlay")
+OUT_DIR = Path("corpus/overlay")
 
-FRAMEWORKS  = ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2", "CAC_ALGO", "CAC_DEEP"]
-FW_LABELS   = ["EU AI Act", "NIST AI RMF", "NITI Pt.1", "NITI Pt.2", "CAC Algo", "CAC Deep"]
-CATEGORIES  = ["safety", "oversight", "autonomy", "transparency", "ethics"]
+FRAMEWORKS = ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2", "CAC_ALGO", "CAC_DEEP"]
+FW_LABELS = ["EU AI Act", "NIST AI RMF", "NITI Pt.1", "NITI Pt.2", "CAC Algo", "CAC Deep"]
+CATEGORIES = ["safety", "oversight", "autonomy", "transparency", "ethics"]
 OBLIGATIONS = ["mandatory", "prohibited", "recommended", "permitted"]
-OBL_COLORS  = ["#e74c3c", "#e67e22", "#3498db", "#2ecc71"]
-PRINCIPLES  = [
-    "safety", "prohibited_practice", "privacy", "accountability", "bias",
-    "transparency", "human_oversight", "robustness", "fairness", "user_rights",
+OBL_COLORS = ["#e74c3c", "#e67e22", "#3498db", "#2ecc71"]
+PRINCIPLES = [
+    "safety",
+    "prohibited_practice",
+    "privacy",
+    "accountability",
+    "bias",
+    "transparency",
+    "human_oversight",
+    "robustness",
+    "fairness",
+    "user_rights",
 ]
 
 con = sqlite3.connect(DB_FILE)
@@ -78,8 +89,16 @@ ax.set_yticklabels(CATEGORIES, fontsize=10)
 for i in range(len(CATEGORIES)):
     for j in range(len(FRAMEWORKS)):
         text_color = "white" if log_heat[i, j] > 4.5 else "black"
-        ax.text(j, i, str(heat[i, j]), ha="center", va="center",
-                color=text_color, fontsize=9, fontweight="bold")
+        ax.text(
+            j,
+            i,
+            str(heat[i, j]),
+            ha="center",
+            va="center",
+            color=text_color,
+            fontsize=9,
+            fontweight="bold",
+        )
 cbar = plt.colorbar(im, ax=ax)
 cbar.set_label("log(1 + rule count)", fontsize=9)
 ax.set_title("Rule Coverage Heatmap - Framework x Category", fontsize=13, pad=10)
@@ -92,7 +111,7 @@ print("  heatmap_coverage.png")
 colors10 = plt.cm.tab10(np.linspace(0, 0.9, len(PRINCIPLES)))
 fig, ax = plt.subplots(figsize=(13, 6))
 bottom = np.zeros(len(FRAMEWORKS))
-for pi, (p, col) in enumerate(zip(PRINCIPLES, colors10)):
+for pi, (p, col) in enumerate(zip(PRINCIPLES, colors10, strict=True)):
     ax.bar(FW_LABELS, prin[:, pi], bottom=bottom, label=p, color=col)
     bottom += prin[:, pi]
 ax.set_ylabel("Rule count (principle mentions)", fontsize=10)
@@ -107,7 +126,7 @@ print("  principles_by_framework.png")
 # ── Chart 3: Obligation Distribution Stacked Bar ──────────────────────────────
 fig, ax = plt.subplots(figsize=(10, 5))
 bottom = np.zeros(len(FRAMEWORKS))
-for ki, (ob, col) in enumerate(zip(OBLIGATIONS, OBL_COLORS)):
+for ki, (ob, col) in enumerate(zip(OBLIGATIONS, OBL_COLORS, strict=True)):
     ax.bar(FW_LABELS, obl[:, ki], bottom=bottom, label=ob, color=col)
     bottom += obl[:, ki]
 ax.set_ylabel("Rule count", fontsize=10)

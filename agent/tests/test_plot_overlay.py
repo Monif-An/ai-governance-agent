@@ -5,11 +5,16 @@ import sqlite3
 from pathlib import Path
 
 OVERLAY_DIR = Path("corpus/overlay")
-RULES_FILE  = Path("corpus/rules/rules_enriched.jsonl")
-DB_FILE     = OVERLAY_DIR / "overlay.db"
+RULES_FILE = Path("corpus/rules/rules_enriched.jsonl")
+DB_FILE = OVERLAY_DIR / "overlay.db"
 
 EXPECTED_FRAMEWORKS = {
-    "EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2", "CAC_ALGO", "CAC_DEEP"
+    "EU_AI_ACT",
+    "NIST_AI_RMF",
+    "NITI_PART1",
+    "NITI_PART2",
+    "CAC_ALGO",
+    "CAC_DEEP",
 }
 
 

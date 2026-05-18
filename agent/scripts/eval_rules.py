@@ -20,8 +20,12 @@ with GOLD.open(encoding="utf-8") as f:
             continue
         total += 1
         total_missed += sc.get("missed_rules", 0)
-        passed = (sc["sentence_in_source"] and sc["obligation_correct"]
-                  and sc["actor_correct"] and sc["action_correct"])
+        passed = (
+            sc["sentence_in_source"]
+            and sc["obligation_correct"]
+            and sc["actor_correct"]
+            and sc["action_correct"]
+        )
         by_fw[r["framework"]].append(passed)
         if passed:
             correct += 1
@@ -38,7 +42,9 @@ else:
     recall_denom = total + total_missed
     recall = total / recall_denom * 100 if recall_denom else 100.0
     print(f"\nPrecision: {correct}/{total} = {precision:.1f}%")
-    print(f"Target >= {TARGET_PRECISION:.0f}%  ->  {'PASS' if precision >= TARGET_PRECISION else 'FAIL'}")
+    print(
+        f"Target >= {TARGET_PRECISION:.0f}%  ->  {'PASS' if precision >= TARGET_PRECISION else 'FAIL'}"
+    )
     print(f"Recall (estimated): {total}/{recall_denom} = {recall:.1f}%")
 
     print("\nPer-framework breakdown:")

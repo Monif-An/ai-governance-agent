@@ -1,10 +1,10 @@
 from __future__ import annotations
+
 import argparse
 import json
 import re
 import sys
 from pathlib import Path
-from typing import List
 
 GLOSSARY_PATH = Path("corpus/glossary/glossary.json")
 IN_PATH = Path("corpus/clauses/clauses.jsonl")
@@ -25,7 +25,7 @@ def load_glossary(path: Path) -> dict[str, list[re.Pattern]]:
     return result
 
 
-def tag_clause(raw_text: str, glossary: dict[str, list[re.Pattern]]) -> List[str]:
+def tag_clause(raw_text: str, glossary: dict[str, list[re.Pattern]]) -> list[str]:
     """Return sorted list of canonical terms found in raw_text."""
     matched: set[str] = set()
     for term, patterns in glossary.items():

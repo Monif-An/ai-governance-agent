@@ -24,3 +24,11 @@ corpus/processed/
 
 # Logs
 *.log
+
+# Tooling caches (added for Point 22 / M3a)
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.txt.bak

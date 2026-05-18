@@ -9,20 +9,19 @@ Run from the project root:
 
     python -m src.preprocess
 """
+
 from __future__ import annotations
 
 import argparse
 import json
 import sys
 from pathlib import Path
-from typing import List, Tuple
 
 try:
     import pdfplumber
 except ImportError:
     print(
-        "ERROR: pdfplumber not installed.\n"
-        "Run: pip install -r requirements.txt",
+        "ERROR: pdfplumber not installed.\n" "Run: pip install -r requirements.txt",
         file=sys.stderr,
     )
     sys.exit(1)
@@ -30,15 +29,14 @@ except ImportError:
 from .clean import CLEANERS
 from .segment import PATTERNS, split_paragraphs
 
-
 # Source filenames (in `Policies Docuement/Core/`) → (framework, anchor prefix)
-SOURCES: List[Tuple[str, str, str]] = [
-    ("EU AI Act.pdf",                              "EU_AI_ACT",    "EU"),
-    ("nist.ai.100-1.pdf",                          "NIST_AI_RMF",  "NIST"),
-    ("Responsible-AI-22022021.pdf",                "NITI_PART1",   "NITI1"),
-    ("Part2-Responsible-AI-12082021.pdf",          "NITI_PART2",   "NITI2"),
-    ("cac_algorithmic_recommendations.ocr.txt",    "CAC_ALGO",     "CAC-ALGO"),
-    ("cac_deep_synthesis.ocr.txt",                 "CAC_DEEP",     "CAC-DEEP"),
+SOURCES: list[tuple[str, str, str]] = [
+    ("EU AI Act.pdf", "EU_AI_ACT", "EU"),
+    ("nist.ai.100-1.pdf", "NIST_AI_RMF", "NIST"),
+    ("Responsible-AI-22022021.pdf", "NITI_PART1", "NITI1"),
+    ("Part2-Responsible-AI-12082021.pdf", "NITI_PART2", "NITI2"),
+    ("cac_algorithmic_recommendations.ocr.txt", "CAC_ALGO", "CAC-ALGO"),
+    ("cac_deep_synthesis.ocr.txt", "CAC_DEEP", "CAC-DEEP"),
 ]
 
 
@@ -119,13 +117,19 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path) -> int:
                     if flag:
                         total_flagged += 1
 
-                    out.write(json.dumps({
-                        "clause_id": f"{prefix}-{section}{para_suffix}-{total_clauses:04d}",
-                        "framework": framework,
-                        "source_anchor": anchor,
-                        "raw_text": para_text,
-                        "manual_review_required": flag,
-                    }, ensure_ascii=False) + "\n")
+                    out.write(
+                        json.dumps(
+                            {
+                                "clause_id": f"{prefix}-{section}{para_suffix}-{total_clauses:04d}",
+                                "framework": framework,
+                                "source_anchor": anchor,
+                                "raw_text": para_text,
+                                "manual_review_required": flag,
+                            },
+                            ensure_ascii=False,
+                        )
+                        + "\n"
+                    )
 
             per_framework_counts[framework] = framework_count
             print(f"    -> {framework_count} clauses")
@@ -141,15 +145,13 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Preprocess governance corpus into clauses.jsonl"
-    )
+    parser = argparse.ArgumentParser(description="Preprocess governance corpus into clauses.jsonl")
     parser.add_argument(
         "--raw",
         type=Path,
         default=Path("../Policies Docuement/Core"),
         help="Directory containing source PDF and TXT files "
-             "(default: ../Policies Docuement/Core)",
+        "(default: ../Policies Docuement/Core)",
     )
     parser.add_argument(
         "--processed",

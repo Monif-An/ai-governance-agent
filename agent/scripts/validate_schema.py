@@ -1,11 +1,12 @@
 import json
 from pathlib import Path
+
 from jsonschema import Draft202012Validator
 
 SCHEMA_FILE = Path("corpus/schema/v1.0.0.json")
-RULES_FILE  = Path("corpus/rules/rules_enriched.jsonl")
+RULES_FILE = Path("corpus/rules/rules_enriched.jsonl")
 
-schema    = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
+schema = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
 validator = Draft202012Validator(schema)
 
 total = valid = invalid = 0
@@ -26,7 +27,7 @@ print(f"Schema : {SCHEMA_FILE}")
 print(f"Rules  : {RULES_FILE}")
 print(f"\nResults: {valid}/{total} valid  |  {invalid} invalid")
 if errors:
-    print(f"\nFirst 10 violations:")
+    print("\nFirst 10 violations:")
     for rule_id, msg in errors[:10]:
         print(f"  {rule_id}: {msg}")
     if len(errors) > 10:

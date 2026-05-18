@@ -2,10 +2,10 @@ import json
 import sqlite3
 from pathlib import Path
 
-DB_FILE    = Path("corpus/overlay/overlay.db")
+DB_FILE = Path("corpus/overlay/overlay.db")
 RULES_FILE = Path("corpus/rules/rules_enriched.jsonl")
-GAPS_JSON  = Path("corpus/overlay/gaps.json")
-GAPS_MD    = Path("corpus/overlay/gaps.md")
+GAPS_JSON = Path("corpus/overlay/gaps.json")
+GAPS_MD = Path("corpus/overlay/gaps.md")
 
 CURATED_GAPS = [
     {
@@ -254,21 +254,24 @@ def count_rules(con: sqlite3.Connection, framework: str, category: str, obligati
     ).fetchone()[0]
 
 
-def sample_rules(rules: list[dict], framework: str, category: str, obligation: str, n: int = 2) -> list[dict]:
+def sample_rules(
+    rules: list[dict], framework: str, category: str, obligation: str, n: int = 2
+) -> list[dict]:
     def cat_match(r: dict) -> bool:
         if category == "null":
             return r.get("category") is None
         return r.get("category") == category
 
     matching = [
-        r for r in rules
+        r
+        for r in rules
         if r["framework"] == framework and cat_match(r) and r["obligation"] == obligation
     ]
     return [
         {
-            "rule_id":       r["rule_id"],
+            "rule_id": r["rule_id"],
             "source_anchor": r.get("source_anchor", ""),
-            "snippet":       r["raw_sentence"][:120],
+            "snippet": r["raw_sentence"][:120],
         }
         for r in matching[:n]
     ]
@@ -283,7 +286,7 @@ con = sqlite3.connect(DB_FILE)
 
 gap_records: list[dict] = []
 for cg in CURATED_GAPS:
-    fw  = cg["stronger_framework"]
+    fw = cg["stronger_framework"]
     obl = cg["stronger_obligation"]
     cat = cg["category"]
 
@@ -292,26 +295,30 @@ for cg in CURATED_GAPS:
 
     weaker = []
     for wfw, wobl in cg["weaker_pairs"]:
-        weaker.append({
-            "framework":  wfw,
-            "obligation": wobl,
-            "rule_count": count_rules(con, wfw, cat, wobl),
-        })
+        weaker.append(
+            {
+                "framework": wfw,
+                "obligation": wobl,
+                "rule_count": count_rules(con, wfw, cat, wobl),
+            }
+        )
 
-    gap_records.append({
-        "gap_id":            cg["gap_id"],
-        "title":             cg["title"],
-        "category":          cat,
-        "gap_type":          cg["gap_type"],
-        "stronger": {
-            "framework":    fw,
-            "obligation":   obl,
-            "rule_count":   stronger_count,
-            "sample_rules": samples,
-        },
-        "weaker":            weaker,
-        "thesis_implication": cg["thesis_implication"],
-    })
+    gap_records.append(
+        {
+            "gap_id": cg["gap_id"],
+            "title": cg["title"],
+            "category": cat,
+            "gap_type": cg["gap_type"],
+            "stronger": {
+                "framework": fw,
+                "obligation": obl,
+                "rule_count": stronger_count,
+                "sample_rules": samples,
+            },
+            "weaker": weaker,
+            "thesis_implication": cg["thesis_implication"],
+        }
+    )
 
 con.close()
 

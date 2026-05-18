@@ -5,6 +5,7 @@ same text with predictable noise (running headers, footers, page numbers)
 removed. We do not use one universal cleaner because empirically generic
 cleaners over-trim and lose article boundaries.
 """
+
 from __future__ import annotations
 
 import re
@@ -65,10 +66,10 @@ def clean_cac(text: str) -> str:
 
 
 CLEANERS = {
-    "EU_AI_ACT":   clean_eu_ai_act,
+    "EU_AI_ACT": clean_eu_ai_act,
     "NIST_AI_RMF": clean_nist,
-    "NITI_PART1":  clean_niti,
-    "NITI_PART2":  clean_niti,
-    "CAC_ALGO":    clean_cac,
-    "CAC_DEEP":    clean_cac,
+    "NITI_PART1": clean_niti,
+    "NITI_PART2": clean_niti,
+    "CAC_ALGO": clean_cac,
+    "CAC_DEEP": clean_cac,
 }

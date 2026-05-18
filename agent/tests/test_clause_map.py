@@ -6,29 +6,27 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-SCHEMA = json.loads(
-    (Path("corpus/schema/clause_map_schema.json")).read_text(encoding="utf-8")
-)
+SCHEMA = json.loads((Path("corpus/schema/clause_map_schema.json")).read_text(encoding="utf-8"))
 VALIDATOR = Draft202012Validator(SCHEMA)
 
 MAPPED = {
-    "clause_id":      "EU-14(1)-0045",
-    "framework":      "EU_AI_ACT",
-    "source_anchor":  "EU-Art14(1)",
-    "rule_count":     3,
+    "clause_id": "EU-14(1)-0045",
+    "framework": "EU_AI_ACT",
+    "source_anchor": "EU-Art14(1)",
+    "rule_count": 3,
     "mapping_status": "mapped",
-    "flag_reason":    None,
-    "rule_ids":       ["EU-14(1)-0045-R01", "EU-14(1)-0045-R02", "EU-14(1)-0045-R03"],
+    "flag_reason": None,
+    "rule_ids": ["EU-14(1)-0045-R01", "EU-14(1)-0045-R02", "EU-14(1)-0045-R03"],
 }
 
 NO_OBL = {
-    "clause_id":      "EU-1-0001",
-    "framework":      "EU_AI_ACT",
-    "source_anchor":  "EU-Art1",
-    "rule_count":     0,
+    "clause_id": "EU-1-0001",
+    "framework": "EU_AI_ACT",
+    "source_anchor": "EU-Art1",
+    "rule_count": 0,
     "mapping_status": "no_obligation",
-    "flag_reason":    "no_modal_verbs",
-    "rule_ids":       [],
+    "flag_reason": "no_modal_verbs",
+    "rule_ids": [],
 }
 
 

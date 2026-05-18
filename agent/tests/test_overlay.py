@@ -10,16 +10,110 @@ SAMPLE_RULES = [
     # rule_id, clause_id, framework, source_anchor, actor, obligation, action,
     # condition, sanction, confidence, raw_sentence, category, severity,
     # action_class, oversight_required, affected_actors, applicable_domains, ethical_principle
-    ("R01", "EU-1", "EU_AI_ACT",   "EU-Art1",   None, "mandatory",    "ensure", None, None, 1.0, "s", "safety",       "high",   "mandate",   1, "[]", "[]", "[]"),
-    ("R02", "EU-2", "EU_AI_ACT",   "EU-Art2",   None, "prohibited",   "ban",    None, None, 1.0, "s", "safety",       "critical","prohibit",  0, "[]", "[]", "[]"),
-    ("R03", "NI-1", "NIST_AI_RMF", "NIST-1",    None, "mandatory",    "assess", None, None, 0.8, "s", "safety",       "high",   "mandate",   1, "[]", "[]", "[]"),
-    ("R04", "NI-2", "NIST_AI_RMF", "NIST-2",    None, "recommended",  "review", None, None, 0.6, "s", "oversight",    "medium", "recommend", 1, "[]", "[]", "[]"),
-    ("R05", "CA-1", "CAC_ALGO",    "CAC-Art1",  None, "mandatory",    "disclose",None,None, 1.0, "s", "transparency", "high",   "mandate",   0, "[]", "[]", "[]"),
+    (
+        "R01",
+        "EU-1",
+        "EU_AI_ACT",
+        "EU-Art1",
+        None,
+        "mandatory",
+        "ensure",
+        None,
+        None,
+        1.0,
+        "s",
+        "safety",
+        "high",
+        "mandate",
+        1,
+        "[]",
+        "[]",
+        "[]",
+    ),
+    (
+        "R02",
+        "EU-2",
+        "EU_AI_ACT",
+        "EU-Art2",
+        None,
+        "prohibited",
+        "ban",
+        None,
+        None,
+        1.0,
+        "s",
+        "safety",
+        "critical",
+        "prohibit",
+        0,
+        "[]",
+        "[]",
+        "[]",
+    ),
+    (
+        "R03",
+        "NI-1",
+        "NIST_AI_RMF",
+        "NIST-1",
+        None,
+        "mandatory",
+        "assess",
+        None,
+        None,
+        0.8,
+        "s",
+        "safety",
+        "high",
+        "mandate",
+        1,
+        "[]",
+        "[]",
+        "[]",
+    ),
+    (
+        "R04",
+        "NI-2",
+        "NIST_AI_RMF",
+        "NIST-2",
+        None,
+        "recommended",
+        "review",
+        None,
+        None,
+        0.6,
+        "s",
+        "oversight",
+        "medium",
+        "recommend",
+        1,
+        "[]",
+        "[]",
+        "[]",
+    ),
+    (
+        "R05",
+        "CA-1",
+        "CAC_ALGO",
+        "CAC-Art1",
+        None,
+        "mandatory",
+        "disclose",
+        None,
+        None,
+        1.0,
+        "s",
+        "transparency",
+        "high",
+        "mandate",
+        0,
+        "[]",
+        "[]",
+        "[]",
+    ),
 ]
 
 FW_COLS_SQL = ",\n           ".join(
-    f"SUM(CASE WHEN framework='{fw}' THEN 1 ELSE 0 END) AS {fw}"
-    for fw in FRAMEWORKS
+    f"SUM(CASE WHEN framework='{fw}' THEN 1 ELSE 0 END) AS {fw}" for fw in FRAMEWORKS
 )
 
 SETUP_SQL = f"""
@@ -99,5 +193,10 @@ def test_null_category_coalesced(con):
         "INSERT INTO rules VALUES "
         "('R99','X-99','EU_AI_ACT','X',NULL,'permitted',NULL,NULL,NULL,0.6,'s',NULL,'low','permit',0,'[]','[]','[]')"
     )
-    cats = [r[0] for r in con.execute("SELECT category FROM overlay_long WHERE framework='EU_AI_ACT' AND obligation='permitted'").fetchall()]
+    cats = [
+        r[0]
+        for r in con.execute(
+            "SELECT category FROM overlay_long WHERE framework='EU_AI_ACT' AND obligation='permitted'"
+        ).fetchall()
+    ]
     assert "null" in cats

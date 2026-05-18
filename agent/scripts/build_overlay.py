@@ -3,11 +3,11 @@ import json
 import sqlite3
 from pathlib import Path
 
-RULES_FILE  = Path("corpus/rules/rules_enriched.jsonl")
+RULES_FILE = Path("corpus/rules/rules_enriched.jsonl")
 OVERLAY_DIR = Path("corpus/overlay")
-DB_FILE     = OVERLAY_DIR / "overlay.db"
-LONG_CSV    = OVERLAY_DIR / "overlay_long.csv"
-WIDE_CSV    = OVERLAY_DIR / "overlay_wide.csv"
+DB_FILE = OVERLAY_DIR / "overlay.db"
+LONG_CSV = OVERLAY_DIR / "overlay_long.csv"
+WIDE_CSV = OVERLAY_DIR / "overlay_wide.csv"
 
 FRAMEWORKS = ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2", "CAC_ALGO", "CAC_DEEP"]
 
@@ -24,7 +24,8 @@ if DB_FILE.exists():
 con = sqlite3.connect(DB_FILE)
 cur = con.cursor()
 
-cur.executescript("""
+cur.executescript(
+    """
 CREATE TABLE rules (
     rule_id           TEXT NOT NULL,
     clause_id         TEXT NOT NULL,
@@ -45,16 +46,27 @@ CREATE TABLE rules (
     applicable_domains TEXT,
     ethical_principle TEXT
 );
-""")
+"""
+)
 
 cur.executemany(
     "INSERT INTO rules VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
     [
         (
-            r["rule_id"], r["clause_id"], r["framework"], r.get("source_anchor"),
-            r.get("actor"), r["obligation"], r.get("action"), r.get("condition"),
-            r.get("sanction"), r.get("confidence"), r["raw_sentence"],
-            r.get("category"), r["severity"], r["action_class"],
+            r["rule_id"],
+            r["clause_id"],
+            r["framework"],
+            r.get("source_anchor"),
+            r.get("actor"),
+            r["obligation"],
+            r.get("action"),
+            r.get("condition"),
+            r.get("sanction"),
+            r.get("confidence"),
+            r["raw_sentence"],
+            r.get("category"),
+            r["severity"],
+            r["action_class"],
             int(r["oversight_required"]),
             json.dumps(r.get("affected_actors", [])),
             json.dumps(r.get("applicable_domains", [])),
@@ -64,19 +76,21 @@ cur.executemany(
     ],
 )
 
-cur.executescript("""
+cur.executescript(
+    """
 CREATE INDEX idx_framework            ON rules(framework);
 CREATE INDEX idx_category             ON rules(category);
 CREATE INDEX idx_obligation           ON rules(obligation);
 CREATE INDEX idx_category_obligation  ON rules(category, obligation);
-""")
-
-fw_cols = ",\n           ".join(
-    f"SUM(CASE WHEN framework='{fw}' THEN 1 ELSE 0 END) AS {fw}"
-    for fw in FRAMEWORKS
+"""
 )
 
-cur.executescript(f"""
+fw_cols = ",\n           ".join(
+    f"SUM(CASE WHEN framework='{fw}' THEN 1 ELSE 0 END) AS {fw}" for fw in FRAMEWORKS
+)
+
+cur.executescript(
+    f"""
 CREATE VIEW overlay_long AS
     SELECT framework,
            COALESCE(category, 'null') AS category,
@@ -93,7 +107,8 @@ CREATE VIEW overlay_wide AS
     FROM rules
     GROUP BY category, obligation
     ORDER BY category, obligation;
-""")
+"""
+)
 
 con.commit()
 

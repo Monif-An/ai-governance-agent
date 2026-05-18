@@ -9,10 +9,10 @@ from src.enrich import (
 
 
 def test_derive_action_class():
-    assert derive_action_class("mandatory")   == "mandate"
-    assert derive_action_class("prohibited")  == "prohibit"
+    assert derive_action_class("mandatory") == "mandate"
+    assert derive_action_class("prohibited") == "prohibit"
     assert derive_action_class("recommended") == "recommend"
-    assert derive_action_class("permitted")   == "permit"
+    assert derive_action_class("permitted") == "permit"
 
 
 def test_classify_severity_critical():
@@ -21,12 +21,12 @@ def test_classify_severity_critical():
 
 def test_classify_severity_high():
     assert classify_severity("mandatory", ["human_oversight"]) == "high"
-    assert classify_severity("mandatory", ["safety", "bias"])  == "high"
+    assert classify_severity("mandatory", ["safety", "bias"]) == "high"
 
 
 def test_classify_severity_low():
     assert classify_severity("recommended", []) == "low"
-    assert classify_severity("permitted",   []) == "low"
+    assert classify_severity("permitted", []) == "low"
 
 
 def test_derive_oversight_required_true():

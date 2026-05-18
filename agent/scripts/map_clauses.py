@@ -3,8 +3,8 @@ import re
 from pathlib import Path
 
 CLAUSES_FILE = Path("corpus/clauses/clauses_tagged.jsonl")
-RULES_FILE   = Path("corpus/rules/rules_enriched.jsonl")
-OUT_FILE     = Path("corpus/clauses/clause_map.jsonl")
+RULES_FILE = Path("corpus/rules/rules_enriched.jsonl")
+OUT_FILE = Path("corpus/clauses/clause_map.jsonl")
 
 DEFINITION_RE = re.compile(
     r"'[^']+'\s+means\b|\"[^\"]+\"\s+means\b"
@@ -48,15 +48,17 @@ with CLAUSES_FILE.open(encoding="utf-8") as f:
             reason = None
         else:
             status, reason = classify_unmapped(clause.get("raw_text", ""))
-        records.append({
-            "clause_id":      cid,
-            "framework":      clause["framework"],
-            "source_anchor":  clause["source_anchor"],
-            "rule_count":     len(rule_ids),
-            "mapping_status": status,
-            "flag_reason":    reason,
-            "rule_ids":       rule_ids,
-        })
+        records.append(
+            {
+                "clause_id": cid,
+                "framework": clause["framework"],
+                "source_anchor": clause["source_anchor"],
+                "rule_count": len(rule_ids),
+                "mapping_status": status,
+                "flag_reason": reason,
+                "rule_ids": rule_ids,
+            }
+        )
 
 with OUT_FILE.open("w", encoding="utf-8") as f:
     for rec in records:
