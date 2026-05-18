@@ -138,6 +138,7 @@ pycparser==3.0
     # via cffi
 pydantic==2.13.4
     # via
+    #   -r requirements.in
     #   spacy
     #   thinc
     #   weasel

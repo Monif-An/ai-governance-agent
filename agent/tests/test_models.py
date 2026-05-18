@@ -1,0 +1,294 @@
+from __future__ import annotations
+
+import json
+
+import pytest
+from pydantic import ValidationError
+
+from src.models import (
+    Action,
+    ActionClass,
+    Category,
+    Decision,
+    DecisionStatus,
+    Framework,
+    Obligation,
+    Rule,
+    Severity,
+)
+
+_VALID_RULE_DICT: dict = {
+    "rule_id": "EU-14(1)-0045-R01",
+    "clause_id": "EU-14(1)-0045",
+    "framework": "EU_AI_ACT",
+    "source_anchor": "EU-Art14(1)",
+    "actor": "provider",
+    "obligation": "mandatory",
+    "action": "ensure human oversight",
+    "condition": None,
+    "sanction": None,
+    "confidence": 1.0,
+    "raw_sentence": "The provider shall ensure human oversight.",
+    "category": "oversight",
+    "severity": "high",
+    "action_class": "mandate",
+    "oversight_required": True,
+    "affected_actors": ["provider"],
+    "applicable_domains": ["general", "high_risk_systems"],
+    "ethical_principle": ["human_oversight"],
+}
+
+
+class TestFrameworkEnum:
+    def test_all_values_present(self):
+        values = {m.value for m in Framework}
+        assert values == {
+            "EU_AI_ACT",
+            "NIST_AI_RMF",
+            "NITI_PART1",
+            "NITI_PART2",
+            "CAC_ALGO",
+            "CAC_DEEP",
+        }
+
+    def test_serializes_as_string(self):
+        assert Framework.EU_AI_ACT == "EU_AI_ACT"
+        assert json.dumps({"f": Framework.EU_AI_ACT}) == '{"f": "EU_AI_ACT"}'
+
+
+class TestObligationEnum:
+    def test_all_values_present(self):
+        values = {m.value for m in Obligation}
+        assert values == {"mandatory", "prohibited", "recommended", "permitted"}
+
+
+class TestSeverityEnum:
+    def test_all_values_present(self):
+        values = {m.value for m in Severity}
+        assert values == {"critical", "high", "medium", "low"}
+
+
+class TestActionClassEnum:
+    def test_all_values_present(self):
+        values = {m.value for m in ActionClass}
+        assert values == {"mandate", "prohibit", "recommend", "permit"}
+
+
+class TestCategoryEnum:
+    def test_all_values_present(self):
+        values = {m.value for m in Category}
+        assert values == {"safety", "oversight", "autonomy", "transparency", "ethics"}
+
+
+class TestDecisionStatusEnum:
+    def test_all_values_present(self):
+        values = {m.value for m in DecisionStatus}
+        assert values == {"approved", "denied", "escalated", "deferred"}
+
+
+class TestAction:
+    def test_minimal_action(self):
+        a = Action(
+            intent="deploy_model",
+            actor="operator",
+            target="healthcare-classifier-v2",
+            domain="healthcare",
+        )
+        assert a.intent == "deploy_model"
+        assert a.payload == {}
+
+    def test_action_with_payload(self):
+        a = Action(
+            intent="approve_override",
+            actor="provider",
+            target="bias-check-module",
+            domain="general",
+            payload={"reason": "emergency patch", "ticket": "OPS-991"},
+        )
+        assert a.payload["ticket"] == "OPS-991"
+
+    def test_action_missing_required_field(self):
+        with pytest.raises(ValidationError) as exc_info:
+            Action(intent="deploy_model", actor="operator", domain="healthcare")
+        errors = exc_info.value.errors()
+        assert any(e["loc"] == ("target",) for e in errors)
+
+    def test_action_domain_is_free_string(self):
+        a = Action(
+            intent="deploy_model",
+            actor="deployer",
+            target="self-driving-car-system",
+            domain="autonomous_vehicles",
+        )
+        assert a.domain == "autonomous_vehicles"
+
+
+class TestRule:
+    def test_round_trip_from_dict(self):
+        rule = Rule.model_validate(_VALID_RULE_DICT)
+        assert rule.rule_id == "EU-14(1)-0045-R01"
+        assert rule.framework == Framework.EU_AI_ACT
+        assert rule.obligation == Obligation.mandatory
+        assert rule.severity == Severity.high
+        assert rule.action_class == ActionClass.mandate
+        assert rule.category == Category.oversight
+        assert rule.oversight_required is True
+
+    def test_null_optional_fields(self):
+        d = dict(_VALID_RULE_DICT)
+        d.update(actor=None, action=None, condition=None, sanction=None, category=None)
+        rule = Rule.model_validate(d)
+        assert rule.actor is None
+        assert rule.category is None
+
+    def test_list_deduplication_preserves_order(self):
+        d = dict(_VALID_RULE_DICT)
+        d["affected_actors"] = ["provider", "deployer", "provider", "operator", "deployer"]
+        rule = Rule.model_validate(d)
+        assert rule.affected_actors == ["provider", "deployer", "operator"]
+
+    def test_list_deduplication_all_three_fields(self):
+        d = dict(_VALID_RULE_DICT)
+        d["applicable_domains"] = ["general", "general", "high_risk_systems"]
+        d["ethical_principle"] = ["human_oversight", "human_oversight"]
+        rule = Rule.model_validate(d)
+        assert rule.applicable_domains == ["general", "high_risk_systems"]
+        assert rule.ethical_principle == ["human_oversight"]
+
+    def test_empty_lists_default(self):
+        d = dict(_VALID_RULE_DICT)
+        d.pop("affected_actors", None)
+        d.pop("applicable_domains", None)
+        d.pop("ethical_principle", None)
+        rule = Rule.model_validate(d)
+        assert rule.affected_actors == []
+
+    def test_confidence_upper_bound(self):
+        d = dict(_VALID_RULE_DICT)
+        d["confidence"] = 1.1
+        with pytest.raises(ValidationError):
+            Rule.model_validate(d)
+
+    def test_confidence_lower_bound(self):
+        d = dict(_VALID_RULE_DICT)
+        d["confidence"] = -0.1
+        with pytest.raises(ValidationError):
+            Rule.model_validate(d)
+
+    def test_invalid_framework_rejected(self):
+        d = dict(_VALID_RULE_DICT)
+        d["framework"] = "GDPR"
+        with pytest.raises(ValidationError):
+            Rule.model_validate(d)
+
+    def test_invalid_obligation_rejected(self):
+        d = dict(_VALID_RULE_DICT)
+        d["obligation"] = "optional"
+        with pytest.raises(ValidationError):
+            Rule.model_validate(d)
+
+    def test_missing_required_field(self):
+        d = dict(_VALID_RULE_DICT)
+        del d["rule_id"]
+        with pytest.raises(ValidationError) as exc_info:
+            Rule.model_validate(d)
+        errors = exc_info.value.errors()
+        assert any(e["loc"] == ("rule_id",) for e in errors)
+
+    def test_from_jsonl_line_nist(self):
+        line = json.dumps(
+            {
+                "rule_id": "NIST-GOVERN 6.2-0662-R01",
+                "clause_id": "NIST-GOVERN 6.2-0662",
+                "framework": "NIST_AI_RMF",
+                "source_anchor": "NIST-GOVERN6.2",
+                "actor": None,
+                "obligation": "permitted",
+                "action": None,
+                "condition": None,
+                "sanction": None,
+                "confidence": 0.6,
+                "raw_sentence": (
+                    "Engagement with external collaborators, end users, potentially impacted "
+                    "communities, and others may vary based on the risk level of a particular "
+                    "AI system, the makeup of the internal team, and organizational policies."
+                ),
+                "category": "safety",
+                "severity": "low",
+                "action_class": "permit",
+                "oversight_required": False,
+                "affected_actors": [],
+                "applicable_domains": ["general"],
+                "ethical_principle": [],
+            }
+        )
+        rule = Rule.from_jsonl_line(line)
+        assert rule.framework == Framework.NIST_AI_RMF
+        assert rule.obligation == Obligation.permitted
+        assert rule.confidence == 0.6
+        assert rule.actor is None
+
+    def test_from_jsonl_line_cac_algo(self):
+        line = json.dumps(
+            {
+                "rule_id": "CAC-ALGO-4-0815-R01",
+                "clause_id": "CAC-ALGO-4-0815",
+                "framework": "CAC_ALGO",
+                "source_anchor": "CAC-ALGO-Art4",
+                "actor": "provision",
+                "obligation": "mandatory",
+                "action": "obey laws and regulations",
+                "condition": None,
+                "sanction": None,
+                "confidence": 1.0,
+                "raw_sentence": (
+                    "The provision of algorithmic recommendation services shall obey laws "
+                    "and regulations, respect social mores and ethics."
+                ),
+                "category": "transparency",
+                "severity": "medium",
+                "action_class": "mandate",
+                "oversight_required": False,
+                "affected_actors": [],
+                "applicable_domains": ["algorithmic_recommendation", "internet_services"],
+                "ethical_principle": ["fairness", "transparency"],
+            }
+        )
+        rule = Rule.from_jsonl_line(line)
+        assert rule.framework == Framework.CAC_ALGO
+        assert rule.category == Category.transparency
+        assert "fairness" in rule.ethical_principle
+
+
+class TestDecision:
+    def test_approved_decision(self):
+        d = Decision(
+            status=DecisionStatus.approved,
+            rationale="All mandatory controls are satisfied by the operator.",
+            cited_rules=["EU-14(1)-0045-R01", "EU-15-0183-R10"],
+        )
+        assert d.status == DecisionStatus.approved
+        assert len(d.cited_rules) == 2
+        assert d.recommended_human_action is None
+
+    def test_escalated_decision_with_action(self):
+        d = Decision(
+            status="escalated",
+            rationale="Confidence below threshold; requires human review.",
+            cited_rules=[],
+            recommended_human_action="Route to AI Safety Officer for manual assessment.",
+        )
+        assert d.status == DecisionStatus.escalated
+        assert d.recommended_human_action is not None
+
+    def test_decision_default_cited_rules(self):
+        d = Decision(status=DecisionStatus.deferred, rationale="Awaiting additional context.")
+        assert d.cited_rules == []
+
+    def test_invalid_status_rejected(self):
+        with pytest.raises(ValidationError):
+            Decision(status="maybe", rationale="Unclear.")
+
+    def test_missing_rationale_rejected(self):
+        with pytest.raises(ValidationError):
+            Decision(status=DecisionStatus.denied)
