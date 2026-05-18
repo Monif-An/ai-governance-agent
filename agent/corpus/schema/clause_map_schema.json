@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:clause_map_schema:v1",
+  "title": "ClauseMap",
+  "description": "Mapping record linking each M2a clause to its derived rules with annotation.",
+  "type": "object",
+  "required": [
+    "clause_id",
+    "framework",
+    "source_anchor",
+    "rule_count",
+    "mapping_status",
+    "flag_reason",
+    "rule_ids"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "clause_id": {
+      "type": "string",
+      "description": "Clause identifier from M2a corpus."
+    },
+    "framework": {
+      "type": "string",
+      "description": "Source governance framework.",
+      "enum": ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2", "CAC_ALGO", "CAC_DEEP"]
+    },
+    "source_anchor": {
+      "type": "string",
+      "description": "Citation locator within the source document."
+    },
+    "rule_count": {
+      "type": "integer",
+      "description": "Number of rules derived from this clause in rules_enriched.jsonl.",
+      "minimum": 0
+    },
+    "mapping_status": {
+      "type": "string",
+      "description": "Mapping outcome for this clause.",
+      "enum": ["mapped", "no_obligation", "definitional", "structural", "parse_failed"]
+    },
+    "flag_reason": {
+      "type": ["string", "null"],
+      "description": "Reason code for non-mapped clauses; null for mapped clauses."
+    },
+    "rule_ids": {
+      "type": "array",
+      "description": "Identifiers of all rules derived from this clause.",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    }
+  }
+}
