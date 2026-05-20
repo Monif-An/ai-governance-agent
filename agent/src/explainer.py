@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.logger import get_logger
 from src.models import (
     CitedRuleExplanation,
     Decision,
@@ -7,6 +8,8 @@ from src.models import (
     Explanation,
 )
 from src.policy_loader import PolicyLoader
+
+_log = get_logger(__name__)
 
 _CATEGORY_ACTIONS: dict[str | None, str] = {
     "safety": "Conduct a safety impact assessment before proceeding.",
@@ -39,6 +42,13 @@ class ExplainerModule:
             for rule_id in decision.cited_rules
             if (r := self._index.get(rule_id)) is not None
         ]
+        _log.info(
+            "governance_explanation",
+            extra={
+                "decision_status": str(decision.status),
+                "citations_count": len(citations),
+            },
+        )
         return Explanation(
             decision_status=decision.status,
             summary=self._build_summary(decision, citations),
