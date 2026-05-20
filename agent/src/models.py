@@ -113,3 +113,24 @@ class Decision(BaseModel):
     rationale: str
     cited_rules: list[str] = Field(default_factory=list)
     recommended_human_action: str | None = None
+
+
+class CitedRuleExplanation(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    rule_id: str
+    framework: str
+    source_anchor: str
+    category: str | None
+    severity: str
+    obligation: str
+    raw_sentence: str
+
+
+class Explanation(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    decision_status: DecisionStatus
+    summary: str
+    citations: list[CitedRuleExplanation] = Field(default_factory=list)
+    recommended_human_action: str | None = None

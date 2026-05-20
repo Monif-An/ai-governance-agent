@@ -1,0 +1,353 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from src.action_classifier import ActionClassifier
+from src.explainer import _CATEGORY_ACTIONS, ExplainerModule
+from src.models import Action, Decision, DecisionStatus
+from src.policy_loader import PolicyLoader
+from src.rule_engine import RuleEngine
+
+# ---------------------------------------------------------------------------
+# Shared fixtures (mirrors test_action_classifier.py pattern)
+# ---------------------------------------------------------------------------
+
+_VALID_RULE_DICT: dict = {
+    "rule_id": "EU-14(1)-0045-R01",
+    "clause_id": "EU-14(1)-0045",
+    "framework": "EU_AI_ACT",
+    "source_anchor": "EU-Art14(1)",
+    "actor": "provider",
+    "obligation": "mandatory",
+    "action": "ensure human oversight",
+    "condition": None,
+    "sanction": None,
+    "confidence": 1.0,
+    "raw_sentence": "The provider shall ensure human oversight.",
+    "category": "oversight",
+    "severity": "high",
+    "action_class": "mandate",
+    "oversight_required": True,
+    "affected_actors": ["provider"],
+    "applicable_domains": ["general", "high_risk_systems"],
+    "ethical_principle": ["human_oversight"],
+}
+
+
+def _make_rule(**overrides) -> dict:
+    return {**_VALID_RULE_DICT, **overrides}
+
+
+def _make_loader(rules: list[dict], tmp_path: Path) -> PolicyLoader:
+    p = tmp_path / "rules.jsonl"
+    p.write_text("\n".join(json.dumps(r) for r in rules), encoding="utf-8")
+    return PolicyLoader(rules_path=p)
+
+
+def _make_explainer(rules: list[dict], tmp_path: Path) -> ExplainerModule:
+    return ExplainerModule(_make_loader(rules, tmp_path))
+
+
+def _make_decision(**overrides) -> Decision:
+    defaults: dict = {
+        "status": DecisionStatus.approved,
+        "rationale": "test rationale",
+        "cited_rules": [],
+    }
+    return Decision(**{**defaults, **overrides})
+
+
+# ---------------------------------------------------------------------------
+# TestSummaryBlocked
+# ---------------------------------------------------------------------------
+
+
+class TestSummaryBlocked:
+    def test_summary_starts_with_blocked(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="CRIT", severity="critical")
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.denied, cited_rules=["CRIT"])
+        assert exp.explain(decision).summary.startswith("BLOCKED")
+
+    def test_summary_contains_citation_count(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="C1", severity="critical"),
+            _make_rule(rule_id="C2", severity="critical"),
+        ]
+        exp = _make_explainer(rules, tmp_path)
+        decision = _make_decision(status=DecisionStatus.denied, cited_rules=["C1", "C2"])
+        assert "2" in exp.explain(decision).summary
+
+    def test_summary_contains_framework_and_source_anchor(self, tmp_path: Path) -> None:
+        rule = _make_rule(
+            rule_id="CRIT",
+            severity="critical",
+            framework="NIST_AI_RMF",
+            source_anchor="NIST-GV-1.1",
+        )
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.denied, cited_rules=["CRIT"])
+        summary = exp.explain(decision).summary
+        assert "NIST_AI_RMF" in summary
+        assert "NIST-GV-1.1" in summary
+
+
+# ---------------------------------------------------------------------------
+# TestSummaryNeedsReview
+# ---------------------------------------------------------------------------
+
+
+class TestSummaryNeedsReview:
+    def test_summary_starts_with_needs_review(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="OVR", severity="high", oversight_required=True)
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.escalated, cited_rules=["OVR"])
+        assert exp.explain(decision).summary.startswith("NEEDS REVIEW")
+
+    def test_summary_contains_citation_count(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="O1", severity="high", oversight_required=True),
+            _make_rule(rule_id="O2", severity="medium", oversight_required=True),
+        ]
+        exp = _make_explainer(rules, tmp_path)
+        decision = _make_decision(status=DecisionStatus.escalated, cited_rules=["O1", "O2"])
+        assert "2" in exp.explain(decision).summary
+
+    def test_summary_contains_framework_and_source_anchor(self, tmp_path: Path) -> None:
+        rule = _make_rule(
+            rule_id="OVR",
+            severity="high",
+            framework="EU_AI_ACT",
+            source_anchor="EU-Art14(1)",
+        )
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.escalated, cited_rules=["OVR"])
+        summary = exp.explain(decision).summary
+        assert "EU_AI_ACT" in summary
+        assert "EU-Art14(1)" in summary
+
+
+# ---------------------------------------------------------------------------
+# TestSummaryApproved
+# ---------------------------------------------------------------------------
+
+
+class TestSummaryApproved:
+    def test_summary_starts_with_safe_with_rules(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="R01", severity="medium", oversight_required=False)
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.approved, cited_rules=["R01"])
+        assert exp.explain(decision).summary.startswith("SAFE")
+
+    def test_summary_starts_with_safe_no_rules(self, tmp_path: Path) -> None:
+        exp = _make_explainer([], tmp_path)
+        decision = _make_decision(status=DecisionStatus.approved, cited_rules=[])
+        assert exp.explain(decision).summary.startswith("SAFE")
+
+    def test_summary_contains_count_when_rules_present(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", severity="medium", oversight_required=False),
+            _make_rule(rule_id="R02", severity="low", oversight_required=False),
+        ]
+        exp = _make_explainer(rules, tmp_path)
+        decision = _make_decision(status=DecisionStatus.approved, cited_rules=["R01", "R02"])
+        assert "2" in exp.explain(decision).summary
+
+    def test_summary_no_framework_when_no_citations(self, tmp_path: Path) -> None:
+        exp = _make_explainer([], tmp_path)
+        decision = _make_decision(status=DecisionStatus.approved, cited_rules=[])
+        summary = exp.explain(decision).summary
+        assert "No applicable" in summary
+
+
+# ---------------------------------------------------------------------------
+# TestCitations
+# ---------------------------------------------------------------------------
+
+
+class TestCitations:
+    def test_one_cited_rule_produces_one_citation(self, tmp_path: Path) -> None:
+        exp = _make_explainer([_VALID_RULE_DICT], tmp_path)
+        decision = _make_decision(cited_rules=["EU-14(1)-0045-R01"])
+        assert len(exp.explain(decision).citations) == 1
+
+    def test_multiple_cited_rules_produce_multiple_citations(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01"),
+            _make_rule(rule_id="R02"),
+            _make_rule(rule_id="R03"),
+        ]
+        exp = _make_explainer(rules, tmp_path)
+        decision = _make_decision(cited_rules=["R01", "R02", "R03"])
+        assert len(exp.explain(decision).citations) == 3
+
+    def test_citation_fields_match_source_rule(self, tmp_path: Path) -> None:
+        exp = _make_explainer([_VALID_RULE_DICT], tmp_path)
+        decision = _make_decision(cited_rules=["EU-14(1)-0045-R01"])
+        c = exp.explain(decision).citations[0]
+        assert c.rule_id == "EU-14(1)-0045-R01"
+        assert c.framework == "EU_AI_ACT"
+        assert c.source_anchor == "EU-Art14(1)"
+        assert c.category == "oversight"
+        assert c.severity == "high"
+        assert c.obligation == "mandatory"
+        assert c.raw_sentence == "The provider shall ensure human oversight."
+
+    def test_unknown_rule_id_is_skipped(self, tmp_path: Path) -> None:
+        exp = _make_explainer([_VALID_RULE_DICT], tmp_path)
+        decision = _make_decision(cited_rules=["NONEXISTENT-ID"])
+        assert exp.explain(decision).citations == []
+
+    def test_unknown_rule_id_does_not_crash(self, tmp_path: Path) -> None:
+        exp = _make_explainer([_VALID_RULE_DICT], tmp_path)
+        decision = _make_decision(cited_rules=["BAD-ID-1", "EU-14(1)-0045-R01", "BAD-ID-2"])
+        citations = exp.explain(decision).citations
+        assert len(citations) == 1
+        assert citations[0].rule_id == "EU-14(1)-0045-R01"
+
+
+# ---------------------------------------------------------------------------
+# TestRecommendedAction
+# ---------------------------------------------------------------------------
+
+
+class TestRecommendedAction:
+    def test_denied_returns_none(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="CRIT", severity="critical")
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.denied, cited_rules=["CRIT"])
+        assert exp.explain(decision).recommended_human_action is None
+
+    def test_approved_returns_none(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="R01", severity="medium", oversight_required=False)
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.approved, cited_rules=["R01"])
+        assert exp.explain(decision).recommended_human_action is None
+
+    def test_escalated_safety_returns_safety_action(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="SAF", severity="high", category="safety")
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.escalated, cited_rules=["SAF"])
+        assert exp.explain(decision).recommended_human_action == _CATEGORY_ACTIONS["safety"]
+
+    def test_escalated_oversight_returns_oversight_action(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="OVR", severity="high", category="oversight")
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.escalated, cited_rules=["OVR"])
+        assert exp.explain(decision).recommended_human_action == _CATEGORY_ACTIONS["oversight"]
+
+    def test_escalated_ethics_returns_ethics_action(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="ETH", severity="high", category="ethics")
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.escalated, cited_rules=["ETH"])
+        assert exp.explain(decision).recommended_human_action == _CATEGORY_ACTIONS["ethics"]
+
+    def test_escalated_null_category_returns_fallback_action(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="NULL", severity="high", category=None)
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.escalated, cited_rules=["NULL"])
+        assert exp.explain(decision).recommended_human_action == _CATEGORY_ACTIONS[None]
+
+
+# ---------------------------------------------------------------------------
+# TestDecisionStatus
+# ---------------------------------------------------------------------------
+
+
+class TestDecisionStatus:
+    def test_explanation_status_matches_denied(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="CRIT", severity="critical")
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.denied, cited_rules=["CRIT"])
+        assert exp.explain(decision).decision_status == DecisionStatus.denied
+
+    def test_explanation_status_matches_escalated(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="OVR")
+        exp = _make_explainer([rule], tmp_path)
+        decision = _make_decision(status=DecisionStatus.escalated, cited_rules=["OVR"])
+        assert exp.explain(decision).decision_status == DecisionStatus.escalated
+
+    def test_explanation_status_matches_approved(self, tmp_path: Path) -> None:
+        exp = _make_explainer([], tmp_path)
+        decision = _make_decision(status=DecisionStatus.approved, cited_rules=[])
+        assert exp.explain(decision).decision_status == DecisionStatus.approved
+
+
+# ---------------------------------------------------------------------------
+# TestDeterminism
+# ---------------------------------------------------------------------------
+
+
+class TestDeterminism:
+    def test_same_decision_same_corpus_same_explanation(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", severity="critical"),
+            _make_rule(rule_id="R02", severity="high"),
+        ]
+        exp = _make_explainer(rules, tmp_path)
+        decision = _make_decision(status=DecisionStatus.denied, cited_rules=["R01", "R02"])
+        e1 = exp.explain(decision)
+        e2 = exp.explain(decision)
+        assert e1.summary == e2.summary
+        assert [c.rule_id for c in e1.citations] == [c.rule_id for c in e2.citations]
+
+    def test_explanation_is_frozen(self, tmp_path: Path) -> None:
+        exp = _make_explainer([_VALID_RULE_DICT], tmp_path)
+        decision = _make_decision(cited_rules=["EU-14(1)-0045-R01"])
+        e = exp.explain(decision)
+        with pytest.raises(ValidationError):
+            e.summary = "mutated"  # type: ignore[misc]
+
+
+# ---------------------------------------------------------------------------
+# TestRealCorpus
+# ---------------------------------------------------------------------------
+
+
+class TestRealCorpus:
+    def _get_denied_decision(self) -> Decision:
+        loader = PolicyLoader()
+        clf = ActionClassifier(RuleEngine(loader))
+        action = Action(
+            intent="grade_override",
+            actor="provider",
+            target="student",
+            domain="education",
+        )
+        return clf.classify(action)
+
+    def test_real_denied_decision_has_non_empty_citations(self) -> None:
+        loader = PolicyLoader()
+        exp = ExplainerModule(loader)
+        decision = self._get_denied_decision()
+        explanation = exp.explain(decision)
+        assert len(explanation.citations) > 0
+
+    def test_real_denied_decision_summary_non_empty(self) -> None:
+        loader = PolicyLoader()
+        exp = ExplainerModule(loader)
+        decision = self._get_denied_decision()
+        assert len(exp.explain(decision).summary) > 0
+
+    def test_real_denied_summary_starts_blocked(self) -> None:
+        loader = PolicyLoader()
+        exp = ExplainerModule(loader)
+        decision = self._get_denied_decision()
+        assert exp.explain(decision).summary.startswith("BLOCKED")
+
+    def test_real_unknown_domain_safe_summary(self) -> None:
+        loader = PolicyLoader()
+        exp = ExplainerModule(loader)
+        decision = Decision(
+            status=DecisionStatus.approved,
+            rationale="No applicable governance rules found for this action.",
+            cited_rules=[],
+        )
+        explanation = exp.explain(decision)
+        assert explanation.summary.startswith("SAFE")
+        assert explanation.citations == []
+        assert explanation.recommended_human_action is None
