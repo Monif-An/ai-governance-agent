@@ -9,8 +9,10 @@ from src.models import (
     Action,
     ActionClass,
     Category,
+    CitedRuleExplanation,
     Decision,
     DecisionStatus,
+    Explanation,
     Framework,
     Obligation,
     Rule,
@@ -292,3 +294,104 @@ class TestDecision:
     def test_missing_rationale_rejected(self):
         with pytest.raises(ValidationError):
             Decision(status=DecisionStatus.denied)
+
+
+class TestCitedRuleExplanation:
+    def test_all_fields_accessible(self):
+        c = CitedRuleExplanation(
+            rule_id="EU-14(1)-0045-R01",
+            framework="EU_AI_ACT",
+            source_anchor="EU-Art14(1)",
+            category="oversight",
+            severity="high",
+            obligation="mandatory",
+            raw_sentence="The provider shall ensure human oversight.",
+        )
+        assert c.rule_id == "EU-14(1)-0045-R01"
+        assert c.framework == "EU_AI_ACT"
+        assert c.source_anchor == "EU-Art14(1)"
+        assert c.category == "oversight"
+        assert c.severity == "high"
+        assert c.obligation == "mandatory"
+        assert "oversight" in c.raw_sentence
+
+    def test_null_category_allowed(self):
+        c = CitedRuleExplanation(
+            rule_id="R01",
+            framework="NIST_AI_RMF",
+            source_anchor="NIST-GV-1.1",
+            category=None,
+            severity="low",
+            obligation="permitted",
+            raw_sentence="Some rule text.",
+        )
+        assert c.category is None
+
+    def test_missing_required_field_rejected(self):
+        with pytest.raises(ValidationError):
+            CitedRuleExplanation(
+                framework="EU_AI_ACT",
+                source_anchor="EU-Art14(1)",
+                category="safety",
+                severity="high",
+                obligation="mandatory",
+                raw_sentence="Missing rule_id.",
+            )
+
+    def test_is_frozen(self):
+        c = CitedRuleExplanation(
+            rule_id="R01",
+            framework="EU_AI_ACT",
+            source_anchor="EU-Art14(1)",
+            category="safety",
+            severity="high",
+            obligation="mandatory",
+            raw_sentence="Test.",
+        )
+        with pytest.raises(ValidationError):
+            c.rule_id = "MUTATED"  # type: ignore[misc]
+
+
+class TestExplanation:
+    def test_minimal_construction(self):
+        e = Explanation(
+            decision_status=DecisionStatus.approved,
+            summary="SAFE — no rules matched.",
+        )
+        assert e.decision_status == DecisionStatus.approved
+        assert e.citations == []
+        assert e.recommended_human_action is None
+
+    def test_with_citations(self):
+        c = CitedRuleExplanation(
+            rule_id="R01",
+            framework="EU_AI_ACT",
+            source_anchor="EU-Art14(1)",
+            category="oversight",
+            severity="high",
+            obligation="mandatory",
+            raw_sentence="Test sentence.",
+        )
+        e = Explanation(
+            decision_status=DecisionStatus.escalated,
+            summary="NEEDS REVIEW — 1 rule.",
+            citations=[c],
+        )
+        assert len(e.citations) == 1
+        assert e.citations[0].rule_id == "R01"
+
+    def test_recommended_human_action_optional(self):
+        e1 = Explanation(decision_status=DecisionStatus.approved, summary="SAFE — ok.")
+        assert e1.recommended_human_action is None
+
+        e2 = Explanation(
+            decision_status=DecisionStatus.escalated,
+            summary="NEEDS REVIEW.",
+            recommended_human_action="Conduct a safety review.",
+        )
+        assert e2.recommended_human_action == "Conduct a safety review."
+
+    def test_is_frozen(self):
+        e = Explanation(decision_status=DecisionStatus.approved, summary="SAFE — ok.")
+        with pytest.raises(ValidationError):
+            e.summary = "MUTATED"  # type: ignore[misc]
