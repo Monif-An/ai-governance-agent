@@ -21,7 +21,7 @@ dependencies = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*"]
+include = ["src*", "governance_agent*"]
 
 # ── ruff (linting only — NOT formatting) ─────────────────────────────────────
 [tool.ruff]
@@ -35,7 +35,7 @@ ignore = ["E501"]   # line-length: black is the sole authority
 fixable = ["ALL"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["src"]
+known-first-party = ["src", "governance_agent"]
 
 # ── black (formatting only) ───────────────────────────────────────────────────
 [tool.black]
@@ -47,7 +47,7 @@ target-version = ["py311"]
 python_version = "3.11"
 strict = false
 ignore_missing_imports = true
-files = ["src"]
+files = ["src", "governance_agent"]
 pretty = true
 show_error_codes = true
 
