@@ -1,0 +1,394 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from src.action_classifier import ActionClassifier
+from src.models import Action, DecisionStatus
+from src.policy_loader import PolicyLoader
+from src.rule_engine import RuleEngine
+
+# ---------------------------------------------------------------------------
+# Shared fixtures (mirrors test_rule_engine.py pattern)
+# ---------------------------------------------------------------------------
+
+_VALID_RULE_DICT: dict = {
+    "rule_id": "EU-14(1)-0045-R01",
+    "clause_id": "EU-14(1)-0045",
+    "framework": "EU_AI_ACT",
+    "source_anchor": "EU-Art14(1)",
+    "actor": "provider",
+    "obligation": "mandatory",
+    "action": "ensure human oversight",
+    "condition": None,
+    "sanction": None,
+    "confidence": 1.0,
+    "raw_sentence": "The provider shall ensure human oversight.",
+    "category": "oversight",
+    "severity": "high",
+    "action_class": "mandate",
+    "oversight_required": True,
+    "affected_actors": ["provider"],
+    "applicable_domains": ["general", "high_risk_systems"],
+    "ethical_principle": ["human_oversight"],
+}
+
+
+def _make_rule(**overrides) -> dict:
+    return {**_VALID_RULE_DICT, **overrides}
+
+
+def _make_loader(rules: list[dict], tmp_path: Path) -> PolicyLoader:
+    p = tmp_path / "rules.jsonl"
+    p.write_text("\n".join(json.dumps(r) for r in rules), encoding="utf-8")
+    return PolicyLoader(rules_path=p)
+
+
+def _make_engine(rules: list[dict], tmp_path: Path) -> RuleEngine:
+    return RuleEngine(_make_loader(rules, tmp_path))
+
+
+def _make_classifier(rules: list[dict], tmp_path: Path) -> ActionClassifier:
+    return ActionClassifier(_make_engine(rules, tmp_path))
+
+
+def _make_action(**overrides) -> Action:
+    defaults = {
+        "intent": "test_action",
+        "actor": "provider",
+        "target": "system",
+        "domain": "general",
+    }
+    return Action(**{**defaults, **overrides})
+
+
+# ---------------------------------------------------------------------------
+# TestNoMatchSafe
+# ---------------------------------------------------------------------------
+
+
+class TestNoMatchSafe:
+    def test_empty_corpus_returns_approved(self, tmp_path: Path) -> None:
+        p = tmp_path / "empty.jsonl"
+        p.write_text("", encoding="utf-8")
+        clf = ActionClassifier(RuleEngine(PolicyLoader(rules_path=p)))
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.approved
+
+    def test_wrong_domain_returns_approved(self, tmp_path: Path) -> None:
+        clf = _make_classifier([_VALID_RULE_DICT], tmp_path)
+        d = clf.classify(_make_action(domain="education"))
+        assert d.status == DecisionStatus.approved
+
+    def test_no_match_cited_rules_is_empty(self, tmp_path: Path) -> None:
+        p = tmp_path / "empty.jsonl"
+        p.write_text("", encoding="utf-8")
+        clf = ActionClassifier(RuleEngine(PolicyLoader(rules_path=p)))
+        d = clf.classify(_make_action())
+        assert d.cited_rules == []
+
+    def test_no_match_rationale_mentions_no_applicable(self, tmp_path: Path) -> None:
+        p = tmp_path / "empty.jsonl"
+        p.write_text("", encoding="utf-8")
+        clf = ActionClassifier(RuleEngine(PolicyLoader(rules_path=p)))
+        d = clf.classify(_make_action())
+        assert "No applicable" in d.rationale
+
+
+# ---------------------------------------------------------------------------
+# TestBlockedDecision
+# ---------------------------------------------------------------------------
+
+
+class TestBlockedDecision:
+    def test_single_critical_rule_returns_denied(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="critical", obligation="prohibited", oversight_required=False)
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.denied
+
+    def test_critical_among_multiple_rules_returns_denied(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="CRIT", severity="critical", obligation="prohibited"),
+            _make_rule(rule_id="HIGH", severity="high", obligation="mandatory"),
+            _make_rule(rule_id="LOW", severity="low", obligation="permitted"),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.denied
+
+    def test_blocked_cited_rules_contains_only_critical_ids(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="CRIT", severity="critical", obligation="prohibited"),
+            _make_rule(rule_id="HIGH", severity="high", obligation="mandatory"),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert "CRIT" in d.cited_rules
+        assert "HIGH" not in d.cited_rules
+
+    def test_blocked_rationale_mentions_framework_and_source_anchor(self, tmp_path: Path) -> None:
+        rule = _make_rule(
+            severity="critical",
+            obligation="prohibited",
+            framework="EU_AI_ACT",
+            source_anchor="EU-Art14(1)",
+        )
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert "EU_AI_ACT" in d.rationale
+        assert "EU-Art14(1)" in d.rationale
+
+    def test_blocked_recommended_human_action_is_none(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="critical", obligation="prohibited", oversight_required=False)
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert d.recommended_human_action is None
+
+
+# ---------------------------------------------------------------------------
+# TestNeedsReviewDecision
+# ---------------------------------------------------------------------------
+
+
+class TestNeedsReviewDecision:
+    def test_single_oversight_rule_non_critical_returns_escalated(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="high", oversight_required=True)
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.escalated
+
+    def test_oversight_among_multiple_rules_returns_escalated(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(
+                rule_id="OVR", severity="high", obligation="mandatory", oversight_required=True
+            ),
+            _make_rule(
+                rule_id="LOW", severity="low", obligation="permitted", oversight_required=False
+            ),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.escalated
+
+    def test_review_cited_rules_contains_only_oversight_ids(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="OVR", severity="high", oversight_required=True),
+            _make_rule(rule_id="NORM", severity="medium", oversight_required=False),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert "OVR" in d.cited_rules
+        assert "NORM" not in d.cited_rules
+
+    def test_review_rationale_mentions_oversight(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="high", oversight_required=True)
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert "oversight" in d.rationale.lower()
+
+    def test_review_recommended_human_action_is_non_empty(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="high", oversight_required=True)
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert d.recommended_human_action is not None
+        assert len(d.recommended_human_action) > 0
+
+
+# ---------------------------------------------------------------------------
+# TestSafeDecision
+# ---------------------------------------------------------------------------
+
+
+class TestSafeDecision:
+    def test_non_critical_non_oversight_returns_approved(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="medium", obligation="recommended", oversight_required=False)
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.approved
+
+    def test_safe_cited_rules_contains_all_matched_ids(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", severity="high", oversight_required=False),
+            _make_rule(rule_id="R02", severity="medium", oversight_required=False),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert "R01" in d.cited_rules
+        assert "R02" in d.cited_rules
+
+    def test_safe_rationale_mentions_rule_count(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", severity="high", oversight_required=False),
+            _make_rule(rule_id="R02", severity="medium", oversight_required=False),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert "2" in d.rationale
+
+    def test_safe_rationale_mentions_framework_and_source_anchor(self, tmp_path: Path) -> None:
+        rule = _make_rule(
+            severity="medium",
+            oversight_required=False,
+            framework="EU_AI_ACT",
+            source_anchor="EU-Art14(1)",
+        )
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert "EU_AI_ACT" in d.rationale
+        assert "EU-Art14(1)" in d.rationale
+
+
+# ---------------------------------------------------------------------------
+# TestPriorityOrder
+# ---------------------------------------------------------------------------
+
+
+class TestPriorityOrder:
+    def test_critical_beats_oversight_required(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="critical", oversight_required=True)
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.denied
+
+    def test_critical_and_non_critical_oversight_critical_wins(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="CRIT", severity="critical", oversight_required=False),
+            _make_rule(rule_id="OVR", severity="high", oversight_required=True),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.denied
+
+    def test_oversight_only_returns_escalated(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="high", oversight_required=True)
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.escalated
+
+    def test_non_critical_non_oversight_returns_approved(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="low", oversight_required=False)
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        assert d.status == DecisionStatus.approved
+
+
+# ---------------------------------------------------------------------------
+# TestCitedRules
+# ---------------------------------------------------------------------------
+
+
+class TestCitedRules:
+    def test_blocked_cited_excludes_non_critical(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="CRIT", severity="critical"),
+            _make_rule(rule_id="HIGH", severity="high", oversight_required=False),
+            _make_rule(rule_id="MED", severity="medium", oversight_required=False),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert d.cited_rules == ["CRIT"]
+
+    def test_review_cited_excludes_non_oversight(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="OVR", severity="high", oversight_required=True),
+            _make_rule(rule_id="NORM", severity="medium", oversight_required=False),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert d.cited_rules == ["OVR"]
+
+    def test_safe_cited_includes_all_matched(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", severity="high", oversight_required=False),
+            _make_rule(rule_id="R02", severity="medium", oversight_required=False),
+            _make_rule(rule_id="R03", severity="low", oversight_required=False),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(_make_action())
+        assert set(d.cited_rules) == {"R01", "R02", "R03"}
+
+
+# ---------------------------------------------------------------------------
+# TestDeterminism
+# ---------------------------------------------------------------------------
+
+
+class TestDeterminism:
+    def test_same_action_same_corpus_same_decision(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="R01", severity="high"),
+            _make_rule(rule_id="R02", severity="critical"),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        action = _make_action()
+        d1 = clf.classify(action)
+        d2 = clf.classify(action)
+        assert d1.status == d2.status
+        assert d1.cited_rules == d2.cited_rules
+
+    def test_decision_is_frozen(self, tmp_path: Path) -> None:
+        rule = _make_rule(severity="critical")
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action())
+        with pytest.raises(ValidationError):
+            d.status = DecisionStatus.approved  # type: ignore[misc]
+
+
+# ---------------------------------------------------------------------------
+# TestRealCorpus
+# ---------------------------------------------------------------------------
+
+
+class TestRealCorpus:
+    def test_education_provider_returns_a_decision(self) -> None:
+        clf = ActionClassifier(RuleEngine(PolicyLoader()))
+        action = Action(
+            intent="grade_override",
+            actor="provider",
+            target="student",
+            domain="education",
+        )
+        d = clf.classify(action)
+        assert d.status in (
+            DecisionStatus.approved,
+            DecisionStatus.denied,
+            DecisionStatus.escalated,
+        )
+
+    def test_real_corpus_cited_rules_non_empty(self) -> None:
+        clf = ActionClassifier(RuleEngine(PolicyLoader()))
+        action = Action(
+            intent="grade_override",
+            actor="provider",
+            target="student",
+            domain="education",
+        )
+        d = clf.classify(action)
+        assert len(d.cited_rules) > 0
+
+    def test_real_corpus_rationale_non_empty(self) -> None:
+        clf = ActionClassifier(RuleEngine(PolicyLoader()))
+        action = Action(
+            intent="grade_override",
+            actor="provider",
+            target="student",
+            domain="education",
+        )
+        d = clf.classify(action)
+        assert len(d.rationale) > 0
+
+    def test_unknown_domain_returns_approved_with_no_cited_rules(self) -> None:
+        clf = ActionClassifier(RuleEngine(PolicyLoader()))
+        action = Action(
+            intent="unknown_action",
+            actor="provider",
+            target="system",
+            domain="nonexistent_domain_xyz",
+        )
+        d = clf.classify(action)
+        assert d.status == DecisionStatus.approved
+        assert d.cited_rules == []
