@@ -390,3 +390,52 @@ class TestDefaultPaths:
         assert s["skipped_pydantic"] == 0, f"Unexpected Pydantic skips: {s['skipped_pydantic']}"
         assert len(loader.categories()) > 0
         assert len(loader.domains()) > 0
+
+
+class TestQueryActorAndActionClass:
+    def _corpus(self, tmp_path: Path) -> PolicyLoader:
+        rules = [
+            _make_rule(
+                rule_id="R-PROV",
+                affected_actors=["provider"],
+                action_class="mandate",
+                applicable_domains=["education"],
+            ),
+            _make_rule(
+                rule_id="R-DEPL",
+                affected_actors=["deployer"],
+                action_class="prohibit",
+                applicable_domains=["education"],
+            ),
+            _make_rule(
+                rule_id="R-UNIV",
+                affected_actors=[],
+                action_class="recommend",
+                applicable_domains=["education"],
+            ),
+        ]
+        return _make_loader(rules, tmp_path)
+
+    def test_actor_filter_matches_named_and_universal(self, tmp_path: Path) -> None:
+        loader = self._corpus(tmp_path)
+        ids = {r.rule_id for r in loader.query(actor="provider")}
+        assert ids == {"R-PROV", "R-UNIV"}
+
+    def test_actor_filter_excludes_other_actor(self, tmp_path: Path) -> None:
+        loader = self._corpus(tmp_path)
+        ids = {r.rule_id for r in loader.query(actor="deployer")}
+        assert ids == {"R-DEPL", "R-UNIV"}
+
+    def test_action_class_filter(self, tmp_path: Path) -> None:
+        from src.models import ActionClass
+
+        loader = self._corpus(tmp_path)
+        ids = {r.rule_id for r in loader.query(action_class=ActionClass.prohibit)}
+        assert ids == {"R-DEPL"}
+
+    def test_actor_and_action_class_combined(self, tmp_path: Path) -> None:
+        from src.models import ActionClass
+
+        loader = self._corpus(tmp_path)
+        ids = {r.rule_id for r in loader.query(actor="provider", action_class=ActionClass.mandate)}
+        assert ids == {"R-PROV"}

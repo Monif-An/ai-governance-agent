@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator
 from jsonschema import ValidationError as JSValidationError
 from pydantic import ValidationError as PydanticValidationError
 
-from src.models import Category, Framework, Obligation, Rule
+from src.models import ActionClass, Category, Framework, Obligation, Rule
 
 _PKG_ROOT = Path(__file__).parent.parent
 _DEFAULT_RULES_PATH = _PKG_ROOT / "corpus" / "rules" / "rules_enriched.jsonl"
@@ -125,12 +125,15 @@ class PolicyLoader:
         domain: str | None = None,
         framework: Framework | None = None,
         obligation: Obligation | None = None,
+        actor: str | None = None,
+        action_class: ActionClass | None = None,
     ) -> list[Rule]:
         """Combinable filter query; all supplied arguments are ANDed.
 
-        Category and domain use the O(1) indexes. Framework and obligation are
-        applied as linear filters on the candidate set produced by the index stage.
-        Passing no arguments is equivalent to all_rules().
+        Category and domain use the O(1) indexes. Framework, obligation, actor and
+        action_class are applied as linear filters on the candidate set produced by
+        the index stage. An empty rule.affected_actors is treated as universal, so an
+        actor filter keeps universal rules. Passing no arguments equals all_rules().
         """
         # Index phase
         if category is not None and domain is not None:
@@ -149,6 +152,12 @@ class PolicyLoader:
             candidates = [r for r in candidates if r.framework == framework]
         if obligation is not None:
             candidates = [r for r in candidates if r.obligation == obligation]
+        if actor is not None:
+            candidates = [
+                r for r in candidates if not r.affected_actors or actor in r.affected_actors
+            ]
+        if action_class is not None:
+            candidates = [r for r in candidates if r.action_class == action_class]
 
         return candidates
 
