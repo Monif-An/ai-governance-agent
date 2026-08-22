@@ -55,3 +55,23 @@ show_error_codes = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-v"
+
+# ── coverage (gate lives here; CI invokes `pytest --cov=src`) ─────────────────
+# Interim ratchet floor. Measured full-suite src coverage is ~61%; raise
+# `fail_under` toward it as tests are added (never above the real number).
+[tool.coverage.run]
+source = ["src"]
+branch = false
+omit = ["src/__init__.py"]
+
+[tool.coverage.report]
+fail_under = 55
+show_missing = true
+skip_covered = false
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.",
+]
