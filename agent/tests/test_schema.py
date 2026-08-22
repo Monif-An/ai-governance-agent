@@ -63,3 +63,25 @@ def test_null_category_passes():
     rule = copy.deepcopy(VALID_RULE)
     rule["category"] = None
     assert VALIDATOR.is_valid(rule)
+
+
+# --- v1.1 schema (rule_schema.json): autonomy_level (P30A) ---
+SCHEMA_V11 = json.loads((Path("corpus/schema/rule_schema.json")).read_text(encoding="utf-8"))
+VALIDATOR_V11 = Draft202012Validator(SCHEMA_V11)
+
+
+def test_v11_autonomy_level_accepted():
+    rule = copy.deepcopy(VALID_RULE)
+    rule["autonomy_level"] = "human_in_the_loop"
+    assert VALIDATOR_V11.is_valid(rule)
+
+
+def test_v11_autonomy_level_optional():
+    rule = copy.deepcopy(VALID_RULE)  # no autonomy_level
+    assert VALIDATOR_V11.is_valid(rule)
+
+
+def test_v11_autonomy_level_bad_enum_rejected():
+    rule = copy.deepcopy(VALID_RULE)
+    rule["autonomy_level"] = "sometimes"
+    assert not VALIDATOR_V11.is_valid(rule)

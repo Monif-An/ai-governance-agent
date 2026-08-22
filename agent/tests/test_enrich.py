@@ -3,6 +3,7 @@
 from src.enrich import (
     classify_severity,
     derive_action_class,
+    derive_autonomy_level,
     derive_ethical_principle,
     derive_oversight_required,
 )
@@ -40,3 +41,39 @@ def test_derive_ethical_principle():
     assert result == ["bias", "fairness"]
     assert derive_ethical_principle([]) == []
     assert derive_ethical_principle(["high_risk", "provider"]) == []
+
+
+def test_derive_autonomy_level_prohibited_is_hitl():
+    assert (
+        derive_autonomy_level("prohibited", False, [], "no action allowed") == "human_in_the_loop"
+    )
+
+
+def test_derive_autonomy_level_oversight_is_hitl():
+    assert derive_autonomy_level("mandatory", True, [], "some duty") == "human_in_the_loop"
+
+
+def test_derive_autonomy_level_approval_keyword_is_hitl():
+    assert (
+        derive_autonomy_level("mandatory", False, [], "requires prior approval by a supervisor")
+        == "human_in_the_loop"
+    )
+
+
+def test_derive_autonomy_level_monitor_is_hotl():
+    assert (
+        derive_autonomy_level("mandatory", False, [], "the provider shall monitor the system")
+        == "human_on_the_loop"
+    )
+
+
+def test_derive_autonomy_level_recommended_is_advisory():
+    assert (
+        derive_autonomy_level("recommended", False, [], "should consider best practice")
+        == "advisory"
+    )
+    assert derive_autonomy_level("permitted", False, [], "may do this") == "advisory"
+
+
+def test_derive_autonomy_level_unspecified_default():
+    assert derive_autonomy_level("mandatory", False, [], "a plain mandatory duty") == "unspecified"

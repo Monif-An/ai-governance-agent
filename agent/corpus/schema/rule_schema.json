@@ -76,6 +76,11 @@
       "description": "Governance dimension of the rule, derived from clause terms.",
       "enum": ["safety", "oversight", "autonomy", "transparency", "ethics", null]
     },
+    "autonomy_level": {
+      "type": "string",
+      "description": "Degree of independent action the framework permits before a human checkpoint is required. 'unspecified' when the source does not state a level.",
+      "enum": ["advisory", "human_in_the_loop", "human_on_the_loop", "fully_autonomous", "unspecified"]
+    },
     "severity": {
       "type": "string",
       "description": "Severity level derived from obligation type and high-severity clause terms.",

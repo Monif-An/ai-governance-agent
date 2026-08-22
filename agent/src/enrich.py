@@ -91,6 +91,31 @@ def derive_action_class(obligation: str) -> str:
     return ACTION_CLASS_MAP.get(obligation, "mandate")
 
 
+_HITL_TERMS = ("prior approval", "sign-off", "sign off", "authoris", "consent", "approval before")
+_HOTL_TERMS = ("monitor", "audit", "record-keeping", "logging", "post-market", "oversee", "traceab")
+
+
+def derive_autonomy_level(
+    obligation: str, oversight_required: bool, terms: list[str], raw_sentence: str
+) -> str:
+    """Derive the degree of independent action a rule permits before a human checkpoint.
+
+    Conservative: anything not clearly signalled resolves to 'unspecified' (never guessed).
+    """
+    if obligation == "prohibited":
+        return "human_in_the_loop"
+    if oversight_required:
+        return "human_in_the_loop"
+    text = raw_sentence.lower()
+    if any(kw in text for kw in _HITL_TERMS):
+        return "human_in_the_loop"
+    if any(kw in text for kw in _HOTL_TERMS):
+        return "human_on_the_loop"
+    if obligation in ("recommended", "permitted"):
+        return "advisory"
+    return "unspecified"
+
+
 def classify_category(terms: list[str]) -> str | None:
     term_set = set(terms)
     for cat in _CATEGORY_ORDER:
@@ -144,6 +169,9 @@ def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
     enriched["oversight_required"] = derive_oversight_required(
         clause_terms, rule.get("actor"), rule.get("raw_sentence", "")
     )
+    enriched["autonomy_level"] = derive_autonomy_level(
+        obligation, enriched["oversight_required"], clause_terms, rule.get("raw_sentence", "")
+    )
     enriched["affected_actors"] = derive_affected_actors(rule.get("raw_sentence", ""))
     enriched["applicable_domains"] = derive_applicable_domains(rule.get("framework", ""))
     enriched["ethical_principle"] = derive_ethical_principle(clause_terms)
@@ -159,12 +187,21 @@ def enrich_all(rules_file: Path, clauses_file: Path, out_file: Path) -> int:
 
     out_file.parent.mkdir(parents=True, exist_ok=True)
     count = 0
+    unspecified: list[str] = []
     with rules_file.open(encoding="utf-8") as fin, out_file.open("w", encoding="utf-8") as fout:
         for line in fin:
             rule = json.loads(line)
             terms = clause_terms.get(rule.get("clause_id", ""), [])
-            fout.write(json.dumps(enrich_rule(rule, terms), ensure_ascii=False) + "\n")
+            enriched = enrich_rule(rule, terms)
+            fout.write(json.dumps(enriched, ensure_ascii=False) + "\n")
             count += 1
+            if enriched["autonomy_level"] == "unspecified":
+                unspecified.append(enriched["rule_id"])
+
+    # Manual-review discipline: never infer an autonomy level silently — record every
+    # rule left 'unspecified' so it can be confirmed by a human.
+    report = out_file.parent / "autonomy_unspecified.txt"
+    report.write_text("\n".join(unspecified) + ("\n" if unspecified else ""), encoding="utf-8")
     return count
 
 

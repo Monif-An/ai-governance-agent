@@ -45,6 +45,14 @@ class Category(StrEnum):
     ethics = "ethics"
 
 
+class AutonomyLevel(StrEnum):
+    advisory = "advisory"
+    human_in_the_loop = "human_in_the_loop"
+    human_on_the_loop = "human_on_the_loop"
+    fully_autonomous = "fully_autonomous"
+    unspecified = "unspecified"
+
+
 class DecisionStatus(StrEnum):
     approved = "approved"
     denied = "denied"
@@ -81,6 +89,7 @@ class Rule(BaseModel):
     condition: str | None = None
     sanction: str | None = None
     category: Category | None = None
+    autonomy_level: AutonomyLevel = AutonomyLevel.unspecified
 
     affected_actors: list[str] = Field(default_factory=list)
     applicable_domains: list[str] = Field(default_factory=list)

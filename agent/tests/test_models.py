@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from src.models import (
     Action,
     ActionClass,
+    AutonomyLevel,
     Category,
     CitedRuleExplanation,
     Decision,
@@ -395,3 +396,29 @@ class TestExplanation:
         e = Explanation(decision_status=DecisionStatus.approved, summary="SAFE — ok.")
         with pytest.raises(ValidationError):
             e.summary = "MUTATED"  # type: ignore[misc]
+
+
+class TestAutonomyLevelEnum:
+    def test_all_values_present(self):
+        assert {m.value for m in AutonomyLevel} == {
+            "advisory",
+            "human_in_the_loop",
+            "human_on_the_loop",
+            "fully_autonomous",
+            "unspecified",
+        }
+
+
+class TestRuleAutonomyLevel:
+    def test_defaults_to_unspecified_when_omitted(self):
+        rule = Rule.model_validate(_VALID_RULE_DICT)
+        assert rule.autonomy_level == AutonomyLevel.unspecified
+
+    def test_supplied_value_round_trips(self):
+        d = {**_VALID_RULE_DICT, "autonomy_level": "human_in_the_loop"}
+        assert Rule.model_validate(d).autonomy_level == AutonomyLevel.human_in_the_loop
+
+    def test_invalid_value_raises(self):
+        d = {**_VALID_RULE_DICT, "autonomy_level": "sometimes"}
+        with pytest.raises(ValidationError):
+            Rule.model_validate(d)
