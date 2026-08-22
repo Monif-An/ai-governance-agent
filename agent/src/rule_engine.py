@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.intents import categories_for_intent
 from src.models import Action, Obligation, Rule, Severity
 from src.policy_loader import PolicyLoader
 
@@ -32,14 +33,29 @@ class RuleEngine:
     def evaluate(self, action: Action) -> list[Rule]:
         """Return rules that match *action*, sorted most-restrictive-first.
 
-        Matching criteria (both must hold):
+        Matching keys (conjunction):
           1. action.domain is in rule.applicable_domains
           2. rule.affected_actors is empty (universal) OR action.actor is in it
+          3. intent scoping — applied only when action.intent is mapped: keep a rule
+             when its category is implicated by the intent, OR it is untyped
+             (category is None), OR it is block-worthy (critical severity or
+             prohibited). The safety net means scoping can narrow the review set
+             but never drops a rule that could block. Unmapped intents skip step 3.
         """
         candidates = self._loader.query_by_domain(action.domain)
         matched = [
             r for r in candidates if not r.affected_actors or action.actor in r.affected_actors
         ]
+        categories = categories_for_intent(action.intent)
+        if categories is not None:
+            matched = [
+                r
+                for r in matched
+                if r.category in categories
+                or r.category is None
+                or r.severity == Severity.critical
+                or r.obligation == Obligation.prohibited
+            ]
         matched.sort(
             key=lambda r: (_SEVERITY_RANK[r.severity], _OBLIGATION_RANK[r.obligation]),
             reverse=True,

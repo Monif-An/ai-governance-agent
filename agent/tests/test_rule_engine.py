@@ -322,3 +322,114 @@ class TestRealCorpus:
             domain="nonexistent_domain_xyz",
         )
         assert engine.evaluate(action) == []
+
+
+# ---------------------------------------------------------------------------
+# TestIntentScoping — intent-aware matching (P25 improvement)
+# ---------------------------------------------------------------------------
+
+
+class TestIntentScoping:
+    def _scoping_corpus(self) -> list[dict]:
+        return [
+            _make_rule(
+                rule_id="R-OVR",
+                category="oversight",
+                severity="high",
+                obligation="mandatory",
+                affected_actors=[],
+                applicable_domains=["education"],
+            ),
+            _make_rule(
+                rule_id="R-TRN",
+                category="transparency",
+                severity="high",
+                obligation="mandatory",
+                affected_actors=[],
+                applicable_domains=["education"],
+            ),
+            _make_rule(
+                rule_id="R-SAF",
+                category="safety",
+                severity="high",
+                obligation="mandatory",
+                affected_actors=[],
+                applicable_domains=["education"],
+            ),
+        ]
+
+    def test_mapped_intent_narrows_to_implicated_categories(self, tmp_path: Path) -> None:
+        engine = _make_engine(self._scoping_corpus(), tmp_path)
+        action = _make_action(intent="grade_override", domain="education")
+        assert {r.rule_id for r in engine.evaluate(action)} == {"R-OVR"}
+
+    def test_two_mapped_intents_differ(self, tmp_path: Path) -> None:
+        engine = _make_engine(self._scoping_corpus(), tmp_path)
+        grade = {
+            r.rule_id
+            for r in engine.evaluate(_make_action(intent="grade_override", domain="education"))
+        }
+        content = {
+            r.rule_id
+            for r in engine.evaluate(
+                _make_action(intent="content_recommendation", domain="education")
+            )
+        }
+        assert grade == {"R-OVR"}
+        assert content == {"R-TRN"}
+        assert grade != content
+
+    def test_safety_net_keeps_critical_out_of_map(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(
+                rule_id="R-CRIT",
+                category="safety",
+                severity="critical",
+                obligation="mandatory",
+                affected_actors=[],
+                applicable_domains=["education"],
+            )
+        ]
+        engine = _make_engine(rules, tmp_path)
+        action = _make_action(intent="grade_override", domain="education")
+        assert {r.rule_id for r in engine.evaluate(action)} == {"R-CRIT"}
+
+    def test_safety_net_keeps_prohibited_out_of_map(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(
+                rule_id="R-PROH",
+                category="safety",
+                severity="high",
+                obligation="prohibited",
+                affected_actors=[],
+                applicable_domains=["education"],
+            )
+        ]
+        engine = _make_engine(rules, tmp_path)
+        action = _make_action(intent="grade_override", domain="education")
+        assert {r.rule_id for r in engine.evaluate(action)} == {"R-PROH"}
+
+    def test_untyped_rule_retained(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(
+                rule_id="R-NULL",
+                category=None,
+                severity="high",
+                obligation="mandatory",
+                affected_actors=[],
+                applicable_domains=["education"],
+            )
+        ]
+        engine = _make_engine(rules, tmp_path)
+        action = _make_action(intent="grade_override", domain="education")
+        assert {r.rule_id for r in engine.evaluate(action)} == {"R-NULL"}
+
+    def test_unmapped_intent_no_scoping(self, tmp_path: Path) -> None:
+        engine = _make_engine(self._scoping_corpus(), tmp_path)
+        action = _make_action(intent="totally_unknown_intent", domain="education")
+        assert {r.rule_id for r in engine.evaluate(action)} == {"R-OVR", "R-TRN", "R-SAF"}
+
+    def test_scoping_is_deterministic(self, tmp_path: Path) -> None:
+        engine = _make_engine(self._scoping_corpus(), tmp_path)
+        action = _make_action(intent="grade_override", domain="education")
+        assert engine.evaluate(action) == engine.evaluate(action)

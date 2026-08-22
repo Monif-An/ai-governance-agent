@@ -392,3 +392,65 @@ class TestRealCorpus:
         d = clf.classify(action)
         assert d.status == DecisionStatus.approved
         assert d.cited_rules == []
+
+
+class TestProhibitedBlocks:
+    def test_prohibited_high_returns_denied(self, tmp_path: Path) -> None:
+        clf = _make_classifier(
+            [_make_rule(severity="high", obligation="prohibited", oversight_required=False)],
+            tmp_path,
+        )
+        assert clf.classify(_make_action()).status == DecisionStatus.denied
+
+    def test_prohibited_medium_returns_denied(self, tmp_path: Path) -> None:
+        clf = _make_classifier(
+            [_make_rule(severity="medium", obligation="prohibited", oversight_required=False)],
+            tmp_path,
+        )
+        assert clf.classify(_make_action()).status == DecisionStatus.denied
+
+    def test_prohibited_low_returns_denied(self, tmp_path: Path) -> None:
+        clf = _make_classifier(
+            [_make_rule(severity="low", obligation="prohibited", oversight_required=False)],
+            tmp_path,
+        )
+        assert clf.classify(_make_action()).status == DecisionStatus.denied
+
+    def test_block_set_is_critical_union_prohibited(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(rule_id="PROH", severity="high", obligation="prohibited"),
+            _make_rule(rule_id="CRIT", severity="critical", obligation="mandatory"),
+            _make_rule(rule_id="NORM", severity="high", obligation="mandatory"),
+        ]
+        d = _make_classifier(rules, tmp_path).classify(_make_action())
+        assert d.status == DecisionStatus.denied
+        assert set(d.cited_rules) == {"PROH", "CRIT"}
+        assert "NORM" not in d.cited_rules
+
+    def test_prohibited_beats_oversight(self, tmp_path: Path) -> None:
+        clf = _make_classifier(
+            [_make_rule(severity="high", obligation="prohibited", oversight_required=True)],
+            tmp_path,
+        )
+        assert clf.classify(_make_action()).status == DecisionStatus.denied
+
+    def test_prohibited_rationale_mentions_prohibition(self, tmp_path: Path) -> None:
+        clf = _make_classifier(
+            [
+                _make_rule(
+                    rule_id="PROH",
+                    severity="high",
+                    obligation="prohibited",
+                    oversight_required=False,
+                )
+            ],
+            tmp_path,
+        )
+        assert "prohibited" in clf.classify(_make_action()).rationale.lower()
+
+    def test_non_prohibited_non_critical_unchanged(self, tmp_path: Path) -> None:
+        clf = _make_classifier(
+            [_make_rule(severity="high", obligation="mandatory", oversight_required=True)],
+            tmp_path,
+        )
+        assert clf.classify(_make_action()).status == DecisionStatus.escalated

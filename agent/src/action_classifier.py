@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from src.logger import get_logger
-from src.models import Action, Decision, DecisionStatus, Rule, Severity
+from src.models import Action, Decision, DecisionStatus, Obligation, Rule, Severity
 from src.rule_engine import RuleEngine
 
 _log = get_logger(__name__)
@@ -10,8 +10,9 @@ _log = get_logger(__name__)
 class ActionClassifier:
     """Maps a structured Action to a governance Decision.
 
-    Applies three thresholds in priority order:
-      1. Any matched rule with Severity.critical   → DecisionStatus.denied   (Blocked)
+    Applies three thresholds in priority order (most-restrictive-wins):
+      1. Any matched rule with Severity.critical OR Obligation.prohibited
+                                                   → DecisionStatus.denied   (Blocked)
       2. Any matched rule with oversight_required  → DecisionStatus.escalated (Needs Review)
       3. No such rule                              → DecisionStatus.approved  (Safe)
     """
@@ -23,22 +24,32 @@ class ActionClassifier:
         """Return a Decision for *action* based on matching governance rules."""
         matched: list[Rule] = self._engine.evaluate(action)
 
+        block_rules = [
+            r
+            for r in matched
+            if r.severity == Severity.critical or r.obligation == Obligation.prohibited
+        ]
+
         if not matched:
             decision = Decision(
                 status=DecisionStatus.approved,
                 rationale="No applicable governance rules found for this action.",
                 cited_rules=[],
             )
-        elif matched[0].severity == Severity.critical:
-            top = matched[0]
-            blocking = [r for r in matched if r.severity == Severity.critical]
+        elif block_rules:
+            top = block_rules[0]
+            trigger = (
+                "prohibited action"
+                if top.obligation == Obligation.prohibited
+                else f"{top.severity} severity"
+            )
             decision = Decision(
                 status=DecisionStatus.denied,
                 rationale=(
                     f"Action blocked by {top.framework} {top.source_anchor}: "
-                    f"{top.obligation} obligation at critical severity."
+                    f"{top.obligation} obligation ({trigger})."
                 ),
-                cited_rules=[r.rule_id for r in blocking],
+                cited_rules=[r.rule_id for r in block_rules],
             )
         else:
             oversight_rules = [r for r in matched if r.oversight_required]
