@@ -3,7 +3,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-SCHEMA_FILE = Path("corpus/schema/v1.0.0.json")
+SCHEMA_FILE = Path("corpus/schema/rule_schema.json")  # current (v1.1.0); v1.0.0.json is frozen
 RULES_FILE = Path("corpus/rules/rules_enriched.jsonl")
 
 schema = json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
@@ -33,4 +33,4 @@ if errors:
     if len(errors) > 10:
         print(f"  ... and {len(errors) - 10} more")
 else:
-    print("All rules conform to schema v1.0.0.")
+    print(f"All rules conform to {SCHEMA_FILE.name}.")
