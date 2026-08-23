@@ -153,6 +153,13 @@ def derive_affected_actors(raw_sentence: str) -> list[str]:
 
 
 def derive_applicable_domains(framework: str) -> list[str]:
+    # LIMITATION (carry to thesis, Threats to Validity): domains are derived from the source
+    # *framework*, not from clause content. Consequently every NITI_PART2 rule is tagged BOTH
+    # "education" and "healthcare", so the two MVP domains share one identical 130-rule set and
+    # no EU/other-framework rules reach those domains. Action-intent labels (P31) are anchored to
+    # the wider regulatory landscape (e.g. EU AI Act Annex III) for significance, but enforcement
+    # in the MVP domains is presently NITI-only. Broadening per-domain, per-framework coverage is
+    # future enrichment work.
     return DOMAIN_MAP.get(framework, ["general"])
 
 
