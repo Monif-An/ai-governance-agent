@@ -73,8 +73,14 @@
     },
     "category": {
       "type": ["string", "null"],
-      "description": "Governance dimension of the rule, derived from clause terms.",
+      "description": "Primary governance dimension (highest-priority) == categories[0], or null when categories is empty.",
       "enum": ["safety", "oversight", "autonomy", "transparency", "ethics", null]
+    },
+    "categories": {
+      "type": "array",
+      "description": "All governance dimensions the rule implicates, in priority order (v1.2.0). category == categories[0] (or null).",
+      "items": { "type": "string", "enum": ["safety", "oversight", "autonomy", "transparency", "ethics"] },
+      "uniqueItems": true
     },
     "autonomy_level": {
       "type": "string",

@@ -422,3 +422,30 @@ class TestRuleAutonomyLevel:
         d = {**_VALID_RULE_DICT, "autonomy_level": "sometimes"}
         with pytest.raises(ValidationError):
             Rule.model_validate(d)
+
+
+class TestRuleCategories:
+    def test_supplied_categories_round_trip(self):
+        d = {**_VALID_RULE_DICT, "categories": ["safety", "oversight"]}
+        assert Rule.model_validate(d).categories == [Category.safety, Category.oversight]
+
+    def test_categories_deduplicated_order_preserved(self):
+        d = {**_VALID_RULE_DICT, "categories": ["safety", "safety", "oversight"]}
+        assert Rule.model_validate(d).categories == [Category.safety, Category.oversight]
+
+    def test_backfill_from_category_when_absent(self):
+        # a pre-v1.2.0 record (category, no categories) derives categories=[category]
+        d = {k: v for k, v in _VALID_RULE_DICT.items() if k != "categories"}
+        rule = Rule.model_validate(d)
+        assert rule.categories == [Category(d["category"])]
+        assert rule.category == rule.categories[0]
+
+    def test_empty_when_no_category(self):
+        d = {k: v for k, v in _VALID_RULE_DICT.items() if k != "categories"}
+        d["category"] = None
+        assert Rule.model_validate(d).categories == []
+
+    def test_invalid_category_value_raises(self):
+        d = {**_VALID_RULE_DICT, "categories": ["safety", "bogus"]}
+        with pytest.raises(ValidationError):
+            Rule.model_validate(d)

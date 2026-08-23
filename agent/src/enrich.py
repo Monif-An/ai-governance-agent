@@ -116,12 +116,21 @@ def derive_autonomy_level(
     return "unspecified"
 
 
-def classify_category(terms: list[str]) -> str | None:
+def classify_categories(terms: list[str]) -> list[str]:
+    """All governance dimensions a clause implicates, in priority order (v1.2.0).
+
+    A rule commonly implicates more than one dimension; returning every match
+    (rather than only the highest-priority one) prevents multi-dimensional rules
+    from being collapsed into 'safety' and keeps intent scoping meaningful.
+    """
     term_set = set(terms)
-    for cat in _CATEGORY_ORDER:
-        if term_set & CATEGORY_TERM_MAP[cat]:
-            return cat
-    return None
+    return [cat for cat in _CATEGORY_ORDER if term_set & CATEGORY_TERM_MAP[cat]]
+
+
+def classify_category(terms: list[str]) -> str | None:
+    """Primary (highest-priority) category == classify_categories()[0] or None."""
+    cats = classify_categories(terms)
+    return cats[0] if cats else None
 
 
 def classify_severity(obligation: str, terms: list[str]) -> str:
@@ -170,7 +179,9 @@ def derive_ethical_principle(terms: list[str]) -> list[str]:
 def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
     obligation = rule.get("obligation", "")
     enriched = dict(rule)
-    enriched["category"] = classify_category(clause_terms)
+    cats = classify_categories(clause_terms)
+    enriched["categories"] = cats
+    enriched["category"] = cats[0] if cats else None  # primary == categories[0] (no drift)
     enriched["severity"] = classify_severity(obligation, clause_terms)
     enriched["action_class"] = derive_action_class(obligation)
     enriched["oversight_required"] = derive_oversight_required(

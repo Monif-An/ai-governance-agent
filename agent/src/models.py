@@ -94,6 +94,9 @@ class Rule(BaseModel):
     affected_actors: list[str] = Field(default_factory=list)
     applicable_domains: list[str] = Field(default_factory=list)
     ethical_principle: list[str] = Field(default_factory=list)
+    # All governance dimensions the rule implicates (v1.2.0). `category` stays the
+    # primary/highest-priority value == categories[0] (or None when empty).
+    categories: list[Category] = Field(default_factory=list)
 
     @model_validator(mode="before")
     @classmethod
@@ -101,13 +104,18 @@ class Rule(BaseModel):
         # JSON schema specifies uniqueItems:true; preserve first-occurrence order
         if not isinstance(data, dict):
             return data
-        for field in ("affected_actors", "applicable_domains", "ethical_principle"):
+        for field in ("affected_actors", "applicable_domains", "ethical_principle", "categories"):
             val = data.get(field)
             if isinstance(val, list):
                 seen: dict[str, None] = {}
                 for item in val:
                     seen[item] = None
                 data[field] = list(seen)
+        # Backward-compat (v1.2.0): a record with `category` but no `categories`
+        # (pre-v1.2.0 corpus, or a hand-built rule) derives categories=[category],
+        # so multi-label scoping still works and category==categories[0] holds.
+        if not data.get("categories") and data.get("category"):
+            data["categories"] = [data["category"]]
         return data
 
     @classmethod

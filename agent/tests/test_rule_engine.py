@@ -433,3 +433,35 @@ class TestIntentScoping:
         engine = _make_engine(self._scoping_corpus(), tmp_path)
         action = _make_action(intent="grade_override", domain="education")
         assert engine.evaluate(action) == engine.evaluate(action)
+
+    def test_multilabel_secondary_category_scopes_in(self, tmp_path: Path) -> None:
+        # 15B: a rule whose PRIMARY category is safety but which ALSO implicates oversight
+        # must scope in for an oversight-mapped intent (grade_override). Under the old
+        # single-label labelling this rule would read as 'safety' and be scoped out.
+        rules = [
+            _make_rule(
+                rule_id="R-MULTI",
+                category="safety",
+                categories=["safety", "oversight"],
+                severity="high",
+                obligation="mandatory",
+                affected_actors=[],
+                applicable_domains=["education"],
+            ),
+            _make_rule(
+                rule_id="R-SAF-ONLY",
+                category="safety",
+                categories=["safety"],
+                severity="high",
+                obligation="mandatory",
+                affected_actors=[],
+                applicable_domains=["education"],
+            ),
+        ]
+        engine = _make_engine(rules, tmp_path)
+        kept = {
+            r.rule_id
+            for r in engine.evaluate(_make_action(intent="grade_override", domain="education"))
+        }
+        assert "R-MULTI" in kept  # secondary oversight category scopes it in
+        assert "R-SAF-ONLY" not in kept  # pure-safety rule correctly scoped out
