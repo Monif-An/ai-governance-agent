@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from src.action_classifier import ActionClassifier
+from src.decision_engine import DecisionEngine
 from src.models import Action, DecisionStatus
 from src.policy_loader import PolicyLoader
 from src.rule_engine import RuleEngine
@@ -51,8 +51,8 @@ def _make_engine(rules: list[dict], tmp_path: Path) -> RuleEngine:
     return RuleEngine(_make_loader(rules, tmp_path))
 
 
-def _make_classifier(rules: list[dict], tmp_path: Path) -> ActionClassifier:
-    return ActionClassifier(_make_engine(rules, tmp_path))
+def _make_classifier(rules: list[dict], tmp_path: Path) -> DecisionEngine:
+    return DecisionEngine(_make_engine(rules, tmp_path))
 
 
 def _make_action(**overrides) -> Action:
@@ -74,7 +74,7 @@ class TestNoMatchSafe:
     def test_empty_corpus_returns_approved(self, tmp_path: Path) -> None:
         p = tmp_path / "empty.jsonl"
         p.write_text("", encoding="utf-8")
-        clf = ActionClassifier(RuleEngine(PolicyLoader(rules_path=p)))
+        clf = DecisionEngine(RuleEngine(PolicyLoader(rules_path=p)))
         d = clf.classify(_make_action())
         assert d.status == DecisionStatus.approved
 
@@ -86,14 +86,14 @@ class TestNoMatchSafe:
     def test_no_match_cited_rules_is_empty(self, tmp_path: Path) -> None:
         p = tmp_path / "empty.jsonl"
         p.write_text("", encoding="utf-8")
-        clf = ActionClassifier(RuleEngine(PolicyLoader(rules_path=p)))
+        clf = DecisionEngine(RuleEngine(PolicyLoader(rules_path=p)))
         d = clf.classify(_make_action())
         assert d.cited_rules == []
 
     def test_no_match_rationale_mentions_no_applicable(self, tmp_path: Path) -> None:
         p = tmp_path / "empty.jsonl"
         p.write_text("", encoding="utf-8")
-        clf = ActionClassifier(RuleEngine(PolicyLoader(rules_path=p)))
+        clf = DecisionEngine(RuleEngine(PolicyLoader(rules_path=p)))
         d = clf.classify(_make_action())
         assert "No applicable" in d.rationale
 
@@ -345,7 +345,7 @@ class TestDeterminism:
 
 class TestRealCorpus:
     def test_education_provider_returns_a_decision(self) -> None:
-        clf = ActionClassifier(RuleEngine(PolicyLoader()))
+        clf = DecisionEngine(RuleEngine(PolicyLoader()))
         action = Action(
             intent="grade_override",
             actor="provider",
@@ -360,7 +360,7 @@ class TestRealCorpus:
         )
 
     def test_real_corpus_cited_rules_non_empty(self) -> None:
-        clf = ActionClassifier(RuleEngine(PolicyLoader()))
+        clf = DecisionEngine(RuleEngine(PolicyLoader()))
         action = Action(
             intent="grade_override",
             actor="provider",
@@ -371,7 +371,7 @@ class TestRealCorpus:
         assert len(d.cited_rules) > 0
 
     def test_real_corpus_rationale_non_empty(self) -> None:
-        clf = ActionClassifier(RuleEngine(PolicyLoader()))
+        clf = DecisionEngine(RuleEngine(PolicyLoader()))
         action = Action(
             intent="grade_override",
             actor="provider",
@@ -382,7 +382,7 @@ class TestRealCorpus:
         assert len(d.rationale) > 0
 
     def test_unknown_domain_returns_approved_with_no_cited_rules(self) -> None:
-        clf = ActionClassifier(RuleEngine(PolicyLoader()))
+        clf = DecisionEngine(RuleEngine(PolicyLoader()))
         action = Action(
             intent="unknown_action",
             actor="provider",

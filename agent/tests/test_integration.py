@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from src.action_classifier import ActionClassifier
+from src.decision_engine import DecisionEngine
 from src.explainer import _CATEGORY_ACTIONS, ExplainerModule
 from src.models import Action, Decision, DecisionStatus, Explanation
 from src.policy_loader import PolicyLoader
@@ -45,9 +45,9 @@ def _make_loader(rules: list[dict], tmp_path: Path) -> PolicyLoader:
     return PolicyLoader(rules_path=p)
 
 
-def _build_pipeline(rules: list[dict], tmp_path: Path) -> tuple[ActionClassifier, ExplainerModule]:
+def _build_pipeline(rules: list[dict], tmp_path: Path) -> tuple[DecisionEngine, ExplainerModule]:
     loader = _make_loader(rules, tmp_path)
-    return ActionClassifier(RuleEngine(loader)), ExplainerModule(loader)
+    return DecisionEngine(RuleEngine(loader)), ExplainerModule(loader)
 
 
 def _run(rules: list[dict], tmp_path: Path, **action_kwargs) -> tuple[Decision, Explanation]:
@@ -391,7 +391,7 @@ class TestE2ESyntheticScenarios:
 class TestE2ERealCorpus:
     def test_real_education_provider_is_denied(self) -> None:
         loader = PolicyLoader()
-        clf = ActionClassifier(RuleEngine(loader))
+        clf = DecisionEngine(RuleEngine(loader))
         action = Action(
             intent="grade_override",
             actor="provider",
@@ -402,7 +402,7 @@ class TestE2ERealCorpus:
 
     def test_real_education_explanation_has_citations(self) -> None:
         loader = PolicyLoader()
-        clf = ActionClassifier(RuleEngine(loader))
+        clf = DecisionEngine(RuleEngine(loader))
         exp = ExplainerModule(loader)
         action = Action(
             intent="grade_override",
@@ -416,7 +416,7 @@ class TestE2ERealCorpus:
 
     def test_real_education_summary_starts_blocked(self) -> None:
         loader = PolicyLoader()
-        clf = ActionClassifier(RuleEngine(loader))
+        clf = DecisionEngine(RuleEngine(loader))
         exp = ExplainerModule(loader)
         action = Action(
             intent="grade_override",
@@ -430,7 +430,7 @@ class TestE2ERealCorpus:
 
     def test_real_unknown_domain_is_safe(self) -> None:
         loader = PolicyLoader()
-        clf = ActionClassifier(RuleEngine(loader))
+        clf = DecisionEngine(RuleEngine(loader))
         exp = ExplainerModule(loader)
         action = Action(
             intent="unknown_action",

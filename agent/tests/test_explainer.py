@@ -6,14 +6,14 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from src.action_classifier import ActionClassifier
+from src.decision_engine import DecisionEngine
 from src.explainer import _CATEGORY_ACTIONS, ExplainerModule
 from src.models import Action, Decision, DecisionStatus
 from src.policy_loader import PolicyLoader
 from src.rule_engine import RuleEngine
 
 # ---------------------------------------------------------------------------
-# Shared fixtures (mirrors test_action_classifier.py pattern)
+# Shared fixtures (mirrors test_decision_engine.py pattern)
 # ---------------------------------------------------------------------------
 
 _VALID_RULE_DICT: dict = {
@@ -311,7 +311,7 @@ class TestDeterminism:
 class TestRealCorpus:
     def _get_denied_decision(self) -> Decision:
         loader = PolicyLoader()
-        clf = ActionClassifier(RuleEngine(loader))
+        clf = DecisionEngine(RuleEngine(loader))
         action = Action(
             intent="grade_override",
             actor="provider",

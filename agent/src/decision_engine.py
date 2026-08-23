@@ -7,7 +7,7 @@ from src.rule_engine import RuleEngine
 _log = get_logger(__name__)
 
 
-class ActionClassifier:
+class DecisionEngine:
     """Maps a structured Action to a governance Decision.
 
     Applies three thresholds in priority order (most-restrictive-wins):

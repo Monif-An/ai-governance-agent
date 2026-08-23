@@ -5,7 +5,7 @@ import json
 import sys
 from pathlib import Path
 
-from src.action_classifier import ActionClassifier
+from src.decision_engine import DecisionEngine
 from src.explainer import ExplainerModule
 from src.models import Action, DecisionStatus, Explanation
 from src.policy_loader import LoadStats, PolicyLoader
@@ -22,10 +22,10 @@ _VERDICT_LABELS = {
 
 def _build_pipeline(
     rules_path: Path | None,
-) -> tuple[ActionClassifier, ExplainerModule, PolicyLoader]:
+) -> tuple[DecisionEngine, ExplainerModule, PolicyLoader]:
     loader = PolicyLoader(rules_path=rules_path) if rules_path else PolicyLoader()
     engine = RuleEngine(loader)
-    return ActionClassifier(engine), ExplainerModule(loader), loader
+    return DecisionEngine(engine), ExplainerModule(loader), loader
 
 
 def _print_text(
