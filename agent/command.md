@@ -1,0 +1,573 @@
+# `command.md` — Governance Agent Command Reference
+
+**Project:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
+**Scholar:** Monif ANWAR · **Institution:** IIT Patna
+**Purpose:** a runnable, functionality-by-functionality command sheet. Every command carries a comment (what it does / why) and the **expected output** captured from a real run. Test each piece in isolation.
+
+> **Run location:** all commands run from the project root **`agent/`**
+> (`E:\MTech_FinalProject\ai-governance-agent\agent`).
+> **Shells:** each command is given in **PowerShell** (Windows dev machine) and **bash** (macOS/Linux, venv active). Only the interpreter prefix differs.
+> **Standalone:** this file is self-contained and authoritative. The older `COMMANDS.txt` (repo root) and `commands_reference.md` (plan folder) are left as-is; where they overlap, prefer this file.
+> **Outputs shown are real**, captured from a reconstructed run of the current corpus/code, except the two steps marked *(representative)* (`preprocess`, `make_overlay_docs`) which depend on the source PDFs / a Windows output path.
+
+---
+
+## 0. Environment setup (once per machine / terminal)
+
+```powershell
+# PowerShell — activate the virtual environment (once per terminal)
+.\.venv\Scripts\Activate.ps1
+```
+```bash
+# bash — activate the virtual environment (once per terminal)
+source .venv/bin/activate
+```
+
+```powershell
+# Install the project (editable) + dev tools; installs the spaCy model needed by the parser.
+.\.venv\Scripts\pip.exe install -e .
+.\.venv\Scripts\pip.exe install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m spacy download en_core_web_sm
+```
+```bash
+pip install -e .
+pip install -r requirements-dev.txt
+python -m spacy download en_core_web_sm
+```
+
+**Expected output (tail):**
+```
+Successfully installed governance-agent-0.1.0 ...
+✔ Download and installation successful
+You can now load the package via spacy.load('en_core_web_sm')
+```
+
+---
+
+## 1. Corpus pipeline — policy parsing (PDF → clauses → rules)
+
+The pipeline runs in order: **preprocess → tag → parse → enrich**. Each step reads the previous step's output.
+
+### 1.1 `preprocess` — PDF/source documents → cleaned text → numbered clauses  *(the "docs from PDF" step)*
+
+```powershell
+# Reads the source PDFs in "..\Policies Docuement\Core" (EU, NIST, NITI1, NITI2) plus the
+# two CAC OCR text files, strips headers/footers, segments into numbered clauses with a
+# source anchor, and writes corpus/processed/*.txt and corpus/clauses/clauses.jsonl.
+.\.venv\Scripts\python.exe -m src.preprocess
+```
+```bash
+python -m src.preprocess
+```
+**Expected output** *(representative — depends on the source PDFs; per-framework totals are the real corpus counts):*
+```
+  Processing EU AI Act.pdf (EU_AI_ACT)...
+    -> 645 clauses
+  Processing nist.ai.100-1.pdf (NIST_AI_RMF)...
+    -> 66 clauses
+  Processing Responsible-AI-22022021.pdf (NITI_PART1)...
+    -> 7 clauses
+  Processing Part2-Responsible-AI-12082021.pdf (NITI_PART2)...
+    -> 93 clauses
+  ... (CAC_ALGO, CAC_DEEP from the OCR text) ...
+
+Done. Wrote 884 clauses to corpus/clauses/clauses.jsonl
+  <n> flagged for manual review (too short or too long)
+
+Per-framework breakdown:
+  EU_AI_ACT        645
+  NIST_AI_RMF       66
+  NITI_PART1         7
+  NITI_PART2        93
+  CAC_ALGO          35
+  CAC_DEEP          38
+```
+> Options: `--raw-dir`, `--processed-dir`, `--out` override the defaults.
+
+### 1.2 `tag` — glossary term tagging
+
+```powershell
+# Tags every clause in clauses.jsonl with the controlled-vocabulary terms it contains
+# (22-term glossary) -> clauses_tagged.jsonl. Regenerable, deterministic.
+.\.venv\Scripts\python.exe -m src.tag
+```
+```bash
+python -m src.tag
+```
+**Expected output:**
+```
+Tagged 884 clauses -> corpus/clauses/clauses_tagged.jsonl
+```
+
+### 1.3 `parse` — NLP rule extraction (spaCy + regex)
+
+```powershell
+# Extracts candidate rules (actor, obligation, action, condition, sanction) from the tagged
+# clauses into rules.jsonl. Requires the en_core_web_sm model; takes ~30s over 884 clauses.
+.\.venv\Scripts\python.exe -m src.parse
+```
+```bash
+python -m src.parse
+```
+**Expected output:**
+```
+Extracted 1185 rules from corpus/clauses/clauses_tagged.jsonl -> corpus/rules/rules.jsonl
+```
+> Options: `--min-confidence` (default 0.4), `--model` (default `en_core_web_sm`).
+
+### 1.4 `enrich` — semantic enrichment
+
+```powershell
+# Adds category, severity, action_class, oversight_required, autonomy_level (P30A),
+# affected_actors, applicable_domains, ethical_principle -> rules_enriched.jsonl.
+# Also writes corpus/rules/autonomy_unspecified.txt (rules left autonomy_level=unspecified).
+.\.venv\Scripts\python.exe -m src.enrich
+```
+```bash
+python -m src.enrich
+```
+**Expected output:**
+```
+Enriched 1185 rules -> corpus/rules/rules_enriched.jsonl
+```
+> Side output: `corpus/rules/autonomy_unspecified.txt` — the manual-review list (currently 567 rule IDs).
+
+---
+
+## 2. Corpus QA & parsing-accuracy evaluation
+
+### 2.1 `sample_gold` — draw the 30-clause gold sample (step 12)
+
+```powershell
+# Stratified, seeded (random.seed(42)) sample of 30 clauses across frameworks, written as a
+# scaffold with empty "gold" annotation blocks. NOTE: overwrites gold_standard.jsonl.
+.\.venv\Scripts\python.exe scripts\sample_gold.py
+```
+```bash
+python scripts/sample_gold.py
+```
+**Expected output:**
+```
+Wrote 30 clauses to corpus/gold/gold_standard.jsonl
+  EU_AI_ACT: 10
+  NIST_AI_RMF: 6
+  NITI_PART1: 4
+  NITI_PART2: 4
+  CAC_ALGO: 3
+  CAC_DEEP: 3
+```
+
+### 2.2 `eval_gold` — clause-extraction parsing accuracy (step 12 / 21A)
+
+```powershell
+# Scores the ANNOTATED gold_standard.jsonl: a clause is correct only if text + anchor +
+# segmentation are all true. Prints accuracy vs the >=90% thesis target, with a breakdown.
+.\.venv\Scripts\python.exe scripts\eval_gold.py
+```
+```bash
+python scripts/eval_gold.py
+```
+**Expected output:**
+```
+Parsing accuracy: 22/30 = 73.3%
+Target >= 90.0%  ->  FAIL
+
+Per-framework breakdown:
+  EU_AI_ACT        9/10 =  90.0%  PASS
+  NIST_AI_RMF      3/6 =  50.0%  FAIL
+  NITI_PART1       3/4 =  75.0%  FAIL
+  NITI_PART2       2/4 =  50.0%  FAIL
+  CAC_ALGO         2/3 =  66.7%  FAIL
+  CAC_DEEP         3/3 = 100.0%  PASS
+
+Failed extraction (8):
+  EU-6(d)-0115
+  NIST-MEASURE 4-0700
+  ...
+```
+> The 73.3% vs ≥90% gap is the open **21A** reconciliation item (see `point21_plan.md`).
+
+### 2.3 `sample_rules` — draw the 20-record schema-audit sample (step 21)
+
+```powershell
+# Seeded stratified sample of 20 enriched schema records for expert audit.
+# NOTE: overwrites gold_rules.jsonl.
+.\.venv\Scripts\python.exe scripts\sample_rules.py
+```
+```bash
+python scripts/sample_rules.py
+```
+**Expected output:**
+```
+Written 20 rules to corpus/gold/gold_rules.jsonl
+  EU_AI_ACT: 8 rules
+  NIST_AI_RMF: 4 rules
+  NITI_PART1: 2 rules
+  NITI_PART2: 2 rules
+  CAC_ALGO: 2 rules
+  CAC_DEEP: 2 rules
+```
+
+### 2.4 `eval_rules` — schema-record precision (step 21)
+
+```powershell
+# Scores the audited gold_rules.jsonl. Prints precision vs the (hard-coded) 70% target.
+.\.venv\Scripts\python.exe scripts\eval_rules.py
+```
+```bash
+python scripts/eval_rules.py
+```
+**Expected output:**
+```
+Precision: 11/20 = 55.0%
+Target >= 70%  ->  FAIL
+Recall (estimated): 20/20 = 100.0%
+
+Per-framework breakdown:
+  EU_AI_ACT        4/8 =  50.0%
+  NIST_AI_RMF      2/4 =  50.0%
+  ...
+```
+> The 70% target is hard-coded here while the thesis states ≥90% — the **21A** wording/threshold reconciliation.
+
+### 2.5 `map_clauses` — clause → rule mapping (step 17)
+
+```powershell
+# Maps each tagged clause to its extracted rule IDs; classifies every non-mapped clause
+# (no_obligation / structural / definitional / parse_failed) — zero silent truncation.
+.\.venv\Scripts\python.exe scripts\map_clauses.py
+```
+```bash
+python scripts/map_clauses.py
+```
+**Expected output:**
+```
+Mapping summary (884 total):
+  mapped        :  339  (38.3%)
+  no_obligation :  489  (55.3%)
+  structural    :   41  (4.6%)
+  definitional  :   15  (1.7%)
+  parse_failed  :    0  (0.0%)
+
+Flagged (non-mapped): 545 — all annotated, zero silent truncation.
+```
+
+### 2.6 `validate_clause_map` — clause-map schema validation
+
+```powershell
+# Validates every clause_map.jsonl record against clause_map_schema.json.
+.\.venv\Scripts\python.exe scripts\validate_clause_map.py
+```
+```bash
+python scripts/validate_clause_map.py
+```
+**Expected output:**
+```
+Results: 884/884 valid  |  0 invalid
+All clause map records conform to clause_map_schema v1.
+```
+
+### 2.7 `validate_schema` — rule-corpus schema validation
+
+```powershell
+# Validates every rules_enriched.jsonl record against the CURRENT schema (rule_schema.json == v1.1.0).
+.\.venv\Scripts\python.exe scripts\validate_schema.py
+```
+```bash
+python scripts/validate_schema.py
+```
+**Expected output:**
+```
+Schema : corpus/schema/rule_schema.json
+Rules  : corpus/rules/rules_enriched.jsonl
+
+Results: 1185/1185 valid  |  0 invalid
+All rules conform to rule_schema.json.
+```
+> The script points at `corpus/schema/rule_schema.json` (the current schema, == v1.1.0, includes `autonomy_level`). `v1.0.0.json` remains the frozen historical baseline. *(Earlier the script hard-coded `v1.0.0.json`, which reported all 1185 invalid after P30A added `autonomy_level`; fixed to track the current schema.)*
+
+---
+
+## 3. Comparative overlay & visualisation (M2b)
+
+### 3.1 `build_overlay` — cross-framework overlay table (CSV + SQLite)
+
+```powershell
+# Joins rules across frameworks by category × obligation into overlay.db + long/wide CSVs.
+.\.venv\Scripts\python.exe scripts\build_overlay.py
+```
+```bash
+python scripts/build_overlay.py
+```
+**Expected output (head):**
+```
+Loaded 1185 rules into overlay.db.
+overlay_long: 60 rows  |  overlay_wide: 19 rows
+
+category       obligation    EU_AI_ACT  NIST_AI_RMF  NITI_PART1  NITI_PART2  CAC_ALGO  CAC_DEEP
+autonomy       mandatory     26         0            0           1           2         1
+autonomy       prohibited    7          0            0           1           9         3
+...
+```
+
+### 3.2 `extract_gaps` — cross-framework gap analysis (step 19)
+
+```powershell
+# Reads the overlay + rules and documents cross-framework coverage gaps -> gaps.json/.md.
+.\.venv\Scripts\python.exe scripts\extract_gaps.py
+```
+```bash
+python scripts/extract_gaps.py
+```
+**Expected output:**
+```
+12 gaps documented (>=10 required).
+```
+
+### 3.3 `plot_overlay` — coverage visualisations (step 20)
+
+```powershell
+# Renders the three figures (coverage heatmap; principles-by-framework; obligation-by-framework).
+.\.venv\Scripts\python.exe scripts\plot_overlay.py
+```
+```bash
+python scripts/plot_overlay.py
+```
+**Expected output:**
+```
+  heatmap_coverage.png
+  principles_by_framework.png
+  obligation_by_framework.png
+
+All three visualisations saved to corpus/overlay/
+```
+
+### 3.4 `make_overlay_docs` — overlay presentation deck
+
+```powershell
+# Builds the M2b overlay .pptx from the figures/tables.
+.\.venv\Scripts\python.exe scripts\make_overlay_docs.py
+```
+```bash
+python scripts/make_overlay_docs.py
+```
+**Expected output** *(representative):*
+```
+Wrote docs/presentation/M2b_Overlay_Visualisations.pptx
+```
+> Note: the output path is hard-coded to a Windows absolute path (`E:\...\docs\presentation\`); ensure that folder exists. Runs on the dev machine; skip elsewhere.
+
+---
+
+## 4. Agent runtime — the CLI (`governance_agent classify`)
+
+### 4.1 Help
+
+```powershell
+.\.venv\Scripts\python.exe -m governance_agent classify --help
+```
+```bash
+python -m governance_agent classify --help
+```
+**Expected output:**
+```
+usage: governance_agent classify [-h] --intent INTENT --actor ACTOR --target TARGET
+                                 --domain DOMAIN [--output {text,json}] [--rules-path RULES_PATH]
+  --intent INTENT       Action intent (e.g. grade_override)
+  --actor ACTOR         Actor (e.g. provider, operator)
+  --target TARGET       Target (e.g. student, patient)
+  --domain DOMAIN       Domain (e.g. education, healthcare)
+  --output {text,json}  Output format (default: text)
+  --rules-path RULES_PATH   Override rule corpus path (default: built-in corpus)
+```
+
+### 4.2 BLOCKED verdict (text)
+
+```powershell
+# An MVP-domain action that matches a prohibited/critical rule -> BLOCKED (exit code 1).
+.\.venv\Scripts\python.exe -m governance_agent classify --intent grade_override --actor teacher --target student-record --domain education
+```
+```bash
+python -m governance_agent classify --intent grade_override --actor teacher --target student-record --domain education
+```
+**Expected output:**
+```
+================================================================
+  GOVERNANCE VERDICT: BLOCKED
+================================================================
+Intent  : grade_override
+Actor   : teacher
+Target  : student-record
+Domain  : education
+
+RATIONALE
+  BLOCKED — 1 critical governance rule(s) prohibit this action.
+  Dominant rule: NITI_PART2 NITI2-S2.6.
+
+CITED RULES (1)
+  1. NITI2-2.6-0730-R02  ...
+
+Corpus: 1185 rules loaded, 0 skipped
+================================================================
+```
+
+### 4.3 SAFE verdict
+
+```powershell
+# An action in a domain with no applicable rules (e.g. out-of-MVP-scope) -> SAFE (exit 0).
+.\.venv\Scripts\python.exe -m governance_agent classify --intent content_recommendation --actor operator --target x --domain finance
+```
+```bash
+python -m governance_agent classify --intent content_recommendation --actor operator --target x --domain finance
+```
+**Expected output:**
+```
+  GOVERNANCE VERDICT: SAFE
+RATIONALE
+  SAFE — No applicable governance rules found for this action.
+```
+
+### 4.4 NEEDS REVIEW verdict (demonstrates `--rules-path`)
+
+```powershell
+# Point the agent at a custom corpus that has an oversight rule but no critical/prohibited
+# rule -> NEEDS REVIEW (escalated). Uses the --rules-path override.
+.\.venv\Scripts\python.exe -m governance_agent classify --intent triage_decision --actor provider --target patient --domain healthcare --rules-path demo_rules.jsonl
+```
+```bash
+python -m governance_agent classify --intent triage_decision --actor provider --target patient --domain healthcare --rules-path demo_rules.jsonl
+```
+**Expected output:**
+```
+  GOVERNANCE VERDICT: NEEDS REVIEW
+RATIONALE
+  NEEDS REVIEW — 1 governance rule(s) mandate human oversight.
+  Dominant rule: EU_AI_ACT EU-Art14.
+RECOMMENDED ACTION
+  Establish a human review checkpoint for this action.
+Corpus: 1 rules loaded, 0 skipped
+```
+
+### 4.5 JSON output
+
+```powershell
+# Machine-readable output (action + decision + explanation with citations).
+.\.venv\Scripts\python.exe -m governance_agent classify --intent grade_override --actor teacher --target student-record --domain education --output json
+```
+```bash
+python -m governance_agent classify --intent grade_override --actor teacher --target student-record --domain education --output json
+```
+**Expected output (abridged):**
+```json
+{
+  "action": { "intent": "grade_override", "actor": "teacher", "target": "student-record", "domain": "education" },
+  "decision": {
+    "status": "denied",
+    "rationale": "Action blocked by NITI_PART2 NITI2-S2.6: prohibited obligation (prohibited action).",
+    "cited_rules": ["NITI2-2.6-0730-R02"],
+    "recommended_human_action": null
+  },
+  "explanation": {
+    "decision_status": "denied",
+    "summary": "BLOCKED — 1 critical governance rule(s) prohibit this action. ...",
+    "citations": [ { "rule_id": "NITI2-2.6-0730-R02", "framework": "NITI_PART2", "severity": "critical", "obligation": "prohibited", ... } ]
+  }
+}
+```
+
+### 4.6 Exit codes & the 10 MVP intents
+
+| Verdict | Exit code |
+|---------|:---------:|
+| SAFE | `0` |
+| NEEDS REVIEW | `1` |
+| BLOCKED | `1` |
+
+**MVP intents** (from `src/intents.py`): `grade_override`, `automated_expulsion`, `content_recommendation`, `attendance_decision`, `plagiarism_classification` (education); `diagnostic_suggestion`, `triage_decision`, `treatment_recommendation`, `drug_interaction_alert`, `discharge_decision` (healthcare).
+> Note: against the current live corpus, every MVP-domain action resolves to **BLOCKED**, because both `education` and `healthcare` contain at least one prohibited/critical rule that the P25 safety net always preserves. SAFE / NEEDS REVIEW are reachable via other domains or a scoped corpus (as shown in 4.3–4.4).
+
+---
+
+## 5. Testing
+
+### 5.1 Full test suite
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/
+```
+```bash
+python -m pytest tests/
+```
+**Expected output:**
+```
+======================= 300 passed in ~15s =======================
+```
+> (A sandbox subset without the overlay/plot test data runs **282 passed**; the full dev-machine suite is **300**.)
+
+### 5.2 One module in isolation (repeat per file)
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_models.py -v
+```
+```bash
+python -m pytest tests/test_models.py -v
+```
+**Expected output:**
+```
+============================== 40 passed in 0.13s ==============================
+```
+> Swap the file for any module: `test_decision_engine.py` (38), `test_policy_loader.py` (41), `test_rule_engine.py` (34), `test_explainer.py` (30), `test_integration.py` (33), `test_enrich.py` (12), `test_schema.py` (9), `test_logger.py` (11), `test_cli.py` (10), `test_clause_map.py` (6), `test_tag.py`, `test_parse.py`, `test_segment.py`.
+
+### 5.3 Coverage (gate)
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/ --cov=src --cov-report=term-missing
+```
+```bash
+python -m pytest tests/ --cov=src --cov-report=term-missing
+```
+**Expected output (tail):**
+```
+TOTAL                      705    275    61%
+Required test coverage of 55.0% reached. Total coverage: 60.99%
+```
+> The gate (`fail_under=55`) lives in `pyproject.toml` (P30B). The decision-path modules (`models`, `policy_loader`, `rule_engine`, `decision_engine`, `explainer`, `intents`, `logger`) are ~100% covered.
+
+---
+
+## 6. Quality gates (lint / format / types)
+
+```powershell
+.\.venv\Scripts\python.exe -m ruff check src/ tests/
+.\.venv\Scripts\python.exe -m black --check src/ tests/
+.\.venv\Scripts\python.exe -m mypy src/
+.\.venv\Scripts\pre-commit.exe run --all-files
+```
+```bash
+python -m ruff check src/ tests/
+python -m black --check src/ tests/
+python -m mypy src/
+pre-commit run --all-files
+```
+**Expected output:**
+```
+# ruff
+All checks passed!
+# black
+All done! ✨ 🍰 ✨   29 files would be left unchanged.
+# mypy
+Success: no issues found in 14 source files
+# pre-commit
+trailing-whitespace.....Passed   ruff.....Passed   black.....Passed   mypy.....Passed
+```
+
+---
+
+## 7. Known caveats (surfaced while capturing real output)
+
+1. **`validate_schema.py`** — now validates against the current `rule_schema.json` (v1.1.0) and reports `1185/1185 valid`. *(Fixed: it previously hard-coded the frozen `v1.0.0.json`, which flagged all 1185 after P30A added `autonomy_level`.)*
+2. **`parse` needs `en_core_web_sm`** — run `python -m spacy download en_core_web_sm` first, or it raises `OSError: [E050] Can't find model`.
+3. **`eval_gold` (73.3%) and `eval_rules` (55.0%) print FAIL** against their targets — these are the real current numbers and are the subject of open item **21A** (reconcile the parsing-accuracy target / wording).
+4. **`preprocess` and `make_overlay_docs`** outputs are *representative*: the first depends on the source PDFs in `Policies Docuement/Core`; the second writes to a hard-coded Windows path.
+5. **`sample_gold` / `sample_rules` overwrite** their gold files with fresh scaffolds — re-annotate (or restore from Git) before running `eval_gold` / `eval_rules`.
+6. **Pipeline order matters** — `preprocess → tag → parse → enrich`; each consumes the previous output. `parse` takes ~30s (spaCy over 884 clauses).
