@@ -6,9 +6,11 @@ import re
 import sys
 from pathlib import Path
 
-GLOSSARY_PATH = Path("corpus/glossary/glossary.json")
-IN_PATH = Path("corpus/clauses/clauses.jsonl")
-OUT_PATH = Path("corpus/clauses/clauses_tagged.jsonl")
+_PKG_ROOT = Path(__file__).parent.parent
+
+GLOSSARY_PATH = _PKG_ROOT / "corpus" / "glossary" / "glossary.json"
+IN_PATH = _PKG_ROOT / "corpus" / "clauses" / "clauses.jsonl"
+OUT_PATH = _PKG_ROOT / "corpus" / "clauses" / "clauses_tagged.jsonl"
 
 
 def load_glossary(path: Path) -> dict[str, list[re.Pattern]]:

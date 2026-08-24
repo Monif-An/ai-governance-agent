@@ -82,9 +82,11 @@ ETHICAL_TERMS: set[str] = {
     "prohibited_practice",
 }
 
-IN_RULES = Path("corpus/rules/rules.jsonl")
-IN_CLAUSES = Path("corpus/clauses/clauses_tagged.jsonl")
-OUT_PATH = Path("corpus/rules/rules_enriched.jsonl")
+_PKG_ROOT = Path(__file__).parent.parent
+
+IN_RULES = _PKG_ROOT / "corpus" / "rules" / "rules.jsonl"
+IN_CLAUSES = _PKG_ROOT / "corpus" / "clauses" / "clauses_tagged.jsonl"
+OUT_PATH = _PKG_ROOT / "corpus" / "rules" / "rules_enriched.jsonl"
 
 
 def derive_action_class(obligation: str) -> str:

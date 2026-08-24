@@ -51,8 +51,10 @@ SANCTION_PATTERNS: list[str] = [
     r"\b(infringement[^.;]{3,80})",
 ]
 
-IN_PATH = Path("corpus/clauses/clauses_tagged.jsonl")
-OUT_PATH = Path("corpus/rules/rules.jsonl")
+_PKG_ROOT = Path(__file__).parent.parent
+
+IN_PATH = _PKG_ROOT / "corpus" / "clauses" / "clauses_tagged.jsonl"
+OUT_PATH = _PKG_ROOT / "corpus" / "rules" / "rules.jsonl"
 MODEL = "en_core_web_sm"
 MIN_CONF = 0.4
 

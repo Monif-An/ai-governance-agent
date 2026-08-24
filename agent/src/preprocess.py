@@ -5,7 +5,7 @@ applies the framework-specific cleaner, runs the framework-specific article
 segmenter, splits multi-paragraph articles, and writes one clause per line
 into ``corpus/clauses/clauses.jsonl``.
 
-Run from the project root:
+Runnable from any working directory:
 
     python -m src.preprocess
 """
@@ -28,6 +28,8 @@ except ImportError:
 
 from .clean import CLEANERS
 from .segment import PATTERNS, split_paragraphs
+
+_PKG_ROOT = Path(__file__).parent.parent
 
 # Source filenames (in `Policies Docuement/Core/`) → (framework, anchor prefix)
 SOURCES: list[tuple[str, str, str]] = [
@@ -149,20 +151,20 @@ def main() -> None:
     parser.add_argument(
         "--raw",
         type=Path,
-        default=Path("../Policies Docuement/Core"),
+        default=_PKG_ROOT.parent / "Policies Docuement" / "Core",
         help="Directory containing source PDF and TXT files "
-        "(default: ../Policies Docuement/Core)",
+        "(default: <repo>/Policies Docuement/Core)",
     )
     parser.add_argument(
         "--processed",
         type=Path,
-        default=Path("corpus/processed"),
+        default=_PKG_ROOT / "corpus" / "processed",
         help="Output directory for cleaned plain-text per framework",
     )
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("corpus/clauses/clauses.jsonl"),
+        default=_PKG_ROOT / "corpus" / "clauses" / "clauses.jsonl",
         help="Output JSONL file path",
     )
     args = parser.parse_args()
