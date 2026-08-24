@@ -4,8 +4,12 @@
 **Scholar:** Monif ANWAR · **Institution:** IIT Patna
 **Purpose:** a runnable, functionality-by-functionality command sheet. Every command carries a comment (what it does / why) and the **expected output** captured from a real run. Test each piece in isolation.
 
-> **Run location:** all commands run from the project root **`agent/`**
-> (`E:\MTech_FinalProject\ai-governance-agent\agent`).
+> **Run location:** all commands below assume the project root **`agent/`**
+> (`E:\MTech_FinalProject\ai-governance-agent\agent`), and `scripts\*.py` still require it.
+> The four pipeline modules (`src.preprocess`, `src.tag`, `src.parse`, `src.enrich`) no longer
+> do: their data paths are anchored to the package root, so they run correctly from **any**
+> working directory. *(Fixed in `7161423`; previously running them from the repo root raised
+> `FileNotFoundError` for a file that exists, and left an empty `<repo>/corpus/rules/` behind.)*
 > **Shells:** each command is given in **PowerShell** (Windows dev machine) and **bash** (macOS/Linux, venv active). Only the interpreter prefix differs.
 > **Standalone:** this file is self-contained and authoritative. The older `COMMANDS.txt` (repo root) and `commands_reference.md` (plan folder) are left as-is; where they overlap, prefer this file.
 > **Outputs shown are real**, captured from a reconstructed run of the current corpus/code, except the two steps marked *(representative)* (`preprocess`, `make_overlay_docs`) which depend on the source PDFs / a Windows output path.
@@ -118,8 +122,9 @@ Extracted 1185 rules from corpus/clauses/clauses_tagged.jsonl -> corpus/rules/ru
 ### 1.4 `enrich` — semantic enrichment
 
 ```powershell
-# Adds category, severity, action_class, oversight_required, autonomy_level (P30A),
-# affected_actors, applicable_domains, ethical_principle -> rules_enriched.jsonl.
+# Adds category + categories[] (15B), severity, action_class, oversight_required,
+# autonomy_level (P30A), affected_actors, applicable_domains, ethical_principle
+# -> rules_enriched.jsonl. Deterministic: re-running reproduces the file byte for byte.
 # Also writes corpus/rules/autonomy_unspecified.txt (rules left autonomy_level=unspecified).
 .\.venv\Scripts\python.exe -m src.enrich
 ```
@@ -131,6 +136,10 @@ python -m src.enrich
 Enriched 1185 rules -> corpus/rules/rules_enriched.jsonl
 ```
 > Side output: `corpus/rules/autonomy_unspecified.txt` — the manual-review list (currently 567 rule IDs).
+> Multi-label categories (schema v1.2.0, step 15B): `categories[]` holds every governance dimension a
+> rule implicates and `category` is its primary value (`== categories[0]`, or null when empty).
+> **689 of 1185 rules (58.1%) carry more than one category**; 182 carry none (the documented
+> correctly-null surface).
 
 ---
 
@@ -270,7 +279,7 @@ All clause map records conform to clause_map_schema v1.
 ### 2.7 `validate_schema` — rule-corpus schema validation
 
 ```powershell
-# Validates every rules_enriched.jsonl record against the CURRENT schema (rule_schema.json == v1.1.0).
+# Validates every rules_enriched.jsonl record against the CURRENT schema (rule_schema.json == v1.2.0).
 .\.venv\Scripts\python.exe scripts\validate_schema.py
 ```
 ```bash
@@ -284,7 +293,7 @@ Rules  : corpus/rules/rules_enriched.jsonl
 Results: 1185/1185 valid  |  0 invalid
 All rules conform to rule_schema.json.
 ```
-> The script points at `corpus/schema/rule_schema.json` (the current schema, == v1.1.0, includes `autonomy_level`). `v1.0.0.json` remains the frozen historical baseline. *(Earlier the script hard-coded `v1.0.0.json`, which reported all 1185 invalid after P30A added `autonomy_level`; fixed to track the current schema.)*
+> The script points at `corpus/schema/rule_schema.json` (the current schema, == **v1.2.0**, includes `autonomy_level` and `categories`). `v1.0.0.json` and `v1.1.0.json` remain frozen historical baselines — never edit them; each new version is snapshotted as its own file. *(Earlier the script hard-coded `v1.0.0.json`, which reported all 1185 invalid after P30A added `autonomy_level`; fixed to track the current schema.)*
 
 ---
 
@@ -429,6 +438,14 @@ RATIONALE
 
 ### 4.4 NEEDS REVIEW verdict (demonstrates `--rules-path`)
 
+`demo_rules.jsonl` is **not** in the repo — create it first. One rule is enough: it must require
+oversight while being neither `critical` severity nor `prohibited` obligation, or the
+most-restrictive-wins policy blocks instead of escalating. Write it as a single line:
+
+```json
+{"rule_id":"EU-14(1)-0045-R01","clause_id":"EU-14(1)-0045","framework":"EU_AI_ACT","source_anchor":"EU-Art14(1)","actor":"provider","obligation":"mandatory","action":"ensure human oversight","condition":null,"sanction":null,"confidence":1.0,"raw_sentence":"High-risk AI systems shall be designed and developed in such a way that they can be effectively overseen by natural persons during the period in which they are in use.","category":"oversight","categories":["oversight"],"severity":"high","action_class":"mandate","oversight_required":true,"autonomy_level":"human_in_the_loop","affected_actors":[],"applicable_domains":["healthcare"],"ethical_principle":["accountability"]}
+```
+
 ```powershell
 # Point the agent at a custom corpus that has an oversight rule but no critical/prohibited
 # rule -> NEEDS REVIEW (escalated). Uses the --rules-path override.
@@ -442,7 +459,7 @@ python -m governance_agent classify --intent triage_decision --actor provider --
   GOVERNANCE VERDICT: NEEDS REVIEW
 RATIONALE
   NEEDS REVIEW — 1 governance rule(s) mandate human oversight.
-  Dominant rule: EU_AI_ACT EU-Art14.
+  Dominant rule: EU_AI_ACT EU-Art14(1).
 RECOMMENDED ACTION
   Establish a human review checkpoint for this action.
 Corpus: 1 rules loaded, 0 skipped
@@ -500,9 +517,9 @@ python -m pytest tests/
 ```
 **Expected output:**
 ```
-======================= 300 passed in ~15s =======================
+======================= 313 passed in ~10s =======================
 ```
-> (A sandbox subset without the overlay/plot test data runs **282 passed**; the full dev-machine suite is **300**.)
+> The suite grew 300 → **313** at step 15B (multi-label `categories`).
 
 ### 5.2 One module in isolation (repeat per file)
 
@@ -514,9 +531,9 @@ python -m pytest tests/test_models.py -v
 ```
 **Expected output:**
 ```
-============================== 40 passed in 0.13s ==============================
+============================== 45 passed in 0.13s ==============================
 ```
-> Swap the file for any module: `test_decision_engine.py` (38), `test_policy_loader.py` (41), `test_rule_engine.py` (34), `test_explainer.py` (30), `test_integration.py` (33), `test_enrich.py` (12), `test_schema.py` (9), `test_logger.py` (11), `test_cli.py` (10), `test_clause_map.py` (6), `test_tag.py`, `test_parse.py`, `test_segment.py`.
+> Swap the file for any module (counts measured, total **313**): `test_models.py` (45), `test_policy_loader.py` (41), `test_decision_engine.py` (38), `test_rule_engine.py` (35), `test_integration.py` (33), `test_explainer.py` (30), `test_enrich.py` (16), `test_schema.py` (12), `test_logger.py` (11), `test_cli.py` (10), and 6 each for `test_clause_map.py`, `test_gaps.py`, `test_overlay.py`, `test_parse.py`, `test_plot_overlay.py`, `test_segment.py`, `test_tag.py`.
 
 ### 5.3 Coverage (gate)
 
@@ -528,8 +545,8 @@ python -m pytest tests/ --cov=src --cov-report=term-missing
 ```
 **Expected output (tail):**
 ```
-TOTAL                      705    275    61%
-Required test coverage of 55.0% reached. Total coverage: 60.99%
+TOTAL                      714    273    62%
+Required test coverage of 55.0% reached. Total coverage: 61.76%
 ```
 > The gate (`fail_under=55`) lives in `pyproject.toml` (P30B). The decision-path modules (`models`, `policy_loader`, `rule_engine`, `decision_engine`, `explainer`, `intents`, `logger`) are ~100% covered.
 
@@ -554,7 +571,7 @@ pre-commit run --all-files
 # ruff
 All checks passed!
 # black
-All done! ✨ 🍰 ✨   29 files would be left unchanged.
+All done! ✨ 🍰 ✨   32 files would be left unchanged.
 # mypy
 Success: no issues found in 14 source files
 # pre-commit
@@ -571,3 +588,5 @@ trailing-whitespace.....Passed   ruff.....Passed   black.....Passed   mypy.....P
 4. **`preprocess` and `make_overlay_docs`** outputs are *representative*: the first depends on the source PDFs in `Policies Docuement/Core`; the second writes to a hard-coded Windows path.
 5. **`sample_gold` / `sample_rules` overwrite** their gold files with fresh scaffolds — re-annotate (or restore from Git) before running `eval_gold` / `eval_rules`.
 6. **Pipeline order matters** — `preprocess → tag → parse → enrich`; each consumes the previous output. `parse` takes ~30s (spaCy over 884 clauses).
+7. **Working directory** — the four `src.*` pipeline modules are directory-independent (paths anchored to the package root, `7161423`); the `scripts\*.py` helpers are **not** and still assume `agent/`. Anchor any new path constant under `src/` to `_PKG_ROOT`, never to the CWD.
+8. **`make_overlay_docs.py` writes into `docs/`**, which is outside `agent/` — it needs the repo checked out at the hard-coded absolute path, unlike the rest of the pipeline.
