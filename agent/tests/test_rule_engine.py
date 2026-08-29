@@ -3,7 +3,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from src.models import Action
+from src.config import AgentConfig, PrecedencePolicy
+from src.models import Action, Framework
 from src.policy_loader import PolicyLoader
 from src.rule_engine import _OBLIGATION_RANK, _SEVERITY_RANK, RuleEngine
 
@@ -434,6 +435,11 @@ class TestIntentScoping:
         action = _make_action(intent="grade_override", domain="education")
         assert engine.evaluate(action) == engine.evaluate(action)
 
+    def test_config_present_on_engine(self, tmp_path: Path) -> None:
+        # sanity: passing no config still works (backward-compatible constructor)
+        engine = _make_engine(self._scoping_corpus(), tmp_path)
+        assert engine.evaluate(_make_action(intent="grade_override", domain="education"))
+
     def test_multilabel_secondary_category_scopes_in(self, tmp_path: Path) -> None:
         # 15B: a rule whose PRIMARY category is safety but which ALSO implicates oversight
         # must scope in for an oversight-mapped intent (grade_override). Under the old
@@ -465,3 +471,63 @@ class TestIntentScoping:
         }
         assert "R-MULTI" in kept  # secondary oversight category scopes it in
         assert "R-SAF-ONLY" not in kept  # pure-safety rule correctly scoped out
+
+
+class TestPrecedenceConfig:
+    """AgentConfig (25B) — framework filter + precedence-policy ordering."""
+
+    def _mixed(self) -> list[dict]:
+        return [
+            _make_rule(
+                rule_id="LOW",
+                severity="low",
+                obligation="permitted",
+                framework="NIST_AI_RMF",
+                affected_actors=[],
+                applicable_domains=["education"],
+            ),
+            _make_rule(
+                rule_id="CRIT",
+                severity="critical",
+                obligation="prohibited",
+                framework="EU_AI_ACT",
+                affected_actors=[],
+                applicable_domains=["education"],
+            ),
+            _make_rule(
+                rule_id="MED",
+                severity="medium",
+                obligation="mandatory",
+                framework="NITI_PART2",
+                affected_actors=[],
+                applicable_domains=["education"],
+            ),
+        ]
+
+    def _ids(self, tmp_path: Path, config: AgentConfig | None) -> list[str]:
+        engine = RuleEngine(_make_loader(self._mixed(), tmp_path), config)
+        return [r.rule_id for r in engine.evaluate(_make_action(domain="education"))]
+
+    def test_default_config_equals_no_config(self, tmp_path: Path) -> None:
+        # parity guard: RuleEngine(loader) == RuleEngine(loader, AgentConfig())
+        assert self._ids(tmp_path, None) == self._ids(tmp_path, AgentConfig())
+
+    def test_most_restrictive_is_default_order(self, tmp_path: Path) -> None:
+        assert self._ids(tmp_path, None) == ["CRIT", "MED", "LOW"]
+
+    def test_most_permissive_reverses_order(self, tmp_path: Path) -> None:
+        cfg = AgentConfig(precedence_policy=PrecedencePolicy.most_permissive)
+        assert self._ids(tmp_path, cfg) == ["LOW", "MED", "CRIT"]
+
+    def test_jurisdiction_priority_orders_by_framework(self, tmp_path: Path) -> None:
+        # default order EU(0) < NIST(1) < NITI_PART2(3): CRIT(EU), LOW(NIST), MED(NITI2)
+        cfg = AgentConfig(precedence_policy=PrecedencePolicy.jurisdiction_priority)
+        assert self._ids(tmp_path, cfg) == ["CRIT", "LOW", "MED"]
+
+    def test_active_frameworks_filters_out_others(self, tmp_path: Path) -> None:
+        cfg = AgentConfig(active_frameworks=frozenset({Framework.EU_AI_ACT}))
+        assert self._ids(tmp_path, cfg) == ["CRIT"]
+
+    def test_safety_net_rule_retained_under_permissive(self, tmp_path: Path) -> None:
+        cfg = AgentConfig(precedence_policy=PrecedencePolicy.most_permissive)
+        assert "CRIT" in set(self._ids(tmp_path, cfg))

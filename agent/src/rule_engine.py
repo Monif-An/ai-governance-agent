@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.config import AgentConfig, PrecedencePolicy
 from src.intents import categories_for_intent
 from src.models import Action, Obligation, Rule, Severity
 from src.policy_loader import PolicyLoader
@@ -27,25 +28,33 @@ class RuleEngine:
     the same ordered list.
     """
 
-    def __init__(self, loader: PolicyLoader) -> None:
+    def __init__(self, loader: PolicyLoader, config: AgentConfig | None = None) -> None:
         self._loader = loader
+        self._config = config or AgentConfig()
 
     def evaluate(self, action: Action) -> list[Rule]:
-        """Return rules that match *action*, sorted most-restrictive-first.
+        """Return rules that match *action*, ordered per the configured precedence policy.
 
         Matching keys (conjunction):
           1. action.domain is in rule.applicable_domains
           2. rule.affected_actors is empty (universal) OR action.actor is in it
-          3. intent scoping — applied only when action.intent is mapped: keep a rule
+          3. config.active_frameworks (if set) contains rule.framework
+          4. intent scoping — applied only when action.intent is mapped: keep a rule
              when ANY of its categories is implicated by the intent (v1.2.0 multi-label),
              OR it is untyped (no categories), OR it is block-worthy (critical severity or
              prohibited). The safety net means scoping can narrow the review set
-             but never drops a rule that could block. Unmapped intents skip step 3.
+             but never drops a rule that could block. Unmapped intents skip this step.
+
+        Ordering follows config.precedence_policy (default most-restrictive-wins).
+        With the default AgentConfig(), this is byte-for-byte the historical behaviour.
         """
         candidates = self._loader.query_by_domain(action.domain)
         matched = [
             r for r in candidates if not r.affected_actors or action.actor in r.affected_actors
         ]
+        active = self._config.active_frameworks
+        if active is not None:
+            matched = [r for r in matched if r.framework in active]
         intent_categories = categories_for_intent(action.intent)
         if intent_categories is not None:
             matched = [
@@ -56,8 +65,29 @@ class RuleEngine:
                 or r.severity == Severity.critical
                 or r.obligation == Obligation.prohibited
             ]
-        matched.sort(
-            key=lambda r: (_SEVERITY_RANK[r.severity], _OBLIGATION_RANK[r.obligation]),
-            reverse=True,
-        )
+        return self._order(matched)
+
+    def _order(self, matched: list[Rule]) -> list[Rule]:
+        # Stable sorts — ties keep input order under every policy (preserves exact parity
+        # with the historical `sort(..., reverse=True)` for most_restrictive_wins).
+        policy = self._config.precedence_policy
+        if policy == PrecedencePolicy.most_restrictive_wins:
+            matched.sort(
+                key=lambda r: (_SEVERITY_RANK[r.severity], _OBLIGATION_RANK[r.obligation]),
+                reverse=True,
+            )
+        elif policy == PrecedencePolicy.most_permissive:
+            matched.sort(
+                key=lambda r: (_SEVERITY_RANK[r.severity], _OBLIGATION_RANK[r.obligation]),
+            )
+        else:  # jurisdiction_priority
+            rank = {fw: i for i, fw in enumerate(self._config.jurisdiction_order)}
+            fallback = len(rank)
+            matched.sort(
+                key=lambda r: (
+                    rank.get(r.framework, fallback),
+                    -_SEVERITY_RANK[r.severity],
+                    -_OBLIGATION_RANK[r.obligation],
+                )
+            )
         return matched
