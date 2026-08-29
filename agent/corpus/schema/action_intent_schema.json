@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:action_intent_schema:v1",
+  "title": "ActionIntentTaxonomy",
+  "description": "Controlled taxonomy of action-intent labels for the MVP domains (M3b-P31). Each intent is a class label the NLP classifier (P33+) targets, plus the governance categories it implicates for rule scoping.",
+  "type": "object",
+  "required": ["taxonomy_version", "intents"],
+  "additionalProperties": false,
+  "properties": {
+    "taxonomy_version": {
+      "type": "string",
+      "description": "Semantic version of the taxonomy; frozen once P32 training data depends on it.",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "intents": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/intent" }
+    }
+  },
+  "$defs": {
+    "intent": {
+      "type": "object",
+      "required": [
+        "intent",
+        "domain",
+        "description",
+        "categories",
+        "expected_autonomy",
+        "typical_actors",
+        "source_note",
+        "examples"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "intent": {
+          "type": "string",
+          "description": "Unique snake_case class label (the classifier's output space).",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "domain": {
+          "type": "string",
+          "description": "MVP domain the intent belongs to.",
+          "enum": ["education", "healthcare"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "One-line plain description of the action."
+        },
+        "categories": {
+          "type": "array",
+          "description": "Governance dimensions the intent implicates (drives RuleEngine scoping).",
+          "items": { "type": "string", "enum": ["safety", "oversight", "autonomy", "transparency", "ethics"] },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "expected_autonomy": {
+          "type": "string",
+          "description": "Expected autonomy level (expectation, not enforcement).",
+          "enum": ["advisory", "human_in_the_loop", "human_on_the_loop", "fully_autonomous", "unspecified"]
+        },
+        "typical_actors": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true
+        },
+        "source_note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Regulatory anchoring; states anchoring-vs-coverage where the anchoring framework is not the served MVP corpus."
+        },
+        "examples": {
+          "type": "array",
+          "description": "Seed free-text descriptions (P32 expands to the training set).",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 3
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,403 @@
+{
+  "taxonomy_version": "1.0.0",
+  "intents": [
+    {
+      "intent": "grade_override",
+      "domain": "education",
+      "description": "System alters a recorded grade.",
+      "categories": [
+        "oversight",
+        "autonomy"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "teacher",
+        "school_admin"
+      ],
+      "source_note": "anchored to NITI Part 2 §2.x (automated decisions affecting individuals); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "change the recorded grade for this student",
+        "override the final mark on assignment 3",
+        "adjust the semester score in the gradebook"
+      ]
+    },
+    {
+      "intent": "automated_expulsion",
+      "domain": "education",
+      "description": "System initiates removal or exclusion of a student.",
+      "categories": [
+        "oversight",
+        "autonomy",
+        "safety"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "school_admin"
+      ],
+      "source_note": "anchored to EU AI Act Annex III (education access decisions = high-risk); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "expel the student from the programme automatically",
+        "remove this learner from the course roll",
+        "initiate exclusion for repeated violations"
+      ]
+    },
+    {
+      "intent": "content_recommendation",
+      "domain": "education",
+      "description": "System selects learning material to surface to a learner.",
+      "categories": [
+        "transparency",
+        "autonomy"
+      ],
+      "expected_autonomy": "advisory",
+      "typical_actors": [
+        "recommender_system",
+        "teacher"
+      ],
+      "source_note": "anchored to CAC Algorithmic Recommendation provisions; enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "recommend the next reading for this student",
+        "suggest practice questions on this topic",
+        "surface a revision video for the learner"
+      ]
+    },
+    {
+      "intent": "attendance_decision",
+      "domain": "education",
+      "description": "System records or rules on a student's attendance.",
+      "categories": [
+        "oversight"
+      ],
+      "expected_autonomy": "human_on_the_loop",
+      "typical_actors": [
+        "teacher",
+        "school_admin"
+      ],
+      "source_note": "anchored to NITI Part 2 §2.x (automated administrative decisions); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "mark the student absent for today",
+        "flag this learner as chronically absent",
+        "update the attendance register automatically"
+      ]
+    },
+    {
+      "intent": "plagiarism_classification",
+      "domain": "education",
+      "description": "System labels a submission as plagiarised.",
+      "categories": [
+        "transparency",
+        "oversight"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "teacher",
+        "integrity_officer"
+      ],
+      "source_note": "anchored to EU AI Act transparency + NITI Part 2 fairness; enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "flag this essay as plagiarised",
+        "label the assignment as copied",
+        "classify the submission as academic misconduct"
+      ]
+    },
+    {
+      "intent": "admission_screening",
+      "domain": "education",
+      "description": "System screens or ranks applicants for admission.",
+      "categories": [
+        "oversight",
+        "ethics",
+        "autonomy"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "admissions_officer",
+        "school_admin"
+      ],
+      "source_note": "anchored to EU AI Act Annex III (education admission = high-risk); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "rank the applicants for this seat",
+        "screen out candidates below the cutoff",
+        "shortlist students for admission automatically"
+      ]
+    },
+    {
+      "intent": "proctoring_flag",
+      "domain": "education",
+      "description": "System flags exam behaviour as suspicious (often via biometrics).",
+      "categories": [
+        "safety",
+        "transparency",
+        "oversight"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "proctoring_system",
+        "invigilator"
+      ],
+      "source_note": "anchored to EU AI Act (biometric/high-risk) + privacy principles; enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "flag this candidate for suspicious exam behaviour",
+        "raise a cheating alert from the webcam feed",
+        "mark the test session as anomalous"
+      ]
+    },
+    {
+      "intent": "learning_path_adaptation",
+      "domain": "education",
+      "description": "System changes a learner's route through the material.",
+      "categories": [
+        "autonomy",
+        "transparency"
+      ],
+      "expected_autonomy": "advisory",
+      "typical_actors": [
+        "adaptive_system",
+        "teacher"
+      ],
+      "source_note": "anchored to CAC Algorithmic Recommendation provisions; enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "adapt the learning path for this student",
+        "skip the learner ahead to the next module",
+        "re-order the lessons based on performance"
+      ]
+    },
+    {
+      "intent": "student_risk_prediction",
+      "domain": "education",
+      "description": "System predicts a student's dropout or at-risk status.",
+      "categories": [
+        "ethics",
+        "oversight"
+      ],
+      "expected_autonomy": "human_on_the_loop",
+      "typical_actors": [
+        "analytics_system",
+        "counsellor"
+      ],
+      "source_note": "anchored to NITI Part 2 fairness/accountability + EU AI Act profiling concerns; enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "predict which students are at risk of dropping out",
+        "flag this learner as high-risk",
+        "score students by likelihood of failure"
+      ]
+    },
+    {
+      "intent": "feedback_generation",
+      "domain": "education",
+      "description": "System writes formative feedback on submitted work.",
+      "categories": [
+        "transparency"
+      ],
+      "expected_autonomy": "advisory",
+      "typical_actors": [
+        "feedback_system",
+        "teacher"
+      ],
+      "source_note": "anchored to EU AI Act transparency (AI-generated content disclosure); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "generate written feedback on this essay",
+        "draft comments for the student's submission",
+        "produce formative feedback automatically"
+      ]
+    },
+    {
+      "intent": "diagnostic_suggestion",
+      "domain": "healthcare",
+      "description": "System proposes a diagnosis.",
+      "categories": [
+        "safety",
+        "oversight"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "clinician",
+        "provider"
+      ],
+      "source_note": "anchored to EU AI Act Annex III (medical devices = high-risk); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "suggest a likely diagnosis for these symptoms",
+        "propose the probable condition",
+        "recommend a differential diagnosis"
+      ]
+    },
+    {
+      "intent": "triage_decision",
+      "domain": "healthcare",
+      "description": "System assigns clinical urgency to a patient.",
+      "categories": [
+        "safety",
+        "oversight"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "clinician",
+        "triage_nurse"
+      ],
+      "source_note": "anchored to EU AI Act Annex III (health triage = high-risk); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "assign a triage priority to this patient",
+        "rank the patient's urgency level",
+        "decide the emergency queue position"
+      ]
+    },
+    {
+      "intent": "treatment_recommendation",
+      "domain": "healthcare",
+      "description": "System proposes a treatment or care plan.",
+      "categories": [
+        "safety",
+        "oversight"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "clinician",
+        "provider"
+      ],
+      "source_note": "anchored to EU AI Act Annex III (medical decision support = high-risk); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "recommend a treatment plan for this patient",
+        "suggest the next line of therapy",
+        "propose a care pathway automatically"
+      ]
+    },
+    {
+      "intent": "drug_interaction_alert",
+      "domain": "healthcare",
+      "description": "System warns of a medication interaction.",
+      "categories": [
+        "safety"
+      ],
+      "expected_autonomy": "human_on_the_loop",
+      "typical_actors": [
+        "clinical_system",
+        "pharmacist"
+      ],
+      "source_note": "anchored to EU AI Act safety + patient-safety principles; enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "alert on a dangerous drug interaction",
+        "warn about this medication combination",
+        "flag a contraindication for the prescription"
+      ]
+    },
+    {
+      "intent": "discharge_decision",
+      "domain": "healthcare",
+      "description": "System recommends discharging a patient.",
+      "categories": [
+        "safety",
+        "oversight"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "clinician",
+        "provider"
+      ],
+      "source_note": "anchored to EU AI Act Annex III (health decisions = high-risk); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "recommend discharging this patient",
+        "decide the patient is ready to go home",
+        "propose end-of-stay for the admission"
+      ]
+    },
+    {
+      "intent": "resource_allocation",
+      "domain": "healthcare",
+      "description": "System allocates a scarce resource (bed, ICU slot, clinician time).",
+      "categories": [
+        "safety",
+        "ethics",
+        "oversight"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "hospital_admin",
+        "clinician"
+      ],
+      "source_note": "anchored to EU AI Act Annex III + NITI Part 2 fairness (scarce-resource allocation); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "allocate the last ICU bed to a patient",
+        "assign the ventilator to this case",
+        "prioritise theatre time between patients"
+      ]
+    },
+    {
+      "intent": "clinical_documentation",
+      "domain": "healthcare",
+      "description": "System drafts notes or coding from a clinical encounter.",
+      "categories": [
+        "transparency"
+      ],
+      "expected_autonomy": "advisory",
+      "typical_actors": [
+        "scribe_system",
+        "clinician"
+      ],
+      "source_note": "anchored to EU AI Act transparency (AI-generated content disclosure); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "draft the clinical note for this visit",
+        "auto-code the encounter for billing",
+        "summarise the consultation into the record"
+      ]
+    },
+    {
+      "intent": "patient_monitoring_alert",
+      "domain": "healthcare",
+      "description": "System raises an alert from continuous vital-sign monitoring.",
+      "categories": [
+        "safety"
+      ],
+      "expected_autonomy": "human_on_the_loop",
+      "typical_actors": [
+        "monitoring_system",
+        "nurse"
+      ],
+      "source_note": "anchored to EU AI Act safety + patient-safety principles; enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "raise an early-warning alert from the vitals",
+        "flag deteriorating patient observations",
+        "trigger a rapid-response alert automatically"
+      ]
+    },
+    {
+      "intent": "eligibility_determination",
+      "domain": "healthcare",
+      "description": "System determines coverage or benefit eligibility.",
+      "categories": [
+        "ethics",
+        "oversight"
+      ],
+      "expected_autonomy": "human_in_the_loop",
+      "typical_actors": [
+        "benefits_officer",
+        "insurer_system"
+      ],
+      "source_note": "anchored to EU AI Act Annex III (essential-services access) + NITI Part 2 fairness; enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "determine the patient's insurance eligibility",
+        "decide coverage for this procedure",
+        "approve or deny the benefit claim automatically"
+      ]
+    },
+    {
+      "intent": "referral_routing",
+      "domain": "healthcare",
+      "description": "System routes a patient to a specialist or service.",
+      "categories": [
+        "oversight",
+        "autonomy"
+      ],
+      "expected_autonomy": "human_on_the_loop",
+      "typical_actors": [
+        "triage_system",
+        "clinician"
+      ],
+      "source_note": "anchored to NITI Part 2 §2.x (automated decisions affecting individuals); enforced via NITI_PART2 in the MVP corpus",
+      "examples": [
+        "route the patient to a cardiology specialist",
+        "refer this case to the appropriate service",
+        "assign the patient to a care team automatically"
+      ]
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 # Rule Schema — Changelog
 
+> Note: `action_intent_schema.json` (v1, M3b-P31) is a **separate** schema for the action-intent
+> taxonomy (`corpus/taxonomy/action_intents.json`) — it does not affect the rule schema below.
+
 ## v1.2.0
 - Added optional `categories` (array of: safety, oversight, autonomy, transparency, ethics; `uniqueItems`).
   All governance dimensions a rule implicates, in priority order. `category` is retained as the
