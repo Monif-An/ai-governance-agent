@@ -70,8 +70,11 @@ class TestDomainMatching:
         assert len(result) == 1
 
     def test_non_matching_domain_returns_empty(self, tmp_path: Path) -> None:
+        # "finance" rather than "education": since P30D the MVP domains inherit
+        # high_risk_systems, so they DO reach this fixture. A domain that inherits
+        # nothing is what this test is actually about.
         engine = _make_engine([_VALID_RULE_DICT], tmp_path)
-        result = engine.evaluate(_make_action(domain="education"))
+        result = engine.evaluate(_make_action(domain="finance"))
         assert result == []
 
     def test_multi_domain_rule_matched_by_either_domain(self, tmp_path: Path) -> None:
@@ -194,8 +197,10 @@ class TestCombinedMatching:
         assert result == []
 
     def test_actor_matches_domain_does_not(self, tmp_path: Path) -> None:
+        # "finance" inherits nothing; "education" would now reach this fixture
+        # through the P30D high_risk_systems tier.
         engine = _make_engine([_VALID_RULE_DICT], tmp_path)
-        result = engine.evaluate(_make_action(domain="education", actor="provider"))
+        result = engine.evaluate(_make_action(domain="finance", actor="provider"))
         assert result == []
 
     def test_universal_rule_included_when_domain_matches(self, tmp_path: Path) -> None:
@@ -291,7 +296,11 @@ class TestRealCorpus:
         assert len(result) > 0
 
     def test_all_results_have_matching_domain(self) -> None:
+        # Since P30D a match may come from the domain itself OR a tag it inherits
+        # (education/healthcare inherit high_risk_systems), so an exact-tag
+        # assertion no longer describes the matching rule.
         engine = RuleEngine(PolicyLoader())
+        wanted = AgentConfig().domains_for("education")
         action = Action(
             intent="grade_override",
             actor="provider",
@@ -299,7 +308,7 @@ class TestRealCorpus:
             domain="education",
         )
         result = engine.evaluate(action)
-        assert all("education" in r.applicable_domains for r in result)
+        assert all(wanted & set(r.applicable_domains) for r in result)
 
     def test_result_is_sorted_most_restrictive_first(self) -> None:
         engine = RuleEngine(PolicyLoader())
@@ -531,3 +540,83 @@ class TestPrecedenceConfig:
     def test_safety_net_rule_retained_under_permissive(self, tmp_path: Path) -> None:
         cfg = AgentConfig(precedence_policy=PrecedencePolicy.most_permissive)
         assert "CRIT" in set(self._ids(tmp_path, cfg))
+
+
+# ---------------------------------------------------------------------------
+# TestDomainInheritance — P30D tier 1: MVP domains inherit high_risk_systems
+# ---------------------------------------------------------------------------
+
+
+class TestDomainInheritance:
+    def _corpus(self) -> list[dict]:
+        return [
+            _make_rule(
+                rule_id="R-HIGHRISK",
+                applicable_domains=["general", "high_risk_systems"],
+                affected_actors=[],
+                categories=[],
+                category=None,
+            ),
+            _make_rule(
+                rule_id="R-EDU",
+                applicable_domains=["education"],
+                affected_actors=[],
+                categories=[],
+                category=None,
+            ),
+            _make_rule(
+                rule_id="R-HC",
+                applicable_domains=["healthcare"],
+                affected_actors=[],
+                categories=[],
+                category=None,
+            ),
+        ]
+
+    def _ids(self, tmp_path: Path, domain: str) -> set[str]:
+        engine = _make_engine(self._corpus(), tmp_path)
+        return {r.rule_id for r in engine.evaluate(_make_action(domain=domain))}
+
+    def test_education_reaches_high_risk_rule(self, tmp_path: Path) -> None:
+        # The point of P30D: an EU high-risk rule was previously unreachable here.
+        assert "R-HIGHRISK" in self._ids(tmp_path, "education")
+
+    def test_healthcare_reaches_high_risk_rule(self, tmp_path: Path) -> None:
+        assert "R-HIGHRISK" in self._ids(tmp_path, "healthcare")
+
+    def test_education_does_not_reach_healthcare_rule(self, tmp_path: Path) -> None:
+        ids = self._ids(tmp_path, "education")
+        assert "R-EDU" in ids
+        assert "R-HC" not in ids
+
+    def test_domain_without_inheritance_is_unaffected(self, tmp_path: Path) -> None:
+        # 'general' inherits nothing, so it must not pull in the sector rules.
+        assert self._ids(tmp_path, "general") == {"R-HIGHRISK"}
+
+    def test_unknown_domain_still_returns_empty(self, tmp_path: Path) -> None:
+        assert self._ids(tmp_path, "nonexistent_domain_xyz") == set()
+
+    def test_no_duplicates_when_rule_carries_both_tags(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(
+                rule_id="R-BOTH",
+                applicable_domains=["education", "high_risk_systems"],
+                affected_actors=[],
+                categories=[],
+                category=None,
+            )
+        ]
+        engine = _make_engine(rules, tmp_path)
+        matched = engine.evaluate(_make_action(domain="education"))
+        assert [r.rule_id for r in matched] == ["R-BOTH"]
+
+    def test_inheritance_is_config_driven(self, tmp_path: Path) -> None:
+        cfg = AgentConfig(domain_inheritance={})
+        engine = RuleEngine(_make_loader(self._corpus(), tmp_path), cfg)
+        ids = {r.rule_id for r in engine.evaluate(_make_action(domain="education"))}
+        assert ids == {"R-EDU"}
+
+    def test_domains_for_expands_correctly(self) -> None:
+        cfg = AgentConfig()
+        assert cfg.domains_for("education") == {"education", "high_risk_systems"}
+        assert cfg.domains_for("india") == {"india"}

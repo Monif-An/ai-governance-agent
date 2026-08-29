@@ -118,6 +118,18 @@ class PolicyLoader:
         """Return all rules that list *domain* in applicable_domains."""
         return list(self._by_domain.get(domain, []))
 
+    def query_for_domains(self, domains: set[str]) -> list[Rule]:
+        """Return the union of rules for *domains*, deduplicated, in corpus order.
+
+        Backs the P30D domain-inheritance tier: an action's own domain plus the scope
+        tags it inherits. A single-element set is equivalent to query_by_domain().
+        Corpus order is used rather than domain-iteration order because set iteration
+        is not stable across processes, and RuleEngine's sort is stable — ties would
+        otherwise reorder between runs.
+        """
+        wanted = {rule.rule_id for domain in domains for rule in self._by_domain.get(domain, [])}
+        return [rule for rule in self._rules if rule.rule_id in wanted]
+
     def query(
         self,
         *,

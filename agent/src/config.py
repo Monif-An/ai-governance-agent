@@ -24,6 +24,18 @@ _DEFAULT_JURISDICTION_ORDER: tuple[Framework, ...] = (
 )
 
 
+# Tier 1 of the domain model (P30D): scope tags an MVP domain inherits.
+# Justification, not convenience — EU AI Act Annex III designates education and
+# vocational training, and healthcare-adjacent uses, as high-risk areas, so a rule
+# scoped to high-risk systems genuinely applies to an action in those domains.
+# `general` is deliberately NOT inherited: it makes every education rule a healthcare
+# rule too (education becomes a strict subset), which is why P30D chose high-risk only.
+_DEFAULT_DOMAIN_INHERITANCE: dict[str, tuple[str, ...]] = {
+    "education": ("high_risk_systems",),
+    "healthcare": ("high_risk_systems",),
+}
+
+
 class PrecedencePolicy(StrEnum):
     most_restrictive_wins = "most_restrictive_wins"  # default — today's behaviour
     most_permissive = "most_permissive"
@@ -40,3 +52,12 @@ class AgentConfig(BaseModel):
     jurisdiction_order: tuple[Framework, ...] = _DEFAULT_JURISDICTION_ORDER
     # Consumed at M3b-P35 (below τ → downgrade to Needs Review); carried here for forward-compat.
     confidence_threshold: float | None = Field(default=None, ge=0.0, le=1.0)
+    # P30D: {domain: scope tags it also matches}. Config-driven so M5's sensitivity
+    # analysis can widen or narrow inheritance without a code change.
+    domain_inheritance: dict[str, tuple[str, ...]] = Field(
+        default_factory=lambda: dict(_DEFAULT_DOMAIN_INHERITANCE)
+    )
+
+    def domains_for(self, domain: str) -> set[str]:
+        """Return *domain* plus every scope tag it inherits."""
+        return {domain, *self.domain_inheritance.get(domain, ())}

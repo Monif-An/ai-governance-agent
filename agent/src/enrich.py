@@ -64,9 +64,56 @@ DOMAIN_MAP: dict[str, list[str]] = {
     "EU_AI_ACT": ["general", "high_risk_systems"],
     "NIST_AI_RMF": ["general"],
     "NITI_PART1": ["general", "india"],
-    "NITI_PART2": ["general", "india", "healthcare", "education"],
+    # Sector tags are NOT framework-derived — see SECTOR_TERM_MAP / P30D.
+    "NITI_PART2": ["general", "india"],
     "CAC_ALGO": ["algorithmic_recommendation", "internet_services"],
     "CAC_DEEP": ["deep_synthesis", "internet_services"],
+}
+
+# Tier 2 of the domain model (P30D): the MVP sector tags, derived from clause wording
+# rather than from the source framework. Terms are matched as WORD PREFIXES (\b), not bare
+# substrings — a manual audit of the first draft showed substring matching tagging
+# "with other approaches" (OCR-joined) as healthcare via "therap".
+#
+# Terms are deliberately narrow. Three tempting ones are excluded because auditing showed
+# them to be dominated by false positives:
+#   "exam"      -> "examination procedure referred to in Article 98(2)" (EU comitology)
+#   "health"    -> "health, safety and fundamental rights" (the EU AI Act's risk formula)
+#   "treatment" -> "treatment of personal data"
+# Their sector-bearing forms are kept explicitly ("healthcare", "health care", "examiner").
+SECTOR_TERM_MAP: dict[str, tuple[str, ...]] = {
+    "education": (
+        "student",
+        "pupil",
+        "school",
+        "teacher",
+        "classroom",
+        "curricul",
+        "learner",
+        "examiner",
+        "coursework",
+        "vocational training",
+        "educational institution",
+        "education and training",
+        "higher education",
+    ),
+    "healthcare": (
+        "healthcare",
+        "health care",
+        "patient",
+        "clinical",
+        "clinician",
+        "medical",
+        "diagnos",
+        "hospital",
+        "doctor",
+        "physician",
+        "nurse",
+        "medicine",
+        "therapy",
+        "therapeutic",
+        "disease",
+    ),
 }
 
 ETHICAL_TERMS: set[str] = {
@@ -163,15 +210,24 @@ def derive_affected_actors(raw_sentence: str) -> list[str]:
     return sorted(found)
 
 
-def derive_applicable_domains(framework: str) -> list[str]:
-    # LIMITATION (carry to thesis, Threats to Validity): domains are derived from the source
-    # *framework*, not from clause content. Consequently every NITI_PART2 rule is tagged BOTH
-    # "education" and "healthcare", so the two MVP domains share one identical 130-rule set and
-    # no EU/other-framework rules reach those domains. Action-intent labels (P31) are anchored to
-    # the wider regulatory landscape (e.g. EU AI Act Annex III) for significance, but enforcement
-    # in the MVP domains is presently NITI-only. Broadening per-domain, per-framework coverage is
-    # future enrichment work.
-    return DOMAIN_MAP.get(framework, ["general"])
+def derive_applicable_domains(framework: str, raw_sentence: str = "") -> list[str]:
+    """Framework-derived base domains plus any MVP sector the clause text signals (P30D).
+
+    Sector tags are content-derived, not framework-derived: tagging every rule of a
+    framework with both MVP sectors made `education` and `healthcare` identical.
+    """
+    # LIMITATION (carry to thesis, Threats to Validity): this tier is high-precision but
+    # low-recall by choice. Terms were narrowed after a manual audit of every tagged rule
+    # (see SECTOR_TERM_MAP), which cut the tagged set from 65 to 10 by removing systematic
+    # false positives. So 1,175 of 1,185 rules carry no sector tag and reach the MVP domains
+    # only through the cross-sector base RuleEngine inherits (AgentConfig.domain_inheritance).
+    # The corpus genuinely holds few sector-specific rules; that thinness is real, not a bug.
+    domains = list(DOMAIN_MAP.get(framework, ["general"]))
+    text = raw_sentence.lower()
+    for sector, terms in SECTOR_TERM_MAP.items():
+        if any(re.search(rf"\b{re.escape(t)}", text) for t in terms) and sector not in domains:
+            domains.append(sector)
+    return domains
 
 
 def derive_ethical_principle(terms: list[str]) -> list[str]:
@@ -193,7 +249,9 @@ def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
         obligation, enriched["oversight_required"], clause_terms, rule.get("raw_sentence", "")
     )
     enriched["affected_actors"] = derive_affected_actors(rule.get("raw_sentence", ""))
-    enriched["applicable_domains"] = derive_applicable_domains(rule.get("framework", ""))
+    enriched["applicable_domains"] = derive_applicable_domains(
+        rule.get("framework", ""), rule.get("raw_sentence", "")
+    )
     enriched["ethical_principle"] = derive_ethical_principle(clause_terms)
     return enriched
 

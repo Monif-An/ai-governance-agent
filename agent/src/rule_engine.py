@@ -36,7 +36,10 @@ class RuleEngine:
         """Return rules that match *action*, ordered per the configured precedence policy.
 
         Matching keys (conjunction):
-          1. action.domain is in rule.applicable_domains
+          1. rule.applicable_domains contains action.domain OR any scope tag that
+             domain inherits (config.domain_inheritance; P30D). Education and
+             healthcare inherit high_risk_systems, so EU AI Act high-risk rules
+             reach the MVP domains instead of being unreachable.
           2. rule.affected_actors is empty (universal) OR action.actor is in it
           3. config.active_frameworks (if set) contains rule.framework
           4. intent scoping — applied only when action.intent is mapped: keep a rule
@@ -48,7 +51,7 @@ class RuleEngine:
         Ordering follows config.precedence_policy (default most-restrictive-wins).
         With the default AgentConfig(), this is byte-for-byte the historical behaviour.
         """
-        candidates = self._loader.query_by_domain(action.domain)
+        candidates = self._loader.query_for_domains(self._config.domains_for(action.domain))
         matched = [
             r for r in candidates if not r.affected_actors or action.actor in r.affected_actors
         ]

@@ -439,3 +439,61 @@ class TestQueryActorAndActionClass:
         loader = self._corpus(tmp_path)
         ids = {r.rule_id for r in loader.query(actor="provider", action_class=ActionClass.mandate)}
         assert ids == {"R-PROV"}
+
+
+class TestQueryForDomains:
+    def _corpus(self, tmp_path: Path) -> PolicyLoader:
+        return _make_loader(
+            [
+                _make_rule(rule_id="R-A", applicable_domains=["education"]),
+                _make_rule(rule_id="R-B", applicable_domains=["high_risk_systems"]),
+                _make_rule(rule_id="R-C", applicable_domains=["education", "high_risk_systems"]),
+                _make_rule(rule_id="R-D", applicable_domains=["healthcare"]),
+            ],
+            tmp_path,
+        )
+
+    def test_union_across_tags(self, tmp_path: Path) -> None:
+        loader = self._corpus(tmp_path)
+        ids = {r.rule_id for r in loader.query_for_domains({"education", "high_risk_systems"})}
+        assert ids == {"R-A", "R-B", "R-C"}
+
+    def test_deduplicates_rules_carrying_both_tags(self, tmp_path: Path) -> None:
+        loader = self._corpus(tmp_path)
+        ids = [r.rule_id for r in loader.query_for_domains({"education", "high_risk_systems"})]
+        assert len(ids) == len(set(ids))
+
+    def test_single_element_matches_query_by_domain(self, tmp_path: Path) -> None:
+        loader = self._corpus(tmp_path)
+        assert loader.query_for_domains({"education"}) == loader.query_by_domain("education")
+
+    def test_empty_and_unknown_domains(self, tmp_path: Path) -> None:
+        loader = self._corpus(tmp_path)
+        assert loader.query_for_domains(set()) == []
+        assert loader.query_for_domains({"no_such_domain"}) == []
+
+    def test_order_is_stable_across_calls(self, tmp_path: Path) -> None:
+        loader = self._corpus(tmp_path)
+        wanted = {"education", "high_risk_systems"}
+        first = [r.rule_id for r in loader.query_for_domains(wanted)]
+        assert all([r.rule_id for r in loader.query_for_domains(wanted)] == first for _ in range(5))
+
+
+class TestLiveCorpusDomainCoverage:
+    def test_mvp_domains_are_not_identical(self) -> None:
+        loader = PolicyLoader()
+        edu = {r.rule_id for r in loader.query_by_domain("education")}
+        hc = {r.rule_id for r in loader.query_by_domain("healthcare")}
+        assert edu and hc
+        assert edu != hc
+
+    def test_eu_rules_reach_the_mvp_domains(self) -> None:
+        # P30D: EU AI Act rules were unreachable from either MVP domain before.
+        from src.config import AgentConfig
+        from src.models import Framework
+
+        loader = PolicyLoader()
+        cfg = AgentConfig()
+        for domain in ("education", "healthcare"):
+            pool = loader.query_for_domains(cfg.domains_for(domain))
+            assert any(r.framework == Framework.EU_AI_ACT for r in pool)

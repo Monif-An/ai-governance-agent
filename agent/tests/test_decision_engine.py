@@ -79,8 +79,10 @@ class TestNoMatchSafe:
         assert d.status == DecisionStatus.approved
 
     def test_wrong_domain_returns_approved(self, tmp_path: Path) -> None:
+        # "finance" inherits nothing. "education" would now reach this fixture via
+        # the P30D high_risk_systems tier, so it is no longer a "wrong" domain.
         clf = _make_classifier([_VALID_RULE_DICT], tmp_path)
-        d = clf.classify(_make_action(domain="education"))
+        d = clf.classify(_make_action(domain="finance"))
         assert d.status == DecisionStatus.approved
 
     def test_no_match_cited_rules_is_empty(self, tmp_path: Path) -> None:

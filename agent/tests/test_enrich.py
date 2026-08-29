@@ -1,10 +1,12 @@
 """Hermetic unit tests for src/enrich.py — no file I/O, no spaCy model."""
 
 from src.enrich import (
+    DOMAIN_MAP,
     classify_categories,
     classify_category,
     classify_severity,
     derive_action_class,
+    derive_applicable_domains,
     derive_autonomy_level,
     derive_ethical_principle,
     derive_oversight_required,
@@ -100,3 +102,87 @@ def test_category_equals_first_of_categories():
     for terms in (["safety", "bias"], ["transparency"], ["human_oversight"], []):
         cats = classify_categories(terms)
         assert classify_category(terms) == (cats[0] if cats else None)
+
+
+# ---------------------------------------------------------------------------
+# P30D — MVP sector tags are derived from clause content, not the framework
+# ---------------------------------------------------------------------------
+
+
+def test_education_signal_tags_education_only():
+    d = derive_applicable_domains("NITI_PART2", "The model curriculum must be revised.")
+    assert "education" in d
+    assert "healthcare" not in d
+
+
+def test_healthcare_signal_tags_healthcare_only():
+    d = derive_applicable_domains("NITI_PART2", "Doctor-patient confidentiality must be clear.")
+    assert "healthcare" in d
+    assert "education" not in d
+
+
+def test_no_sector_signal_returns_framework_base_only():
+    # The regression guard: most NITI_PART2 rules carry no sector wording and must
+    # NOT be tagged with either MVP domain — that collapse is the defect P30D fixes.
+    assert derive_applicable_domains(
+        "NITI_PART2", "The custodian shall monitor the Principles."
+    ) == [
+        "general",
+        "india",
+    ]
+
+
+def test_both_signals_tags_both():
+    d = derive_applicable_domains("NITI_PART2", "Guidance for the student and the patient.")
+    assert "education" in d and "healthcare" in d
+
+
+def test_niti_part2_base_no_longer_carries_sector_tags():
+    assert "education" not in DOMAIN_MAP["NITI_PART2"]
+    assert "healthcare" not in DOMAIN_MAP["NITI_PART2"]
+
+
+def test_non_mvp_framework_base_untouched_without_signal():
+    assert derive_applicable_domains("NIST_AI_RMF", "Govern risk across the organisation.") == [
+        "general"
+    ]
+    assert derive_applicable_domains(
+        "CAC_DEEP", "Deep synthesis providers shall label output."
+    ) == [
+        "deep_synthesis",
+        "internet_services",
+    ]
+
+
+def test_sector_match_is_case_insensitive():
+    assert "education" in derive_applicable_domains("NITI_PART2", "The STUDENT record is amended.")
+
+
+def test_word_prefix_match_not_bare_substring():
+    # "therap" inside "with other approaches" (OCR-joined) must not tag healthcare.
+    assert "healthcare" not in derive_applicable_domains(
+        "NIST_AI_RMF", "It should be consistent withotherapproachestomanagingAIrisks."
+    )
+    # ...but a real word beginning with the term still matches.
+    assert "healthcare" in derive_applicable_domains("NIST_AI_RMF", "Therapeutic uses of AI.")
+
+
+def test_excluded_terms_do_not_tag_procedural_boilerplate():
+    # Audited false positives that earlier drafts produced.
+    assert "education" not in derive_applicable_domains(
+        "EU_AI_ACT", "Adopted in accordance with the examination procedure in Article 98(2)."
+    )
+    assert "healthcare" not in derive_applicable_domains(
+        "EU_AI_ACT", "Risks to health, safety or fundamental rights shall be minimised."
+    )
+
+
+def test_unknown_framework_falls_back_to_general():
+    assert derive_applicable_domains("NOT_A_FRAMEWORK", "") == ["general"]
+
+
+def test_result_is_deterministic_and_deduplicated():
+    text = "The student and the patient and the pupil and the clinician."
+    first = derive_applicable_domains("NITI_PART2", text)
+    assert first == derive_applicable_domains("NITI_PART2", text)
+    assert len(first) == len(set(first))
