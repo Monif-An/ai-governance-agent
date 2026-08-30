@@ -150,4 +150,9 @@ class Explanation(BaseModel):
     decision_status: DecisionStatus
     summary: str
     citations: list[CitedRuleExplanation] = Field(default_factory=list)
+    # P30E Part A: true number of rules that fired, even when `citations` is capped
+    # to AgentConfig.max_citations. `len(citations) <= total_cited` always holds;
+    # the difference is the "+N more" the renderer surfaces. The Decision's own
+    # cited_rules stays complete regardless — nothing is hidden from the audit log.
+    total_cited: int = 0
     recommended_human_action: str | None = None

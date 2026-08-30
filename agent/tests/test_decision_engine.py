@@ -231,7 +231,11 @@ class TestSafeDecision:
         d = clf.classify(_make_action())
         assert "2" in d.rationale
 
-    def test_safe_rationale_mentions_framework_and_source_anchor(self, tmp_path: Path) -> None:
+    def test_safe_rationale_reports_applicable_count_and_intent(self, tmp_path: Path) -> None:
+        # P30E Part C re-baseline: a SAFE decision no longer names a "most restrictive"
+        # rule (that could be a critical rule scoped out as irrelevant — contradictory
+        # to report alongside SAFE). The rationale instead reports the applicable count
+        # and states that no rule blocks or requires oversight for the intent.
         rule = _make_rule(
             severity="medium",
             oversight_required=False,
@@ -240,8 +244,11 @@ class TestSafeDecision:
         )
         clf = _make_classifier([rule], tmp_path)
         d = clf.classify(_make_action())
-        assert "EU_AI_ACT" in d.rationale
-        assert "EU-Art14(1)" in d.rationale
+        assert d.status == DecisionStatus.approved
+        assert "1 applicable rule" in d.rationale
+        assert "test_action" in d.rationale
+        # audit trail is intact even for a SAFE verdict
+        assert d.cited_rules == ["EU-14(1)-0045-R01"]
 
 
 # ---------------------------------------------------------------------------
@@ -456,3 +463,116 @@ class TestProhibitedBlocks:
             tmp_path,
         )
         assert clf.classify(_make_action()).status == DecisionStatus.escalated
+
+
+# ---------------------------------------------------------------------------
+# TestIntentRelevantBlocking (M3a-P30E Part C)
+# ---------------------------------------------------------------------------
+
+
+class TestIntentRelevantBlocking:
+    """A critical/prohibited rule blocks only actions its categories govern.
+
+    ``feedback_generation`` maps to the single category {transparency} in the
+    action-intent taxonomy, so a rule tagged only [autonomy] is irrelevant to it
+    while a rule tagged [transparency] is relevant.
+    """
+
+    def _fb_action(self, **overrides) -> Action:
+        return _make_action(intent="feedback_generation", domain="education", **overrides)
+
+    def test_irrelevant_critical_no_longer_blocks(self, tmp_path: Path) -> None:
+        # A domain-wide prohibition unrelated to the intent must not deny it.
+        rule = _make_rule(
+            rule_id="IRRELEVANT_CRIT",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            category="autonomy",
+            categories=["autonomy"],
+        )
+        clf = _make_classifier([rule], tmp_path)
+        assert clf.classify(self._fb_action()).status == DecisionStatus.approved
+
+    def test_relevant_critical_still_blocks(self, tmp_path: Path) -> None:
+        rule = _make_rule(
+            rule_id="RELEVANT_CRIT",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            category="transparency",
+            categories=["transparency"],
+        )
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(self._fb_action())
+        assert d.status == DecisionStatus.denied
+        assert d.cited_rules == ["RELEVANT_CRIT"]
+
+    def test_irrelevant_block_but_relevant_oversight_escalates(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(
+                rule_id="IRRELEVANT_CRIT",
+                severity="critical",
+                obligation="prohibited",
+                oversight_required=False,
+                category="autonomy",
+                categories=["autonomy"],
+            ),
+            _make_rule(
+                rule_id="RELEVANT_OVR",
+                severity="high",
+                obligation="mandatory",
+                oversight_required=True,
+                category="transparency",
+                categories=["transparency"],
+            ),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(self._fb_action())
+        assert d.status == DecisionStatus.escalated
+        assert d.cited_rules == ["RELEVANT_OVR"]
+
+    def test_untyped_critical_blocks_fail_safe(self, tmp_path: Path) -> None:
+        # A block-worthy rule with no categories cannot be judged irrelevant, so it
+        # still blocks (fail-safe default, P30E §4.5.4 / Q7).
+        rule = _make_rule(
+            rule_id="UNTYPED_CRIT",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            category=None,
+            categories=[],
+        )
+        clf = _make_classifier([rule], tmp_path)
+        assert clf.classify(self._fb_action()).status == DecisionStatus.denied
+
+    def test_unmapped_intent_blocks_fail_safe(self, tmp_path: Path) -> None:
+        # An intent absent from the taxonomy cannot be scoped, so every block-worthy
+        # rule still applies (fail-safe).
+        rule = _make_rule(
+            rule_id="IRRELEVANT_CRIT",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            category="autonomy",
+            categories=["autonomy"],
+        )
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action(intent="__intent_not_in_taxonomy__", domain="education"))
+        assert d.status == DecisionStatus.denied
+
+    def test_audit_trail_keeps_irrelevant_blocker(self, tmp_path: Path) -> None:
+        # Part C scopes the VERDICT only; RuleEngine.evaluate still returns the
+        # irrelevant critical rule so the audit trail loses nothing.
+        rule = _make_rule(
+            rule_id="IRRELEVANT_CRIT",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            category="autonomy",
+            categories=["autonomy"],
+        )
+        engine = _make_engine([rule], tmp_path)
+        matched = engine.evaluate(self._fb_action())
+        assert [r.rule_id for r in matched] == ["IRRELEVANT_CRIT"]
+        assert DecisionEngine(engine).classify(self._fb_action()).status == DecisionStatus.approved

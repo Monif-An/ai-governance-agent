@@ -57,6 +57,10 @@ class AgentConfig(BaseModel):
     domain_inheritance: dict[str, tuple[str, ...]] = Field(
         default_factory=lambda: dict(_DEFAULT_DOMAIN_INHERITANCE)
     )
+    # P30E Part A: max rules an explanation prints (ranked most-restrictive-first).
+    # The decision's full cited_rules list is never truncated — only the rendered
+    # explanation is capped, with the true count carried in Explanation.total_cited.
+    max_citations: int = Field(default=5, ge=1)
 
     def domains_for(self, domain: str) -> set[str]:
         """Return *domain* plus every scope tag it inherits."""

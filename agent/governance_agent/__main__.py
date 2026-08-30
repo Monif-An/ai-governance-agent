@@ -48,7 +48,10 @@ def _print_text(
             print(f"  {line.rstrip('.')}.")
     print()
     if explanation.citations:
-        print(f"CITED RULES ({len(explanation.citations)})")
+        shown = len(explanation.citations)
+        total = explanation.total_cited
+        header = f"CITED RULES ({shown} of {total})" if total > shown else f"CITED RULES ({shown})"
+        print(header)
         for i, c in enumerate(explanation.citations, 1):
             cat = c.category or "—"
             text = c.raw_sentence[:120] + "..." if len(c.raw_sentence) > 120 else c.raw_sentence
@@ -57,6 +60,9 @@ def _print_text(
             print(f"     Severity  : {c.severity:<14} Category  : {cat}")
             print(f"     Obligation: {c.obligation}")
             print(f'     Text      : "{text}"')
+            print()
+        if total > shown:
+            print(f"  ... and {total - shown} more rule(s) — full list in JSON output / audit log.")
             print()
     else:
         print("CITED RULES")

@@ -20,6 +20,58 @@ OBLIGATION_PATTERNS: list[tuple[str, str]] = [
     (r"\bmay\b", "permitted"),
 ]
 
+# Negated-verb phrases that are NOT prohibitions of conduct. A prohibition
+# forbids a regulated actor from doing something; these instead limit scope,
+# applicability, or a definition ("shall not affect / apply / be considered / …").
+# The naive ``shall not`` pattern above fires on every one of them, turning
+# grammatical negations into critical prohibitions. Any sentence matching one of
+# these is reclassified to the next obligation label (``mandatory`` — it is still
+# a binding statement) instead of ``prohibited``.
+_CARVE_OUT_VERBS = [
+    r"affect",
+    r"apply",
+    r"preclude",
+    r"prevent",
+    r"constitute",
+    r"cover",
+    r"include",
+    r"be\s+covered",
+    r"be\s+considered",
+    r"be\s+construed",
+    r"be\s+interpreted",
+    r"be\s+regarded",
+    r"be\s+deemed",
+    r"be\s+understood",
+    r"be\s+included",
+    # M3a-P30F Part 4 — further non-conduct negations (each hand-audited):
+    r"exceed",  # "shall not exceed {duration}" — a numeric/duration limit
+    r"decrease",  # "shall not decrease the overall level of protection" — a non-regression floor
+    r"be\s+provided",  # "shall not be provided for {systems}" — a documentation-format exception
+    r"have\s+any\s+negative",  # "shall not have any negative effect …" — a testing safeguard
+]
+# ``shall/must not`` + an optional short adverbial ("shall not, in any event,
+# affect …") + a carve-out verb, all within one sentence.
+_NON_PROHIBITION_PATTERN = re.compile(
+    r"\b(?:shall|must)\s+not\b(?:[^.;:\n]{0,30}?)\b(?:" + "|".join(_CARVE_OUT_VERBS) + r")\b",
+    re.IGNORECASE,
+)
+
+
+def _is_scope_carve_out(text: str) -> bool:
+    """True if a negated verb limits scope/applicability/definition, not conduct.
+
+    A sentence that narrows its **own** prohibition — the prohibition is the
+    *subject* of the negation ("this prohibition shall not apply to …") — keeps
+    its prohibitive force and is never a carve-out. This is stricter than the
+    P30E guard (any 'prohibit*' token): a sentence where 'prohibition' is only the
+    *object* ("This Article shall not **affect** the prohibitions …") is a genuine
+    scope carve-out and must reclassify (M3a-P30F Part 4).
+    """
+    if re.search(r"\bprohibition\b[^.;:\n]{0,25}\b(?:shall|must)\s+not\b", text, re.IGNORECASE):
+        return False
+    return bool(_NON_PROHIBITION_PATTERN.search(text))
+
+
 ACTOR_PATTERNS: list[str] = [
     r"\b(algorithmic recommendation service providers?)\b",
     r"\b(deep synthesis service providers?)\b",
@@ -31,6 +83,13 @@ ACTOR_PATTERNS: list[str] = [
     r"\b(providers?)\b",
     r"\b(deployers?)\b",
     r"\b(operators?)\b",
+    # M3a-P30F Part 3 — the EU AI Act economic operators the extractor was missing,
+    # so operator-specific conformity duties (e.g. importer/distributor "shall not
+    # place on the market until conforming") scope to their actor instead of matching
+    # every action. Ordered before the generic terms are irrelevant (all are scanned).
+    r"\b(importers?)\b",
+    r"\b(distributors?)\b",
+    r"\b(authorised representatives?)\b",
 ]
 
 CONDITION_PATTERNS: list[str] = [
@@ -62,6 +121,10 @@ MIN_CONF = 0.4
 def detect_obligation(text: str) -> str | None:
     for pattern, label in OBLIGATION_PATTERNS:
         if re.search(pattern, text, re.IGNORECASE):
+            if label == "prohibited" and _is_scope_carve_out(text):
+                # A scope/applicability carve-out, not a prohibition of conduct.
+                # Skip the ``prohibited`` label and fall through to ``mandatory``.
+                continue
             return label
     return None
 

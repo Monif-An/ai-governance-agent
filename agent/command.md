@@ -410,15 +410,26 @@ Target  : student-record
 Domain  : education
 
 RATIONALE
-  BLOCKED — 1 critical governance rule(s) prohibit this action.
-  Dominant rule: NITI_PART2 NITI2-S2.6.
+  BLOCKED — 9 critical governance rule(s) prohibit this action.
+  Dominant rule: EU_AI_ACT EU-Art5(d).
 
-CITED RULES (1)
-  1. NITI2-2.6-0730-R02  ...
+CITED RULES (5 of 9)
+  1. EU-5(d)-0101-R01   (EU-Art5(d), critical, prohibited)  ...
+  2. EU-5(b)-0108-R21   ...
+  ... (3 more shown, then)
+  ... and 4 more rule(s) — full list in JSON output / audit log.
 
 Corpus: 1185 rules loaded, 0 skipped
 ================================================================
 ```
+
+> P30E notes: the citation list is capped to `AgentConfig.max_citations` (default **5**)
+> and ranked most-restrictive-first, so the dominant rule shown is the genuine Article 5
+> prohibited practice `EU-5(d)-0101-R01` rather than an arbitrary one. The header
+> `(5 of 9)` and the "+N more" line report the true count; the full set is always in the
+> JSON `decision.cited_rules` and the audit log. The 9 blockers are the critical/prohibited
+> rules whose categories are *relevant* to `grade_override` (intent categories: oversight,
+> autonomy) — Part C no longer blocks on domain-wide rules unrelated to the intent.
 
 ### 4.3 SAFE verdict
 
@@ -480,17 +491,21 @@ python -m governance_agent classify --intent grade_override --actor teacher --ta
   "action": { "intent": "grade_override", "actor": "teacher", "target": "student-record", "domain": "education" },
   "decision": {
     "status": "denied",
-    "rationale": "Action blocked by NITI_PART2 NITI2-S2.6: prohibited obligation (prohibited action).",
-    "cited_rules": ["NITI2-2.6-0730-R02"],
+    "rationale": "Action blocked by EU_AI_ACT EU-Art5(d): prohibited obligation (prohibited action).",
+    "cited_rules": ["EU-5(d)-0101-R01", "EU-5(b)-0108-R21", "EU-6(d)-0115-R07", "EU-23(d)-0230-R01", "EU-24-0231-R02", "EU-31-0249-R08", "EU-44-0280-R02", "EU-60(i)-0365-R01", "EU-49-0607-R02"],
     "recommended_human_action": null
   },
   "explanation": {
     "decision_status": "denied",
-    "summary": "BLOCKED — 1 critical governance rule(s) prohibit this action. ...",
-    "citations": [ { "rule_id": "NITI2-2.6-0730-R02", "framework": "NITI_PART2", "severity": "critical", "obligation": "prohibited", ... } ]
+    "summary": "BLOCKED — 9 critical governance rule(s) prohibit this action. Dominant rule: EU_AI_ACT EU-Art5(d).",
+    "total_cited": 9,
+    "citations": [ { "rule_id": "EU-5(d)-0101-R01", "framework": "EU_AI_ACT", "severity": "critical", "obligation": "prohibited", ... } ]
   }
 }
 ```
+
+> `decision.cited_rules` is the **complete** audit list (all 9 here); `explanation.citations`
+> is capped to `max_citations` and `explanation.total_cited` gives the true count (P30E Part A).
 
 ### 4.6 Exit codes & the 10 MVP intents
 

@@ -4,9 +4,11 @@ affected_actors, applicable_domains, ethical_principle to each rule."""
 import argparse
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from src.parse import ACTOR_PATTERNS
+from src.tag import load_glossary, tag_clause
 
 ACTION_CLASS_MAP: dict[str, str] = {
     "prohibited": "prohibit",
@@ -234,10 +236,24 @@ def derive_ethical_principle(terms: list[str]) -> list[str]:
     return sorted(t for t in terms if t in ETHICAL_TERMS)
 
 
+@lru_cache(maxsize=1)
+def _glossary() -> dict:
+    """Compiled glossary, loaded once — for sentence-level category tagging (P30F Part 1)."""
+    return load_glossary(_PKG_ROOT / "corpus" / "glossary" / "glossary.json")
+
+
 def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
     obligation = rule.get("obligation", "")
     enriched = dict(rule)
-    cats = classify_categories(clause_terms)
+    # M3a-P30F Part 1 — categories are derived from the rule's OWN sentence, not the
+    # whole clause's term bag, so a rule no longer inherits categories from sibling
+    # sentences it does not mention. Severity/oversight/ethical_principle stay
+    # clause-scoped (unchanged). Blockers keep `autonomy` via `prohibited_practice`
+    # (the degenerate mapping is deliberately left for P30H), so no blocker becomes
+    # untyped; and under the fail-safe default an untyped rule still applies, so
+    # narrowing never causes a false-Safe on an oversight obligation.
+    sentence_terms = tag_clause(rule.get("raw_sentence", ""), _glossary())
+    cats = classify_categories(sentence_terms)
     enriched["categories"] = cats
     enriched["category"] = cats[0] if cats else None  # primary == categories[0] (no drift)
     enriched["severity"] = classify_severity(obligation, clause_terms)

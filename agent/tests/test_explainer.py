@@ -351,3 +351,70 @@ class TestRealCorpus:
         assert explanation.summary.startswith("SAFE")
         assert explanation.citations == []
         assert explanation.recommended_human_action is None
+
+
+# ---------------------------------------------------------------------------
+# TestCitationCap (M3a-P30E Part A)
+# ---------------------------------------------------------------------------
+
+
+class TestCitationCap:
+    """The explanation is capped to AgentConfig.max_citations, ranked
+    most-restrictive-first, with total_cited carrying the true count. The
+    Decision's own cited_rules is never truncated."""
+
+    def _many(self, n: int, tmp_path: Path, severity: str = "critical") -> tuple:
+        rules = [_make_rule(rule_id=f"R{i:02d}", severity=severity) for i in range(n)]
+        exp = _make_explainer(rules, tmp_path)
+        decision = _make_decision(
+            status=DecisionStatus.denied, cited_rules=[f"R{i:02d}" for i in range(n)]
+        )
+        return exp, decision
+
+    def test_default_cap_is_five(self, tmp_path: Path) -> None:
+        exp, decision = self._many(7, tmp_path)
+        e = exp.explain(decision)
+        assert len(e.citations) == 5
+        assert e.total_cited == 7
+
+    def test_summary_reports_true_total_not_capped(self, tmp_path: Path) -> None:
+        exp, decision = self._many(7, tmp_path)
+        assert "7" in exp.explain(decision).summary
+
+    def test_decision_cited_rules_stays_complete(self, tmp_path: Path) -> None:
+        _, decision = self._many(7, tmp_path)
+        # the audit trail on the Decision is untouched by explanation capping
+        assert len(decision.cited_rules) == 7
+
+    def test_cap_not_triggered_when_total_below_max(self, tmp_path: Path) -> None:
+        exp, decision = self._many(3, tmp_path)
+        e = exp.explain(decision)
+        assert len(e.citations) == 3
+        assert e.total_cited == 3
+
+    def test_cap_is_configurable(self, tmp_path: Path) -> None:
+        from src.config import AgentConfig
+
+        rules = [_make_rule(rule_id=f"R{i:02d}", severity="critical") for i in range(5)]
+        exp = ExplainerModule(_make_loader(rules, tmp_path), AgentConfig(max_citations=2))
+        decision = _make_decision(
+            status=DecisionStatus.denied, cited_rules=[f"R{i:02d}" for i in range(5)]
+        )
+        e = exp.explain(decision)
+        assert len(e.citations) == 2
+        assert e.total_cited == 5
+
+    def test_citations_ranked_most_restrictive_first(self, tmp_path: Path) -> None:
+        # A low-severity rule listed first must not outrank a critical one in the cap.
+        rules = [
+            _make_rule(rule_id="LOW", severity="low", obligation="permitted"),
+            _make_rule(rule_id="CRIT", severity="critical", obligation="prohibited"),
+            _make_rule(rule_id="MED", severity="medium", obligation="mandatory"),
+        ]
+        from src.config import AgentConfig
+
+        exp = ExplainerModule(_make_loader(rules, tmp_path), AgentConfig(max_citations=1))
+        decision = _make_decision(status=DecisionStatus.denied, cited_rules=["LOW", "CRIT", "MED"])
+        e = exp.explain(decision)
+        assert [c.rule_id for c in e.citations] == ["CRIT"]
+        assert e.total_cited == 3
