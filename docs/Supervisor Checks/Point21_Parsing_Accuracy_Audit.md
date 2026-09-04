@@ -614,7 +614,7 @@ but the downstream record is unusable for rule-matching.
 | Auditor | Domain Expert / Supervisor (acting) |
 | Audit method | Manual review of all 20 records against 10 evaluation dimensions |
 | Sample selection | Pseudo-random, `random.seed(2026)`, reproducible |
-| Corpus version | `rules_enriched.jsonl` — 1,185 rules, as committed at `fe4a15b` |
+| Corpus version | `rules_enriched.jsonl` — 1,185 rules, as committed at `3a83dc6` |
 | Acceptance rate | **90.0% (18 / 20)** |
 | Baseline status | **Established** — suitable for thesis reporting |
 | Date | 2026-05-18 |

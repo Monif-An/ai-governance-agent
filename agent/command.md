@@ -8,7 +8,7 @@
 > (`E:\MTech_FinalProject\ai-governance-agent\agent`), and `scripts\*.py` still require it.
 > The four pipeline modules (`src.preprocess`, `src.tag`, `src.parse`, `src.enrich`) no longer
 > do: their data paths are anchored to the package root, so they run correctly from **any**
-> working directory. *(Fixed in `7161423`; previously running them from the repo root raised
+> working directory. *(Fixed in `c52577b`; previously running them from the repo root raised
 > `FileNotFoundError` for a file that exists, and left an empty `<repo>/corpus/rules/` behind.)*
 > **Shells:** each command is given in **PowerShell** (Windows dev machine) and **bash** (macOS/Linux, venv active). Only the interpreter prefix differs.
 > **Standalone:** this file is self-contained and authoritative. The older `COMMANDS.txt` (repo root) and `commands_reference.md` (plan folder) are left as-is; where they overlap, prefer this file.
@@ -603,5 +603,5 @@ trailing-whitespace.....Passed   ruff.....Passed   black.....Passed   mypy.....P
 4. **`preprocess` and `make_overlay_docs`** outputs are *representative*: the first depends on the source PDFs in `Policies Docuement/Core`; the second writes to a hard-coded Windows path.
 5. **`sample_gold` / `sample_rules` overwrite** their gold files with fresh scaffolds — re-annotate (or restore from Git) before running `eval_gold` / `eval_rules`.
 6. **Pipeline order matters** — `preprocess → tag → parse → enrich`; each consumes the previous output. `parse` takes ~30s (spaCy over 884 clauses).
-7. **Working directory** — the four `src.*` pipeline modules are directory-independent (paths anchored to the package root, `7161423`); the `scripts\*.py` helpers are **not** and still assume `agent/`. Anchor any new path constant under `src/` to `_PKG_ROOT`, never to the CWD.
+7. **Working directory** — the four `src.*` pipeline modules are directory-independent (paths anchored to the package root, `c52577b`); the `scripts\*.py` helpers are **not** and still assume `agent/`. Anchor any new path constant under `src/` to `_PKG_ROOT`, never to the CWD.
 8. **`make_overlay_docs.py` writes into `docs/`**, which is outside `agent/` — it needs the repo checked out at the hard-coded absolute path, unlike the rest of the pipeline.
