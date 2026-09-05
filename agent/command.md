@@ -8,8 +8,9 @@
 > (`E:\MTech_FinalProject\ai-governance-agent\agent`), and `scripts\*.py` still require it.
 > The four pipeline modules (`src.preprocess`, `src.tag`, `src.parse`, `src.enrich`) no longer
 > do: their data paths are anchored to the package root, so they run correctly from **any**
-> working directory. *(Fixed in `c52577b`; previously running them from the repo root raised
-> `FileNotFoundError` for a file that exists, and left an empty `<repo>/corpus/rules/` behind.)*
+> working directory. *(Fixed by anchoring the pipeline data paths to the package root; previously
+> running them from the repo root raised `FileNotFoundError` for a file that exists, and left an
+> empty `<repo>/corpus/rules/` behind.)*
 > **Shells:** each command is given in **PowerShell** (Windows dev machine) and **bash** (macOS/Linux, venv active). Only the interpreter prefix differs.
 > **Standalone:** this file is self-contained and authoritative. The older `COMMANDS.txt` (repo root) and `commands_reference.md` (plan folder) are left as-is; where they overlap, prefer this file.
 > **Outputs shown are real**, captured from a reconstructed run of the current corpus/code, except the two steps marked *(representative)* (`preprocess`, `make_overlay_docs`) which depend on the source PDFs / a Windows output path.
@@ -590,6 +591,35 @@ already-coded `EU-5(d)`).
 > audit: `EU-5(a)-0107` (an Article 5(2) assessment factor), `EU-5(i)-0100` (a social-scoring
 > definitional sub-limb), `EU-5(i)-0106` (a real-time-RBI derogation).
 
+### 4.9 Specific-practice key — Layer 3 (M3a-P30H)
+
+The coarse 5-category key cannot tell a *specific* prohibition from an unrelated action that merely
+shares a category — the Article 5(d) predictive-policing rule and a benign `grade_override` both carry
+`autonomy`, so the ban wrongly blocks the grade override (metal detector beeping at a belt buckle).
+P30H adds a **specific-practice key** for the coded prohibition set: `corpus/taxonomy/intent_practices.json`
+maps each intent to the Article 5 practice(s) it could constitute (`block` / `review`), and a coded
+prohibition (tagged via `art5_practices.json`) is relevant only on a practice match. Uncoded rules keep
+the category+actor key. This also **drops the degenerate `prohibited_practice → autonomy` coupling**
+(the deferred P30F Part 2) and **ungates the P30K practices** (they are now scoped by the key, not held).
+
+```bash
+# grade_override: no longer blocked by the predictive-policing rule (the headline P30H fix)
+python -m governance_agent classify --intent grade_override --actor provider --target student --domain education
+# proctoring_flag: BLOCKED — emotion recognition in education, Article 5(1)(f)
+python -m governance_agent classify --intent proctoring_flag --actor provider --target student --domain education
+```
+
+> **Measured spread** (all 20 intents, `verdict_spread.py --context=CTX`) after P30H:
+> `none` → `{Blocked:1, NeedsReview:19}`; `benign` → `{Blocked:1, Safe:8, NeedsReview:11}`;
+> `risky` → `{Blocked:1, NeedsReview:19}`. The single block is `proctoring_flag` (emotion recognition,
+> a curated `block` cell that overrides the rule's own exception-condition). Four intents flag as
+> arguable social scoring (`review`): `student_risk_prediction`, `admission_screening`,
+> `automated_expulsion`, `eligibility_determination`. `EU-5(d)` blocks nothing here because no MVP
+> intent is predictive policing (criminal-offence prediction) — the false-block on the six autonomy
+> intents is gone. All three verdicts are now reachable on the MVP archetypes. An untyped **uncoded**
+> prohibition (e.g. the P30J split `EU-73-R09b`) is inert — a prohibition must establish relevance by
+> practice tag or a real category, not blanket-block.
+
 ### 4.6 Exit codes & the 10 MVP intents
 
 | Verdict | Exit code |
@@ -686,5 +716,5 @@ trailing-whitespace.....Passed   ruff.....Passed   black.....Passed   mypy.....P
 4. **`preprocess` and `make_overlay_docs`** outputs are *representative*: the first depends on the source PDFs in `Policies Docuement/Core`; the second writes to a hard-coded Windows path.
 5. **`sample_gold` / `sample_rules` overwrite** their gold files with fresh scaffolds — re-annotate (or restore from Git) before running `eval_gold` / `eval_rules`.
 6. **Pipeline order matters** — `preprocess → tag → parse → enrich`; each consumes the previous output. `parse` takes ~30s (spaCy over 884 clauses).
-7. **Working directory** — the four `src.*` pipeline modules are directory-independent (paths anchored to the package root, `c52577b`); the `scripts\*.py` helpers are **not** and still assume `agent/`. Anchor any new path constant under `src/` to `_PKG_ROOT`, never to the CWD.
+7. **Working directory** — the four `src.*` pipeline modules are directory-independent (paths anchored to the package root); the `scripts\*.py` helpers are **not** and still assume `agent/`. Anchor any new path constant under `src/` to `_PKG_ROOT`, never to the CWD.
 8. **`make_overlay_docs.py` writes into `docs/`**, which is outside `agent/` — it needs the repo checked out at the hard-coded absolute path, unlike the rest of the pipeline.

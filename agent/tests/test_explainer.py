@@ -310,10 +310,13 @@ class TestDeterminism:
 
 class TestRealCorpus:
     def _get_denied_decision(self) -> Decision:
+        # M3a-P30H — the genuinely-denied education case is now proctoring_flag
+        # (emotion recognition in education, Article 5(1)(f)); grade_override is no
+        # longer blocked (its predictive-policing false-block was cleared).
         loader = PolicyLoader()
         clf = DecisionEngine(RuleEngine(loader))
         action = Action(
-            intent="grade_override",
+            intent="proctoring_flag",
             actor="provider",
             target="student",
             domain="education",

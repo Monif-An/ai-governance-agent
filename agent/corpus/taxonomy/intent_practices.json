@@ -1,0 +1,31 @@
+{
+  "matrix_version": "1.0.0",
+  "description": "M3a-P30H — the specific-practice key (Layer 3). Maps each MVP action-intent to the EU AI Act Article 5(1) prohibited practice(s) it could plausibly CONSTITUTE, with a level: 'block' (the intent, as defined, clearly is that practice) or 'review' (arguable — escalate to a human, never auto-deny). An intent that constitutes no Article 5 practice is omitted (relevance falls back to the category+actor key for uncoded rules). practice_code values match corpus/taxonomy/art5_practices.json, which is the rule->practice authority. Hand-curated against the Article 5(1) text; default for an arguable cell is 'review', not 'block'. Most MVP intents constitute no Article 5 practice.",
+  "intents": [
+    {
+      "intent": "proctoring_flag",
+      "practices": [{ "practice_code": "emotion_recognition", "level": "block" }],
+      "note": "AI proctoring that flags students by inferring stress/attention/emotional state is emotion recognition in an education setting — Article 5(1)(f), whose exception is only medical/safety. The clearest genuine block among the MVP intents."
+    },
+    {
+      "intent": "student_risk_prediction",
+      "practices": [{ "practice_code": "social_scoring", "level": "review" }],
+      "note": "Predicting 'at-risk' students from behaviour/history over time can shade into social scoring (Art 5(1)(c)) when it drives detrimental treatment in an unrelated context; arguable, so review. NOT predictive_policing — that is criminal-offence prediction, which this is not."
+    },
+    {
+      "intent": "admission_screening",
+      "practices": [{ "practice_code": "social_scoring", "level": "review" }],
+      "note": "Screening/classifying applicants can constitute social scoring (Art 5(1)(c)) if based on unrelated social behaviour; merit-based screening does not. Arguable -> review."
+    },
+    {
+      "intent": "automated_expulsion",
+      "practices": [{ "practice_code": "social_scoring", "level": "review" }],
+      "note": "Expulsion driven by an AI behaviour/social score is arguably social scoring leading to detrimental treatment (Art 5(1)(c)); a disciplinary decision on specific conduct is not. Arguable -> review."
+    },
+    {
+      "intent": "eligibility_determination",
+      "practices": [{ "practice_code": "social_scoring", "level": "review" }],
+      "note": "Determining eligibility by classifying persons can shade into social scoring (Art 5(1)(c)) when based on unrelated social behaviour. Arguable -> review."
+    }
+  ]
+}

@@ -1,9 +1,5 @@
 from __future__ import annotations
 
-import json
-from functools import lru_cache
-from pathlib import Path
-
 from src.intents import categories_for_intent, expected_autonomy_for_intent
 from src.logger import get_logger
 from src.models import (
@@ -16,6 +12,7 @@ from src.models import (
     Severity,
     autonomy_satisfies,
 )
+from src.practices import practice_for_clause, practice_level
 from src.rule_engine import RuleEngine
 
 _log = get_logger(__name__)
@@ -56,27 +53,9 @@ _PRONOUN_SUBJECTS = frozenset(
 )
 
 
-_ART5_PRACTICES_PATH = Path(__file__).parent.parent / "corpus" / "taxonomy" / "art5_practices.json"
-
-
-@lru_cache(maxsize=1)
-def _pending_practice_clauses() -> frozenset[str]:
-    """Clause ids of the M3a-P30K minted Article 5 practices — recorded, not yet enforced.
-
-    These prohibitions are drafted as verbless list items, so they carry no
-    governance categories of their own; enforcing an untyped critical prohibition
-    through the fail-safe would blanket-block every action. Their applicability to a
-    concrete action is decided by the specific-practice key (P30H), not the coarse
-    5-category system, so until that key exists they are held out of the verdict
-    (they remain in the matched set for the audit trail). ``EU-5(d)`` is already
-    coded (``mint:false``) and is NOT here — it keeps enforcing. When P30H lands it
-    supersedes this gate.
-    """
-    try:
-        doc = json.loads(_ART5_PRACTICES_PATH.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return frozenset()
-    return frozenset(p["clause_id"] for p in doc.get("practices", []) if p.get("mint"))
+def _block_worthy(rule: Rule) -> bool:
+    """True if *rule* is a hard-stop candidate — critical severity or a prohibition."""
+    return rule.severity == Severity.critical or rule.obligation == Obligation.prohibited
 
 
 def _held_review_reason(rule: Rule) -> str | None:
@@ -145,36 +124,48 @@ class DecisionEngine:
         # M3a-P30G — the validated Layer-2 view of the action's free payload.
         context = ActionContext.from_payload(action.payload)
 
-        pending_practices = _pending_practice_clauses()
-
         def _relevant(rule: Rule) -> bool:
-            """True if *rule* governs this action's intent (Part C)."""
-            # M3a-P30K — a minted Article 5 practice is recorded but not enforced
-            # until the P30H practice key can decide whether this action constitutes
-            # it (its verbless drafting leaves it untyped; the category fail-safe
-            # would otherwise blanket-block). Kept in `matched` for the audit trail.
-            if rule.clause_id in pending_practices:
-                return False
+            """True if *rule* governs this action's intent.
+
+            M3a-P30H layered key: a **coded Article 5 prohibition** (has a practice
+            tag) uses the specific-practice key — relevant iff the intent could
+            constitute that practice. Every **other** rule keeps the P30E/P30F
+            category+actor key. An untyped **uncoded** prohibition (no practice tag,
+            no category from its own sentence) can be scoped by neither key, so it is
+            inert rather than blanket-blocking (this is what dropping the degenerate
+            ``prohibited_practice→autonomy`` coupling leaves behind); a broad untyped
+            *oversight* duty still applies under the fail-safe.
+            """
+            practice = practice_for_clause(rule.clause_id)
+            if practice is not None:
+                return practice_level(action.intent, practice) is not None
             if intent_categories is None:  # unmapped intent — cannot scope
                 return _UNTYPED_RULE_APPLIES
-            if not rule.categories:  # untyped rule — cannot judge relevance
-                return _UNTYPED_RULE_APPLIES
+            if not rule.categories:  # untyped uncoded rule
+                return False if _block_worthy(rule) else _UNTYPED_RULE_APPLIES
             return bool(set(rule.categories) & intent_categories)
 
-        # A rule is block-worthy when it is critical/prohibited and relevant. P30J
-        # then partitions the block-worthy set: a *hard* block denies, while a block
-        # *held for review* (an unresolved pronoun subject, or an unverified
-        # conditional prohibition) escalates to Needs Review instead of denying or
-        # blocking universally — the honest reading, and it never silently proceeds.
-        block_worthy = [
-            r
-            for r in matched
-            if (r.severity == Severity.critical or r.obligation == Obligation.prohibited)
-            and _relevant(r)
-        ]
+        # Block-worthy = critical/prohibited AND relevant. The set is then
+        # partitioned: a *hard* block denies, while a block *held for review*
+        # escalates to Needs Review — the honest reading, never a silent proceed.
+        # Held for review because: the practice match is only arguable (P30H
+        # `review` cell); an unresolved pronoun subject (P30J Part A); or an
+        # unverified condition (P30J Part C).
+        block_worthy = [r for r in matched if _block_worthy(r) and _relevant(r)]
         hard_blocks: list[Rule] = []
         held_reviews: list[tuple[str, Rule]] = []
         for r in block_worthy:
+            practice = practice_for_clause(r.clause_id)
+            if practice is not None:
+                # A curated practice cell is authoritative: `block` is a deliberate
+                # assertion that this intent constitutes the practice (exceptions
+                # already weighed by the curator), so it hard-blocks and is NOT
+                # softened by the rule's own parsed condition; `review` escalates.
+                if practice_level(action.intent, practice) == "block":
+                    hard_blocks.append(r)
+                else:
+                    held_reviews.append(("practice_review", r))
+                continue
             reason = _held_review_reason(r)
             if reason is None:
                 hard_blocks.append(r)
@@ -212,22 +203,31 @@ class DecisionEngine:
             oversight_rules = [r for r in matched if r.oversight_required and _relevant(r)]
             cited = [r.rule_id for _, r in held_reviews]
             cited += [r.rule_id for r in oversight_rules if r.rule_id not in cited]
-            if reason == "condition":
+            if reason == "practice_review":
+                practice = practice_for_clause(top_h.clause_id)
+                detail = (
+                    f"the action could arguably constitute the prohibited practice "
+                    f"'{practice}', but this is a judgement call for a human"
+                )
+                point = "P30H"
+            elif reason == "condition":
                 detail = (
                     f"its condition is not established by the action context "
                     f"(would block only if: '{(top_h.condition or '').strip()[:80]}')"
                 )
+                point = "P30J"
             else:  # actor_unresolved
                 detail = (
                     f"its subject could not be resolved to a specific actor "
                     f"(subject '{top_h.actor}'), so it is not applied universally"
                 )
+                point = "P30J"
             decision = Decision(
                 status=DecisionStatus.escalated,
                 rationale=(
                     f"Would block under {top_h.framework} {top_h.source_anchor} "
                     f"({top_h.obligation} obligation), but {detail}; escalated for "
-                    "human review rather than blocked (P30J)."
+                    f"human review rather than blocked ({point})."
                 ),
                 cited_rules=cited,
                 recommended_human_action=(

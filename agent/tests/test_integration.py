@@ -390,10 +390,12 @@ class TestE2ESyntheticScenarios:
 
 class TestE2ERealCorpus:
     def test_real_education_provider_is_denied(self) -> None:
+        # M3a-P30H — proctoring_flag (emotion recognition in education, Art 5(1)(f))
+        # is the genuinely-denied education case; grade_override is no longer blocked.
         loader = PolicyLoader()
         clf = DecisionEngine(RuleEngine(loader))
         action = Action(
-            intent="grade_override",
+            intent="proctoring_flag",
             actor="provider",
             target="student",
             domain="education",
@@ -415,11 +417,12 @@ class TestE2ERealCorpus:
         assert len(explanation.citations) > 0
 
     def test_real_education_summary_starts_blocked(self) -> None:
+        # M3a-P30H — proctoring_flag is the genuinely-blocked education case now.
         loader = PolicyLoader()
         clf = DecisionEngine(RuleEngine(loader))
         exp = ExplainerModule(loader)
         action = Action(
-            intent="grade_override",
+            intent="proctoring_flag",
             actor="provider",
             target="student",
             domain="education",

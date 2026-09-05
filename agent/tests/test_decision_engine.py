@@ -532,9 +532,14 @@ class TestIntentRelevantBlocking:
         assert d.status == DecisionStatus.escalated
         assert d.cited_rules == ["RELEVANT_OVR"]
 
-    def test_untyped_critical_blocks_fail_safe(self, tmp_path: Path) -> None:
-        # A block-worthy rule with no categories cannot be judged irrelevant, so it
-        # still blocks (fail-safe default, P30E §4.5.4 / Q7).
+    def test_untyped_uncoded_prohibition_is_inert(self, tmp_path: Path) -> None:
+        # M3a-P30H §4.1 — the P30E fail-safe (untyped critical -> blocks) is REVISED
+        # for an *uncoded* prohibition: with no practice tag and no category from its
+        # own sentence, it can be scoped by neither key, so it goes inert rather than
+        # blanket-blocking (that was the degenerate autonomy coupling). Genuine
+        # Article 5 prohibitions are coded and matched by the practice key instead, so
+        # nothing real is dropped. (An UNMAPPED intent still hits the fail-safe — see
+        # test_unmapped_intent_blocks_fail_safe.)
         rule = _make_rule(
             rule_id="UNTYPED_CRIT",
             severity="critical",
@@ -544,7 +549,7 @@ class TestIntentRelevantBlocking:
             categories=[],
         )
         clf = _make_classifier([rule], tmp_path)
-        assert clf.classify(self._fb_action()).status == DecisionStatus.denied
+        assert clf.classify(self._fb_action()).status == DecisionStatus.approved
 
     def test_unmapped_intent_blocks_fail_safe(self, tmp_path: Path) -> None:
         # An intent absent from the taxonomy cannot be scoped, so every block-worthy
@@ -890,7 +895,10 @@ class TestP30JRealCorpus:
             d = dec.classify(Action(intent=intent, actor="provider", target="x", domain=dom))
             if d.status == DecisionStatus.denied:
                 denied += 1
-        assert denied == 6
+        # P30J alone left 6 denied; P30H's practice key then cleared the autonomy
+        # false-blocks, leaving exactly 1 genuine block (proctoring_flag ->
+        # emotion recognition, Art 5(1)(f)).
+        assert denied == 1
 
 
 # ---------------------------------------------------------------------------
@@ -953,13 +961,84 @@ class TestArticle5Recall:
             ).status
             == DecisionStatus.denied
         )
-        assert denied == 6  # unchanged from P30J — the minted practices are gated
+        # At P30K this was 6 (minted practices gated). P30H ungated them and applied
+        # the practice key: the autonomy false-blocks cleared, proctoring_flag now
+        # blocks precisely -> 1.
+        assert denied == 1
 
-    def test_eu5d_still_enforced_not_gated(self) -> None:
-        # EU-5(d) is already coded (mint=false) and must keep blocking its intents
+    def test_eu5d_no_longer_blocks_grade_override(self) -> None:
+        # M3a-P30H — EU-5(d) (predictive policing) is now matched by the specific-
+        # practice key, not the shared `autonomy` category, so it no longer blocks
+        # grade_override. No MVP intent constitutes predictive_policing, so EU-5(d)
+        # blocks nothing here (the false-block is gone) — the headline P30H result.
         dec = DecisionEngine(RuleEngine(PolicyLoader()))
         d = dec.classify(
             Action(intent="grade_override", actor="provider", target="x", domain="education")
         )
+        assert d.status != DecisionStatus.denied
+        assert "EU-5(d)-0101-R01" not in d.cited_rules
+
+
+# ---------------------------------------------------------------------------
+# TestPracticeRelevance (M3a-P30H) — the specific-practice key
+# ---------------------------------------------------------------------------
+class TestPracticeRelevance:
+    """A coded Article 5 prohibition blocks only intents that could constitute its
+    practice; uncoded rules keep category+actor relevance; a `review` cell escalates."""
+
+    def _real(self) -> DecisionEngine:
+        return DecisionEngine(RuleEngine(PolicyLoader()))
+
+    def _act(self, intent: str, domain: str = "education") -> Action:
+        return Action(intent=intent, actor="provider", target="x", domain=domain)
+
+    def test_eu5d_clears_grade_override(self) -> None:
+        d = self._real().classify(self._act("grade_override"))
+        assert d.status != DecisionStatus.denied
+        assert "EU-5(d)-0101-R01" not in d.cited_rules
+
+    def test_proctoring_flag_blocked_by_emotion_recognition(self) -> None:
+        d = self._real().classify(self._act("proctoring_flag"))
         assert d.status == DecisionStatus.denied
-        assert "EU-5(d)-0101-R01" in d.cited_rules
+        assert "EU-5(f)-0103-R01" in d.cited_rules
+
+    def test_social_scoring_intent_escalates_as_review(self) -> None:
+        d = self._real().classify(self._act("student_risk_prediction"))
+        assert d.status == DecisionStatus.escalated
+        assert "social_scoring" in d.rationale
+
+    def test_practice_rule_absent_for_unrelated_intent(self) -> None:
+        # a coded practice rule is not even cited for an intent that constitutes no practice
+        d = self._real().classify(self._act("attendance_decision"))
+        for pid in ("EU-5(d)-0101-R01", "EU-5(c)-0099-R01", "EU-5(f)-0103-R01"):
+            assert pid not in d.cited_rules
+
+    def test_no_blanket_block_after_autonomy_drop(self) -> None:
+        # the whole spread has at most the one genuine block (proctoring_flag)
+        from src.taxonomy import TaxonomyLoader
+
+        dec = self._real()
+        tax = TaxonomyLoader()
+        denied = [
+            i
+            for i in tax.labels()
+            if dec.classify(self._act(i, tax.get(i).domain)).status == DecisionStatus.denied
+        ]
+        assert denied == ["proctoring_flag"]
+
+    def test_uncoded_prohibition_keeps_category_relevance(self, tmp_path: Path) -> None:
+        # a non-practice critical rule with a real category still blocks by category
+        rule = _make_rule(
+            rule_id="UNCODED_CRIT",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            actor="provider",
+            affected_actors=["provider"],
+            category="transparency",
+            categories=["transparency"],
+            condition=None,
+        )
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(_make_action(intent="feedback_generation", domain="education"))
+        assert d.status == DecisionStatus.denied  # transparency matches feedback_generation

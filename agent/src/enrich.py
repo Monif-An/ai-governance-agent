@@ -28,7 +28,12 @@ CATEGORY_TERM_MAP: dict[str, set[str]] = {
         "market_surveillance",
         "notified_body",
     },
-    "autonomy": {"prohibited_practice"},
+    # M3a-P30H §4.1 — the degenerate `prohibited_practice -> autonomy` coupling is
+    # removed (the deferred P30F Part 2). Coded Article 5 prohibitions are now matched
+    # by the specific-practice key, not by category, so a shared `autonomy` bucket no
+    # longer makes a predictive-policing rule relevant to a grade override. `autonomy`
+    # has no rule-side trigger in v1 (revisit if a real human-agency term is warranted).
+    "autonomy": set(),
     "transparency": {
         "transparency",
         "technical_documentation",
