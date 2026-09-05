@@ -1,6 +1,7 @@
 """Hermetic unit tests for src/parse.py — regex only, no spaCy model loaded."""
 
 from src.parse import (
+    _art5_mint_clauses,
     detect_obligation,
     extract_actor,
     extract_condition,
@@ -219,3 +220,25 @@ class TestCompoundSplit:
         assert res is not None
         _, prohibition = res
         assert prohibition.startswith("shall not delete")
+
+
+class TestArticle5MintSet:
+    """M3a-P30K — the curated Article 5 practice mint set."""
+
+    def test_mint_set_is_the_seven_verbless_practices(self):
+        got = _art5_mint_clauses()
+        assert got == {
+            "EU-5(a)-0097",
+            "EU-5(b)-0098",
+            "EU-5(c)-0099",
+            "EU-5(e)-0102",
+            "EU-5(f)-0103",
+            "EU-5(g)-0104",
+            "EU-5(h)-0105",
+        }
+
+    def test_already_coded_and_excluded_clauses_not_minted(self):
+        got = _art5_mint_clauses()
+        assert "EU-5(d)-0101" not in got  # already coded (mint=false)
+        assert "EU-5(a)-0107" not in got  # Article 5(2) assessment factor
+        assert "EU-5(i)-0100" not in got  # social-scoring definitional sub-limb

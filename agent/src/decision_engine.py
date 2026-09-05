@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import json
+from functools import lru_cache
+from pathlib import Path
+
 from src.intents import categories_for_intent, expected_autonomy_for_intent
 from src.logger import get_logger
 from src.models import (
@@ -50,6 +54,29 @@ _PRONOUN_SUBJECTS = frozenset(
         "such",
     }
 )
+
+
+_ART5_PRACTICES_PATH = Path(__file__).parent.parent / "corpus" / "taxonomy" / "art5_practices.json"
+
+
+@lru_cache(maxsize=1)
+def _pending_practice_clauses() -> frozenset[str]:
+    """Clause ids of the M3a-P30K minted Article 5 practices — recorded, not yet enforced.
+
+    These prohibitions are drafted as verbless list items, so they carry no
+    governance categories of their own; enforcing an untyped critical prohibition
+    through the fail-safe would blanket-block every action. Their applicability to a
+    concrete action is decided by the specific-practice key (P30H), not the coarse
+    5-category system, so until that key exists they are held out of the verdict
+    (they remain in the matched set for the audit trail). ``EU-5(d)`` is already
+    coded (``mint:false``) and is NOT here — it keeps enforcing. When P30H lands it
+    supersedes this gate.
+    """
+    try:
+        doc = json.loads(_ART5_PRACTICES_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return frozenset()
+    return frozenset(p["clause_id"] for p in doc.get("practices", []) if p.get("mint"))
 
 
 def _held_review_reason(rule: Rule) -> str | None:
@@ -118,8 +145,16 @@ class DecisionEngine:
         # M3a-P30G — the validated Layer-2 view of the action's free payload.
         context = ActionContext.from_payload(action.payload)
 
+        pending_practices = _pending_practice_clauses()
+
         def _relevant(rule: Rule) -> bool:
             """True if *rule* governs this action's intent (Part C)."""
+            # M3a-P30K — a minted Article 5 practice is recorded but not enforced
+            # until the P30H practice key can decide whether this action constitutes
+            # it (its verbless drafting leaves it untyped; the category fail-safe
+            # would otherwise blanket-block). Kept in `matched` for the audit trail.
+            if rule.clause_id in pending_practices:
+                return False
             if intent_categories is None:  # unmapped intent — cannot scope
                 return _UNTYPED_RULE_APPLIES
             if not rule.categories:  # untyped rule — cannot judge relevance

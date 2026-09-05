@@ -1,0 +1,54 @@
+{
+  "practices_version": "1.0.0",
+  "description": "M3a-P30K — the curated authority for EU AI Act Article 5(1) prohibited practices. Article 5's substantive prohibitions are drafted as a chapeau ('The following AI practices shall be prohibited:') plus a lettered list whose items are verbless noun phrases, so detect_obligation() returns None and the parser mints no rule for them. This map is hand-audited against the Act: it selects which clauses to mint a prohibited rule for (mint=true) and assigns each Article 5 practice a stable practice_code that P30H's specific-practice key reuses. Excluded by audit: EU-5(a)-0107 (an Article 5(2) authorisation assessment factor, not a practice), EU-5(i)-0100 (a definitional sub-limb of social scoring, already covered by EU-5(c)-0099), and EU-5(i)-0106 (a real-time RBI derogation, i.e. a permitted exception).",
+  "practices": [
+    {
+      "clause_id": "EU-5(a)-0097",
+      "practice_code": "subliminal_manipulation",
+      "mint": true,
+      "note": "Art 5(1)(a) — AI deploying subliminal, purposefully manipulative or deceptive techniques that materially distort behaviour and cause significant harm."
+    },
+    {
+      "clause_id": "EU-5(b)-0098",
+      "practice_code": "vulnerability_exploitation",
+      "mint": true,
+      "note": "Art 5(1)(b) — AI exploiting vulnerabilities due to age, disability or a specific social or economic situation to materially distort behaviour."
+    },
+    {
+      "clause_id": "EU-5(c)-0099",
+      "practice_code": "social_scoring",
+      "mint": true,
+      "note": "Art 5(1)(c) — social scoring: evaluation/classification of persons over time based on social behaviour leading to detrimental treatment."
+    },
+    {
+      "clause_id": "EU-5(d)-0101",
+      "practice_code": "predictive_policing",
+      "mint": false,
+      "note": "Art 5(1)(d) — individual criminal-offence risk prediction based solely on profiling. ALREADY CODED as EU-5(d)-0101-R01 (a derogation clause carried 'this prohibition shall not apply', so it was already classified prohibited). Not minted; listed so P30H has the full practice set."
+    },
+    {
+      "clause_id": "EU-5(e)-0102",
+      "practice_code": "facial_scraping",
+      "mint": true,
+      "note": "Art 5(1)(e) — creating/expanding facial-recognition databases through untargeted scraping of facial images from the internet or CCTV."
+    },
+    {
+      "clause_id": "EU-5(f)-0103",
+      "practice_code": "emotion_recognition",
+      "mint": true,
+      "note": "Art 5(1)(f) — inferring emotions in the workplace and education institutions (except medical/safety uses)."
+    },
+    {
+      "clause_id": "EU-5(g)-0104",
+      "practice_code": "biometric_categorisation",
+      "mint": true,
+      "note": "Art 5(1)(g) — biometric categorisation deducing race, political opinions, trade-union membership, religious/philosophical beliefs, sex life or sexual orientation."
+    },
+    {
+      "clause_id": "EU-5(h)-0105",
+      "practice_code": "realtime_remote_biometric_id",
+      "mint": true,
+      "note": "Art 5(1)(h) — real-time remote biometric identification in publicly accessible spaces for law enforcement (subject to narrow, separately-drafted derogations)."
+    }
+  ]
+}

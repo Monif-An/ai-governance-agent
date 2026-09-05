@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:art5_practices_schema:v1",
+  "title": "Article5PracticesMap",
+  "description": "M3a-P30K — curated map of EU AI Act Article 5(1) prohibited practices to a stable practice_code, marking which clauses need a prohibited rule minted (mint=true) because their verbless drafting yields none. The single source of truth feeding both P30K (obligation) and P30H (practice key).",
+  "type": "object",
+  "required": ["practices_version", "practices"],
+  "additionalProperties": false,
+  "properties": {
+    "practices_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "description": { "type": "string" },
+    "practices": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/practice" }
+    }
+  },
+  "$defs": {
+    "practice": {
+      "type": "object",
+      "required": ["clause_id", "practice_code", "mint"],
+      "additionalProperties": false,
+      "properties": {
+        "clause_id": {
+          "type": "string",
+          "description": "The Article 5 clause this practice is drafted in."
+        },
+        "practice_code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Stable snake_case identifier for the practice, reused by P30H."
+        },
+        "mint": {
+          "type": "boolean",
+          "description": "True when P30K must mint a prohibited rule for this clause (it produces none of its own); false when the clause is already coded."
+        },
+        "note": {
+          "type": "string",
+          "description": "Hand-audit justification against the Article 5 text."
+        }
+      }
+    }
+  }
+}

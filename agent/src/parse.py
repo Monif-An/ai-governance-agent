@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 
 import spacy
@@ -152,6 +153,47 @@ SANCTION_PATTERNS: list[str] = [
 
 _PKG_ROOT = Path(__file__).parent.parent
 
+# M3a-P30K — the curated Article 5 practice authority. Article 5(1)'s substantive
+# prohibitions are a chapeau ("The following AI practices shall be prohibited:")
+# plus verbless lettered items, so `detect_obligation()` returns None and no rule
+# is minted for them. For each clause the curated map marks `mint=true`, we create
+# ONE prohibited rule from the clause's own text. The map — not a regex — is the
+# authority for *which* clauses are minted; the chapeau is only a candidate finder.
+_ART5_PRACTICES_PATH = _PKG_ROOT / "corpus" / "taxonomy" / "art5_practices.json"
+
+
+@lru_cache(maxsize=1)
+def _art5_mint_clauses() -> set[str]:
+    try:
+        doc = json.loads(_ART5_PRACTICES_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return set()
+    return {p["clause_id"] for p in doc.get("practices", []) if p.get("mint")}
+
+
+def _mint_art5_rule(clause: dict, rule_n: int, doc) -> dict:
+    """Create one prohibited rule for a curated Article 5 practice clause (P30K).
+
+    The obligation is forced to ``prohibited`` — the prohibitive force lives once,
+    in the Article 5 chapeau, which the verbless item does not repeat. Actor,
+    action and condition are still extracted from the item's own text.
+    """
+    text = clause.get("raw_text", "").strip()
+    return {
+        "rule_id": f"{clause['clause_id']}-R{rule_n:02d}",
+        "clause_id": clause["clause_id"],
+        "framework": clause["framework"],
+        "source_anchor": clause["source_anchor"],
+        "actor": extract_actor(text, doc),
+        "obligation": "prohibited",
+        "action": extract_action(text, doc),
+        "condition": extract_condition(text),
+        "sanction": extract_sanction(text),
+        "confidence": 1.0,  # curated, hand-audited against the Act
+        "raw_sentence": text,
+    }
+
+
 IN_PATH = _PKG_ROOT / "corpus" / "clauses" / "clauses_tagged.jsonl"
 OUT_PATH = _PKG_ROOT / "corpus" / "rules" / "rules.jsonl"
 MODEL = "en_core_web_sm"
@@ -290,6 +332,14 @@ def parse_clause(clause: dict, nlp) -> list[dict]:
         if rule is not None:
             rules.append(rule)
             rule_n += 1
+
+    # M3a-P30K — mint a prohibited rule for a curated Article 5 practice clause that
+    # would otherwise produce none (its verbless drafting yields no obligation). Only
+    # when the clause is on the curated mint list AND has not already produced a
+    # prohibited rule of its own — so a clause that parses normally is never doubled.
+    cid = clause["clause_id"]
+    if cid in _art5_mint_clauses() and not any(r["obligation"] == "prohibited" for r in rules):
+        rules.append(_mint_art5_rule(clause, len(rules) + 1, doc))
     return rules
 
 

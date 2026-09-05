@@ -891,3 +891,75 @@ class TestP30JRealCorpus:
             if d.status == DecisionStatus.denied:
                 denied += 1
         assert denied == 6
+
+
+# ---------------------------------------------------------------------------
+# TestArticle5Recall (M3a-P30K) — practices coded (recall), enforcement gated for P30H
+# ---------------------------------------------------------------------------
+class TestArticle5Recall:
+    def test_eight_article5_practices_now_coded_prohibited(self) -> None:
+        loader = PolicyLoader()
+        coded = [
+            r
+            for r in loader.all_rules()
+            if r.source_anchor.startswith("EU-Art5(") and r.obligation.value == "prohibited"
+        ]
+        ids = sorted(r.rule_id for r in coded)
+        assert len(ids) == 8  # 7 minted + EU-5(d) already coded
+        for rid in (
+            "EU-5(a)-0097-R01",
+            "EU-5(b)-0098-R01",
+            "EU-5(c)-0099-R01",
+            "EU-5(e)-0102-R01",
+            "EU-5(f)-0103-R01",
+            "EU-5(g)-0104-R01",
+            "EU-5(h)-0105-R01",
+            "EU-5(d)-0101-R01",
+        ):
+            assert rid in ids
+
+    def test_minted_practices_are_prohibited_and_critical(self) -> None:
+        loader = PolicyLoader()
+        by_id = {r.rule_id: r for r in loader.all_rules()}
+        for rid in ("EU-5(a)-0097-R01", "EU-5(c)-0099-R01", "EU-5(h)-0105-R01"):
+            assert by_id[rid].obligation.value == "prohibited"
+            assert by_id[rid].severity.value == "critical"
+
+    def test_assessment_factor_clause_not_minted(self) -> None:
+        # EU-5(a)-0107 (Article 5(2) assessment factor) must produce no rule
+        loader = PolicyLoader()
+        assert not [r for r in loader.all_rules() if r.clause_id == "EU-5(a)-0107"]
+
+    def test_minted_practice_does_not_block_but_stays_in_matched(self) -> None:
+        # A minted practice is recorded (audit) but gated out of the verdict until P30H.
+        loader = PolicyLoader()
+        eng = RuleEngine(loader)
+        action = Action(intent="grade_override", actor="provider", target="x", domain="education")
+        matched_ids = {r.rule_id for r in eng.evaluate(action)}
+        assert "EU-5(c)-0099-R01" in matched_ids  # in the audit trail
+        d = DecisionEngine(eng).classify(action)
+        assert "EU-5(c)-0099-R01" not in d.cited_rules  # but not enforced
+
+    def test_recall_does_not_regress_the_verdict_spread(self) -> None:
+        from src.taxonomy import TaxonomyLoader
+
+        dec = DecisionEngine(RuleEngine(PolicyLoader()))
+        tax = TaxonomyLoader()
+        denied = sum(
+            1
+            for intent in tax.labels()
+            if dec.classify(
+                Action(intent=intent, actor="provider", target="x", domain=tax.get(intent).domain)
+            ).status
+            == DecisionStatus.denied
+        )
+        assert denied == 6  # unchanged from P30J — the minted practices are gated
+
+    def test_eu5d_still_enforced_not_gated(self) -> None:
+        # EU-5(d) is already coded (mint=false) and must keep blocking its intents
+        dec = DecisionEngine(RuleEngine(PolicyLoader()))
+        d = dec.classify(
+            Action(intent="grade_override", actor="provider", target="x", domain="education")
+        )
+        assert d.status == DecisionStatus.denied
+        assert "EU-5(d)-0101-R01" in d.cited_rules

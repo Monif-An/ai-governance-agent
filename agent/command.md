@@ -115,7 +115,7 @@ python -m src.parse
 ```
 **Expected output:**
 ```
-Extracted 1187 rules from corpus/clauses/clauses_tagged.jsonl -> corpus/rules/rules.jsonl
+Extracted 1194 rules from corpus/clauses/clauses_tagged.jsonl -> corpus/rules/rules.jsonl
 ```
 > Options: `--min-confidence` (default 0.4), `--model` (default `en_core_web_sm`).
 
@@ -133,7 +133,7 @@ python -m src.enrich
 ```
 **Expected output:**
 ```
-Enriched 1187 rules -> corpus/rules/rules_enriched.jsonl
+Enriched 1194 rules -> corpus/rules/rules_enriched.jsonl
 ```
 > Side output: `corpus/rules/autonomy_unspecified.txt` — the manual-review list (currently 567 rule IDs).
 > Multi-label categories (schema v1.2.0, step 15B): `categories[]` holds every governance dimension a
@@ -290,7 +290,7 @@ python scripts/validate_schema.py
 Schema : corpus/schema/rule_schema.json
 Rules  : corpus/rules/rules_enriched.jsonl
 
-Results: 1187/1187 valid  |  0 invalid
+Results: 1194/1194 valid  |  0 invalid
 All rules conform to rule_schema.json.
 ```
 > The script points at `corpus/schema/rule_schema.json` (the current schema, == **v1.2.0**, includes `autonomy_level` and `categories`). `v1.0.0.json` and `v1.1.0.json` remain frozen historical baselines — never edit them; each new version is snapshotted as its own file. *(Earlier the script hard-coded `v1.0.0.json`, which reported all 1185 invalid after P30A added `autonomy_level`; fixed to track the current schema.)*
@@ -310,7 +310,7 @@ python scripts/build_overlay.py
 ```
 **Expected output (head):**
 ```
-Loaded 1187 rules into overlay.db.
+Loaded 1194 rules into overlay.db.
 overlay_long: 60 rows  |  overlay_wide: 19 rows
 
 category       obligation    EU_AI_ACT  NIST_AI_RMF  NITI_PART1  NITI_PART2  CAC_ALGO  CAC_DEEP
@@ -423,7 +423,7 @@ CITED RULES (5 of 9)
   ... (3 more shown, then)
   ... and 4 more rule(s) — full list in JSON output / audit log.
 
-Corpus: 1187 rules loaded, 0 skipped
+Corpus: 1194 rules loaded, 0 skipped
 ================================================================
 ```
 
@@ -570,6 +570,26 @@ python -m governance_agent classify --intent attendance_decision --actor provide
 > residual 6 blocked are the autonomy-carrying intents (`EU-5(d)` + the split `EU-73-R09b`), which the
 > P30H practice key addresses. Corpus grows 1185 → 1187 (the two coordinated sentences split).
 
+### 4.8 Article 5 prohibition recall (M3a-P30K)
+
+Article 5(1)'s substantive prohibitions are a chapeau (*"The following AI practices shall be
+prohibited:"*) plus verbless lettered items, so `detect_obligation()` minted no rule for them —
+**seven genuine prohibited practices were in the corpus as clauses but not as rules.** P30K adds
+them: a curated, hand-audited `corpus/taxonomy/art5_practices.json` (the single authority, reused by
+P30H) drives `parse.py` to mint one prohibited rule per practice clause. Corpus **1187 → 1194**;
+prohibited count **21 → 28**; the corpus now codes **8** Article 5 practices (7 minted + the
+already-coded `EU-5(d)`).
+
+> **Recall now, enforcement in P30H.** A minted practice is verbless, so it carries no governance
+> categories; enforcing an untyped critical prohibition through the category fail-safe would
+> blanket-block every action (measured: 20/20). Whether a concrete action *constitutes* an Article 5
+> practice is decided by the P30H specific-practice key, not the coarse 5-category system — so P30K
+> **records** the practices (they appear in the matched set for the audit trail) but **gates them out
+> of the verdict** until P30H. The spread is therefore unchanged from P30J
+> (`none` → `{Blocked:6, NeedsReview:14}`); `EU-5(d)` (already coded) keeps enforcing. Excluded by the
+> audit: `EU-5(a)-0107` (an Article 5(2) assessment factor), `EU-5(i)-0100` (a social-scoring
+> definitional sub-limb), `EU-5(i)-0106` (a real-time-RBI derogation).
+
 ### 4.6 Exit codes & the 10 MVP intents
 
 | Verdict | Exit code |
@@ -660,7 +680,7 @@ trailing-whitespace.....Passed   ruff.....Passed   black.....Passed   mypy.....P
 
 ## 7. Known caveats (surfaced while capturing real output)
 
-1. **`validate_schema.py`** — now validates against the current `rule_schema.json` (v1.1.0) and reports `1187/1187 valid`. *(Fixed: it previously hard-coded the frozen `v1.0.0.json`, which flagged all 1185 after P30A added `autonomy_level`.)*
+1. **`validate_schema.py`** — now validates against the current `rule_schema.json` (v1.1.0) and reports `1194/1194 valid`. *(Fixed: it previously hard-coded the frozen `v1.0.0.json`, which flagged all 1185 after P30A added `autonomy_level`.)*
 2. **`parse` needs `en_core_web_sm`** — run `python -m spacy download en_core_web_sm` first, or it raises `OSError: [E050] Can't find model`.
 3. **`eval_gold` (73.3%) and `eval_rules` (55.0%) print FAIL** against their targets — these are the real current numbers and are the subject of open item **21A** (reconcile the parsing-accuracy target / wording).
 4. **`preprocess` and `make_overlay_docs`** outputs are *representative*: the first depends on the source PDFs in `Policies Docuement/Core`; the second writes to a hard-coded Windows path.
