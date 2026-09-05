@@ -8,7 +8,7 @@
 > (`E:\MTech_FinalProject\ai-governance-agent\agent`), and `scripts\*.py` still require it.
 > The four pipeline modules (`src.preprocess`, `src.tag`, `src.parse`, `src.enrich`) no longer
 > do: their data paths are anchored to the package root, so they run correctly from **any**
-> working directory. *(Fixed in `c52577b`; previously running them from the repo root raised
+> working directory. *(Fixed in `7161423`; previously running them from the repo root raised
 > `FileNotFoundError` for a file that exists, and left an empty `<repo>/corpus/rules/` behind.)*
 > **Shells:** each command is given in **PowerShell** (Windows dev machine) and **bash** (macOS/Linux, venv active). Only the interpreter prefix differs.
 > **Standalone:** this file is self-contained and authoritative. The older `COMMANDS.txt` (repo root) and `commands_reference.md` (plan folder) are left as-is; where they overlap, prefer this file.
@@ -381,11 +381,15 @@ python -m governance_agent classify --help
 **Expected output:**
 ```
 usage: governance_agent classify [-h] --intent INTENT --actor ACTOR --target TARGET
-                                 --domain DOMAIN [--output {text,json}] [--rules-path RULES_PATH]
+                                 --domain DOMAIN
+                                 [--autonomy-level {advisory,human_in_the_loop,human_on_the_loop,fully_autonomous,unspecified}]
+                                 [--human-in-the-loop] [--output {text,json}] [--rules-path RULES_PATH]
   --intent INTENT       Action intent (e.g. grade_override)
   --actor ACTOR         Actor (e.g. provider, operator)
   --target TARGET       Target (e.g. student, patient)
   --domain DOMAIN       Domain (e.g. education, healthcare)
+  --autonomy-level ...  Declared human-control level the action carries (P30G context)
+  --human-in-the-loop   Declare a human approves the action before it takes effect (P30G)
   --output {text,json}  Output format (default: text)
   --rules-path RULES_PATH   Override rule corpus path (default: built-in corpus)
 ```
@@ -507,6 +511,43 @@ python -m governance_agent classify --intent grade_override --actor teacher --ta
 > `decision.cited_rules` is the **complete** audit list (all 9 here); `explanation.citations`
 > is capped to `max_citations` and `explanation.total_cited` gives the true count (P30E Part A).
 
+### 4.6 Context-aware decision — same intent, opposite context (M3a-P30G)
+
+P30G makes the verdict a function of `(applicable rules, action context)`. When a *relevant
+oversight* rule fires, an action that already carries human control at or above what the intent
+expects is **downgraded Needs Review → Safe**; a fully-autonomous or unspecified action is not.
+Context can **never** clear a block (a prohibited practice is not excused by a declared safeguard).
+
+`feedback_generation` (expects `advisory`) resolves to **Needs Review** with no context — the same
+action becomes **Safe** once a human-in-the-loop safeguard is declared, and stays **Needs Review**
+when declared fully autonomous:
+
+```bash
+# benign instance — a human approves before it takes effect -> SAFE
+python -m governance_agent classify --intent feedback_generation --actor provider --target student --domain education --human-in-the-loop
+# equivalently: --autonomy-level advisory
+
+# risky instance — same action, fully autonomous -> NEEDS REVIEW (unchanged)
+python -m governance_agent classify --intent feedback_generation --actor provider --target student --domain education --autonomy-level fully_autonomous
+
+# no context — rule-derived verdict -> NEEDS REVIEW
+python -m governance_agent classify --intent feedback_generation --actor provider --target student --domain education
+```
+
+**Expected verdicts:** `--human-in-the-loop` / `--autonomy-level advisory` → **SAFE**;
+`--autonomy-level fully_autonomous` or no flag → **NEEDS REVIEW**.
+
+> Anti-loophole demo: `grade_override` is in the blocked set, so **any** declared safeguard
+> (`--human-in-the-loop`, `--autonomy-level advisory`) still returns **BLOCKED** — context downgrades
+> the oversight path only, never a block (P30G §4).
+>
+> Measured spread across all 20 taxonomy intents (`python scripts/verdict_spread.py --context=CTX`):
+> `none` → `{Blocked: 18, Needs Review: 2}`; `benign` (each intent at its `expected_autonomy`) →
+> `{Blocked: 18, Safe: 2}`; `risky` (`fully_autonomous`) → `{Blocked: 18, Needs Review: 2}`. The two
+> that move are `feedback_generation` and `clinical_documentation` — the intents whose only non-block
+> obligation is oversight. The 18 blocked are cleared by later points (P30J actor/condition scoping,
+> P30H practice key), not by context.
+
 ### 4.6 Exit codes & the 10 MVP intents
 
 | Verdict | Exit code |
@@ -603,5 +644,5 @@ trailing-whitespace.....Passed   ruff.....Passed   black.....Passed   mypy.....P
 4. **`preprocess` and `make_overlay_docs`** outputs are *representative*: the first depends on the source PDFs in `Policies Docuement/Core`; the second writes to a hard-coded Windows path.
 5. **`sample_gold` / `sample_rules` overwrite** their gold files with fresh scaffolds — re-annotate (or restore from Git) before running `eval_gold` / `eval_rules`.
 6. **Pipeline order matters** — `preprocess → tag → parse → enrich`; each consumes the previous output. `parse` takes ~30s (spaCy over 884 clauses).
-7. **Working directory** — the four `src.*` pipeline modules are directory-independent (paths anchored to the package root, `c52577b`); the `scripts\*.py` helpers are **not** and still assume `agent/`. Anchor any new path constant under `src/` to `_PKG_ROOT`, never to the CWD.
+7. **Working directory** — the four `src.*` pipeline modules are directory-independent (paths anchored to the package root, `7161423`); the `scripts\*.py` helpers are **not** and still assume `agent/`. Anchor any new path constant under `src/` to `_PKG_ROOT`, never to the CWD.
 8. **`make_overlay_docs.py` writes into `docs/`**, which is outside `agent/` — it needs the repo checked out at the hard-coded absolute path, unlike the rest of the pipeline.

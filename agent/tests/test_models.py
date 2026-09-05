@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from src.models import (
     Action,
     ActionClass,
+    ActionContext,
     AutonomyLevel,
     Category,
     CitedRuleExplanation,
@@ -18,6 +19,7 @@ from src.models import (
     Obligation,
     Rule,
     Severity,
+    autonomy_satisfies,
 )
 
 _VALID_RULE_DICT: dict = {
@@ -449,3 +451,100 @@ class TestRuleCategories:
         d = {**_VALID_RULE_DICT, "categories": ["safety", "bogus"]}
         with pytest.raises(ValidationError):
             Rule.model_validate(d)
+
+
+# ---------------------------------------------------------------------------
+# TestActionContext (M3a-P30G) — defensive parsing of Action.payload
+# ---------------------------------------------------------------------------
+class TestActionContext:
+    def test_empty_payload_is_no_context_default(self):
+        ctx = ActionContext.from_payload({})
+        assert ctx.autonomy_level == AutonomyLevel.unspecified
+        assert ctx.human_in_the_loop is False
+        assert ctx.safeguards == []
+
+    def test_none_payload_is_no_context_default(self):
+        assert ActionContext.from_payload(None).autonomy_level == AutonomyLevel.unspecified
+
+    def test_non_dict_payload_is_no_context_default(self):
+        # never raises into the decision path, even on a malformed payload
+        assert ActionContext.from_payload("not a dict").autonomy_level == AutonomyLevel.unspecified  # type: ignore[arg-type]
+
+    def test_valid_autonomy_level_parsed(self):
+        ctx = ActionContext.from_payload({"autonomy_level": "fully_autonomous"})
+        assert ctx.autonomy_level == AutonomyLevel.fully_autonomous
+
+    def test_invalid_autonomy_level_falls_back_to_unspecified(self):
+        assert (
+            ActionContext.from_payload({"autonomy_level": "nonsense"}).autonomy_level
+            == AutonomyLevel.unspecified
+        )
+
+    def test_unknown_keys_ignored(self):
+        ctx = ActionContext.from_payload({"foo": "bar", "autonomy_level": "advisory"})
+        assert ctx.autonomy_level == AutonomyLevel.advisory
+
+    def test_human_in_the_loop_flag_aliases_to_hitl_level(self):
+        ctx = ActionContext.from_payload({"human_in_the_loop": True})
+        assert ctx.autonomy_level == AutonomyLevel.human_in_the_loop
+        assert ctx.human_in_the_loop is True
+
+    def test_explicit_level_not_overridden_by_flag(self):
+        # a stated stronger/other level wins; the flag does not downgrade it
+        ctx = ActionContext.from_payload(
+            {"autonomy_level": "fully_autonomous", "human_in_the_loop": True}
+        )
+        assert ctx.autonomy_level == AutonomyLevel.fully_autonomous
+
+    def test_advisory_and_hitl_levels_set_hitl_flag_true(self):
+        assert ActionContext.from_payload({"autonomy_level": "advisory"}).human_in_the_loop is True
+        assert (
+            ActionContext.from_payload({"autonomy_level": "human_in_the_loop"}).human_in_the_loop
+            is True
+        )
+
+    def test_safeguards_list_carried(self):
+        ctx = ActionContext.from_payload({"safeguards": ["human_review", "appeal_process"]})
+        assert ctx.safeguards == ["human_review", "appeal_process"]
+
+    def test_safeguards_non_list_ignored(self):
+        assert ActionContext.from_payload({"safeguards": "human_review"}).safeguards == []
+
+    def test_action_context_is_frozen(self):
+        ctx = ActionContext.from_payload({"autonomy_level": "advisory"})
+        with pytest.raises(ValidationError):
+            ctx.autonomy_level = AutonomyLevel.fully_autonomous  # type: ignore[misc]
+
+
+# ---------------------------------------------------------------------------
+# TestAutonomySatisfies (M3a-P30G) — the satisfaction rank (findings G-1/G-2)
+# ---------------------------------------------------------------------------
+class TestAutonomySatisfies:
+    def test_equal_level_satisfies(self):
+        assert autonomy_satisfies(AutonomyLevel.human_in_the_loop, AutonomyLevel.human_in_the_loop)
+
+    def test_hitl_satisfies_advisory_expected_g1(self):
+        # G-1: advisory and human_in_the_loop are the SAME top tier — a human
+        # approval gate is not weaker oversight than advisory-only.
+        assert autonomy_satisfies(AutonomyLevel.human_in_the_loop, AutonomyLevel.advisory)
+        assert autonomy_satisfies(AutonomyLevel.advisory, AutonomyLevel.human_in_the_loop)
+
+    def test_on_the_loop_does_not_satisfy_hitl(self):
+        assert not autonomy_satisfies(
+            AutonomyLevel.human_on_the_loop, AutonomyLevel.human_in_the_loop
+        )
+
+    def test_on_the_loop_satisfies_itself(self):
+        assert autonomy_satisfies(AutonomyLevel.human_on_the_loop, AutonomyLevel.human_on_the_loop)
+
+    def test_fully_autonomous_never_satisfies_a_control_expectation(self):
+        assert not autonomy_satisfies(AutonomyLevel.fully_autonomous, AutonomyLevel.advisory)
+        assert not autonomy_satisfies(
+            AutonomyLevel.fully_autonomous, AutonomyLevel.human_on_the_loop
+        )
+
+    def test_unspecified_carried_never_satisfies(self):
+        assert not autonomy_satisfies(AutonomyLevel.unspecified, AutonomyLevel.advisory)
+
+    def test_unspecified_expected_never_satisfies(self):
+        assert not autonomy_satisfies(AutonomyLevel.advisory, AutonomyLevel.unspecified)

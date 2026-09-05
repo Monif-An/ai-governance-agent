@@ -576,3 +576,142 @@ class TestIntentRelevantBlocking:
         matched = engine.evaluate(self._fb_action())
         assert [r.rule_id for r in matched] == ["IRRELEVANT_CRIT"]
         assert DecisionEngine(engine).classify(self._fb_action()).status == DecisionStatus.approved
+
+
+# ---------------------------------------------------------------------------
+# TestContextAwareDecisions (M3a-P30G) — Layer-2 context downgrades oversight ONLY
+# ---------------------------------------------------------------------------
+class TestContextAwareDecisions:
+    """Action context can downgrade Needs Review -> Safe when an oversight
+    obligation is already satisfied by declared human control; it can NEVER clear
+    a block, and absent/weak context leaves the rule-derived verdict unchanged.
+
+    ``grade_override`` expects ``human_in_the_loop`` and maps to categories
+    {oversight, autonomy}; ``feedback_generation`` expects ``advisory`` and maps
+    to {transparency}.
+    """
+
+    def _oversight_rule(self, **overrides) -> dict:
+        base = dict(
+            rule_id="OVR",
+            severity="high",
+            obligation="mandatory",
+            oversight_required=True,
+            category="oversight",
+            categories=["oversight"],
+        )
+        base.update(overrides)
+        return _make_rule(**base)
+
+    def _grade_action(self, **overrides) -> Action:
+        return _make_action(intent="grade_override", domain="education", **overrides)
+
+    # --- the satisfaction downgrade -------------------------------------------
+    def test_no_context_stays_needs_review(self, tmp_path: Path) -> None:
+        clf = _make_classifier([self._oversight_rule()], tmp_path)
+        assert clf.classify(self._grade_action()).status == DecisionStatus.escalated
+
+    def test_satisfying_context_downgrades_to_safe(self, tmp_path: Path) -> None:
+        clf = _make_classifier([self._oversight_rule()], tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "human_in_the_loop"}))
+        assert d.status == DecisionStatus.approved
+        assert d.cited_rules == ["OVR"]  # cited even when satisfied — audit trail kept
+
+    def test_hitl_flag_alias_downgrades(self, tmp_path: Path) -> None:
+        clf = _make_classifier([self._oversight_rule()], tmp_path)
+        d = clf.classify(self._grade_action(payload={"human_in_the_loop": True}))
+        assert d.status == DecisionStatus.approved
+
+    def test_weaker_context_stays_needs_review(self, tmp_path: Path) -> None:
+        # grade_override expects human_in_the_loop; human_on_the_loop is weaker
+        clf = _make_classifier([self._oversight_rule()], tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "human_on_the_loop"}))
+        assert d.status == DecisionStatus.escalated
+
+    def test_fully_autonomous_stays_needs_review(self, tmp_path: Path) -> None:
+        clf = _make_classifier([self._oversight_rule()], tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "fully_autonomous"}))
+        assert d.status == DecisionStatus.escalated
+
+    def test_unspecified_context_stays_needs_review(self, tmp_path: Path) -> None:
+        clf = _make_classifier([self._oversight_rule()], tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "unspecified"}))
+        assert d.status == DecisionStatus.escalated
+
+    def test_downgrade_rationale_names_the_satisfying_control(self, tmp_path: Path) -> None:
+        clf = _make_classifier([self._oversight_rule()], tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "human_in_the_loop"}))
+        assert "human_in_the_loop" in d.rationale
+        assert "P30G" in d.rationale
+
+    # --- G-1: advisory-expected intent satisfied by human_in_the_loop ---------
+    def test_advisory_expected_satisfied_by_hitl_g1(self, tmp_path: Path) -> None:
+        # feedback_generation expects `advisory`; a human_in_the_loop action must
+        # satisfy it (both rank 2), not only an `advisory` action.
+        rule = self._oversight_rule(category="transparency", categories=["transparency"])
+        clf = _make_classifier([rule], tmp_path)
+        fb = _make_action(
+            intent="feedback_generation",
+            domain="education",
+            payload={"autonomy_level": "human_in_the_loop"},
+        )
+        assert clf.classify(fb).status == DecisionStatus.approved
+
+    # --- anti-loophole: context never clears a block --------------------------
+    def test_block_never_downgraded_by_strong_context(self, tmp_path: Path) -> None:
+        crit = _make_rule(
+            rule_id="CRIT",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            category="oversight",
+            categories=["oversight"],
+        )
+        clf = _make_classifier([crit], tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "advisory"}))
+        assert d.status == DecisionStatus.denied
+
+    def test_block_plus_oversight_strong_context_still_blocked(self, tmp_path: Path) -> None:
+        # even with a satisfying safeguard AND an oversight rule present, a relevant
+        # block dominates — the safeguard cannot unblock.
+        rules = [
+            _make_rule(
+                rule_id="CRIT",
+                severity="critical",
+                obligation="prohibited",
+                oversight_required=False,
+                category="oversight",
+                categories=["oversight"],
+            ),
+            self._oversight_rule(),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "human_in_the_loop"}))
+        assert d.status == DecisionStatus.denied
+
+    # --- G-3: unmapped intent (no expected_autonomy) never downgrades ---------
+    def test_unmapped_intent_strong_context_never_downgrades_g3(self, tmp_path: Path) -> None:
+        # An intent absent from the taxonomy has no expected_autonomy, so the
+        # satisfaction test cannot fire. The oversight rule applies (fail-safe
+        # relevance for an unmapped intent), and a strong safeguard does not clear it.
+        clf = _make_classifier([self._oversight_rule()], tmp_path)
+        a = _make_action(
+            intent="__intent_not_in_taxonomy__",
+            domain="education",
+            payload={"autonomy_level": "advisory"},
+        )
+        assert clf.classify(a).status == DecisionStatus.escalated
+
+    def test_safe_verdict_unchanged_by_context(self, tmp_path: Path) -> None:
+        # a non-oversight, non-blocking rule is Safe regardless of context
+        rule = _make_rule(
+            rule_id="PERMIT",
+            severity="low",
+            obligation="permitted",
+            oversight_required=False,
+            category="oversight",
+            categories=["oversight"],
+        )
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "fully_autonomous"}))
+        assert d.status == DecisionStatus.approved

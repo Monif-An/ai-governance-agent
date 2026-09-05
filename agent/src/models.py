@@ -53,6 +53,43 @@ class AutonomyLevel(StrEnum):
     unspecified = "unspecified"
 
 
+# M3a-P30G — satisfaction rank for autonomy levels by *human-control strength*.
+# `advisory` and `human_in_the_loop` sit at the SAME top tier: "the AI only
+# advises" and "the AI proposes, a human approves before it takes effect" are two
+# different shapes of strong human control, not a strict ordering (finding G-1).
+# `unspecified` is deliberately absent — an unknown level never satisfies.
+#
+# SCOPE (finding G-2): this rank compares only two of the three quantities that
+# share the AutonomyLevel enum — an INTENT's expected human control
+# (`IntentSpec.expected_autonomy`) and an ACTION's carried human control
+# (`ActionContext.autonomy_level`). It must NEVER be applied to
+# `Rule.autonomy_level`, where `advisory` means a rule's bindingness
+# (recommended / permitted) — an entirely different quantity.
+_AUTONOMY_SATISFACTION_RANK: dict[AutonomyLevel, int] = {
+    AutonomyLevel.advisory: 2,
+    AutonomyLevel.human_in_the_loop: 2,
+    AutonomyLevel.human_on_the_loop: 1,
+    AutonomyLevel.fully_autonomous: 0,
+}
+
+
+def autonomy_satisfies(carried: AutonomyLevel, expected: AutonomyLevel) -> bool:
+    """True when an action's *carried* human control satisfies the *expected* level.
+
+    Satisfied iff ``rank(carried) >= rank(expected)`` and *carried* is not
+    ``unspecified``. Any level missing from the rank map (``unspecified`` on
+    either side) never satisfies — the fail-safe posture: unknown context never
+    downgrades a verdict.
+    """
+    if carried == AutonomyLevel.unspecified:
+        return False
+    carried_rank = _AUTONOMY_SATISFACTION_RANK.get(carried)
+    expected_rank = _AUTONOMY_SATISFACTION_RANK.get(expected)
+    if carried_rank is None or expected_rank is None:
+        return False
+    return carried_rank >= expected_rank
+
+
 class DecisionStatus(StrEnum):
     approved = "approved"
     denied = "denied"
@@ -68,6 +105,58 @@ class Action(BaseModel):
     target: str
     domain: str
     payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class ActionContext(BaseModel):
+    """Validated, frozen view of an ``Action.payload`` (M3a-P30G, Layer 2).
+
+    The decision engine reads *this*, never the raw dict. Parsing is defensive:
+    a missing / empty / malformed payload yields the no-context default
+    (``autonomy_level=unspecified``), which never downgrades a verdict — the
+    fail-safe posture. Unknown payload keys are ignored, so the free
+    ``Action.payload`` can carry anything without breaking the decision path.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    autonomy_level: AutonomyLevel = AutonomyLevel.unspecified
+    human_in_the_loop: bool = False
+    # Named safeguards declared on the action (e.g. "human_review", "appeal_process").
+    # Carried for future rules; not consulted by the v1 satisfaction test.
+    safeguards: list[str] = Field(default_factory=list)
+
+    @classmethod
+    def from_payload(cls, payload: dict[str, Any] | None) -> ActionContext:
+        """Build an ``ActionContext`` from a free ``Action.payload``; never raises.
+
+        - missing / empty / non-dict payload -> no-context default
+        - unknown keys ignored
+        - an unrecognised ``autonomy_level`` string falls back to ``unspecified``
+        - ``human_in_the_loop: true`` is an alias for "a human approves before
+          this takes effect": when autonomy is not otherwise stated it lifts the
+          level to ``human_in_the_loop`` so the flag alone can satisfy a
+          HITL / advisory oversight expectation.
+        """
+        if not isinstance(payload, dict) or not payload:
+            return cls()
+
+        raw_level = payload.get("autonomy_level")
+        try:
+            level = AutonomyLevel(raw_level) if raw_level is not None else AutonomyLevel.unspecified
+        except ValueError:
+            level = AutonomyLevel.unspecified
+
+        hitl = bool(payload.get("human_in_the_loop", False))
+        if hitl and level == AutonomyLevel.unspecified:
+            level = AutonomyLevel.human_in_the_loop
+        # keep the alias consistent both ways
+        if level in (AutonomyLevel.advisory, AutonomyLevel.human_in_the_loop):
+            hitl = True
+
+        raw_safeguards = payload.get("safeguards")
+        safeguards = [str(s) for s in raw_safeguards] if isinstance(raw_safeguards, list) else []
+
+        return cls(autonomy_level=level, human_in_the_loop=hitl, safeguards=safeguards)
 
 
 class Rule(BaseModel):

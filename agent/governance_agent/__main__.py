@@ -4,10 +4,11 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from src.decision_engine import DecisionEngine
 from src.explainer import ExplainerModule
-from src.models import Action, DecisionStatus, Explanation
+from src.models import Action, ActionContext, AutonomyLevel, DecisionStatus, Explanation
 from src.policy_loader import LoadStats, PolicyLoader
 from src.rule_engine import RuleEngine
 
@@ -41,6 +42,9 @@ def _print_text(
     print(f"Actor   : {action.actor}")
     print(f"Target  : {action.target}")
     print(f"Domain  : {action.domain}")
+    ctx = ActionContext.from_payload(action.payload)
+    if ctx.autonomy_level != AutonomyLevel.unspecified:
+        print(f"Autonomy: {ctx.autonomy_level} (declared context)")
     print()
     print("RATIONALE")
     for line in explanation.summary.split(". "):
@@ -81,11 +85,18 @@ def _run_classify(args: argparse.Namespace) -> int:
     """Execute the classify subcommand and return an exit code."""
     rules_path = Path(args.rules_path) if args.rules_path else None
     clf, exp, loader = _build_pipeline(rules_path)
+    # P30G — carry declared human-control context into the action's payload.
+    context_payload: dict[str, Any] = {}
+    if args.autonomy_level:
+        context_payload["autonomy_level"] = args.autonomy_level
+    if args.human_in_the_loop:
+        context_payload["human_in_the_loop"] = True
     action = Action(
         intent=args.intent,
         actor=args.actor,
         target=args.target,
         domain=args.domain,
+        payload=context_payload,
     )
     decision = clf.classify(action)
     explanation = exp.explain(decision)
@@ -97,6 +108,9 @@ def _run_classify(args: argparse.Namespace) -> int:
                 "actor": action.actor,
                 "target": action.target,
                 "domain": action.domain,
+                "payload": action.payload,
+                # the validated view the decision engine actually read
+                "context": ActionContext.from_payload(action.payload).model_dump(),
             },
             "decision": decision.model_dump(),
             "explanation": {
@@ -126,6 +140,23 @@ def main() -> None:
     p_classify.add_argument("--actor", required=True, help="Actor (e.g. provider, operator)")
     p_classify.add_argument("--target", required=True, help="Target (e.g. student, patient)")
     p_classify.add_argument("--domain", required=True, help="Domain (e.g. education, healthcare)")
+    p_classify.add_argument(
+        "--autonomy-level",
+        choices=[lvl.value for lvl in AutonomyLevel],
+        default=None,
+        dest="autonomy_level",
+        help=(
+            "Declared human-control level the action carries (P30G context). "
+            "A level at or above what the intent expects satisfies an oversight "
+            "obligation, downgrading Needs Review to Safe; it can never clear a block."
+        ),
+    )
+    p_classify.add_argument(
+        "--human-in-the-loop",
+        action="store_true",
+        dest="human_in_the_loop",
+        help="Declare a human approves the action before it takes effect (P30G context).",
+    )
     p_classify.add_argument(
         "--output",
         choices=["text", "json"],

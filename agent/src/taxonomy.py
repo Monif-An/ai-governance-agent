@@ -95,6 +95,16 @@ class TaxonomyLoader:
         """Return the spec for *intent*, or None if it is not in the taxonomy."""
         return self._by_label.get(intent)
 
+    def expected_autonomy(self, intent: str) -> AutonomyLevel | None:
+        """Return the human-control level *intent* expects, or None if unmapped.
+
+        The reference value P30G's context satisfaction test compares an action's
+        declared autonomy against. ``None`` (unmapped intent) means the test
+        cannot fire — no downgrade (fail-safe, matching the P30E convention).
+        """
+        spec = self._by_label.get(intent)
+        return spec.expected_autonomy if spec is not None else None
+
     def labels(self) -> list[str]:
         """Return the intent labels in stable file order — the classifier's class list."""
         return [spec.intent for spec in self._intents]

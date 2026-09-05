@@ -1,8 +1,17 @@
 from __future__ import annotations
 
-from src.intents import categories_for_intent
+from src.intents import categories_for_intent, expected_autonomy_for_intent
 from src.logger import get_logger
-from src.models import Action, Decision, DecisionStatus, Obligation, Rule, Severity
+from src.models import (
+    Action,
+    ActionContext,
+    Decision,
+    DecisionStatus,
+    Obligation,
+    Rule,
+    Severity,
+    autonomy_satisfies,
+)
 from src.rule_engine import RuleEngine
 
 _log = get_logger(__name__)
@@ -32,6 +41,15 @@ class DecisionEngine:
     domain-wide prohibition (e.g. social scoring) no longer denies an unrelated
     benign action (e.g. feedback generation). Untyped rules and unmapped intents
     fall back to ``_UNTYPED_RULE_APPLIES`` (still blocks) — fail-safe.
+
+    M3a-P30G — context-aware decisions (Layer 2). The action's free ``payload`` is
+    validated into an :class:`ActionContext`; when a *relevant oversight* rule
+    fires and the action already carries human control at or above what the intent
+    expects (:func:`autonomy_satisfies`), Needs Review is downgraded to Safe. This
+    is strictly a downgrade of the oversight path — context can *never* clear a
+    block, and absent/weak/unspecified context leaves the rule-derived verdict
+    unchanged. So a benign instance of an intent (a human-gated ``grade_override``)
+    can be Safe while a risky instance (fully autonomous) stays Needs Review.
     """
 
     def __init__(self, engine: RuleEngine) -> None:
@@ -42,6 +60,8 @@ class DecisionEngine:
         matched: list[Rule] = self._engine.evaluate(action)
 
         intent_categories = categories_for_intent(action.intent)
+        # M3a-P30G — the validated Layer-2 view of the action's free payload.
+        context = ActionContext.from_payload(action.payload)
 
         def _relevant(rule: Rule) -> bool:
             """True if *rule* governs this action's intent (Part C)."""
@@ -83,18 +103,42 @@ class DecisionEngine:
             oversight_rules = [r for r in matched if r.oversight_required and _relevant(r)]
             if oversight_rules:
                 top_o = oversight_rules[0]
-                decision = Decision(
-                    status=DecisionStatus.escalated,
-                    rationale=(
-                        f"Human oversight required by {top_o.framework} {top_o.source_anchor}: "
-                        f"{top_o.obligation} obligation mandates supervisory review."
-                    ),
-                    cited_rules=[r.rule_id for r in oversight_rules],
-                    recommended_human_action=(
-                        "Review the cited rules and approve or reject the action "
-                        "before it proceeds."
-                    ),
+                # M3a-P30G — context-aware downgrade of the oversight path ONLY.
+                # An oversight obligation is *satisfied* when the action already
+                # carries human control equal to or stronger than the intent
+                # expects; then Needs Review -> Safe. This never touches the block
+                # path above (a prohibited practice is not cleared by a declared
+                # safeguard — §4 anti-loophole invariant), and an unmapped intent
+                # (expected is None) or unspecified context never downgrades.
+                expected = expected_autonomy_for_intent(action.intent)
+                oversight_satisfied = expected is not None and autonomy_satisfies(
+                    context.autonomy_level, expected
                 )
+                if oversight_satisfied:
+                    decision = Decision(
+                        status=DecisionStatus.approved,
+                        rationale=(
+                            f"Oversight required by {top_o.framework} {top_o.source_anchor} "
+                            f"is satisfied by the action's declared human control "
+                            f"(autonomy_level='{context.autonomy_level}', at or above the "
+                            f"'{expected}' this intent expects); no blocking rule applies "
+                            "(P30G context-aware downgrade)."
+                        ),
+                        cited_rules=[r.rule_id for r in oversight_rules],
+                    )
+                else:
+                    decision = Decision(
+                        status=DecisionStatus.escalated,
+                        rationale=(
+                            f"Human oversight required by {top_o.framework} {top_o.source_anchor}: "
+                            f"{top_o.obligation} obligation mandates supervisory review."
+                        ),
+                        cited_rules=[r.rule_id for r in oversight_rules],
+                        recommended_human_action=(
+                            "Review the cited rules and approve or reject the action "
+                            "before it proceeds."
+                        ),
+                    )
             else:
                 decision = Decision(
                     status=DecisionStatus.approved,
@@ -115,6 +159,9 @@ class DecisionEngine:
                 "domain": action.domain,
                 "status": str(decision.status),
                 "cited_rules_count": len(decision.cited_rules),
+                # P30G — the parsed context that fed the decision (audit trail).
+                "context_autonomy_level": str(context.autonomy_level),
+                "context_human_in_the_loop": context.human_in_the_loop,
             },
         )
         return decision

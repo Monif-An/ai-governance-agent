@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from src.models import Category
+from src.models import AutonomyLevel, Category
 from src.taxonomy import TaxonomyLoader
 
 # Intent -> governance-category bridge for the MVP domains (Education, Healthcare).
@@ -20,6 +20,18 @@ def _intent_category_map() -> dict[str, frozenset[Category]]:
 def categories_for_intent(intent: str) -> frozenset[Category] | None:
     """Return the governance categories an intent implicates, or None if the intent is unmapped."""
     return _intent_category_map().get(intent)
+
+
+@lru_cache(maxsize=1)
+def _intent_autonomy_map() -> dict[str, AutonomyLevel]:
+    # M3a-P30G — the intent -> expected-human-control map, from the same taxonomy.
+    tax = TaxonomyLoader()
+    return {spec.intent: spec.expected_autonomy for spec in tax.all_intents()}
+
+
+def expected_autonomy_for_intent(intent: str) -> AutonomyLevel | None:
+    """Return the human-control level an intent expects, or None if the intent is unmapped."""
+    return _intent_autonomy_map().get(intent)
 
 
 def __getattr__(name: str) -> dict[str, frozenset[Category]]:

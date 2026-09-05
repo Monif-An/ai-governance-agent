@@ -52,17 +52,42 @@ def main() -> None:
         ]
         print(f"  {domain:11s} pool {len(pool):4d}  blocking: {len(blocking)}")
 
-    print("\nVerdict per intent:")
+    # M3a-P30G — measure the spread under three context regimes:
+    #   none   : no declared context (rule-derived verdict; the P30E/P30F baseline)
+    #   benign : each intent declares exactly the human control it expects
+    #            (autonomy_level = IntentSpec.expected_autonomy) -> oversight satisfied
+    #   risky  : each intent declares fully_autonomous -> oversight never satisfied
+    # Only the oversight path can move; blocks are unaffected by context (§4).
+    context = "none"
+    for arg in sys.argv[1:]:
+        if arg.startswith("--context="):
+            context = arg.split("=", 1)[1]
+
+    def _payload_for(intent: str) -> dict:
+        if context == "benign":
+            exp = tax.expected_autonomy(intent)
+            return {"autonomy_level": exp.value} if exp is not None else {}
+        if context == "risky":
+            return {"autonomy_level": "fully_autonomous"}
+        return {}
+
+    print(f"\nVerdict per intent (context={context}):")
     spread: Counter[str] = Counter()
     for intent in tax.labels():
         domain = _domain_of(intent, tax)
-        action = Action(intent=intent, actor="provider", target="x", domain=domain)
+        action = Action(
+            intent=intent,
+            actor="provider",
+            target="x",
+            domain=domain,
+            payload=_payload_for(intent),
+        )
         decision = decider.classify(action)
         label = _STATUS_LABEL.get(decision.status.value, decision.status.value)
         spread[label] += 1
         print(f"  {domain:11s} {intent:28s} {label:13s} cited={len(decision.cited_rules)}")
 
-    print("\nVerdict spread:", dict(spread))
+    print(f"\nVerdict spread (context={context}):", dict(spread))
 
 
 if __name__ == "__main__":
