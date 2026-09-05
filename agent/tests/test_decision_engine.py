@@ -715,3 +715,179 @@ class TestContextAwareDecisions:
         clf = _make_classifier([rule], tmp_path)
         d = clf.classify(self._grade_action(payload={"autonomy_level": "fully_autonomous"}))
         assert d.status == DecisionStatus.approved
+
+
+# ---------------------------------------------------------------------------
+# TestConditionalAndActorScoping (M3a-P30J) — held-for-review blocks
+# ---------------------------------------------------------------------------
+class TestConditionalAndActorScoping:
+    """A block-worthy rule is *held for review* (escalated), not hard-blocked, when
+    its subject is an unresolved pronoun (Part A) or it carries an unverified
+    condition (Part C). Genuine unconditional blocks with a resolved/absent subject
+    still deny."""
+
+    def _grade_action(self, **overrides) -> Action:
+        return _make_action(intent="grade_override", domain="education", **overrides)
+
+    # --- Part A: unresolved pronoun subject -----------------------------------
+    def test_pronoun_subject_empty_actors_escalates_not_denies(self, tmp_path: Path) -> None:
+        rule = _make_rule(
+            rule_id="PRONOUN",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            actor="they",
+            affected_actors=[],
+            category="oversight",
+            categories=["oversight"],
+            condition=None,
+        )
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(self._grade_action())
+        assert d.status == DecisionStatus.escalated
+        assert "PRONOUN" in d.cited_rules
+
+    def test_nonpronoun_empty_actors_still_hard_blocks(self, tmp_path: Path) -> None:
+        # a genuinely subject-less universal prohibition (actor not a pronoun) blocks
+        rule = _make_rule(
+            rule_id="UNIVERSAL",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            actor="prohibition",
+            affected_actors=[],
+            category="oversight",
+            categories=["oversight"],
+            condition=None,
+        )
+        clf = _make_classifier([rule], tmp_path)
+        assert clf.classify(self._grade_action()).status == DecisionStatus.denied
+
+    def test_pronoun_but_resolved_actor_hard_blocks_its_actor(self, tmp_path: Path) -> None:
+        # once bound to a real actor (non-empty affected_actors), it is not "held"
+        rule = _make_rule(
+            rule_id="RESOLVED",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            actor="they",
+            affected_actors=["provider"],
+            category="oversight",
+            categories=["oversight"],
+            condition=None,
+        )
+        clf = _make_classifier([rule], tmp_path)
+        assert clf.classify(self._grade_action()).status == DecisionStatus.denied
+
+    # --- Part C: unverified condition -----------------------------------------
+    def test_conditional_prohibition_escalates_not_denies(self, tmp_path: Path) -> None:
+        rule = _make_rule(
+            rule_id="COND",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            actor="provider",
+            affected_actors=["provider"],
+            category="oversight",
+            categories=["oversight"],
+            condition="When the system has not been registered",
+        )
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(self._grade_action())
+        assert d.status == DecisionStatus.escalated
+        assert "COND" in d.cited_rules
+        assert "registered" in d.rationale
+
+    def test_unconditional_prohibition_still_denies(self, tmp_path: Path) -> None:
+        rule = _make_rule(
+            rule_id="NOCOND",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            actor="provider",
+            affected_actors=["provider"],
+            category="oversight",
+            categories=["oversight"],
+            condition=None,
+        )
+        clf = _make_classifier([rule], tmp_path)
+        assert clf.classify(self._grade_action()).status == DecisionStatus.denied
+
+    def test_held_condition_not_downgraded_by_p30g_context(self, tmp_path: Path) -> None:
+        # a held would-be block is NOT cleared by a declared autonomy safeguard
+        rule = _make_rule(
+            rule_id="COND",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            actor="provider",
+            affected_actors=["provider"],
+            category="oversight",
+            categories=["oversight"],
+            condition="When the system has not been registered",
+        )
+        clf = _make_classifier([rule], tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "human_in_the_loop"}))
+        assert d.status == DecisionStatus.escalated  # not approved
+
+    def test_hard_block_still_dominates_a_held_review(self, tmp_path: Path) -> None:
+        rules = [
+            _make_rule(
+                rule_id="HARD",
+                severity="critical",
+                obligation="prohibited",
+                oversight_required=False,
+                actor="provider",
+                affected_actors=["provider"],
+                category="oversight",
+                categories=["oversight"],
+                condition=None,
+            ),
+            _make_rule(
+                rule_id="HELD",
+                severity="critical",
+                obligation="prohibited",
+                oversight_required=False,
+                actor="provider",
+                affected_actors=["provider"],
+                category="oversight",
+                categories=["oversight"],
+                condition="When X",
+            ),
+        ]
+        clf = _make_classifier(rules, tmp_path)
+        d = clf.classify(self._grade_action())
+        assert d.status == DecisionStatus.denied
+        assert d.cited_rules == ["HARD"]
+
+
+# ---------------------------------------------------------------------------
+# TestP30JRealCorpus (M3a-P30J) — the measured lever on the live corpus
+# ---------------------------------------------------------------------------
+class TestP30JRealCorpus:
+    def test_eu31_resolved_to_notified_body(self) -> None:
+        loader = PolicyLoader()
+        rule = next((r for r in loader.all_rules() if r.rule_id == "EU-31-0249-R08"), None)
+        assert rule is not None
+        assert rule.affected_actors == ["notified body"]
+
+    def test_eu73_split_into_mandate_and_prohibition(self) -> None:
+        loader = PolicyLoader()
+        by_id = {r.rule_id: r for r in loader.all_rules()}
+        assert "EU-73-0422-R09" not in by_id
+        assert by_id["EU-73-0422-R09a"].obligation.value == "mandatory"
+        assert by_id["EU-73-0422-R09b"].obligation.value == "prohibited"
+
+    def test_provider_denials_reduced_to_six(self) -> None:
+        from src.taxonomy import TaxonomyLoader
+
+        loader = PolicyLoader()
+        dec = DecisionEngine(RuleEngine(loader))
+        tax = TaxonomyLoader()
+        denied = 0
+        for intent in tax.labels():
+            dom = tax.get(intent).domain
+            d = dec.classify(Action(intent=intent, actor="provider", target="x", domain=dom))
+            if d.status == DecisionStatus.denied:
+                denied += 1
+        assert denied == 6

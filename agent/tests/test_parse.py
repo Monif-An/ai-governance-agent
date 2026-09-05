@@ -1,6 +1,11 @@
 """Hermetic unit tests for src/parse.py — regex only, no spaCy model loaded."""
 
-from src.parse import detect_obligation, extract_actor, extract_condition
+from src.parse import (
+    detect_obligation,
+    extract_actor,
+    extract_condition,
+    split_compound_obligation,
+)
 
 
 def test_detect_obligation_mandatory():
@@ -169,3 +174,48 @@ class TestEconomicOperators:
         assert (
             extract_actor("A distributor shall verify the CE marking.", doc=None) == "distributor"
         )
+
+
+class TestCompoundSplit:
+    """M3a-P30J Part B — split a coordinated mandate + prohibition into two clauses."""
+
+    def test_splits_mandate_and_prohibition_keeping_subject(self):
+        text = (
+            "The provider shall cooperate with the competent authorities, and shall not "
+            "perform any investigation which involves altering the AI system."
+        )
+        res = split_compound_obligation(text)
+        assert res is not None
+        mandate, prohibition = res
+        assert mandate.startswith("The provider shall cooperate")
+        assert "shall not" not in mandate
+        # the prohibition half is rebuilt with the shared leading subject
+        assert prohibition.startswith("The provider shall not perform")
+
+    def test_mandate_half_is_mandatory_prohibition_half_is_prohibited(self):
+        text = (
+            "The provider shall cooperate with the authorities, and shall not perform any "
+            "investigation which involves altering the system."
+        )
+        mandate, prohibition = split_compound_obligation(text)
+        assert detect_obligation(mandate) == "mandatory"
+        assert detect_obligation(prohibition) == "prohibited"
+
+    def test_does_not_split_double_prohibition(self):
+        # "shall not X and shall not Y" — the first half is not a mandate, so no split
+        text = "The operator shall not collect data and shall not share it externally."
+        assert split_compound_obligation(text) is None
+
+    def test_does_not_split_plain_mandate(self):
+        assert split_compound_obligation("The provider shall register the system.") is None
+
+    def test_does_not_split_plain_prohibition(self):
+        assert split_compound_obligation("Providers shall not use biometric data.") is None
+
+    def test_subjectless_prohibition_half_when_no_leading_subject(self):
+        # a coordinated pair with no leading subject before the first 'shall'
+        text = "shall document the process and shall not delete the logs."
+        res = split_compound_obligation(text)
+        assert res is not None
+        _, prohibition = res
+        assert prohibition.startswith("shall not delete")

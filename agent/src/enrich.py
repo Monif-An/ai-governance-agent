@@ -242,6 +242,20 @@ def _glossary() -> dict:
     return load_glossary(_PKG_ROOT / "corpus" / "glossary" / "glossary.json")
 
 
+@lru_cache(maxsize=1)
+def _actor_resolution() -> dict[str, str]:
+    """M3a-P30J Part A — curated {rule_id: resolved_actor} for pronoun-subject prohibitions.
+
+    Loaded once. Applied in enrich to bind the rule to the actor its clause context
+    establishes, so it no longer matches universally. A pronoun-subject prohibition
+    NOT in this map keeps its empty affected_actors and is handled by the
+    DecisionEngine escalate-default (Needs Review), never a universal block.
+    """
+    path = _PKG_ROOT / "corpus" / "taxonomy" / "actor_resolution.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return {e["rule_id"]: e["resolved_actor"] for e in doc.get("resolutions", [])}
+
+
 def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
     obligation = rule.get("obligation", "")
     enriched = dict(rule)
@@ -265,6 +279,13 @@ def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
         obligation, enriched["oversight_required"], clause_terms, rule.get("raw_sentence", "")
     )
     enriched["affected_actors"] = derive_affected_actors(rule.get("raw_sentence", ""))
+    # M3a-P30J Part A — a curated antecedent resolution overrides the sentence-derived
+    # actors for a pronoun-subject prohibition, binding it to the actor its clause
+    # context establishes (e.g. EU-31 'They' -> notified body) instead of the empty
+    # (universal) set the extractor would otherwise leave.
+    resolved_actor = _actor_resolution().get(rule.get("rule_id", ""))
+    if resolved_actor is not None:
+        enriched["affected_actors"] = [resolved_actor]
     enriched["applicable_domains"] = derive_applicable_domains(
         rule.get("framework", ""), rule.get("raw_sentence", "")
     )

@@ -8,7 +8,7 @@
 > (`E:\MTech_FinalProject\ai-governance-agent\agent`), and `scripts\*.py` still require it.
 > The four pipeline modules (`src.preprocess`, `src.tag`, `src.parse`, `src.enrich`) no longer
 > do: their data paths are anchored to the package root, so they run correctly from **any**
-> working directory. *(Fixed in `7161423`; previously running them from the repo root raised
+> working directory. *(Fixed in `c52577b`; previously running them from the repo root raised
 > `FileNotFoundError` for a file that exists, and left an empty `<repo>/corpus/rules/` behind.)*
 > **Shells:** each command is given in **PowerShell** (Windows dev machine) and **bash** (macOS/Linux, venv active). Only the interpreter prefix differs.
 > **Standalone:** this file is self-contained and authoritative. The older `COMMANDS.txt` (repo root) and `commands_reference.md` (plan folder) are left as-is; where they overlap, prefer this file.
@@ -115,7 +115,7 @@ python -m src.parse
 ```
 **Expected output:**
 ```
-Extracted 1185 rules from corpus/clauses/clauses_tagged.jsonl -> corpus/rules/rules.jsonl
+Extracted 1187 rules from corpus/clauses/clauses_tagged.jsonl -> corpus/rules/rules.jsonl
 ```
 > Options: `--min-confidence` (default 0.4), `--model` (default `en_core_web_sm`).
 
@@ -133,7 +133,7 @@ python -m src.enrich
 ```
 **Expected output:**
 ```
-Enriched 1185 rules -> corpus/rules/rules_enriched.jsonl
+Enriched 1187 rules -> corpus/rules/rules_enriched.jsonl
 ```
 > Side output: `corpus/rules/autonomy_unspecified.txt` — the manual-review list (currently 567 rule IDs).
 > Multi-label categories (schema v1.2.0, step 15B): `categories[]` holds every governance dimension a
@@ -290,7 +290,7 @@ python scripts/validate_schema.py
 Schema : corpus/schema/rule_schema.json
 Rules  : corpus/rules/rules_enriched.jsonl
 
-Results: 1185/1185 valid  |  0 invalid
+Results: 1187/1187 valid  |  0 invalid
 All rules conform to rule_schema.json.
 ```
 > The script points at `corpus/schema/rule_schema.json` (the current schema, == **v1.2.0**, includes `autonomy_level` and `categories`). `v1.0.0.json` and `v1.1.0.json` remain frozen historical baselines — never edit them; each new version is snapshotted as its own file. *(Earlier the script hard-coded `v1.0.0.json`, which reported all 1185 invalid after P30A added `autonomy_level`; fixed to track the current schema.)*
@@ -310,7 +310,7 @@ python scripts/build_overlay.py
 ```
 **Expected output (head):**
 ```
-Loaded 1185 rules into overlay.db.
+Loaded 1187 rules into overlay.db.
 overlay_long: 60 rows  |  overlay_wide: 19 rows
 
 category       obligation    EU_AI_ACT  NIST_AI_RMF  NITI_PART1  NITI_PART2  CAC_ALGO  CAC_DEEP
@@ -423,7 +423,7 @@ CITED RULES (5 of 9)
   ... (3 more shown, then)
   ... and 4 more rule(s) — full list in JSON output / audit log.
 
-Corpus: 1185 rules loaded, 0 skipped
+Corpus: 1187 rules loaded, 0 skipped
 ================================================================
 ```
 
@@ -545,8 +545,30 @@ python -m governance_agent classify --intent feedback_generation --actor provide
 > `none` → `{Blocked: 18, Needs Review: 2}`; `benign` (each intent at its `expected_autonomy`) →
 > `{Blocked: 18, Safe: 2}`; `risky` (`fully_autonomous`) → `{Blocked: 18, Needs Review: 2}`. The two
 > that move are `feedback_generation` and `clinical_documentation` — the intents whose only non-block
-> obligation is oversight. The 18 blocked are cleared by later points (P30J actor/condition scoping,
-> P30H practice key), not by context.
+> obligation is oversight. Most of the 18 blocked are cleared by P30J below; the residual 6 by the
+> P30H practice key.
+
+### 4.7 Conditional & actor-scoped decisions (M3a-P30J)
+
+P30J partitions the block-worthy set so a would-be block is *held for review* (Needs Review) rather
+than hard-blocking when its subject is an unresolved pronoun (Part A) or it carries an unverified
+condition (Part C); Part B splits a coordinated "shall … and shall not …" sentence into a mandate and
+a narrowly-scoped prohibition at parse time. A held escalation is **not** cleared by a declared
+autonomy safeguard (unlike an oversight escalation), and a genuine unconditional prohibition still
+blocks.
+
+```bash
+# attendance_decision was BLOCKED before P30J (by EU-31 'They' + EU-73 compound); now NEEDS REVIEW
+python -m governance_agent classify --intent attendance_decision --actor provider --target student --domain education
+```
+
+> **Measured spread (all 20 intents, `verdict_spread.py --context=CTX`)** after P30J:
+> `none` → `{Blocked: 6, Needs Review: 14}` (was `{Blocked: 18, Needs Review: 2}` at P30F/P30G);
+> `benign` → `{Blocked: 6, Safe: 6, Needs Review: 8}`; `risky` → `{Blocked: 6, Needs Review: 14}`.
+> The three fixes: `EU-31-0249-R08` ('They' → resolved to `notified body`), `EU-73-0422-R09` (split
+> into `-R09a` mandate + `-R09b` prohibition), `EU-26-0238-R15` (unverified condition → held). The
+> residual 6 blocked are the autonomy-carrying intents (`EU-5(d)` + the split `EU-73-R09b`), which the
+> P30H practice key addresses. Corpus grows 1185 → 1187 (the two coordinated sentences split).
 
 ### 4.6 Exit codes & the 10 MVP intents
 
@@ -638,11 +660,11 @@ trailing-whitespace.....Passed   ruff.....Passed   black.....Passed   mypy.....P
 
 ## 7. Known caveats (surfaced while capturing real output)
 
-1. **`validate_schema.py`** — now validates against the current `rule_schema.json` (v1.1.0) and reports `1185/1185 valid`. *(Fixed: it previously hard-coded the frozen `v1.0.0.json`, which flagged all 1185 after P30A added `autonomy_level`.)*
+1. **`validate_schema.py`** — now validates against the current `rule_schema.json` (v1.1.0) and reports `1187/1187 valid`. *(Fixed: it previously hard-coded the frozen `v1.0.0.json`, which flagged all 1185 after P30A added `autonomy_level`.)*
 2. **`parse` needs `en_core_web_sm`** — run `python -m spacy download en_core_web_sm` first, or it raises `OSError: [E050] Can't find model`.
 3. **`eval_gold` (73.3%) and `eval_rules` (55.0%) print FAIL** against their targets — these are the real current numbers and are the subject of open item **21A** (reconcile the parsing-accuracy target / wording).
 4. **`preprocess` and `make_overlay_docs`** outputs are *representative*: the first depends on the source PDFs in `Policies Docuement/Core`; the second writes to a hard-coded Windows path.
 5. **`sample_gold` / `sample_rules` overwrite** their gold files with fresh scaffolds — re-annotate (or restore from Git) before running `eval_gold` / `eval_rules`.
 6. **Pipeline order matters** — `preprocess → tag → parse → enrich`; each consumes the previous output. `parse` takes ~30s (spaCy over 884 clauses).
-7. **Working directory** — the four `src.*` pipeline modules are directory-independent (paths anchored to the package root, `7161423`); the `scripts\*.py` helpers are **not** and still assume `agent/`. Anchor any new path constant under `src/` to `_PKG_ROOT`, never to the CWD.
+7. **Working directory** — the four `src.*` pipeline modules are directory-independent (paths anchored to the package root, `c52577b`); the `scripts\*.py` helpers are **not** and still assume `agent/`. Anchor any new path constant under `src/` to `_PKG_ROOT`, never to the CWD.
 8. **`make_overlay_docs.py` writes into `docs/`**, which is outside `agent/` — it needs the repo checked out at the hard-coded absolute path, unlike the rest of the pipeline.

@@ -23,6 +23,48 @@ _log = get_logger(__name__)
 # a real block) is preserved. Confirmed decision — see point30E_plan.md §4.5.4 / Q7.
 _UNTYPED_RULE_APPLIES = True
 
+# M3a-P30J Part A — subjects the extractor leaves as pronouns. A block-worthy rule
+# whose subject is one of these AND whose affected_actors came out empty was never
+# resolved to a real actor, so treating it as universal (it blocks everyone) is a
+# parse failure, not a drafting choice. Distinguished from a genuinely subject-less
+# universal prohibition (e.g. an Article 5 chapeau, whose `actor` is not a pronoun),
+# which still blocks. A curated resolution (corpus/taxonomy/actor_resolution.json)
+# handles the known cases at enrich time; this is the fail-safe for the rest.
+_PRONOUN_SUBJECTS = frozenset(
+    {
+        "they",
+        "it",
+        "he",
+        "she",
+        "we",
+        "i",
+        "you",
+        "them",
+        "these",
+        "those",
+        "this",
+        "that",
+        "one",
+        "who",
+        "which",
+        "such",
+    }
+)
+
+
+def _held_review_reason(rule: Rule) -> str | None:
+    """Why a would-be blocker should be *held for review* rather than hard-block (P30J).
+
+    Returns ``"actor_unresolved"`` (Part A — pronoun subject, empty actor set),
+    ``"condition"`` (Part C — a conditional prohibition whose condition the action
+    context cannot verify), or ``None`` (a genuine unconditional block).
+    """
+    if not rule.affected_actors and (rule.actor or "").lower() in _PRONOUN_SUBJECTS:
+        return "actor_unresolved"
+    if rule.condition:
+        return "condition"
+    return None
+
 
 class DecisionEngine:
     """Maps a structured Action to a governance Decision.
@@ -50,6 +92,19 @@ class DecisionEngine:
     block, and absent/weak/unspecified context leaves the rule-derived verdict
     unchanged. So a benign instance of an intent (a human-gated ``grade_override``)
     can be Safe while a risky instance (fully autonomous) stays Needs Review.
+
+    M3a-P30J — conditional & actor-scoped matching. The block-worthy set is
+    partitioned: a *hard* block denies, but a block *held for review* escalates to
+    Needs Review instead. Two reasons hold a block: an **unresolved pronoun
+    subject** with an empty actor set (Part A — the rule was never resolved to a
+    real actor, so it must not block universally; a curated map resolves the known
+    cases at enrich time and this is the fail-safe for the rest), and an
+    **unverified conditional prohibition** (Part C — the ``condition`` field is
+    populated but not established by the action context, so the rule is a review
+    flag, not a blanket denial). A held escalation is *not* subject to the P30G
+    context downgrade — a would-be prohibition is not cleared by a declared
+    safeguard. (Part B, splitting a coordinated mandate+prohibition into two rules,
+    happens upstream at parse time.)
     """
 
     def __init__(self, engine: RuleEngine) -> None:
@@ -71,12 +126,25 @@ class DecisionEngine:
                 return _UNTYPED_RULE_APPLIES
             return bool(set(rule.categories) & intent_categories)
 
-        block_rules = [
+        # A rule is block-worthy when it is critical/prohibited and relevant. P30J
+        # then partitions the block-worthy set: a *hard* block denies, while a block
+        # *held for review* (an unresolved pronoun subject, or an unverified
+        # conditional prohibition) escalates to Needs Review instead of denying or
+        # blocking universally — the honest reading, and it never silently proceeds.
+        block_worthy = [
             r
             for r in matched
             if (r.severity == Severity.critical or r.obligation == Obligation.prohibited)
             and _relevant(r)
         ]
+        hard_blocks: list[Rule] = []
+        held_reviews: list[tuple[str, Rule]] = []
+        for r in block_worthy:
+            reason = _held_review_reason(r)
+            if reason is None:
+                hard_blocks.append(r)
+            else:
+                held_reviews.append((reason, r))
 
         if not matched:
             decision = Decision(
@@ -84,8 +152,8 @@ class DecisionEngine:
                 rationale="No applicable governance rules found for this action.",
                 cited_rules=[],
             )
-        elif block_rules:
-            top = block_rules[0]
+        elif hard_blocks:
+            top = hard_blocks[0]
             trigger = (
                 "prohibited action"
                 if top.obligation == Obligation.prohibited
@@ -97,7 +165,40 @@ class DecisionEngine:
                     f"Action blocked by {top.framework} {top.source_anchor}: "
                     f"{top.obligation} obligation ({trigger})."
                 ),
-                cited_rules=[r.rule_id for r in block_rules],
+                cited_rules=[r.rule_id for r in hard_blocks],
+            )
+        elif held_reviews:
+            # M3a-P30J — a would-be block held for review. A held reason is a
+            # stronger reason for Needs Review than a satisfiable oversight
+            # obligation, so P30G's context downgrade does NOT apply here: an
+            # unverified conditional prohibition (or an unresolved actor) is not
+            # cleared by a declared autonomy safeguard.
+            reason, top_h = held_reviews[0]
+            oversight_rules = [r for r in matched if r.oversight_required and _relevant(r)]
+            cited = [r.rule_id for _, r in held_reviews]
+            cited += [r.rule_id for r in oversight_rules if r.rule_id not in cited]
+            if reason == "condition":
+                detail = (
+                    f"its condition is not established by the action context "
+                    f"(would block only if: '{(top_h.condition or '').strip()[:80]}')"
+                )
+            else:  # actor_unresolved
+                detail = (
+                    f"its subject could not be resolved to a specific actor "
+                    f"(subject '{top_h.actor}'), so it is not applied universally"
+                )
+            decision = Decision(
+                status=DecisionStatus.escalated,
+                rationale=(
+                    f"Would block under {top_h.framework} {top_h.source_anchor} "
+                    f"({top_h.obligation} obligation), but {detail}; escalated for "
+                    "human review rather than blocked (P30J)."
+                ),
+                cited_rules=cited,
+                recommended_human_action=(
+                    "Verify whether this prohibition applies to the specific action "
+                    "and context, then approve or reject before it proceeds."
+                ),
             )
         else:
             oversight_rules = [r for r in matched if r.oversight_required and _relevant(r)]

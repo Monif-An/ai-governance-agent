@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:actor_resolution_schema:v1",
+  "title": "ActorResolutionMap",
+  "description": "M3a-P30J Part A — curated pronoun/antecedent resolution for prohibitions whose subject the extractor leaves unresolved. Maps a rule_id to the actor its clause context establishes, so the rule binds that actor instead of matching universally.",
+  "type": "object",
+  "required": ["resolution_version", "resolutions"],
+  "additionalProperties": false,
+  "properties": {
+    "resolution_version": {
+      "type": "string",
+      "description": "Semantic version of the resolution map.",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "resolutions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/resolution" }
+    }
+  },
+  "$defs": {
+    "resolution": {
+      "type": "object",
+      "required": ["rule_id", "resolved_actor"],
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "type": "string",
+          "description": "The rule whose subject is resolved."
+        },
+        "resolved_actor": {
+          "type": "string",
+          "description": "The actor the rule binds, lower-case, matching the affected_actors convention."
+        },
+        "note": {
+          "type": "string",
+          "description": "Hand-audit justification against the source clause."
+        }
+      }
+    }
+  }
+}

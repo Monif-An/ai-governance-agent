@@ -72,6 +72,46 @@ def _is_scope_carve_out(text: str) -> bool:
     return bool(_NON_PROHIBITION_PATTERN.search(text))
 
 
+# M3a-P30J Part B — split a coordinated mandate + prohibition into two rules.
+# A sentence like "The provider shall cooperate … and shall not perform any
+# investigation which involves altering the AI system …" carries a mandate AND a
+# narrow prohibition; parsed whole, the parser labels the strongest single label
+# (prohibited) over the entire sentence, so a post-incident duty becomes a blanket
+# critical prohibition on the subject. Splitting on the coordinating "and shall
+# not" yields a `mandatory` rule (cooperate) and a `prohibited` rule scoped to its
+# own action, whose categories derive from its own sub-sentence (P30F Part 1) — so
+# the prohibition stops inheriting the mandate half's breadth. Deliberately narrow:
+# it fires only on "… shall <verb> … and shall not <verb> …" (a genuine mandate
+# coordinated with a prohibition), never on "shall not X and shall not Y".
+_COMPOUND_SPLIT_PATTERN = re.compile(r",?\s+and\s+shall\s+not\s+", re.IGNORECASE)
+_MANDATE_SHALL_PATTERN = re.compile(r"\bshall\b(?!\s+not\b)", re.IGNORECASE)
+
+
+def split_compound_obligation(text: str) -> tuple[str, str] | None:
+    """Split "<subject> shall <verb> … and shall not <verb> …" into (mandate, prohibition).
+
+    Returns ``None`` when the sentence is not a coordinated mandate+prohibition.
+    The prohibition half is rebuilt with the shared leading subject so it binds the
+    same actor rather than becoming subjectless (which would read as universal).
+    """
+    m = _COMPOUND_SPLIT_PATTERN.search(text)
+    if m is None:
+        return None
+    mandate = text[: m.start()].strip()
+    rest = text[m.end() :].strip()
+    if not mandate or not rest:
+        return None
+    # the first half must be a genuine mandate ("shall <verb>", not "shall not")
+    if not _MANDATE_SHALL_PATTERN.search(mandate):
+        return None
+    subject_match = re.search(r"\bshall\b", mandate, re.IGNORECASE)
+    if subject_match is None:  # unreachable — _MANDATE_SHALL_PATTERN guarantees a 'shall'
+        return None
+    subject = mandate[: subject_match.start()].strip().rstrip(",").strip()
+    prohibition = f"{subject} shall not {rest}" if subject else f"shall not {rest}"
+    return mandate, prohibition
+
+
 ACTOR_PATTERNS: list[str] = [
     r"\b(algorithmic recommendation service providers?)\b",
     r"\b(deep synthesis service providers?)\b",
@@ -176,16 +216,12 @@ def extract_sanction(text: str) -> str | None:
     return None
 
 
-def parse_sentence(sent, clause: dict, rule_n: int) -> dict | None:
-    text = sent.text.strip()
-    if not text:
-        return None
-
+def _build_rule_from_text(text: str, clause: dict, rule_id: str, doc) -> dict | None:
+    """Build one rule dict from *text* (a full sentence or a split sub-clause)."""
     obligation = detect_obligation(text)
     if obligation is None:
         return None
 
-    doc = sent.as_doc()
     actor = extract_actor(text, doc)
     action = extract_action(text, doc)
     condition = extract_condition(text)
@@ -197,8 +233,6 @@ def parse_sentence(sent, clause: dict, rule_n: int) -> dict | None:
         confidence = 0.8
     else:
         confidence = 0.6
-
-    rule_id = f"{clause['clause_id']}-R{rule_n:02d}"
 
     return {
         "rule_id": rule_id,
@@ -215,6 +249,16 @@ def parse_sentence(sent, clause: dict, rule_n: int) -> dict | None:
     }
 
 
+def parse_sentence(sent, clause: dict, rule_n: int) -> dict | None:
+    text = sent.text.strip()
+    if not text:
+        return None
+    if detect_obligation(text) is None:
+        return None
+    rule_id = f"{clause['clause_id']}-R{rule_n:02d}"
+    return _build_rule_from_text(text, clause, rule_id, sent.as_doc())
+
+
 def parse_clause(clause: dict, nlp) -> list[dict]:
     text = clause.get("raw_text", "").strip()
     if not text:
@@ -223,6 +267,25 @@ def parse_clause(clause: dict, nlp) -> list[dict]:
     rules: list[dict] = []
     rule_n = 1
     for sent in doc.sents:
+        stext = sent.text.strip()
+        # M3a-P30J Part B — a coordinated mandate+prohibition becomes two rules
+        # (`-R{n}a` mandate, `-R{n}b` prohibition), keeping every other rule_id in
+        # the clause byte-identical (only the split sentence's own id changes). The
+        # split is atomic: if either half fails to yield a rule, keep the whole.
+        split = split_compound_obligation(stext) if stext else None
+        if split is not None:
+            halves: list[dict] = []
+            for suffix, subtext in zip(("a", "b"), split, strict=True):
+                sub = _build_rule_from_text(
+                    subtext, clause, f"{clause['clause_id']}-R{rule_n:02d}{suffix}", nlp(subtext)
+                )
+                if sub is None:
+                    break
+                halves.append(sub)
+            if len(halves) == 2:
+                rules.extend(halves)
+                rule_n += 1
+                continue
         rule = parse_sentence(sent, clause, rule_n)
         if rule is not None:
             rules.append(rule)
