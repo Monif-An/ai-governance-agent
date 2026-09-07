@@ -1070,34 +1070,55 @@ class TestInertBlockerGuard:
     #
     # COUPLING (P30H_finding.md F-3): EU-73-0422-R09b is BOTH the rule allowlisted
     # here as inert AND the rule that denies an unrecognised intent in
-    # test_unrecognised_intent_is_fail_safe (it applies via the category fail-safe
-    # when the intent is unmapped). Acting on this guard's advice to "code it" would
-    # therefore also change that posture test — resolve the two together, never one
-    # in isolation.
+    # test_unrecognised_intent_from_provider_is_denied (it applies via the category
+    # fail-safe when the intent is unmapped). Resolve the two together, never one in
+    # isolation — and note the three remedies above are NOT interchangeable:
+    #   * "categorise it" leaves the posture intact — for an unmapped intent
+    #     _relevant() returns at the `intent_categories is None` branch, before the
+    #     category check, so the rule still applies and provider is still denied;
+    #   * "code it to a practice" flips the posture — the rule moves to the practice
+    #     branch, where an unmapped intent has no cell, so it drops out and the
+    #     provider verdict falls from denied to escalated;
+    #   * "allowlist it deliberately" changes neither, only this test.
     _KNOWN_INERT = {"EU-73-0422-R09b", "NITI2-2.6-0730-R02"}
 
     def test_inert_blocker_set_is_the_known_allowlist(self) -> None:
         # F-4: reuse the engine's own predicate rather than re-implementing it, so a
         # future fourth relevance key cannot leave this guard silently guarding nothing.
-        from src.decision_engine import _block_worthy
-        from src.practices import practice_for_clause
+        from src.decision_engine import _is_inert_blocker
 
-        inert: set[str] = set()
-        for r in PolicyLoader().all_rules():
-            if _block_worthy(r) and practice_for_clause(r.clause_id) is None and not r.categories:
-                inert.add(r.rule_id)
+        inert = {r.rule_id for r in PolicyLoader().all_rules() if _is_inert_blocker(r)}
         assert inert == self._KNOWN_INERT, (
             f"Inert (silently-dropped) block-worthy rules changed: {sorted(inert)}. "
             "A new untyped uncoded prohibition is being silently disabled — review it "
             "and either code/categorise it or add it to the allowlist deliberately."
         )
 
-    def test_unrecognised_intent_is_fail_safe(self) -> None:
-        # M3a-P30L posture (P30H_finding.md H-5): the practice key is locally
-        # fail-open (no cell -> inert), but the NET behaviour for an intent that is
-        # not in the taxonomy is fail-SAFE — the category key's fail-safe still
-        # applies, so it resolves to denied, never silently to Safe. Pinned here so
-        # the posture ("keep inert; unknown intent is fail-safe") is explicit.
+    @pytest.mark.parametrize("actor", ["provider", "deployer", "user"])
+    def test_unrecognised_intent_is_fail_safe(self, actor: str) -> None:
+        # M3a-P30L posture (P30H_finding.md H-5, corrected by the 2026-09-07 review
+        # G-1): the practice key is locally fail-open (no cell -> inert), but an
+        # intent outside the taxonomy is never let through — the category key's
+        # fail-safe still applies. `denied` is NOT the invariant: it holds only where
+        # an actor-scoped untyped prohibition matches (today `provider`, below).
+        # What holds for EVERY actor is that the action is never approved, so that
+        # is what this pins.
+        dec = DecisionEngine(RuleEngine(PolicyLoader()))
+        d = dec.classify(
+            Action(
+                intent="__intent_not_in_taxonomy__",
+                actor=actor,
+                target="x",
+                domain="education",
+            )
+        )
+        assert d.status != DecisionStatus.approved
+
+    def test_unrecognised_intent_from_provider_is_denied(self) -> None:
+        # The stronger case, kept separate because it is actor-specific. Asserting the
+        # citation makes the F-3 coupling machine-checked: if EU-73-0422-R09b is ever
+        # coded to a practice, this fails loudly instead of the posture quietly
+        # softening from denied to escalated.
         dec = DecisionEngine(RuleEngine(PolicyLoader()))
         d = dec.classify(
             Action(
@@ -1108,3 +1129,4 @@ class TestInertBlockerGuard:
             )
         )
         assert d.status == DecisionStatus.denied
+        assert d.cited_rules == ["EU-73-0422-R09b"]

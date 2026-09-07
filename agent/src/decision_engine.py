@@ -58,6 +58,19 @@ def _block_worthy(rule: Rule) -> bool:
     return rule.severity == Severity.critical or rule.obligation == Obligation.prohibited
 
 
+def _is_inert_blocker(rule: Rule) -> bool:
+    """True if *rule* is block-worthy but scopeable by neither relevance key (P30H).
+
+    A prohibition carrying no practice tag and no category from its own sentence
+    cannot be tied to an intent by either key, so for a *mapped* intent it is inert
+    rather than blanket-blocking. Shared with ``TestInertBlockerGuard``, which pins
+    the set it matches corpus-wide: the guard and ``_relevant`` cannot drift apart.
+    """
+    return (
+        _block_worthy(rule) and practice_for_clause(rule.clause_id) is None and not rule.categories
+    )
+
+
 def _held_review_reason(rule: Rule) -> str | None:
     """Why a would-be blocker should be *held for review* rather than hard-block (P30J).
 
@@ -118,8 +131,13 @@ class DecisionEngine:
     The decision was to **keep inert** — the reviewed alternative (escalate) was
     measured to collapse the benign-context Safe set to zero. Net safety is
     preserved because an *unrecognised* intent still hits the category fail-safe
-    (`_UNTYPED_RULE_APPLIES`) and resolves to denied, never silently to Safe. The
-    inert set is pinned corpus-wide by ``TestInertBlockerGuard`` and the posture by
+    (`_UNTYPED_RULE_APPLIES`): measured across every actor, every declared autonomy
+    level and both MVP domains, such an intent is **never approved**. That is the
+    invariant. It resolves to *denied* only where an actor-scoped untyped
+    prohibition happens to match — today that is `provider` alone, via the single
+    rule EU-73-0422-R09b — and to *escalated* for every other actor; denied is the
+    stronger case, not the rule. The inert set is pinned corpus-wide by
+    ``TestInertBlockerGuard`` and the posture by
     ``test_unrecognised_intent_is_fail_safe`` so neither can drift silently.
     """
 
@@ -151,8 +169,10 @@ class DecisionEngine:
                 return practice_level(action.intent, practice) is not None
             if intent_categories is None:  # unmapped intent — cannot scope
                 return _UNTYPED_RULE_APPLIES
+            if _is_inert_blocker(rule):
+                return False
             if not rule.categories:  # untyped uncoded rule
-                return False if _block_worthy(rule) else _UNTYPED_RULE_APPLIES
+                return _UNTYPED_RULE_APPLIES
             return bool(set(rule.categories) & intent_categories)
 
         # Block-worthy = critical/prohibited AND relevant. The set is then
