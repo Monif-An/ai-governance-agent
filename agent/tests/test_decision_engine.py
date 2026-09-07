@@ -1042,3 +1042,69 @@ class TestPracticeRelevance:
         clf = _make_classifier([rule], tmp_path)
         d = clf.classify(_make_action(intent="feedback_generation", domain="education"))
         assert d.status == DecisionStatus.denied  # transparency matches feedback_generation
+
+
+# ---------------------------------------------------------------------------
+# TestInertBlockerGuard (M3a-P30L, from P30H_finding.md H-1/H-2/H-5)
+# ---------------------------------------------------------------------------
+class TestInertBlockerGuard:
+    """Guard against SILENTLY inert prohibitions (M3a-P30L, corpus-wide).
+
+    P30H makes an uncoded, untyped block-worthy rule inert (it can be scoped by
+    neither the practice key nor a category from its own sentence). That is correct
+    for the two rules it applies to today, but a *future* untyped prohibition would
+    be disabled with no warning. This guard scans the WHOLE corpus (not just the MVP
+    pools) and pins the inert set to a known, reviewed, annotated allowlist: a new
+    entry fails the test, forcing a human decision (code it, categorise it, or
+    allowlist it deliberately) rather than a silent drop.
+    """
+
+    # Reviewed inert set (P30H_finding.md H-1 revised, corpus-wide):
+    #   EU-73-0422-R09b   — the P30J split "shall not perform any investigation which
+    #                       involves altering the AI system …"; a narrow post-incident
+    #                       conduct rule no MVP action constitutes (inert for mapped
+    #                       intents; still applies to an unmapped intent via fail-safe).
+    #   NITI2-2.6-0730-R02 — descriptive prose ("There is extensive literature …")
+    #                       misparsed as `prohibited`; being inert is accidentally
+    #                       correct. Out of MVP scope.
+    #
+    # COUPLING (P30H_finding.md F-3): EU-73-0422-R09b is BOTH the rule allowlisted
+    # here as inert AND the rule that denies an unrecognised intent in
+    # test_unrecognised_intent_is_fail_safe (it applies via the category fail-safe
+    # when the intent is unmapped). Acting on this guard's advice to "code it" would
+    # therefore also change that posture test — resolve the two together, never one
+    # in isolation.
+    _KNOWN_INERT = {"EU-73-0422-R09b", "NITI2-2.6-0730-R02"}
+
+    def test_inert_blocker_set_is_the_known_allowlist(self) -> None:
+        # F-4: reuse the engine's own predicate rather than re-implementing it, so a
+        # future fourth relevance key cannot leave this guard silently guarding nothing.
+        from src.decision_engine import _block_worthy
+        from src.practices import practice_for_clause
+
+        inert: set[str] = set()
+        for r in PolicyLoader().all_rules():
+            if _block_worthy(r) and practice_for_clause(r.clause_id) is None and not r.categories:
+                inert.add(r.rule_id)
+        assert inert == self._KNOWN_INERT, (
+            f"Inert (silently-dropped) block-worthy rules changed: {sorted(inert)}. "
+            "A new untyped uncoded prohibition is being silently disabled — review it "
+            "and either code/categorise it or add it to the allowlist deliberately."
+        )
+
+    def test_unrecognised_intent_is_fail_safe(self) -> None:
+        # M3a-P30L posture (P30H_finding.md H-5): the practice key is locally
+        # fail-open (no cell -> inert), but the NET behaviour for an intent that is
+        # not in the taxonomy is fail-SAFE — the category key's fail-safe still
+        # applies, so it resolves to denied, never silently to Safe. Pinned here so
+        # the posture ("keep inert; unknown intent is fail-safe") is explicit.
+        dec = DecisionEngine(RuleEngine(PolicyLoader()))
+        d = dec.classify(
+            Action(
+                intent="__intent_not_in_taxonomy__",
+                actor="provider",
+                target="x",
+                domain="education",
+            )
+        )
+        assert d.status == DecisionStatus.denied

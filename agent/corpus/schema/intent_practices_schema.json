@@ -2,30 +2,75 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:governance-agent:intent_practices_schema:v1",
   "title": "IntentPracticeMatrix",
-  "description": "M3a-P30H — maps an action-intent to the Article 5(1) prohibited practices it could constitute, each at level block or review. The specific-practice relevance key (Layer 3).",
+  "description": "M3a-P30H specific-practice key + M3a-P30L two-axis closure. Maps an action-intent to the Article 5(1) practices it could constitute (block/review); records the intents that constitute none and the practices no intent constitutes, so both axes of the (intent x practice) grid are explicitly closed. Only `intents` feeds the decision engine.",
   "type": "object",
-  "required": ["matrix_version", "intents"],
+  "required": [
+    "matrix_version",
+    "reviewed_against_practices",
+    "intents",
+    "reviewed_no_practice",
+    "reviewed_no_intent"
+  ],
   "additionalProperties": false,
   "properties": {
     "matrix_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
     "description": { "type": "string" },
+    "reviewed_against_practices": {
+      "type": "array",
+      "description": "M3a-P30L — the practice set the closure was audited against; a staleness test asserts it equals the practice_codes in art5_practices.json.",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }
+    },
     "intents": {
       "type": "array",
+      "uniqueItems": true,
       "items": { "$ref": "#/$defs/intent_row" }
+    },
+    "reviewed_no_practice": {
+      "type": "array",
+      "description": "M3a-P30L — taxonomy intents reviewed and found to constitute no Article 5 practice, each with a per-intent rationale. Not read by the decision engine.",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/no_practice_row" }
+    },
+    "reviewed_no_intent": {
+      "type": "array",
+      "description": "M3a-P30L — Article 5 practices that no MVP intent constitutes, each with a rationale (closes the practice axis of the grid). Not read by the decision engine.",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/no_intent_row" }
     }
   },
   "$defs": {
+    "no_practice_row": {
+      "type": "object",
+      "required": ["intent", "rationale"],
+      "additionalProperties": false,
+      "properties": {
+        "intent": { "type": "string", "minLength": 1 },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
+    "no_intent_row": {
+      "type": "object",
+      "required": ["practice_code", "rationale"],
+      "additionalProperties": false,
+      "properties": {
+        "practice_code": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "rationale": { "type": "string", "minLength": 1 }
+      }
+    },
     "intent_row": {
       "type": "object",
       "required": ["intent", "practices"],
       "additionalProperties": false,
       "properties": {
-        "intent": { "type": "string" },
+        "intent": { "type": "string", "minLength": 1 },
         "practices": {
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/cell" }
         },
+        "constitutes_only_listed": { "type": "boolean" },
         "note": { "type": "string" }
       }
     },

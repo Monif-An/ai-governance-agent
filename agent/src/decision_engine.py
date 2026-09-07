@@ -111,6 +111,16 @@ class DecisionEngine:
     context downgrade — a would-be prohibition is not cleared by a declared
     safeguard. (Part B, splitting a coordinated mandate+prohibition into two rules,
     happens upstream at parse time.)
+
+    M3a-P30L — fail-open posture (documented, not changed). The practice key is
+    locally fail-open (an intent with no cell for a coded practice makes that
+    prohibition inert), and an untyped *uncoded* prohibition is inert (P30H §4.1).
+    The decision was to **keep inert** — the reviewed alternative (escalate) was
+    measured to collapse the benign-context Safe set to zero. Net safety is
+    preserved because an *unrecognised* intent still hits the category fail-safe
+    (`_UNTYPED_RULE_APPLIES`) and resolves to denied, never silently to Safe. The
+    inert set is pinned corpus-wide by ``TestInertBlockerGuard`` and the posture by
+    ``test_unrecognised_intent_is_fail_safe`` so neither can drift silently.
     """
 
     def __init__(self, engine: RuleEngine) -> None:

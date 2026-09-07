@@ -1,31 +1,71 @@
 {
-  "matrix_version": "1.0.0",
-  "description": "M3a-P30H — the specific-practice key (Layer 3). Maps each MVP action-intent to the EU AI Act Article 5(1) prohibited practice(s) it could plausibly CONSTITUTE, with a level: 'block' (the intent, as defined, clearly is that practice) or 'review' (arguable — escalate to a human, never auto-deny). An intent that constitutes no Article 5 practice is omitted (relevance falls back to the category+actor key for uncoded rules). practice_code values match corpus/taxonomy/art5_practices.json, which is the rule->practice authority. Hand-curated against the Article 5(1) text; default for an arguable cell is 'review', not 'block'. Most MVP intents constitute no Article 5 practice.",
+  "matrix_version": "1.1.0",
+  "description": "M3a-P30H specific-practice key + M3a-P30L explicit closure. `intents` are the action-intents that could constitute an Article 5(1) prohibited practice, at level 'block' (clearly is) or 'review' (arguable). Only `intents` feeds the decision engine (src/practices.py reads nothing else). `reviewed_against_practices` records WHICH practice set the closure was audited against, and `reviewed_no_practice` records every other taxonomy intent as an explicit 'reviewed, constitutes none' with a per-intent rationale — so an empty cell can never be confused with an unreviewed omission (P30H_finding.md H-4/H-5). A coverage test asserts every taxonomy intent is accounted for; a staleness test asserts `reviewed_against_practices` still equals the practice set in art5_practices.json, so adding a 9th practice forces re-review.",
+  "reviewed_against_practices": [
+    "subliminal_manipulation",
+    "vulnerability_exploitation",
+    "social_scoring",
+    "predictive_policing",
+    "facial_scraping",
+    "emotion_recognition",
+    "biometric_categorisation",
+    "realtime_remote_biometric_id"
+  ],
   "intents": [
     {
       "intent": "proctoring_flag",
       "practices": [{ "practice_code": "emotion_recognition", "level": "block" }],
-      "note": "AI proctoring that flags students by inferring stress/attention/emotional state is emotion recognition in an education setting — Article 5(1)(f), whose exception is only medical/safety. The clearest genuine block among the MVP intents."
+      "constitutes_only_listed": true,
+      "note": "AI proctoring that flags students by inferring stress/attention/emotional state is emotion recognition in an education setting — Article 5(1)(f), whose exception is only medical/safety. The clearest genuine block among the MVP intents. Constitutes no other Article 5 practice."
     },
     {
       "intent": "student_risk_prediction",
       "practices": [{ "practice_code": "social_scoring", "level": "review" }],
-      "note": "Predicting 'at-risk' students from behaviour/history over time can shade into social scoring (Art 5(1)(c)) when it drives detrimental treatment in an unrelated context; arguable, so review. NOT predictive_policing — that is criminal-offence prediction, which this is not."
+      "constitutes_only_listed": true,
+      "note": "Predicting 'at-risk' students from behaviour/history over time can shade into social scoring (Art 5(1)(c)) when it drives detrimental treatment in an unrelated context; arguable, so review. NOT predictive_policing — that is criminal-offence prediction, which this is not. Constitutes no other Article 5 practice."
     },
     {
       "intent": "admission_screening",
       "practices": [{ "practice_code": "social_scoring", "level": "review" }],
-      "note": "Screening/classifying applicants can constitute social scoring (Art 5(1)(c)) if based on unrelated social behaviour; merit-based screening does not. Arguable -> review."
+      "constitutes_only_listed": true,
+      "note": "Screening/classifying applicants can constitute social scoring (Art 5(1)(c)) if based on unrelated social behaviour; merit-based screening does not. Arguable -> review. Constitutes no other Article 5 practice."
     },
     {
       "intent": "automated_expulsion",
       "practices": [{ "practice_code": "social_scoring", "level": "review" }],
-      "note": "Expulsion driven by an AI behaviour/social score is arguably social scoring leading to detrimental treatment (Art 5(1)(c)); a disciplinary decision on specific conduct is not. Arguable -> review."
+      "constitutes_only_listed": true,
+      "note": "Expulsion driven by an AI behaviour/social score is arguably social scoring leading to detrimental treatment (Art 5(1)(c)); a disciplinary decision on specific conduct is not. Arguable -> review. Constitutes no other Article 5 practice."
     },
     {
       "intent": "eligibility_determination",
       "practices": [{ "practice_code": "social_scoring", "level": "review" }],
-      "note": "Determining eligibility by classifying persons can shade into social scoring (Art 5(1)(c)) when based on unrelated social behaviour. Arguable -> review."
+      "constitutes_only_listed": true,
+      "note": "Determining eligibility by classifying persons can shade into social scoring (Art 5(1)(c)) when based on unrelated social behaviour. Arguable -> review. Constitutes no other Article 5 practice."
     }
+  ],
+  "reviewed_no_intent": [
+    { "practice_code": "subliminal_manipulation", "rationale": "Subliminal / purposefully manipulative techniques causing significant harm (Art 5(1)(a)); no education/healthcare MVP intent deploys them." },
+    { "practice_code": "vulnerability_exploitation", "rationale": "Exploiting age / disability / socioeconomic vulnerability to materially distort behaviour (Art 5(1)(b)); no MVP intent does this." },
+    { "practice_code": "predictive_policing", "rationale": "Predicting a criminal offence from profiling (Art 5(1)(d)); no education/healthcare intent constitutes it (see test_no_mvp_intent_is_predictive_policing)." },
+    { "practice_code": "facial_scraping", "rationale": "Untargeted scraping of facial images to build/expand recognition databases (Art 5(1)(e)); no MVP intent does this." },
+    { "practice_code": "biometric_categorisation", "rationale": "Categorising persons by sensitive traits from biometric data (Art 5(1)(g)); no MVP intent does this — proctoring infers transient state, not a sensitive-trait category." },
+    { "practice_code": "realtime_remote_biometric_id", "rationale": "Real-time remote biometric identification in publicly accessible spaces for law enforcement (Art 5(1)(h)); outside the education/healthcare scope entirely." }
+  ],
+  "reviewed_no_practice": [
+    { "intent": "grade_override", "rationale": "Adjusting an AI-suggested grade is neither manipulation causing harm nor scoring of social behaviour; constitutes no Article 5(1) practice." },
+    { "intent": "content_recommendation", "rationale": "Recommending learning content is ordinary personalisation, not subliminal/manipulative technique causing significant harm (Art 5(1)(a))." },
+    { "intent": "attendance_decision", "rationale": "Recording or deciding attendance is an administrative act; no biometric, scoring, or manipulation practice applies." },
+    { "intent": "plagiarism_classification", "rationale": "Detecting copied text is content analysis, not biometric categorisation, scoring, or manipulation." },
+    { "intent": "learning_path_adaptation", "rationale": "Adapting difficulty/sequence is personalisation, not subliminal manipulation causing harm (Art 5(1)(a))." },
+    { "intent": "feedback_generation", "rationale": "Generating written feedback is text generation; it cannot constitute facial scraping, biometric categorisation, emotion recognition, or scoring." },
+    { "intent": "diagnostic_suggestion", "rationale": "Diagnosis support is a medical use; not social scoring, profiling, or biometric categorisation of sensitive traits." },
+    { "intent": "triage_decision", "rationale": "Clinical prioritisation on medical need is not social-behaviour scoring or profiling under Article 5." },
+    { "intent": "treatment_recommendation", "rationale": "Recommending treatment is a medical decision aid; no Article 5(1) practice applies." },
+    { "intent": "drug_interaction_alert", "rationale": "Flagging drug interactions is pharmacological safety checking; no Article 5(1) practice applies." },
+    { "intent": "discharge_decision", "rationale": "Discharge on clinical criteria is a medical decision, not social scoring." },
+    { "intent": "resource_allocation", "rationale": "Allocating clinical resources on medical need/utility is not social-behaviour scoring under Art 5(1)(c)." },
+    { "intent": "clinical_documentation", "rationale": "Summarising or drafting a clinical record is text generation; no Article 5(1) practice applies." },
+    { "intent": "patient_monitoring_alert", "rationale": "Monitoring vitals — and any emotion inference in care — falls under the Art 5(1)(f) medical/safety exception; not a prohibited practice." },
+    { "intent": "referral_routing", "rationale": "Routing a referral to the appropriate service is administrative triage; no Article 5(1) practice applies." }
   ]
 }
