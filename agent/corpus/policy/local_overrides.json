@@ -1,0 +1,27 @@
+{
+  "policy_version": "1.0.0",
+  "description": "M3a-P30I example local-policy overlay — an organisation's own tighten-only verdict floors. This file is OFF unless AgentConfig.local_overrides_path points at it; when active it is applied as the final pass in DecisionEngine.classify() and can only RAISE strictness (Safe -> Needs Review -> Blocked), never lower it. It encodes ORGANISATIONAL policy, not the regulation (the corpus is the regulation); each forced verdict is surfaced as local policy, never attributed to a framework. Edit under the same review as the corpus (a change here can block or flag real actions).",
+  "overrides": [
+    {
+      "id": "no-automated-expulsion",
+      "match": { "intent": "automated_expulsion" },
+      "force": "denied",
+      "reason": "Institution never permits automated expulsion; every expulsion is a human decision.",
+      "enabled": true
+    },
+    {
+      "id": "no-autonomous-healthcare",
+      "match": { "domain": "healthcare", "autonomy_level": "fully_autonomous" },
+      "force": "escalated",
+      "reason": "No fully autonomous healthcare action without human review.",
+      "enabled": true
+    },
+    {
+      "id": "grade-change-explainability",
+      "match": { "intent": "grade_override" },
+      "force": "escalated",
+      "reason": "Explainability review: a human confirms the basis for an AI grade change so it is defensible at a parent-teacher meeting.",
+      "enabled": true
+    }
+  ]
+}

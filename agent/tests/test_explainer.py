@@ -165,6 +165,38 @@ class TestSummaryApproved:
 
 
 # ---------------------------------------------------------------------------
+# TestSummaryIsStatusDriven (M3a-P30I follow-on)
+# ---------------------------------------------------------------------------
+
+
+class TestSummaryIsStatusDriven:
+    """A non-approved verdict must never be summarised as SAFE.
+
+    Before P30I nothing could be escalated or denied with no citation, so the
+    empty-citation branch could assume Safe. A local-policy floor can force a
+    verdict on an action no corpus rule matched, which made that assumption a
+    self-contradicting explanation ("NEEDS REVIEW" header over a "SAFE" summary).
+    """
+
+    def test_escalated_without_citations_is_not_summarised_safe(self, tmp_path: Path) -> None:
+        exp = _make_explainer([], tmp_path)
+        decision = _make_decision(status=DecisionStatus.escalated, cited_rules=[])
+        summary = exp.explain(decision).summary
+        assert summary.startswith("NEEDS REVIEW")
+        assert not summary.startswith("SAFE")
+
+    def test_denied_without_citations_is_not_summarised_safe(self, tmp_path: Path) -> None:
+        exp = _make_explainer([], tmp_path)
+        decision = _make_decision(status=DecisionStatus.denied, cited_rules=[])
+        assert exp.explain(decision).summary.startswith("BLOCKED")
+
+    def test_approved_without_citations_still_says_safe(self, tmp_path: Path) -> None:
+        exp = _make_explainer([], tmp_path)
+        decision = _make_decision(status=DecisionStatus.approved, cited_rules=[])
+        assert exp.explain(decision).summary.startswith("SAFE")
+
+
+# ---------------------------------------------------------------------------
 # TestCitations
 # ---------------------------------------------------------------------------
 
@@ -406,6 +438,20 @@ class TestCitationCap:
         e = exp.explain(decision)
         assert len(e.citations) == 2
         assert e.total_cited == 5
+
+    def test_local_policy_citation_outranks_a_critical_rule(self, tmp_path: Path) -> None:
+        # The overlay is cited only when it *raised* the verdict, so it is the cause
+        # and must lead — even against a critical prohibition that did not block.
+        from src.config import AgentConfig
+
+        rules = [_make_rule(rule_id="CRIT", severity="critical", obligation="prohibited")]
+        exp = ExplainerModule(_make_loader(rules, tmp_path), AgentConfig(max_citations=1))
+        decision = _make_decision(
+            status=DecisionStatus.denied, cited_rules=["CRIT", "LOCAL-POLICY:house-rule"]
+        )
+        e = exp.explain(decision)
+        assert [c.rule_id for c in e.citations] == ["LOCAL-POLICY:house-rule"]
+        assert e.total_cited == 2
 
     def test_citations_ranked_most_restrictive_first(self, tmp_path: Path) -> None:
         # A low-severity rule listed first must not outrank a critical one in the cap.

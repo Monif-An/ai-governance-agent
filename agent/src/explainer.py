@@ -8,6 +8,7 @@ from src.models import (
     DecisionStatus,
     Explanation,
 )
+from src.overrides import CITATION_PREFIX, LocalPolicyLoader, PolicyOverride
 from src.policy_loader import PolicyLoader
 
 _log = get_logger(__name__)
@@ -32,13 +33,37 @@ _CATEGORY_ACTIONS: dict[str | None, str] = {
     None: "Review applicable governance policies before proceeding.",
 }
 
+# M3a-P30I follow-on — a local-policy floor is not a corpus rule, so it has no
+# entry in the rule index and would otherwise be dropped from the explanation,
+# leaving a regulation named as the cause of a verdict the *organisation* forced.
+# It is rendered from the overlay instead. The synthetic framework label is
+# deliberately not a Framework value: a local policy must never be mistakable
+# for one of the six regulatory frameworks in the audit trail.
+_LOCAL_POLICY_FRAMEWORK = "LOCAL_POLICY"
+# Shown when the overlay is not loaded here (e.g. an explainer built without the
+# config that produced the decision). Provenance still survives; only the wording
+# of the reason is lost, and the id still points at the override that forced it.
+_LOCAL_POLICY_REASON_UNAVAILABLE = (
+    "Forced by an organisational policy override; this explainer was not given "
+    "the overlay, so only the policy id is available."
+)
+
 
 class ExplainerModule:
     """Converts a Decision into a structured Explanation with policy citations."""
 
     def __init__(self, loader: PolicyLoader, config: AgentConfig | None = None) -> None:
+        cfg = config or AgentConfig()
         self._index = {r.rule_id: r for r in loader.all_rules()}
-        self._max_citations = (config or AgentConfig()).max_citations
+        self._max_citations = cfg.max_citations
+        # P30I follow-on — the overlay's reasons, keyed by override id, so a
+        # LOCAL-POLICY citation renders with the organisation's own wording.
+        # Empty (overlay OFF) unless a path is configured, mirroring DecisionEngine.
+        self._overrides: dict[str, PolicyOverride] = {}
+        if cfg.local_overrides_path:
+            self._overrides = {
+                o.id: o for o in LocalPolicyLoader(cfg.local_overrides_path).enabled_overrides()
+            }
 
     def explain(self, decision: Decision) -> Explanation:
         """Return a structured Explanation for *decision* with citations and recommended action.
@@ -47,8 +72,18 @@ class ExplainerModule:
         ranks those rules most-restrictive-first and prints at most
         ``config.max_citations`` of them. ``Explanation.total_cited`` records the
         true count so a renderer can show "+N more" without hiding anything.
+
+        M3a-P30I follow-on: a ``LOCAL-POLICY:<id>`` entry is rendered from the
+        overlay rather than the rule index, and leads the citation list — it is
+        present only when a local floor actually raised the verdict, so it *is*
+        the dominant reason and must be the one the summary names.
         """
-        all_citations = [
+        local_citations = [
+            self._local_policy_citation(cited_id, decision.status)
+            for cited_id in decision.cited_rules
+            if cited_id.startswith(f"{CITATION_PREFIX}:")
+        ]
+        all_citations = local_citations + [
             CitedRuleExplanation(
                 rule_id=r.rule_id,
                 framework=r.framework,
@@ -88,10 +123,56 @@ class ExplainerModule:
             recommended_human_action=self._recommended_action(decision, citations),
         )
 
+    def _local_policy_citation(self, cited_id: str, status: DecisionStatus) -> CitedRuleExplanation:
+        """Render a ``LOCAL-POLICY:<id>`` citation from the overlay (P30I follow-on).
+
+        Ranked at the tier of the floor it forced, so it sorts above the corpus
+        rules that did *not* produce this verdict.
+        """
+        override_id = cited_id.split(":", 1)[1]
+        override = self._overrides.get(override_id)
+        forced = override.force if override is not None else status
+        blocked = forced == DecisionStatus.denied
+        return CitedRuleExplanation(
+            rule_id=cited_id,
+            framework=_LOCAL_POLICY_FRAMEWORK,
+            source_anchor=override_id,
+            # Not one of the five regulation categories — a local policy has none.
+            category=None,
+            severity="critical" if blocked else "high",
+            obligation="prohibited" if blocked else "mandatory",
+            raw_sentence=(
+                override.reason if override is not None else _LOCAL_POLICY_REASON_UNAVAILABLE
+            ),
+        )
+
     def _build_summary(
         self, decision: Decision, citations: list[CitedRuleExplanation], total: int
     ) -> str:
+        # P30I follow-on — a verdict the organisation forced is named as such.
+        # The overlay is cited only when it actually raised the verdict, so if it
+        # leads the ranked list it is the cause, and saying "governance rule(s)"
+        # here would attribute an organisational decision to a regulation.
+        if citations and citations[0].framework == _LOCAL_POLICY_FRAMEWORK:
+            verb = "blocked" if decision.status == DecisionStatus.denied else "flagged for review"
+            label = "BLOCKED" if decision.status == DecisionStatus.denied else "NEEDS REVIEW"
+            others = total - 1
+            also = f" {others} governance rule(s) also apply." if others else ""
+            return (
+                f"{label} — {verb} by organisational policy, not by a regulation: "
+                f"{citations[0].source_anchor}.{also}"
+            )
         if not citations:
+            # P30I follow-on — a non-approved verdict must never print "SAFE". With
+            # no citation the cause is outside the corpus, so say that rather than
+            # describing rules that did not fire.
+            if decision.status == DecisionStatus.denied:
+                return "BLOCKED — This action is refused by a source outside the rule corpus."
+            if decision.status == DecisionStatus.escalated:
+                return (
+                    "NEEDS REVIEW — This action requires human review; no governance "
+                    "rule was cited, so the verdict comes from outside the rule corpus."
+                )
             return "SAFE — No applicable governance rules found for this action."
         top = citations[0]
         n = total
@@ -113,7 +194,17 @@ class ExplainerModule:
     def _recommended_action(
         self, decision: Decision, citations: list[CitedRuleExplanation]
     ) -> str | None:
-        if decision.status != DecisionStatus.escalated or not citations:
+        if decision.status != DecisionStatus.escalated:
+            return None
+        # P30I follow-on — when a local floor forced the review, the reason for
+        # review is the organisation's policy, so the Decision's own recommendation
+        # is the right one; a category lookup would describe a rule that did not
+        # cause this verdict. Regulation-driven escalations keep the historical
+        # category-derived text unchanged.
+        if citations and citations[0].framework == _LOCAL_POLICY_FRAMEWORK:
+            if decision.recommended_human_action:
+                return decision.recommended_human_action
+        if not citations:
             return None
         category = citations[0].category
         return _CATEGORY_ACTIONS.get(category, _CATEGORY_ACTIONS[None])

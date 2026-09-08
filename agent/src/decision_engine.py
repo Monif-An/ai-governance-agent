@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.config import AgentConfig
 from src.intents import categories_for_intent, expected_autonomy_for_intent
 from src.logger import get_logger
 from src.models import (
@@ -12,6 +13,7 @@ from src.models import (
     Severity,
     autonomy_satisfies,
 )
+from src.overrides import CITATION_PREFIX, LocalPolicyLoader, PolicyOverride, strictness
 from src.practices import practice_for_clause, practice_level
 from src.rule_engine import RuleEngine
 
@@ -139,10 +141,30 @@ class DecisionEngine:
     stronger case, not the rule. The inert set is pinned corpus-wide by
     ``TestInertBlockerGuard`` and the posture by
     ``test_unrecognised_intent_is_fail_safe`` so neither can drift silently.
+
+    M3a-P30I — local-policy overlay (tighten-only). After the regulation verdict is
+    computed, an optional organisational overlay is applied as the final pass. Each
+    override floors a *named* case to at least ``escalated`` or ``denied`` using the
+    same most-restrictive-wins rank, so it can raise strictness (Safe -> Needs
+    Review -> Blocked) but never lower it — a floor weaker than the regulation
+    verdict is a no-op, and ``approved`` is not a permitted floor. The overlay is
+    OFF unless ``AgentConfig.local_overrides_path`` is set, so a bare
+    ``DecisionEngine(engine)`` is byte-for-byte the historical behaviour. A forced
+    verdict is labelled as local policy and cited as ``LOCAL-POLICY:<id>``, never
+    attributed to a framework — the regulation and organisational policy stay
+    distinguishable in the audit trail (see point30I_plan.md).
     """
 
-    def __init__(self, engine: RuleEngine) -> None:
+    def __init__(self, engine: RuleEngine, config: AgentConfig | None = None) -> None:
         self._engine = engine
+        self._config = config or AgentConfig()
+        # P30I — the tighten-only local-policy overlay. Empty (overlay OFF) unless a
+        # path is configured; loaded once at construction, enabled overrides only.
+        self._overrides: list[PolicyOverride] = []
+        if self._config.local_overrides_path:
+            self._overrides = LocalPolicyLoader(
+                self._config.local_overrides_path
+            ).enabled_overrides()
 
     def classify(self, action: Action) -> Decision:
         """Return a Decision for *action* based on matching governance rules."""
@@ -317,6 +339,10 @@ class DecisionEngine:
                     cited_rules=[r.rule_id for r in matched],
                 )
 
+        # M3a-P30I — final pass: an organisation's tighten-only local-policy overlay.
+        # Applied last (most-restrictive-wins), it can only raise strictness.
+        decision = self._apply_local_overrides(action, context, decision)
+
         _log.info(
             "governance_decision",
             extra={
@@ -331,3 +357,48 @@ class DecisionEngine:
             },
         )
         return decision
+
+    def _apply_local_overrides(
+        self, action: Action, context: ActionContext, decision: Decision
+    ) -> Decision:
+        """Apply the tighten-only local-policy overlay as the final pass (P30I).
+
+        Returns *decision* unchanged when the overlay is off, nothing matches, or
+        the strictest matching floor is not stricter than the regulation verdict
+        (tighten-only: the overlay never lowers a verdict). Otherwise returns a new
+        Decision floored to the winning verdict, labelled as local policy and citing
+        every override at that floor as ``LOCAL-POLICY:<id>``.
+        """
+        if not self._overrides:
+            return decision
+        matching = [o for o in self._overrides if o.match.matches(action, context)]
+        if not matching:
+            return decision
+
+        # Q4 — strictest-wins among matching overrides, then tighten-only against
+        # the regulation verdict: a floor at or below it changes nothing.
+        winning_rank = max(o.floor_rank for o in matching)
+        if winning_rank <= strictness(decision.status):
+            return decision
+
+        applied = [o for o in matching if o.floor_rank == winning_rank]
+        new_status = applied[0].force  # floor_rank <-> force is 1:1, so all agree
+        verb = "blocked" if new_status == DecisionStatus.denied else "flagged for review"
+        reasons = "; ".join(f"{o.id}: {o.reason}" for o in applied)
+        cited = list(decision.cited_rules) + [f"{CITATION_PREFIX}:{o.id}" for o in applied]
+        rationale = (
+            f"{decision.rationale} Local policy override — {verb} by organisational "
+            f"policy, not by a regulation: {reasons}."
+        )
+        rha = decision.recommended_human_action
+        if new_status == DecisionStatus.escalated and not rha:
+            rha = (
+                "Local policy requires a human to review this action before it "
+                "proceeds; confirm the basis, then approve or reject."
+            )
+        return Decision(
+            status=new_status,
+            rationale=rationale,
+            cited_rules=cited,
+            recommended_human_action=rha,
+        )

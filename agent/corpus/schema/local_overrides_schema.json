@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:local_overrides_schema:v1",
+  "title": "LocalPolicyOverrides",
+  "description": "M3a-P30I local-policy overlay — an organisation's own tighten-only verdict floors, applied as the final pass in DecisionEngine.classify() using the engine's most-restrictive-wins ordering (denied > escalated > approved). `force` is restricted to denied|escalated so the overlay can structurally never lower a verdict (tighten-only). Every override names a specific case (minProperties:1 on `match` forbids a global floor) and carries a human-readable reason surfaced as local policy, never as a regulation.",
+  "type": "object",
+  "required": ["policy_version", "overrides"],
+  "additionalProperties": false,
+  "properties": {
+    "policy_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "description": { "type": "string" },
+    "overrides": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/override" }
+    }
+  },
+  "$defs": {
+    "override": {
+      "type": "object",
+      "required": ["id", "match", "force", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "match": { "$ref": "#/$defs/match" },
+        "force": {
+          "description": "M3a-P30I tighten-only — the strictest verdicts an override may force. `approved` is absent by design: the overlay can raise strictness, never lower it.",
+          "enum": ["denied", "escalated"]
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "enabled": { "type": "boolean" }
+      }
+    },
+    "match": {
+      "type": "object",
+      "description": "Exact-field equality (M3a-P30I Q1). All stated fields must match (AND). minProperties:1 keeps the floor SELECTIVE — a global match is forbidden so genuinely benign cases still reach Safe.",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "intent": { "type": "string", "minLength": 1 },
+        "actor": { "type": "string", "minLength": 1 },
+        "domain": { "type": "string", "minLength": 1 },
+        "autonomy_level": {
+          "enum": [
+            "advisory",
+            "human_in_the_loop",
+            "human_on_the_loop",
+            "fully_autonomous",
+            "unspecified"
+          ]
+        }
+      }
+    }
+  }
+}

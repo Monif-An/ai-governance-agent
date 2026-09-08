@@ -61,6 +61,11 @@ class AgentConfig(BaseModel):
     # The decision's full cited_rules list is never truncated — only the rendered
     # explanation is capped, with the true count carried in Explanation.total_cited.
     max_citations: int = Field(default=5, ge=1)
+    # P30I: path to the tighten-only local-policy overlay (corpus/policy/local_overrides.json).
+    # None = overlay OFF — zero behaviour change, the historical default. When set,
+    # DecisionEngine loads the enabled overrides and applies them as a final,
+    # most-restrictive-wins pass that can only raise strictness, never lower it.
+    local_overrides_path: str | None = None
 
     def domains_for(self, domain: str) -> set[str]:
         """Return *domain* plus every scope tag it inherits."""
