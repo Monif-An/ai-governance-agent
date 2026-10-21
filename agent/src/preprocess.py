@@ -26,6 +26,7 @@ except ImportError:
     )
     sys.exit(1)
 
+from .clause_ids import ClauseIdRegistry
 from .clean import CLEANERS
 from .segment import PATTERNS, split_paragraphs
 
@@ -76,7 +77,7 @@ def needs_manual_review(text: str) -> bool:
     return len(tokens) < 10 or len(tokens) > 200
 
 
-def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path) -> int:
+def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file: Path) -> int:
     """Run the full pipeline. Returns the number of clauses written."""
     if not raw_dir.exists():
         print(f"ERROR: source directory not found: {raw_dir}", file=sys.stderr)
@@ -85,6 +86,7 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path) -> int:
     processed_dir.mkdir(parents=True, exist_ok=True)
     out_file.parent.mkdir(parents=True, exist_ok=True)
 
+    registry = ClauseIdRegistry.load(registry_file)
     total_clauses = 0
     total_flagged = 0
     per_framework_counts = {}
@@ -119,10 +121,13 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path) -> int:
                     if flag:
                         total_flagged += 1
 
+                    stem = f"{prefix}-{section}{para_suffix}"
+                    ordinal = registry.assign(framework, stem, para_text)
+
                     out.write(
                         json.dumps(
                             {
-                                "clause_id": f"{prefix}-{section}{para_suffix}-{total_clauses:04d}",
+                                "clause_id": f"{stem}-{ordinal:04d}",
                                 "framework": framework,
                                 "source_anchor": anchor,
                                 "raw_text": para_text,
@@ -136,9 +141,12 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path) -> int:
             per_framework_counts[framework] = framework_count
             print(f"    -> {framework_count} clauses")
 
+    registry.save(registry_file)
+
     print()
     print(f"Done. Wrote {total_clauses} clauses to {out_file}")
     print(f"  {total_flagged} flagged for manual review (too short or too long)")
+    print(f"  ordinals: {registry.preserved} preserved, {registry.minted} newly minted")
     print()
     print("Per-framework breakdown:")
     for framework, count in per_framework_counts.items():
@@ -167,8 +175,14 @@ def main() -> None:
         default=_PKG_ROOT / "corpus" / "clauses" / "clauses.jsonl",
         help="Output JSONL file path",
     )
+    parser.add_argument(
+        "--registry",
+        type=Path,
+        default=_PKG_ROOT / "corpus" / "clauses" / "clause_id_registry.json",
+        help="Clause id registry; ordinals are read from and written back to this file",
+    )
     args = parser.parse_args()
-    preprocess(args.raw, args.processed, args.out)
+    preprocess(args.raw, args.processed, args.out, args.registry)
 
 
 if __name__ == "__main__":

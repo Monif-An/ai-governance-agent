@@ -55,6 +55,22 @@ Then follow the per-sub-project README:
 
 The pipeline expects the policy source files to be downloaded into a sibling `policies/core/` folder. See [`policies/README.md`](./policies/README.md) for the URL of each file and the SHA-256 checksum used to verify the download.
 
+### Clause identifiers are stable across regenerations
+
+Every clause identifier ends in a four-digit ordinal — `NITI1-7-0718`, `EU-5(d)-0108` — and rule identifiers inherit it. Those ordinals are **assigned once and preserved**, in `agent/corpus/clauses/clause_id_registry.json`.
+
+This matters because the ordinal used to be a running counter over the whole corpus: adding or removing a single clause in the EU AI Act, the first source processed, renumbered every clause after it in all five other frameworks. Identifiers are cited in the thesis, in the supervisor audit records, in the curated rule authorities under `agent/corpus/taxonomy/`, and in the test suite, so a renumbering would silently invalidate all of them at once.
+
+A clause keeps its ordinal while its text is unchanged; it keeps it when its text changes but its position is unambiguous — so correcting a clause boundary does not rename the clause; and a genuinely new clause takes a fresh ordinal above every ordinal ever issued. Retired keys stay in the registry, so an ordinal is never reissued for different text.
+
+**Commit the registry whenever the corpus is regenerated.** It is the authority for which ordinal belongs to which clause:
+
+```bash
+cd agent
+python -m src.preprocess                      # reads and rewrites the registry
+python scripts/seed_clause_registry.py        # one-off: rebuild it from clauses.jsonl
+```
+
 ---
 
 ## Milestones and status
