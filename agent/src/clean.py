@@ -122,6 +122,40 @@ def clean_cac(text: str) -> str:
     return text
 
 
+_HYPHEN_BREAK = re.compile(r"([A-Za-z]{2,})-[ \t]*\n[ \t]*([a-z]{2,})")
+
+
+def build_lexicon(text: str, *, min_length: int = 3) -> frozenset[str]:
+    """Words to judge hyphen breaks against.
+
+    Built from a source whose extraction is clean. It cannot be built from the
+    document being repaired: the NIST text has lost so many space glyphs that
+    its own vocabulary contains the merged runs themselves, so "recommendations"
+    is absent while "recommenda-tions" would be judged against it.
+    """
+    return frozenset(w.lower() for w in re.findall(rf"\b[A-Za-z]{{{min_length},}}\b", text))
+
+
+def rejoin_hyphenation(text: str, lexicon: frozenset[str]) -> str:
+    """Repair words broken across a line by a hyphen.
+
+    ``develop-\\nment`` is one word split by typesetting, while ``end-\\nusers``
+    is a genuine compound that keeps its hyphen. The two are told apart by the
+    joined form: ``development`` is a word, ``endusers`` is not.
+
+    Without a lexicon this is a no-op, so the result degrades to the text as it
+    was rather than to a guess.
+    """
+    if not lexicon:
+        return text
+
+    def _join(match: re.Match[str]) -> str:
+        head, tail = match.group(1), match.group(2)
+        return f"{head}{tail}" if (head + tail).lower() in lexicon else f"{head}-{tail}"
+
+    return _HYPHEN_BREAK.sub(_join, text)
+
+
 CLEANERS = {
     "EU_AI_ACT": clean_eu_ai_act,
     "NIST_AI_RMF": clean_nist,

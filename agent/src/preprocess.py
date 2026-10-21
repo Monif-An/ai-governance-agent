@@ -28,7 +28,7 @@ except ImportError:
     sys.exit(1)
 
 from .clause_ids import ClauseIdRegistry
-from .clean import CLEANERS
+from .clean import CLEANERS, build_lexicon, rejoin_hyphenation
 from .columns import (
     consensus_split,
     header_row_bottom,
@@ -148,6 +148,7 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
     out_file.parent.mkdir(parents=True, exist_ok=True)
 
     registry = ClauseIdRegistry.load(registry_file)
+    lexicon: frozenset[str] = frozenset()
     total_clauses = 0
     total_flagged = 0
     per_framework_counts = {}
@@ -162,6 +163,13 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
             print(f"  Processing {filename} ({framework})...")
             raw_text = extract_text(source_path, framework)
             cleaned_text = CLEANERS[framework](raw_text)
+
+            # The hyphen-break repair needs a lexicon from a cleanly extracted
+            # source, so it is built from the first one processed (the EU AI Act,
+            # 90k words, one hyphen break) and reused for every framework after.
+            if not lexicon:
+                lexicon = build_lexicon(cleaned_text)
+            cleaned_text = rejoin_hyphenation(cleaned_text, lexicon)
 
             # Persist cleaned text for inspection in the notebook
             cleaned_path = processed_dir / f"{prefix.lower()}.txt"

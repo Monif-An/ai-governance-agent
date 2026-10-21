@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.clean import CLEANERS, clean_eu_ai_act
+from src.clean import CLEANERS, build_lexicon, clean_eu_ai_act, rejoin_hyphenation
 
 _PROCESSED = Path(__file__).parent.parent / "corpus" / "processed"
 
@@ -144,6 +144,56 @@ class TestOtherCleaners:
         out = CLEANERS["NIST_AI_RMF"](text)
         assert "NIST AI 100-1" not in out
         assert "GOVERN 1.1" in out
+
+
+class TestHyphenRejoin:
+    LEX = build_lexicon(
+        "development management metrics integrated recommendation organizational "
+        "experimentation dimensions verification automation intelligence department"
+    )
+
+    def test_a_typeset_break_is_closed_up(self):
+        assert rejoin_hyphenation("develop-\nment", self.LEX) == "development"
+        assert rejoin_hyphenation("met-\nrics", self.LEX) == "metrics"
+
+    def test_a_genuine_compound_keeps_its_hyphen(self):
+        # "endusers" is not a word, so the hyphen was the author's, not the typesetter's
+        assert rejoin_hyphenation("end-\nusers", self.LEX) == "end-users"
+        assert rejoin_hyphenation("decision-\nmaking", self.LEX) == "decision-making"
+
+    def test_indentation_around_the_break_is_absorbed(self):
+        assert rejoin_hyphenation("develop-  \n   ment", self.LEX) == "development"
+
+    def test_an_uppercase_continuation_is_not_a_word_break(self):
+        # a new sentence or a proper noun after the break is left alone
+        text = "risk-\nManagement"
+        assert rejoin_hyphenation(text, self.LEX) == text
+
+    def test_without_a_lexicon_it_is_a_no_op(self):
+        assert rejoin_hyphenation("develop-\nment", frozenset()) == "develop-\nment"
+
+    def test_the_lexicon_is_lowercased_and_length_filtered(self):
+        lex = build_lexicon("Development AI of")
+        assert "development" in lex
+        assert "of" not in lex  # below min_length
+
+    def test_the_shipped_corpus_has_almost_no_breaks_left(self):
+        import json
+
+        root = Path(__file__).parent.parent
+        clauses = [
+            json.loads(line)
+            for line in (root / "corpus" / "clauses" / "clauses.jsonl")
+            .read_text(encoding="utf-8")
+            .splitlines()
+            if line.strip()
+        ]
+        broken = [
+            c["clause_id"]
+            for c in clauses
+            if any(line.rstrip().endswith("-") for line in c["raw_text"].splitlines()[:-1])
+        ]
+        assert len(broken) <= 2, broken
 
 
 class TestCleanersAreRegistered:
