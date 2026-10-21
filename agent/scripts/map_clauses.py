@@ -60,7 +60,7 @@ with CLAUSES_FILE.open(encoding="utf-8") as f:
             }
         )
 
-with OUT_FILE.open("w", encoding="utf-8") as f:
+with OUT_FILE.open("w", encoding="utf-8", newline="\n") as f:
     for rec in records:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 

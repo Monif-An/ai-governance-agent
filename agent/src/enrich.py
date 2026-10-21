@@ -324,7 +324,8 @@ def enrich_all(rules_file: Path, clauses_file: Path, out_file: Path) -> int:
     # Manual-review discipline: never infer an autonomy level silently — record every
     # rule left 'unspecified' so it can be confirmed by a human.
     report = out_file.parent / "autonomy_unspecified.txt"
-    report.write_text("\n".join(unspecified) + ("\n" if unspecified else ""), encoding="utf-8")
+    with report.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(unspecified) + ("\n" if unspecified else ""))
     return count
 
 

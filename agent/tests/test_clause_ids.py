@@ -227,6 +227,10 @@ class TestLoaderIsForgiving:
 
 class TestShippedRegistry:
     def test_covers_every_committed_clause_exactly_once(self):
+        # The registry is a superset of the live corpus: P30Q retired 87 clauses when
+        # the EU annexes stopped being glued into Article 113, and their keys are kept
+        # so their ordinals can never be reissued. So assert the invariant that matters
+        # -- every live clause has its own ordinal -- not that the two sizes match.
         document = json.loads(_SHIPPED.read_text(encoding="utf-8"))
         entries = document["entries"]
         clauses = [
@@ -234,8 +238,26 @@ class TestShippedRegistry:
             for line in _CLAUSES.read_text(encoding="utf-8").splitlines()
             if line.strip()
         ]
-        assert len(entries) == len(clauses)
-        assert len(set(entries.values())) == len(clauses)
+        live_ordinals = [int(c["clause_id"][-4:]) for c in clauses]
+        assert len(set(live_ordinals)) == len(clauses), "two live clauses share an ordinal"
+        assert set(live_ordinals) <= set(entries.values()), "a live ordinal is not registered"
+        assert len(entries) >= len(clauses)
+
+    def test_retired_ordinals_are_never_reissued_to_a_live_clause(self):
+        document = json.loads(_SHIPPED.read_text(encoding="utf-8"))
+        clauses = [
+            json.loads(line)
+            for line in _CLAUSES.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        live = {int(c["clause_id"][-4:]) for c in clauses}
+        counts: dict[int, int] = {}
+        for ordinal in document["entries"].values():
+            counts[ordinal] = counts.get(ordinal, 0) + 1
+        # an ordinal may appear twice only if neither copy is live, i.e. both are tombstones
+        for ordinal, n in counts.items():
+            if n > 1:
+                assert ordinal not in live, ordinal
 
     def test_next_ordinal_is_above_every_assigned_ordinal(self):
         document = json.loads(_SHIPPED.read_text(encoding="utf-8"))
