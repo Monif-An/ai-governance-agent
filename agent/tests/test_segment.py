@@ -184,6 +184,43 @@ class TestEuAnnexPass:
         assert build_anchor("EU_AI_ACT", "EU", "AnnexIII", "(a)") == "EU-AnnexIII(a)"
         assert build_anchor("EU_AI_ACT", "EU", "113", "(a)") == "EU-Art113(a)"
 
+    def test_an_article_line_inside_an_annex_does_not_start_a_clause(self):
+        # Annex VIII really does contain a line reading only "Article 49"; before the
+        # region split the article pass began a match there and produced a second,
+        # EU-Art49-anchored copy of the annex.
+        text = """Article 49
+Registration obligations for providers.
+
+ANNEX VIII
+Information to be submitted upon registration.
+Article 49
+Section A - Information to be submitted by providers.
+"""
+        sections = dict(segment("EU_AI_ACT", text))
+        assert "Section A" not in sections["49"]
+        assert "Section A" in sections["AnnexVIII"]
+
+    def test_no_article_clause_carries_annex_text(self):
+        text = (_PROCESSED / "eu.txt").read_text(encoding="utf-8")
+        marker = "Information to be submitted by providers of high-risk AI systems"
+        carriers = [num for num, body in segment("EU_AI_ACT", text) if marker in body]
+        assert all(num.startswith("Annex") for num in carriers), carriers
+
+    def test_annex_viii_is_captured_exactly_once(self):
+        # Before the region split this text was in the corpus twice: once as
+        # EU-AnnexVIII and once as a phantom EU-Art49 clause. The marker is specific
+        # to Annex VIII -- Annex IX opens with the same words up to "Article 49".
+        text = (_PROCESSED / "eu.txt").read_text(encoding="utf-8")
+        marker = "in accordance with Article 49(1)"
+        carriers = [num for num, body in segment("EU_AI_ACT", text) if marker in body]
+        assert carriers == ["AnnexVIII"]
+
+    def test_a_source_without_annexes_still_yields_its_articles(self):
+        text = "Article 14\nThe body of Article 14.\n"
+        sections = dict(segment("EU_AI_ACT", text))
+        assert "14" in sections
+        assert not [k for k in sections if k.startswith("Annex")]
+
     def test_only_the_eu_source_has_a_second_pass(self):
         assert PASSES["EU_AI_ACT"] == ("EU_AI_ACT", "EU_ANNEX")
         for framework, keys in PASSES.items():

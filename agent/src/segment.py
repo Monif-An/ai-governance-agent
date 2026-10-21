@@ -97,6 +97,30 @@ PASSES: dict[str, tuple[str, ...]] = {
 # rather than a bare roman numeral so the anchor reads EU-AnnexIII.
 _SECTION_LABEL: dict[str, Callable[[str], str]] = {"EU_ANNEX": lambda n: f"Annex{n}"}
 
+# The EU source is two documents in one file: the articles, then thirteen annexes.
+# A terminator stops an article body from running *into* the annexes, but it cannot
+# stop a match from *starting* there — and Annex VIII contains a line reading only
+# "Article 49", so the article pass began a match inside it and produced a second,
+# EU-Art49-anchored copy of Annex VIII alongside the annex pass's correct one. Each
+# pass therefore sees only its own region of the file.
+_REGION_BOUNDARY: dict[str, re.Pattern[str]] = {
+    "EU_AI_ACT": re.compile(r"^\s*ANNEX\s+[IVXLC]+\b", re.MULTILINE),
+}
+_PASS_REGION: dict[str, str] = {"EU_AI_ACT": "head", "EU_ANNEX": "tail"}
+
+
+def _region(framework: str, key: str, text: str) -> str:
+    """Return the slice of the source that this pass is allowed to match in."""
+    boundary = _REGION_BOUNDARY.get(framework)
+    side = _PASS_REGION.get(key)
+    if boundary is None or side is None:
+        return text
+
+    match = boundary.search(text)
+    if match is None:  # no annexes in this text (a unit-test fixture, say)
+        return text if side == "head" else ""
+    return text[: match.start()] if side == "head" else text[match.start() :]
+
 
 def _build(key: str) -> re.Pattern[str]:
     body, next_marker = _SECTION_PATTERNS[key]
@@ -171,7 +195,7 @@ def segment(framework: str, text: str) -> Iterator[tuple[str, str]]:
     """Yield ``(section_number, section_body)`` tuples for the given framework."""
     for key in PASSES[framework]:
         label = _SECTION_LABEL.get(key)
-        for match in PATTERNS[key].finditer(text):
+        for match in PATTERNS[key].finditer(_region(framework, key, text)):
             section = match.group(1).strip()
             body = trim_trailing_heading(framework, match.group(2).strip())
             if body:
