@@ -521,7 +521,7 @@
 {"clause_id": "EU-101-0521", "framework": "EU_AI_ACT", "source_anchor": "EU-Art101", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-101-0521-R01"]}
 {"clause_id": "EU-101(a)-0522", "framework": "EU_AI_ACT", "source_anchor": "EU-Art101(a)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "EU-101(b)-0523", "framework": "EU_AI_ACT", "source_anchor": "EU-Art101(b)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "EU-101(c)-0524", "framework": "EU_AI_ACT", "source_anchor": "EU-Art101(c)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
+{"clause_id": "EU-101(c)-0524", "framework": "EU_AI_ACT", "source_anchor": "EU-Art101(c)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "EU-101(d)-0525", "framework": "EU_AI_ACT", "source_anchor": "EU-Art101(d)", "rule_count": 9, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-101(d)-0525-R01", "EU-101(d)-0525-R02", "EU-101(d)-0525-R03", "EU-101(d)-0525-R04", "EU-101(d)-0525-R05", "EU-101(d)-0525-R06", "EU-101(d)-0525-R07", "EU-101(d)-0525-R08", "EU-101(d)-0525-R09"]}
 {"clause_id": "EU-102-0526", "framework": "EU_AI_ACT", "source_anchor": "EU-Art102", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-102-0526-R01"]}
 {"clause_id": "EU-103-0527", "framework": "EU_AI_ACT", "source_anchor": "EU-Art103", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-103-0527-R01"]}
@@ -654,7 +654,7 @@
 {"clause_id": "EU-AnnexXIII(d)-0981", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXIII(d)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexXIII(e)-0982", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXIII(e)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexXIII(f)-0983", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXIII(f)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexXIII(f)-0983-R01"]}
-{"clause_id": "EU-AnnexXIII(g)-0984", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXIII(g)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
+{"clause_id": "EU-AnnexXIII(g)-0984", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXIII(g)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "NIST-GOVERN 1-0646", "framework": "NIST_AI_RMF", "source_anchor": "NIST-GOVERN1", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-GOVERN 1.2-0647", "framework": "NIST_AI_RMF", "source_anchor": "NIST-GOVERN1.2", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-GOVERN 1.3-0648", "framework": "NIST_AI_RMF", "source_anchor": "NIST-GOVERN1.3", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}

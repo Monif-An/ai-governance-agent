@@ -14,9 +14,35 @@ import re
 def clean_eu_ai_act(text: str) -> str:
     """Clean EU AI Act text.
 
-    Strips Official Journal running headers ("L 240/12  Official Journal..."),
-    date headers, and bare-line page numbers.
+    Strips the Official Journal running header, the language code, the date
+    stamp and page numbers, in both the pre-2024 and the 2024 layouts.
+
+    The 2024 consolidated text does not use the pre-2024 header this function
+    was originally written for ("L 240/12  Official Journal..."), so until
+    M3a-P30R those patterns matched nothing and the furniture survived into 104
+    clauses -- once as the text of a `mandatory` rule. The 2024 block is four
+    lines at each page break, with the page number on either side of the ELI:
+
+        142/144 ELI: http://data.europa.eu/eli/reg/2024/1689/oj
+        EN
+        OJ L, 12.7.2024
     """
+    # --- 2024 layout (M3a-P30R) -------------------------------------------
+    # ELI permalink, with an optional "n/144" page number before or after it
+    text = re.sub(
+        r"^\s*(?:\d{1,3}/\d{1,3}\s+)?ELI:\s*\S+(?:\s+\d{1,3}/\d{1,3})?\s*$",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
+    # "OJ L, 12.7.2024" date stamp on its own line
+    text = re.sub(r"^\s*OJ L,\s*\d{1,2}\.\d{1,2}\.\d{4}\s*$", "", text, flags=re.MULTILINE)
+    # the bare "EN" language code on its own line
+    text = re.sub(r"^\s*EN\s*$", "", text, flags=re.MULTILINE)
+    # "n/144" page number on its own line
+    text = re.sub(r"^\s*\d{1,3}/\d{1,3}\s*$", "", text, flags=re.MULTILINE)
+
+    # --- pre-2024 layout (kept: costs nothing, and an older PDF may appear) --
     # OJ header: "L 240/12 Official Journal of the European Union 12.7.2024"
     text = re.sub(r"^L\s+\d+/\d+\s+Official Journal.*$", "", text, flags=re.MULTILINE)
     # Date stamp lines: "12.7.2024  EN"
