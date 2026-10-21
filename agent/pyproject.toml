@@ -56,16 +56,18 @@ show_error_codes = true
 testpaths = ["tests"]
 addopts = "-v"
 
-# ── coverage (gate lives here; CI invokes `pytest --cov=src`) ─────────────────
-# Interim ratchet floor. Measured full-suite src coverage is ~61%; raise
-# `fail_under` toward it as tests are added (never above the real number).
+# ── coverage (gate lives here; CI invokes `pytest --cov=src --cov=governance_agent`) ──
+# Interim ratchet floor, raised again after gap Phase E. Widened source
+# (src + governance_agent) measured 74.74% on 2026-10-21 over 517 tests; the gate
+# sits at 71 so that Phase A's additions to parse.py — 40% covered today — cannot
+# fail it. Never set this above the real number.
 [tool.coverage.run]
-source = ["src"]
+source = ["src", "governance_agent"]
 branch = false
-omit = ["src/__init__.py"]
+omit = ["src/__init__.py", "governance_agent/__init__.py"]
 
 [tool.coverage.report]
-fail_under = 55
+fail_under = 71
 show_missing = true
 skip_covered = false
 exclude_lines = [
