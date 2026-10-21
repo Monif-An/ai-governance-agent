@@ -1,0 +1,35 @@
+# CI dependency set — fully pinned. Installed by .github/workflows/ci.yml.
+#
+# Why this file exists instead of CI installing requirements-dev.txt:
+# both lockfiles were pip-compiled on Windows under Python 3.14 with --strip-extras
+# and carry no environment markers, so requirements-dev.txt pins pywinpty==3.0.3
+# unconditionally. pywinpty is a Windows-only winpty binding with no Linux wheel, and
+# installing it on ubuntu-latest fails before a single test runs. requirements-dev.txt
+# also pulls the whole Jupyter tree (jupyter==1.1.1, "notebooks — exploration only"),
+# which CI never imports.
+#
+# Runtime pins come from requirements.txt, which is platform-clean. The tool pins below
+# are copied verbatim from requirements-dev.txt so that CI and the local pre-commit hooks
+# run identical versions. When a tool pin changes there, change it here in the same commit.
+#
+# To regenerate the runtime half: see the header of requirements.in.
+-r requirements.txt
+
+# Testing
+pytest==8.3.4
+pytest-cov==7.1.0
+coverage==7.14.0
+
+# Linting / formatting / type checking
+ruff==0.15.13
+black==25.1.0
+mypy==1.16.0
+
+# Transitive dependencies of the tools above. requirements.txt covers the runtime tree
+# only, so without these pip resolves them freely and the set stops being reproducible.
+# Same versions as requirements-dev.txt.
+iniconfig==2.3.0
+mypy-extensions==1.1.0
+pathspec==1.1.1
+platformdirs==4.9.6
+pluggy==1.6.0
