@@ -28,7 +28,7 @@ except ImportError:
 
 from .clause_ids import ClauseIdRegistry
 from .clean import CLEANERS
-from .segment import PATTERNS, split_paragraphs
+from .segment import segment, split_paragraphs
 
 _PKG_ROOT = Path(__file__).parent.parent
 
@@ -57,9 +57,14 @@ def extract_text(path: Path) -> str:
 def build_anchor(framework: str, prefix: str, section: str, para_suffix: str) -> str:
     """Build a human-readable source anchor.
 
-    Examples: ``EU-Art14(1)``, ``NIST-GOVERN1.5``, ``NITI1-P3``, ``NITI2-S4.2``,
-    ``CAC-ALGO-Art16``.
+    Examples: ``EU-Art14(1)``, ``EU-AnnexIII(a)``, ``NIST-GOVERN1.5``, ``NITI1-P3``,
+    ``NITI2-S4.2``, ``CAC-ALGO-Art16``.
     """
+    # An annex is not an article: "EU-ArtAnnexIII" would be nonsense, and the
+    # whole point of segmenting the annexes separately is that they stop being
+    # cited as Article 113.
+    if section.startswith("Annex"):
+        return f"{prefix}-{section}{para_suffix}"
     if framework in ("EU_AI_ACT", "CAC_ALGO", "CAC_DEEP"):
         return f"{prefix}-Art{section}{para_suffix}"
     if framework == "NIST_AI_RMF":
@@ -107,10 +112,7 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
             cleaned_path.write_text(cleaned_text, encoding="utf-8")
 
             framework_count = 0
-            for match in PATTERNS[framework].finditer(cleaned_text):
-                section = match.group(1).strip()
-                body = match.group(2).strip()
-
+            for section, body in segment(framework, cleaned_text):
                 for para_suffix, para_text in split_paragraphs(body):
                     if not para_text:
                         continue

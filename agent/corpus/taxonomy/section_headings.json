@@ -1,0 +1,212 @@
+{
+  "version": "1.0.0",
+  "description": "Trailing lines that a section body absorbs because they sit between the end of one section and the start of the next. Curated and hand-audited rather than matched by a shape heuristic: a blind 'short line without terminal punctuation' rule has 60/61 precision on this corpus and would delete the wrapped prose fragment marked trim=false. Entries with trim=false are audited NON-headings, kept so the audit is visible and so a future re-extraction cannot silently promote them.",
+  "audited_on": "2026-10-21",
+  "headings": {
+    "NITI_PART2": [
+      {
+        "text": "A Background",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "AI in India",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Area 1: Regulatory Interventions",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Area 2: Policy Making",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Area 3: Awareness & Capacity Building",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Area 4: Procurement",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Areas for Government intervention",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Compliance mechanisms",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Incentivizing and enabling ethics-by-design",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Kingdom and Singapore",
+        "trim": false,
+        "occurrences": 1,
+        "note": "wrapped prose fragment of '...the United Kingdom and Singapore'"
+      },
+      {
+        "text": "Operationalizing Principles – An Evolving Landscape",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Responsible AI",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Responsible AI practices in research",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Role of Government",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Significance of AI for India",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "The need to adopt AI responsibly",
+        "trim": true,
+        "occurrences": 1
+      }
+    ],
+    "EU_AI_ACT": [
+      {
+        "text": "CODES OF CONDUCT AND GUIDELINES",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Classification of AI systems as high-risk",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Classification rules",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Codes of practice",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "DELEGATION OF POWER AND COMMITTEE PROCEDURE",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "EU DATABASE FOR HIGH-RISK AI SYSTEMS",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Enforcement",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "FINAL PROVISIONS",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "GENERAL PROVISIONS",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Governance at Union level",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "MEASURES IN SUPPORT OF INNOVATION",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "National competent authorities",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Notifying authorities and notified bodies",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "OJ L, 12.7.2024",
+        "trim": true,
+        "occurrences": 14,
+        "note": "page furniture (Official Journal running header)"
+      },
+      {
+        "text": "PENALTIES",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "PROHIBITED AI PRACTICES",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Post-market monitoring",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Remedies",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Requirements for high-risk AI systems",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Sharing of information on serious incidents",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
+        "text": "Standards, conformity assessment, certificates, registration",
+        "trim": true,
+        "occurrences": 1
+      }
+    ],
+    "NIST_AI_RMF": [
+      {
+        "text": "AIrisksandbenefits",
+        "trim": true,
+        "occurrences": 1,
+        "note": "merged-word table header fragment"
+      },
+      {
+        "text": "Categories Subcategories",
+        "trim": true,
+        "occurrences": 10,
+        "note": "table column header"
+      }
+    ]
+  }
+}

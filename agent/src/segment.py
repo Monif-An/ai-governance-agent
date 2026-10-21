@@ -3,52 +3,151 @@
 Each pattern returns matches of (section_number, section_body). Sections are
 later split into paragraphs by ``split_paragraphs()``, so EU Article 14 with
 five numbered paragraphs becomes six clauses (preamble + (1) through (5)).
+
+A section body runs until the next marker of the same kind. On its own that is
+not enough, because the *last* section of a document has no next marker and so
+ran to end of file: NITI Principle 7 absorbed Appendices 1-3 (2,749 tokens),
+NIST MANAGE 4.2 absorbed Appendices A-D, and EU Article 113 — the
+entry-into-force provision — absorbed all thirteen ANNEXes, which is why rules
+about notified bodies carried an ``EU-Art113`` anchor. ``TERMINATORS`` gives each
+framework the document-structural boundaries that also end a section, and the
+EU annexes get a pass of their own rather than being discarded with them
+(M3a-P30Q).
 """
 
 from __future__ import annotations
 
+import json
 import re
-from collections.abc import Iterator
+import warnings
+from collections.abc import Callable, Iterator
+from functools import lru_cache
+from pathlib import Path
 
-PATTERNS = {
+_PKG_ROOT = Path(__file__).parent.parent
+_HEADINGS_PATH = _PKG_ROOT / "corpus" / "taxonomy" / "section_headings.json"
+
+# (body pattern up to the trailing lookahead, the next-marker alternative)
+_SECTION_PATTERNS: dict[str, tuple[str, str]] = {
     # EU AI Act articles: "Article 14" on its own line, body follows
-    "EU_AI_ACT": re.compile(
-        r"^\s*Article\s+(\d+)\s*$\s*(.+?)(?=^\s*Article\s+\d+\s*$|\Z)",
-        re.MULTILINE | re.DOTALL,
+    "EU_AI_ACT": (
+        r"^\s*Article\s+(\d+)\s*$\s*(.+?)",
+        r"^\s*Article\s+\d+\s*$",
+    ),
+    # EU AI Act annexes: "ANNEX III" and its body. Annex III is the high-risk
+    # use-case list the MVP domain inheritance is built on, so the annexes are
+    # segmented in their own right instead of being swallowed by Article 113.
+    "EU_ANNEX": (
+        r"^\s*ANNEX\s+([IVXLC]+)\b\s*(.+?)",
+        r"^\s*ANNEX\s+[IVXLC]+\b",
     ),
     # NIST sub-categories: "GOVERN 1.5", "MAP 2.1", "MEASURE 3.2", "MANAGE 4.1"
-    "NIST_AI_RMF": re.compile(
-        r"^\s*((?:GOVERN|MAP|MEASURE|MANAGE)\s+\d+(?:\.\d+)?)\b\s*[:\-]?\s*(.+?)"
-        r"(?=^\s*(?:GOVERN|MAP|MEASURE|MANAGE)\s+\d+|\Z)",
-        re.MULTILINE | re.DOTALL,
+    "NIST_AI_RMF": (
+        r"^\s*((?:GOVERN|MAP|MEASURE|MANAGE)\s+\d+(?:\.\d+)?)\b\s*[:\-]?\s*(.+?)",
+        r"^\s*(?:GOVERN|MAP|MEASURE|MANAGE)\s+\d+",
     ),
     # NITI Part 1: "1. Principle of Safety and Reliability: AI should be..."
     # (numbered list format; colon separates heading from body)
-    "NITI_PART1": re.compile(
-        r"^\s*(\d+)\.\s+Principle\s+of\s+[^:\n]+:\s*(.+?)(?=^\s*\d+\.\s+Principle\s+of|\Z)",
-        re.MULTILINE | re.DOTALL,
+    "NITI_PART1": (
+        r"^\s*(\d+)\.\s+Principle\s+of\s+[^:\n]+:\s*(.+?)",
+        r"^\s*\d+\.\s+Principle\s+of",
     ),
     # NITI Part 2: "1.1. Pursuant to..." (trailing dot after section number)
     # Cap digits to 1-2 per component to avoid matching prose numbers like "128.6"
-    "NITI_PART2": re.compile(
-        r"^\s*(\d{1,2}(?:\.\d{1,2}){1,2})\.?\s+(.+?)(?=^\s*\d{1,2}(?:\.\d{1,2}){1,2}\.?\s|\Z)",
-        re.MULTILINE | re.DOTALL,
+    "NITI_PART2": (
+        r"^\s*(\d{1,2}(?:\.\d{1,2}){1,2})\.?\s+(.+?)",
+        r"^\s*\d{1,2}(?:\.\d{1,2}){1,2}\.?\s",
     ),
     # CAC algorithmic recommendations: "Article 16: The providers of..."
-    "CAC_ALGO": re.compile(
-        r"^\s*Article\s+(\d+):\s*(.+?)(?=^\s*Article\s+\d+:|\Z)",
-        re.MULTILINE | re.DOTALL,
+    "CAC_ALGO": (
+        r"^\s*Article\s+(\d+):\s*(.+?)",
+        r"^\s*Article\s+\d+:",
     ),
     # CAC deep synthesis: same format as above
-    "CAC_DEEP": re.compile(
-        r"^\s*Article\s+(\d+):\s*(.+?)(?=^\s*Article\s+\d+:|\Z)",
-        re.MULTILINE | re.DOTALL,
+    "CAC_DEEP": (
+        r"^\s*Article\s+(\d+):\s*(.+?)",
+        r"^\s*Article\s+\d+:",
     ),
 }
+
+# Document-structural boundaries that end a section even though they are not a
+# marker of the same kind. Without these the last section of a document runs to
+# end of file and absorbs whatever follows it.
+TERMINATORS: dict[str, tuple[str, ...]] = {
+    "EU_AI_ACT": (r"^\s*ANNEX\s+[IVXLC]+\b",),
+    "EU_ANNEX": (),
+    "NIST_AI_RMF": (r"^\s*Appendix\s*[A-Z]\s*:",),
+    "NITI_PART1": (r"^\s*Appendix\b",),
+    "NITI_PART2": (r"^\s*Appendix\b",),
+    "CAC_ALGO": (r"^\s*Chapter\s+[IVXLC]+\s*:",),
+    "CAC_DEEP": (r"^\s*Chapter\s+[IVXLC]+\s*:",),
+}
+
+# Which pattern passes make up a framework's clause set, in document order.
+PASSES: dict[str, tuple[str, ...]] = {
+    "EU_AI_ACT": ("EU_AI_ACT", "EU_ANNEX"),
+    "NIST_AI_RMF": ("NIST_AI_RMF",),
+    "NITI_PART1": ("NITI_PART1",),
+    "NITI_PART2": ("NITI_PART2",),
+    "CAC_ALGO": ("CAC_ALGO",),
+    "CAC_DEEP": ("CAC_DEEP",),
+}
+
+# A pass may rename its captured section label; the annexes become "AnnexIII"
+# rather than a bare roman numeral so the anchor reads EU-AnnexIII.
+_SECTION_LABEL: dict[str, Callable[[str], str]] = {"EU_ANNEX": lambda n: f"Annex{n}"}
+
+
+def _build(key: str) -> re.Pattern[str]:
+    body, next_marker = _SECTION_PATTERNS[key]
+    boundaries = "|".join((next_marker, *TERMINATORS.get(key, ())))
+    return re.compile(body + f"(?={boundaries}|\\Z)", re.MULTILINE | re.DOTALL)
+
+
+PATTERNS: dict[str, re.Pattern[str]] = {key: _build(key) for key in _SECTION_PATTERNS}
 
 
 # Paragraph markers: "(1)", "(2)", "(a)", "(b)", ...
 _PARA_PATTERN = re.compile(r"^\s*\((\d+|[a-z])\)\s*", re.MULTILINE)
+
+
+@lru_cache(maxsize=1)
+def _trailing_headings() -> dict[str, frozenset[str]]:
+    """Per framework, the exact trailing lines that are headings, not clause text."""
+    try:
+        doc = json.loads(_HEADINGS_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        warnings.warn(
+            f"Section-heading authority unreadable ({exc}); trailing headings will be kept",
+            UserWarning,
+            stacklevel=2,
+        )
+        return {}
+
+    out: dict[str, frozenset[str]] = {}
+    for framework, entries in (doc.get("headings") or {}).items():
+        out[framework] = frozenset(
+            e["text"] for e in entries if isinstance(e, dict) and e.get("trim") and e.get("text")
+        )
+    return out
+
+
+def trim_trailing_heading(framework: str, body: str) -> str:
+    """Drop a trailing line that belongs to the next section, not to this body.
+
+    Exact matches against a curated, hand-audited authority rather than a shape
+    heuristic: on this corpus a "short line with no terminal punctuation" rule is
+    right 60 times out of 61 and wrong about the wrapped fragment
+    "Kingdom and Singapore", which it would delete from a clause.
+    """
+    headings = _trailing_headings().get(framework)
+    if not headings:
+        return body
+
+    lines = body.splitlines()
+    while len(lines) > 1 and lines[-1].strip() in headings:
+        lines.pop()
+    return "\n".join(lines).strip()
 
 
 def split_paragraphs(article_body: str) -> Iterator[tuple[str, str]]:
@@ -70,6 +169,10 @@ def split_paragraphs(article_body: str) -> Iterator[tuple[str, str]]:
 
 def segment(framework: str, text: str) -> Iterator[tuple[str, str]]:
     """Yield ``(section_number, section_body)`` tuples for the given framework."""
-    pattern = PATTERNS[framework]
-    for match in pattern.finditer(text):
-        yield match.group(1).strip(), match.group(2).strip()
+    for key in PASSES[framework]:
+        label = _SECTION_LABEL.get(key)
+        for match in PATTERNS[key].finditer(text):
+            section = match.group(1).strip()
+            body = trim_trailing_heading(framework, match.group(2).strip())
+            if body:
+                yield (label(section) if label else section), body
