@@ -3,7 +3,14 @@ from collections import defaultdict
 from pathlib import Path
 
 GOLD = Path("corpus/gold/gold_rules.jsonl")
-TARGET_PRECISION = 70.0
+
+# Spot-check extraction precision over the 20-rule sample of step 14 — of the rules the
+# pipeline extracted, how many are faithful to their source clause.
+#
+# This is NOT the Policy Parsing Accuracy acceptance criterion of FS §7 (>= 90% over the
+# 30-clause gold standard); that one lives in eval_gold.py. The two measure different
+# things over different samples, and their thresholds are deliberately not equal.
+TARGET_SPOTCHECK_PRECISION = 70.0
 
 total = correct = 0
 total_missed = 0
@@ -42,9 +49,8 @@ else:
     recall_denom = total + total_missed
     recall = total / recall_denom * 100 if recall_denom else 100.0
     print(f"\nPrecision: {correct}/{total} = {precision:.1f}%")
-    print(
-        f"Target >= {TARGET_PRECISION:.0f}%  ->  {'PASS' if precision >= TARGET_PRECISION else 'FAIL'}"
-    )
+    verdict = "PASS" if precision >= TARGET_SPOTCHECK_PRECISION else "FAIL"
+    print(f"Spot-check precision target >= {TARGET_SPOTCHECK_PRECISION:.0f}%  ->  {verdict}")
     print(f"Recall (estimated): {total}/{recall_denom} = {recall:.1f}%")
 
     print("\nPer-framework breakdown:")
