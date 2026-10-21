@@ -67,6 +67,58 @@ class TestEuPageFurniture:
             assert not stripped.startswith("ELI:")
 
 
+class TestNitiFigureFurniture:
+    def test_drops_rotated_axis_labels(self):
+        # pdfplumber reads a 90-degree axis label character-by-character in
+        # reverse: "rebmuN fo IA noitacilbuP" is "Number of AI Publication"
+        text = "Research has grown six-fold.\nrebmuN\nfo\nIA\nnoitacilbuP\nYear\n"
+        out = CLEANERS["NITI_PART2"](text)
+        for label in ("rebmuN", "noitacilbuP", "IA", "Year"):
+            assert label not in out
+        assert "Research has grown six-fold." in out
+
+    def test_a_reversed_label_inside_a_sentence_is_untouched(self):
+        # the whole-line anchor is what makes this safe: "fo" and "of" both exist
+        text = "The number of AI publications grew.\n"
+        assert CLEANERS["NITI_PART2"](text).strip() == text.strip()
+
+    def test_drops_chart_ticks_year_rows_and_sources(self):
+        text = (
+            "Publications grew steadily.\n"
+            "10,000\n2,500\n"
+            "2012 2014 2016 2018\n"
+            "(Source: arXiv | Data from Stanford AI Index 2021)\n"
+        )
+        out = CLEANERS["NITI_PART2"](text)
+        assert "10,000" not in out and "2,500" not in out
+        assert "2012" not in out
+        assert "(Source:" not in out
+        assert "Publications grew steadily." in out
+
+    def test_drops_figure_captions_and_footnote_references(self):
+        text = (
+            "Body text here.\n"
+            "Fig. 4: Peer-reviewed AI publications from India 2010- 2019\n"
+            "57 https://ncert.nic.in/pdf/syllabus/CSHSS.pdf;\n"
+            "Computer_Science_SrSec_2021-22.pdf;\n"
+        )
+        out = CLEANERS["NITI_PART2"](text)
+        assert "Fig. 4" not in out
+        assert "ncert.nic.in" not in out
+        assert "Computer_Science_SrSec" not in out
+        assert "Body text here." in out
+
+    def test_a_year_inside_a_sentence_survives(self):
+        text = "The Act applies from 2026 onwards.\n"
+        assert "2026" in CLEANERS["NITI_PART2"](text)
+
+    def test_drops_the_part2_running_title(self):
+        text = "Towards Responsible AI for All\nSection body.\n"
+        out = CLEANERS["NITI_PART2"](text)
+        assert "Towards Responsible AI for All" not in out
+        assert "Section body." in out
+
+
 class TestOtherCleaners:
     def test_cac_strips_the_translation_front_matter(self):
         text = (

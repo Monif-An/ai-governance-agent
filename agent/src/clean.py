@@ -65,13 +65,44 @@ def clean_nist(text: str) -> str:
     return text
 
 
+# Rotated chart-axis labels, which pdfplumber reads character-by-character in
+# reverse: "rebmuN fo IA noitacilbuP" is the y-axis label "Number of AI
+# Publication" turned 90 degrees. Audited 2026-10-21 (M3a-P30R): each of these
+# occurs in the corpus ONLY as a whole line and nowhere else, so an exact
+# whole-line match cannot touch running text. A "reverse is also a word"
+# heuristic was rejected -- it flags are/era, of/fo, no/on and peer/reep, and
+# would delete real words.
+_NITI_FIGURE_LABELS = ("deweiver", "reep", "fo", "rebmuN", "noitacilbuP", "IA", "Year")
+
+
 def clean_niti(text: str) -> str:
     """Clean NITI Aayog Responsible AI text (Parts 1 and 2).
 
-    Strips "8 | Responsible AI #AIFORALL" style page footers and bare page
-    numbers. Used for both Part 1 and Part 2.
+    Strips "8 | Responsible AI #AIFORALL" style page footers, bare page numbers,
+    and -- since M3a-P30R -- the figure furniture that was landing inside clause
+    bodies: rotated axis labels, chart tick values, figure captions and footnote
+    reference lines. Used for both Part 1 and Part 2.
     """
     text = re.sub(r"^\d+\s*\|.*$", "", text, flags=re.MULTILINE)
+
+    # --- figure and footnote furniture (M3a-P30R) --------------------------
+    # "Fig. 4: Peer-reviewed AI publications from India 2010- 2019"
+    text = re.sub(r"^\s*Fig\.\s*\d+\s*:.*$", "", text, flags=re.MULTILINE)
+    # footnote reference lines: "57 https://ncert.nic.in/..." and their wrapped tail
+    text = re.sub(r"^\s*\d{1,3}\s+https?://.*$", "", text, flags=re.MULTILINE)
+    text = re.sub(r"^\s*\S*(?:\.pdf|\.html|\.htm)\S*;?\s*$", "", text, flags=re.MULTILINE)
+    # chart tick values alone on a line: "10,000", "2,500"
+    text = re.sub(r"^\s*\d{1,3}(?:,\d{3})+\s*$", "", text, flags=re.MULTILINE)
+    # x-axis year rows: "2012 2014 2016 2018"
+    text = re.sub(r"^\s*(?:(?:19|20)\d{2}[ \t]*){2,}$", "", text, flags=re.MULTILINE)
+    # figure attribution: "(Source: arXiv | Data from Stanford AI Index 2021)"
+    text = re.sub(r"^\s*\(Source:.*\)\s*$", "", text, flags=re.MULTILINE)
+    # the Part 2 running title, 22 occurrences, page furniture like the footer above
+    text = re.sub(r"^\s*Towards Responsible AI for All\s*$", "", text, flags=re.MULTILINE)
+    # rotated axis labels, exact whole lines only
+    labels = "|".join(re.escape(label) for label in _NITI_FIGURE_LABELS)
+    text = re.sub(rf"^\s*(?:{labels})\s*$", "", text, flags=re.MULTILINE)
+
     text = re.sub(r"^\s*\d{1,4}\s*$", "", text, flags=re.MULTILINE)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text

@@ -1,7 +1,8 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Trailing lines that a section body absorbs because they sit between the end of one section and the start of the next. Curated and hand-audited rather than matched by a shape heuristic: a blind 'short line without terminal punctuation' rule has 60/61 precision on this corpus and would delete the wrapped prose fragment marked trim=false. Entries with trim=false are audited NON-headings, kept so the audit is visible and so a future re-extraction cannot silently promote them.",
   "audited_on": "2026-10-21",
+  "revision_note": "v1.1.0 (M3a-P30R): re-derived after the text repairs. 'OJ L, 12.7.2024' and 'AIrisksandbenefits' are gone -- R1 removed the Official Journal furniture at source and R2's column split removed the merged table header -- and the word limit rose from 6 to 8, which admits the longer section headings the figure clean-up exposed.",
   "headings": {
     "NITI_PART2": [
       {
@@ -13,6 +14,11 @@
         "text": "AI in India",
         "trim": true,
         "occurrences": 1
+      },
+      {
+        "text": "Actions for the Private Sector and Research Institutions",
+        "trim": true,
+        "occurrences": 2
       },
       {
         "text": "Area 1: Regulatory Interventions",
@@ -45,6 +51,11 @@
         "occurrences": 1
       },
       {
+        "text": "Facilitating operationalization of a trusted responsible AI ecosystem",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
         "text": "Incentivizing and enabling ethics-by-design",
         "trim": true,
         "occurrences": 1
@@ -61,6 +72,11 @@
         "occurrences": 1
       },
       {
+        "text": "Principles for Responsible AI– A Background",
+        "trim": true,
+        "occurrences": 1
+      },
+      {
         "text": "Responsible AI",
         "trim": true,
         "occurrences": 1
@@ -73,7 +89,7 @@
       {
         "text": "Role of Government",
         "trim": true,
-        "occurrences": 1
+        "occurrences": 4
       },
       {
         "text": "Significance of AI for India",
@@ -153,10 +169,9 @@
         "occurrences": 1
       },
       {
-        "text": "OJ L, 12.7.2024",
+        "text": "Obligations for providers of general-purpose AI models",
         "trim": true,
-        "occurrences": 14,
-        "note": "page furniture (Official Journal running header)"
+        "occurrences": 1
       },
       {
         "text": "PENALTIES",
@@ -196,15 +211,9 @@
     ],
     "NIST_AI_RMF": [
       {
-        "text": "AIrisksandbenefits",
-        "trim": true,
-        "occurrences": 1,
-        "note": "merged-word table header fragment"
-      },
-      {
         "text": "Categories Subcategories",
         "trim": true,
-        "occurrences": 10,
+        "occurrences": 9,
         "note": "table column header"
       }
     ]
