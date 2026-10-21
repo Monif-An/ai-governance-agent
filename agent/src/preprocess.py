@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import warnings
 from pathlib import Path
 
 try:
@@ -28,6 +29,11 @@ except ImportError:
 
 from .clause_ids import ClauseIdRegistry
 from .clean import CLEANERS
+from .columns import (
+    consensus_split,
+    header_row_bottom,
+    straddle_free_split,
+)
 from .segment import segment, split_paragraphs
 
 _PKG_ROOT = Path(__file__).parent.parent
@@ -43,15 +49,65 @@ SOURCES: list[tuple[str, str, str]] = [
 ]
 
 
-def extract_text(path: Path) -> str:
+def extract_text(path: Path, framework: str | None = None) -> str:
     """Extract raw text from a PDF or TXT source file."""
     suffix = path.suffix.lower()
     if suffix == ".pdf":
         with pdfplumber.open(path) as pdf:
+            if framework in _COLUMN_HEADERS:
+                return _extract_columnwise(pdf, _COLUMN_HEADERS[framework])
             return "\n\n".join((page.extract_text() or "") for page in pdf.pages)
     if suffix == ".txt":
         return path.read_text(encoding="utf-8")
     raise ValueError(f"Unsupported file extension: {suffix} ({path.name})")
+
+
+# Frameworks whose source states normative content in a two-column table, keyed to
+# the header row that marks a page (or the lower part of one) as tabular.
+_COLUMN_HEADERS: dict[str, str] = {"NIST_AI_RMF": "Categories Subcategories"}
+
+
+def _extract_columnwise(pdf: object, header: str) -> str:
+    """Extract a document whose tabular pages must be read column by column.
+
+    Reading such a page line by line splices the two columns together, so each
+    tabular page is read as three regions: everything above the header row at full
+    width, then the left column, then the right. See ``src/columns.py``.
+    """
+    pages = list(pdf.pages)  # type: ignore[attr-defined]
+    tabular = [p for p in pages if header_row_bottom(p.extract_words(), header) is not None]
+    split = consensus_split(straddle_free_split(p.extract_words()) for p in tabular)
+
+    if split is None:
+        warnings.warn(
+            f"No column boundary could be agreed for the {header!r} table across "
+            f"{len(tabular)} candidate page(s); every page read whole, as before",
+            UserWarning,
+            stacklevel=2,
+        )
+        return "\n\n".join((page.extract_text() or "") for page in pages)
+
+    out: list[str] = []
+    split_count = 0
+    for page in pages:
+        words = page.extract_words()
+        bottom = header_row_bottom(words, header)
+        if bottom is None:
+            out.append(page.extract_text() or "")
+            continue
+
+        split_count += 1
+        # +1 so the header row itself is not re-captured by the body crops
+        body_top = bottom + 1
+        regions = (
+            page.crop((0, 0, page.width, bottom)),
+            page.crop((0, body_top, split, page.height)),
+            page.crop((split, body_top, page.width, page.height)),
+        )
+        out.append("\n".join(t for t in ((r.extract_text() or "") for r in regions) if t.strip()))
+
+    print(f"    -> column-split {split_count} tabular page(s) at x={split:.0f}")
+    return "\n\n".join(out)
 
 
 def build_anchor(framework: str, prefix: str, section: str, para_suffix: str) -> str:
@@ -104,7 +160,7 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
                 continue
 
             print(f"  Processing {filename} ({framework})...")
-            raw_text = extract_text(source_path)
+            raw_text = extract_text(source_path, framework)
             cleaned_text = CLEANERS[framework](raw_text)
 
             # Persist cleaned text for inspection in the notebook

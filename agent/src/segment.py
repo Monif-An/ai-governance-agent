@@ -76,7 +76,10 @@ _SECTION_PATTERNS: dict[str, tuple[str, str]] = {
 TERMINATORS: dict[str, tuple[str, ...]] = {
     "EU_AI_ACT": (r"^\s*ANNEX\s+[IVXLC]+\b",),
     "EU_ANNEX": (),
-    "NIST_AI_RMF": (r"^\s*Appendix\s*[A-Z]\s*:",),
+    # M3a-P30R: once the table's columns are read separately, a category cell is
+    # no longer followed by its own subcategories, so a trailing cell could run on
+    # into the next prose section ("5.4 Manage"). That heading is a boundary too.
+    "NIST_AI_RMF": (r"^\s*Appendix\s*[A-Z]\s*:", r"^\s*\d+\.\d+\s+[A-Z]"),
     "NITI_PART1": (r"^\s*Appendix\b",),
     "NITI_PART2": (r"^\s*Appendix\b",),
     "CAC_ALGO": (r"^\s*Chapter\s+[IVXLC]+\s*:",),
