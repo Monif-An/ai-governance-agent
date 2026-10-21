@@ -308,7 +308,10 @@ def enrich_all(rules_file: Path, clauses_file: Path, out_file: Path) -> int:
     out_file.parent.mkdir(parents=True, exist_ok=True)
     count = 0
     unspecified: list[str] = []
-    with rules_file.open(encoding="utf-8") as fin, out_file.open("w", encoding="utf-8") as fout:
+    with (
+        rules_file.open(encoding="utf-8") as fin,
+        out_file.open("w", encoding="utf-8", newline="\n") as fout,
+    ):
         for line in fin:
             rule = json.loads(line)
             terms = clause_terms.get(rule.get("clause_id", ""), [])

@@ -43,7 +43,10 @@ def tag_all(in_file: Path, out_file: Path, glossary_file: Path) -> int:
     glossary = load_glossary(glossary_file)
     out_file.parent.mkdir(parents=True, exist_ok=True)
     count = 0
-    with in_file.open(encoding="utf-8") as fin, out_file.open("w", encoding="utf-8") as fout:
+    with (
+        in_file.open(encoding="utf-8") as fin,
+        out_file.open("w", encoding="utf-8", newline="\n") as fout,
+    ):
         for line in fin:
             line = line.strip()
             if not line:

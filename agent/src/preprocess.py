@@ -91,7 +91,7 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
     total_flagged = 0
     per_framework_counts = {}
 
-    with out_file.open("w", encoding="utf-8") as out:
+    with out_file.open("w", encoding="utf-8", newline="\n") as out:
         for filename, framework, prefix in SOURCES:
             source_path = raw_dir / filename
             if not source_path.exists():

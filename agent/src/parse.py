@@ -347,7 +347,10 @@ def parse_all(in_file: Path, out_file: Path, model: str, min_conf: float) -> int
     nlp = spacy.load(model)
     out_file.parent.mkdir(parents=True, exist_ok=True)
     count = 0
-    with in_file.open(encoding="utf-8") as fin, out_file.open("w", encoding="utf-8") as fout:
+    with (
+        in_file.open(encoding="utf-8") as fin,
+        out_file.open("w", encoding="utf-8", newline="\n") as fout,
+    ):
         for line in fin:
             clause = json.loads(line)
             for rule in parse_clause(clause, nlp):
