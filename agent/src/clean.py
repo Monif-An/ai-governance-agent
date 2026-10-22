@@ -65,14 +65,14 @@ def clean_nist(text: str) -> str:
     return text
 
 
-# Rotated chart-axis labels, which pdfplumber reads character-by-character in
-# reverse: "rebmuN fo IA noitacilbuP" is the y-axis label "Number of AI
-# Publication" turned 90 degrees. Audited 2026-10-21 (M3a-P30R): each of these
-# occurs in the corpus ONLY as a whole line and nowhere else, so an exact
-# whole-line match cannot touch running text. A "reverse is also a word"
-# heuristic was rejected -- it flags are/era, of/fo, no/on and peer/reep, and
-# would delete real words.
-_NITI_FIGURE_LABELS = ("deweiver", "reep", "fo", "rebmuN", "noitacilbuP", "IA", "Year")
+# Upright chart-axis labels alone on a line. The rotated ones that used to be
+# listed here -- "deweiver", "reep", "fo", "rebmuN", "noitacilbuP", "IA", the
+# reverse of "reviewed peer of Number Publication AI" -- are gone before the
+# cleaner sees them, because the extractor now drops non-upright glyphs
+# (``preprocess.upright_only``). They were removed rather than left as dead
+# patterns, the way ``section_headings.json`` v1.1.0 dropped its unreachable
+# entries. "Year" is NOT rotated in the source, so it stays.
+_NITI_AXIS_LABELS = ("Year",)
 
 
 def clean_niti(text: str) -> str:
@@ -80,7 +80,7 @@ def clean_niti(text: str) -> str:
 
     Strips "8 | Responsible AI #AIFORALL" style page footers, bare page numbers,
     and -- since M3a-P30R -- the figure furniture that was landing inside clause
-    bodies: rotated axis labels, chart tick values, figure captions and footnote
+    bodies: axis labels, chart tick values, figure captions and footnote
     reference lines. Used for both Part 1 and Part 2.
     """
     text = re.sub(r"^\d+\s*\|.*$", "", text, flags=re.MULTILINE)
@@ -99,8 +99,8 @@ def clean_niti(text: str) -> str:
     text = re.sub(r"^\s*\(Source:.*\)\s*$", "", text, flags=re.MULTILINE)
     # the Part 2 running title, 22 occurrences, page furniture like the footer above
     text = re.sub(r"^\s*Towards Responsible AI for All\s*$", "", text, flags=re.MULTILINE)
-    # rotated axis labels, exact whole lines only
-    labels = "|".join(re.escape(label) for label in _NITI_FIGURE_LABELS)
+    # axis labels, exact whole lines only
+    labels = "|".join(re.escape(label) for label in _NITI_AXIS_LABELS)
     text = re.sub(rf"^\s*(?:{labels})\s*$", "", text, flags=re.MULTILINE)
 
     text = re.sub(r"^\s*\d{1,4}\s*$", "", text, flags=re.MULTILINE)
@@ -128,12 +128,16 @@ _HYPHEN_BREAK = re.compile(r"([A-Za-z]{2,})-[ \t]*\n[ \t]*([a-z]{2,})")
 def build_lexicon(text: str, *, min_length: int = 3) -> frozenset[str]:
     """Words to judge hyphen breaks against.
 
-    Built from a source whose extraction is clean. It cannot be built from the
-    document being repaired: the NIST text has lost so many space glyphs that
-    its own vocabulary contains the merged runs themselves, so "recommendations"
-    is absent while "recommenda-tions" would be judged against it.
+    Built from a source whose extraction is clean, which is why the base comes
+    from the EU AI Act. A document may also serve as its own lexicon once its
+    spacing is sound -- but not before: when NIST was read at the default word
+    tolerance its own vocabulary held the merged runs, so "recommendations" was
+    absent while "recommenda-tions" was judged against it.
     """
     return frozenset(w.lower() for w in re.findall(rf"\b[A-Za-z]{{{min_length},}}\b", text))
+
+
+_INLINE_HYPHENATED = re.compile(r"(?<![A-Za-z])([A-Za-z]{2,})-([a-z]{2,})(?![A-Za-z-])")
 
 
 def rejoin_hyphenation(text: str, lexicon: frozenset[str]) -> str:
@@ -143,14 +147,25 @@ def rejoin_hyphenation(text: str, lexicon: frozenset[str]) -> str:
     is a genuine compound that keeps its hyphen. The two are told apart by the
     joined form: ``development`` is a word, ``endusers`` is not.
 
+    A compound that happens to break at its own hyphen would otherwise be
+    re-spelled, because its joined form is often a word too: NITI Part 2 writes
+    "multi-disciplinary", and dropping the hyphen gives the real word
+    "multidisciplinary". So the document's own usage wins first -- a break is
+    left hyphenated when the same pair appears hyphenated on one line elsewhere
+    in the text.
+
     Without a lexicon this is a no-op, so the result degrades to the text as it
     was rather than to a guess.
     """
     if not lexicon:
         return text
 
+    attested = {(m.group(1).lower(), m.group(2).lower()) for m in _INLINE_HYPHENATED.finditer(text)}
+
     def _join(match: re.Match[str]) -> str:
         head, tail = match.group(1), match.group(2)
+        if (head.lower(), tail.lower()) in attested:
+            return f"{head}-{tail}"
         return f"{head}{tail}" if (head + tail).lower() in lexicon else f"{head}-{tail}"
 
     return _HYPHEN_BREAK.sub(_join, text)

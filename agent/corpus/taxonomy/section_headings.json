@@ -1,8 +1,8 @@
 {
   "version": "1.1.0",
   "description": "Trailing lines that a section body absorbs because they sit between the end of one section and the start of the next. Curated and hand-audited rather than matched by a shape heuristic: a blind 'short line without terminal punctuation' rule has 60/61 precision on this corpus and would delete the wrapped prose fragment marked trim=false. Entries with trim=false are audited NON-headings, kept so the audit is visible and so a future re-extraction cannot silently promote them.",
-  "audited_on": "2026-10-21",
-  "revision_note": "v1.1.0 (M3a-P30R): re-derived after the text repairs. 'OJ L, 12.7.2024' and 'AIrisksandbenefits' are gone -- R1 removed the Official Journal furniture at source and R2's column split removed the merged table header -- and the word limit rose from 6 to 8, which admits the longer section headings the figure clean-up exposed.",
+  "audited_on": "2026-10-22",
+  "revision_note": "v1.1.0 (M3a-P30R): re-derived after the text repairs. 'OJ L, 12.7.2024' and 'AIrisksandbenefits' are gone -- R1 removed the Official Journal furniture at source and R2's column split removed the merged table header -- and the word limit rose from 6 to 8, which admits the longer section headings the figure clean-up exposed. Re-audited 2026-10-22 after the NIST word-tolerance fix: all 41 entries are still reachable as whole lines, none added and none removed.",
   "headings": {
     "NITI_PART2": [
       {

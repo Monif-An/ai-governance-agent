@@ -17,6 +17,7 @@ import json
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
 try:
     import pdfplumber
@@ -53,10 +54,13 @@ def extract_text(path: Path, framework: str | None = None) -> str:
     """Extract raw text from a PDF or TXT source file."""
     suffix = path.suffix.lower()
     if suffix == ".pdf":
+        settings = _TEXT_SETTINGS.get(framework or "", {})
         with pdfplumber.open(path) as pdf:
             if framework in _COLUMN_HEADERS:
-                return _extract_columnwise(pdf, _COLUMN_HEADERS[framework])
-            return "\n\n".join((page.extract_text() or "") for page in pdf.pages)
+                return _extract_columnwise(pdf, _COLUMN_HEADERS[framework], settings)
+            return "\n\n".join(
+                (upright_only(page).extract_text(**settings) or "") for page in pdf.pages
+            )
     if suffix == ".txt":
         return path.read_text(encoding="utf-8")
     raise ValueError(f"Unsupported file extension: {suffix} ({path.name})")
@@ -66,17 +70,40 @@ def extract_text(path: Path, framework: str | None = None) -> str:
 # the header row that marks a page (or the lower part of one) as tabular.
 _COLUMN_HEADERS: dict[str, str] = {"NIST_AI_RMF": "Categories Subcategories"}
 
+# How narrow a horizontal gap still separates two words, per framework. A PDF need
+# not encode spaces at all, and the NIST AI RMF very nearly does not: 60 space
+# characters in 90,392, so word boundaries exist only as inter-glyph gaps. The
+# default tolerance of 3 points is wider than that font's word gap, which emitted
+# 904 merged runs ("OrganizationalIntegrationandManagementofRisk"). The other
+# sources encode ~12,800 spaces each and are read at the default.
+_TEXT_SETTINGS: dict[str, dict[str, float]] = {"NIST_AI_RMF": {"x_tolerance": 1}}
 
-def _extract_columnwise(pdf: object, header: str) -> str:
+
+def upright_only(page: Any) -> Any:
+    """Drop rotated glyphs, which extract backwards and belong to figures.
+
+    ``pdfplumber`` reads a 90-degree label character by character, so the NIST
+    Fig. 3 caption arrives as ``sksatrotcaIAfosnoitpircseddeliatedrofAxidneppAeeS``.
+    Across the four PDF sources, non-upright characters occur on exactly two pages
+    -- NIST page 16 (317 characters) and NITI Part 2 page 42 (58, the chart axis
+    labels) -- and the EU AI Act and NITI Part 1 carry none, so this is figure
+    furniture everywhere it appears and nothing else.
+    """
+    return page.filter(lambda obj: obj.get("upright", True))
+
+
+def _extract_columnwise(pdf: Any, header: str, settings: dict[str, float]) -> str:
     """Extract a document whose tabular pages must be read column by column.
 
     Reading such a page line by line splices the two columns together, so each
     tabular page is read as three regions: everything above the header row at full
     width, then the left column, then the right. See ``src/columns.py``.
     """
-    pages = list(pdf.pages)  # type: ignore[attr-defined]
-    tabular = [p for p in pages if header_row_bottom(p.extract_words(), header) is not None]
-    split = consensus_split(straddle_free_split(p.extract_words()) for p in tabular)
+    pages = [upright_only(p) for p in pdf.pages]
+    tabular = [
+        p for p in pages if header_row_bottom(p.extract_words(**settings), header) is not None
+    ]
+    split = consensus_split(straddle_free_split(p.extract_words(**settings)) for p in tabular)
 
     if split is None:
         warnings.warn(
@@ -85,15 +112,15 @@ def _extract_columnwise(pdf: object, header: str) -> str:
             UserWarning,
             stacklevel=2,
         )
-        return "\n\n".join((page.extract_text() or "") for page in pages)
+        return "\n\n".join((page.extract_text(**settings) or "") for page in pages)
 
     out: list[str] = []
     split_count = 0
     for page in pages:
-        words = page.extract_words()
+        words = page.extract_words(**settings)
         bottom = header_row_bottom(words, header)
         if bottom is None:
-            out.append(page.extract_text() or "")
+            out.append(page.extract_text(**settings) or "")
             continue
 
         split_count += 1
@@ -104,7 +131,9 @@ def _extract_columnwise(pdf: object, header: str) -> str:
             page.crop((0, body_top, split, page.height)),
             page.crop((split, body_top, page.width, page.height)),
         )
-        out.append("\n".join(t for t in ((r.extract_text() or "") for r in regions) if t.strip()))
+        out.append(
+            "\n".join(t for t in ((r.extract_text(**settings) or "") for r in regions) if t.strip())
+        )
 
     print(f"    -> column-split {split_count} tabular page(s) at x={split:.0f}")
     return "\n\n".join(out)
@@ -164,12 +193,17 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
             raw_text = extract_text(source_path, framework)
             cleaned_text = CLEANERS[framework](raw_text)
 
-            # The hyphen-break repair needs a lexicon from a cleanly extracted
-            # source, so it is built from the first one processed (the EU AI Act,
-            # 90k words, one hyphen break) and reused for every framework after.
+            # The hyphen-break repair judges a break by whether the joined form
+            # is a word, so it needs a lexicon of words the extraction got right.
+            # The base comes from the first source processed (the EU AI Act, 90k
+            # words). Each document is then ALSO a lexicon for itself, which
+            # recovers the vocabulary only it uses -- "decommissioning",
+            # "representativeness", "organizational" with a z. R3a could not do
+            # that because NIST's own vocabulary was full of merged runs; now
+            # that it is read at the tolerance its font requires, it is not.
             if not lexicon:
                 lexicon = build_lexicon(cleaned_text)
-            cleaned_text = rejoin_hyphenation(cleaned_text, lexicon)
+            cleaned_text = rejoin_hyphenation(cleaned_text, lexicon | build_lexicon(cleaned_text))
 
             # Persist cleaned text for inspection in the notebook
             cleaned_path = processed_dir / f"{prefix.lower()}.txt"

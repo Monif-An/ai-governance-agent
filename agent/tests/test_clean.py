@@ -68,18 +68,19 @@ class TestEuPageFurniture:
 
 
 class TestNitiFigureFurniture:
-    def test_drops_rotated_axis_labels(self):
-        # pdfplumber reads a 90-degree axis label character-by-character in
-        # reverse: "rebmuN fo IA noitacilbuP" is "Number of AI Publication"
-        text = "Research has grown six-fold.\nrebmuN\nfo\nIA\nnoitacilbuP\nYear\n"
+    def test_drops_the_upright_axis_label(self):
+        # The rotated labels ("rebmuN fo IA noitacilbuP" = "Number of AI
+        # Publication" turned 90 degrees) are dropped at extraction now, by
+        # preprocess.upright_only. "Year" is upright in the source, so the
+        # cleaner still owns it.
+        text = "Research has grown six-fold.\nYear\n"
         out = CLEANERS["NITI_PART2"](text)
-        for label in ("rebmuN", "noitacilbuP", "IA", "Year"):
-            assert label not in out
+        assert "Year" not in out
         assert "Research has grown six-fold." in out
 
-    def test_a_reversed_label_inside_a_sentence_is_untouched(self):
-        # the whole-line anchor is what makes this safe: "fo" and "of" both exist
-        text = "The number of AI publications grew.\n"
+    def test_an_axis_label_inside_a_sentence_is_untouched(self):
+        # the whole-line anchor is what makes this safe: "Year" is also a word
+        text = "Publications grew every Year of the decade.\n"
         assert CLEANERS["NITI_PART2"](text).strip() == text.strip()
 
     def test_drops_chart_ticks_year_rows_and_sources(self):
@@ -171,6 +172,27 @@ class TestHyphenRejoin:
 
     def test_without_a_lexicon_it_is_a_no_op(self):
         assert rejoin_hyphenation("develop-\nment", frozenset()) == "develop-\nment"
+
+    def test_a_compound_the_document_writes_hyphenated_keeps_its_hyphen(self):
+        # NITI Part 2 writes "multi-disciplinary", and the joined form is a real
+        # word too, so the lexicon alone would re-spell the source. The
+        # document's own usage decides: the same pair appears hyphenated on one
+        # line elsewhere, so the break keeps the hyphen.
+        lex = build_lexicon("multidisciplinary teams collaborate")
+        text = "a multi-disciplinary team\nand a multi-\ndisciplinary review"
+        out = rejoin_hyphenation(text, lex)
+        assert "multi-disciplinary review" in out
+        assert "multidisciplinary" not in out
+
+    def test_without_that_attestation_the_joined_form_still_wins(self):
+        lex = build_lexicon("multidisciplinary teams collaborate")
+        assert rejoin_hyphenation("multi-\ndisciplinary", lex) == "multidisciplinary"
+
+    def test_the_attestation_must_be_the_same_pair(self):
+        # "multi-lingual" elsewhere says nothing about "multi-disciplinary"
+        lex = build_lexicon("multidisciplinary multilingual")
+        out = rejoin_hyphenation("a multi-lingual corpus\nand multi-\ndisciplinary work", lex)
+        assert "multidisciplinary work" in out
 
     def test_the_lexicon_is_lowercased_and_length_filtered(self):
         lex = build_lexicon("Development AI of")

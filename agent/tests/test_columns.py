@@ -108,16 +108,16 @@ class TestShippedNistExtract:
         block = text[start : start + 300]
         assert "to collect, consider, prioritize, and integrate feedback" in block
         # the left column's cell must not be spliced into the subcategory body
-        assert "Processesarein" not in block
+        assert "Processes are in" not in block
 
     def test_the_category_cell_survives_separately(self):
         text = (_PROCESSED / "nist.txt").read_text(encoding="utf-8")
-        assert "Processesarein" in text
+        assert "Processes are in" in text
 
     def test_no_line_splices_the_two_columns(self):
         # the interleaved signature: a left-column cell followed on the same line
         # by right-column prose
         text = (_PROCESSED / "nist.txt").read_text(encoding="utf-8")
         for line in text.splitlines():
-            assert not line.startswith("Processesarein to collect")
-            assert not line.startswith("placeforrobust external")
+            assert not line.startswith("Processes are in to collect")
+            assert not line.startswith("place for robust external")
