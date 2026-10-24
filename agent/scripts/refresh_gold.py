@@ -2,28 +2,34 @@ import json
 import sys
 from pathlib import Path
 
-# Re-point the 30-clause gold standard at today's corpus, ready for a blind
-# second round of annotation (M3a-P30S).
+# Re-point the 30-clause gold standard at today's corpus and open the next round
+# of annotation (M3a-P30S, generalised in M3a-P30T).
 #
 # eval_gold.py scores the gold file and nothing else, and each gold record carries
-# its own raw_text snapshot taken at P12 together with the verdicts made against
-# that snapshot. So the figure describes the corpus as it was in P12 however much
-# the corpus has since changed -- which is why P30Q and P30R could not move
-# 22/30 = 73.3%. This script refreshes the snapshot, clears the verdicts, and
-# preserves the P12 round as its own file so both rounds remain reportable.
+# its own raw_text snapshot together with the verdicts made against it. So once the
+# corpus changes, the figure describes a corpus that no longer exists -- which is
+# why P30Q and P30R could not move 22/30 = 73.3%. This script freezes the finished
+# round as a file of its own, refreshes every snapshot from the corpus, and opens
+# the next round.
 #
-# Run once, from agent/:  python scripts/refresh_gold.py
+# Round 1 -> 2 cleared every verdict: the P12 verdicts were frozen against text
+# that had since changed, and three of its passes rested on OCR artefacts that no
+# longer existed. From round 2 on, a record whose text AND anchor are byte-identical
+# to what was annotated keeps its verdict -- it still describes the same thing --
+# and records the round that made it; any other record is cleared for blind
+# re-annotation. The drift guard in eval_gold.py decides which is which, not a list.
+#
+# Run from agent/, once per round:  python scripts/refresh_gold.py
 
 GOLD = Path("corpus/gold/gold_standard.jsonl")
-ROUND1 = Path("corpus/gold/gold_standard_round1.jsonl")
 CLAUSES = Path("corpus/clauses/clauses.jsonl")
 
 # Clauses retired by P30Q, mapped to the clause that now carries byte-identically
 # the same sampled sentences. Both were Article 113 mis-anchors -- Article 113 had
 # swallowed all thirteen annexes -- and both had been annotated anchor_correct,
 # so the P12 figure over-credited the corpus. Substituting rather than dropping
-# keeps round 1 and round 2 annotating the same 30 passages, which is what makes
-# the two figures comparable. Verified exact: same text, same token count.
+# keeps every round annotating the same 30 passages, which is what makes the
+# figures comparable. Verified exact: same text, same token count.
 SUBSTITUTIONS = {
     "EU-113(b)-0559": "EU-AnnexIII(b)-0889",
     "EU-113(b)-0605": "EU-AnnexVII(b)-0939",
@@ -34,12 +40,74 @@ SUBSTITUTION_REASON = (
     "under the correct anchor."
 )
 
-ANNOTATION_ROUND = 2
+VERDICTS = ("text_correct", "anchor_correct", "segmentation_correct")
 
 
 def load_jsonl(path: Path) -> list[dict]:
     with path.open(encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
+
+
+def frozen_path(round_no: int) -> Path:
+    return GOLD.with_name(f"gold_standard_round{round_no}.jsonl")
+
+
+def current_round(gold: list[dict]) -> int:
+    return max(record.get("annotation_round", 1) for record in gold)
+
+
+def next_round(gold: list[dict], live: dict[str, dict]) -> tuple[list[dict], list[str]]:
+    """Return the gold set for the next round, or the clauses that block it.
+
+    Refuses while any record is unannotated: opening a new round then would
+    discard the round in progress.
+    """
+    round_no = current_round(gold)
+    pending = [r["clause_id"] for r in gold if r["gold"]["text_correct"] is None]
+    if pending:
+        return [], [f"{cid}: round {round_no} is not finished" for cid in pending]
+
+    out: list[dict] = []
+    unresolved: list[str] = []
+    for record in gold:
+        target = SUBSTITUTIONS.get(record["clause_id"], record["clause_id"])
+        clause = live.get(target)
+        if clause is None:
+            unresolved.append(f"{record['clause_id']} -> {target}: not in the corpus")
+            continue
+
+        unchanged = (
+            target == record["clause_id"]
+            and clause["raw_text"] == record["raw_text"]
+            and clause["source_anchor"] == record["source_anchor"]
+            and round_no > 1
+        )
+        fresh = {
+            "clause_id": clause["clause_id"],
+            "framework": clause["framework"],
+            "source_anchor": clause["source_anchor"],
+            "raw_text": clause["raw_text"],
+            "manual_review_required": clause["manual_review_required"],
+            "terms": record.get("terms", []),
+            "annotation_round": round_no + 1,
+            "gold": (
+                dict(record["gold"])
+                if unchanged
+                else {field: None for field in VERDICTS} | {"reason": ""}
+            ),
+        }
+        if unchanged:
+            fresh["verdict_round"] = record.get("verdict_round", round_no)
+        if "substituted_for" in record:
+            fresh["substituted_for"] = record["substituted_for"]
+        elif target != record["clause_id"]:
+            fresh["substituted_for"] = {
+                "clause_id": record["clause_id"],
+                "source_anchor": record["source_anchor"],
+                "reason": SUBSTITUTION_REASON,
+            }
+        out.append(fresh)
+    return (out, []) if not unresolved else ([], unresolved)
 
 
 def main() -> int:
@@ -49,87 +117,40 @@ def main() -> int:
 
     gold = load_jsonl(GOLD)
     live = {c["clause_id"]: c for c in load_jsonl(CLAUSES)}
-
-    if any(record.get("annotation_round") == ANNOTATION_ROUND for record in gold):
-        print(
-            f"ERROR: {GOLD} is already at round {ANNOTATION_ROUND}. Refusing to clear "
-            "verdicts a second time -- that would discard the round in progress.",
-            file=sys.stderr,
-        )
-        return 1
+    round_no = current_round(gold)
 
     # Resolve every record before writing anything, so a missing clause cannot
     # leave a half-refreshed gold set behind.
-    resolved: list[tuple[dict, str, dict]] = []
-    unresolved: list[str] = []
-    for record in gold:
-        clause_id = record["clause_id"]
-        target = SUBSTITUTIONS.get(clause_id, clause_id)
-        clause = live.get(target)
-        if clause is None:
-            unresolved.append(f"{clause_id} -> {target}")
-            continue
-        resolved.append((record, target, clause))
-
-    if unresolved:
-        print(
-            "ERROR: these gold clauses are neither in the corpus nor substitutable:",
-            file=sys.stderr,
-        )
-        for item in unresolved:
+    out, problems = next_round(gold, live)
+    if problems:
+        print(f"ERROR: cannot open round {round_no + 1}:", file=sys.stderr)
+        for item in problems:
             print(f"  {item}", file=sys.stderr)
         return 1
 
-    if not ROUND1.exists():
-        # Copied line by line rather than byte for byte: .gitattributes declares
-        # LF, and the P12 file predates that, so a straight copy carries CRLF
-        # into a new file and trips the mixed-line-ending hook.
-        with ROUND1.open("w", encoding="utf-8", newline="\n") as f:
+    frozen = frozen_path(round_no)
+    if not frozen.exists():
+        # Line by line rather than byte for byte: .gitattributes declares LF, and
+        # the P12 file predates that.
+        with frozen.open("w", encoding="utf-8", newline="\n") as f:
             for line in GOLD.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     f.write(line + "\n")
-        print(f"Preserved the P12 annotations -> {ROUND1}")
+        print(f"Froze round {round_no} -> {frozen}")
     else:
-        print(f"{ROUND1} already exists, left untouched")
-
-    out: list[dict] = []
-    substituted = 0
-    refreshed = 0
-    for record, target, clause in resolved:
-        fresh = {
-            "clause_id": clause["clause_id"],
-            "framework": clause["framework"],
-            "source_anchor": clause["source_anchor"],
-            "raw_text": clause["raw_text"],
-            "manual_review_required": clause["manual_review_required"],
-            "terms": record.get("terms", []),
-            "annotation_round": ANNOTATION_ROUND,
-            "gold": {
-                "text_correct": None,
-                "anchor_correct": None,
-                "segmentation_correct": None,
-                "reason": "",
-            },
-        }
-        if target != record["clause_id"]:
-            fresh["substituted_for"] = {
-                "clause_id": record["clause_id"],
-                "source_anchor": record["source_anchor"],
-                "reason": SUBSTITUTION_REASON,
-            }
-            substituted += 1
-        if fresh["raw_text"] != record["raw_text"]:
-            refreshed += 1
-        out.append(fresh)
+        print(f"{frozen} already exists, left untouched")
 
     with GOLD.open("w", encoding="utf-8", newline="\n") as f:
         for record in out:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
-    print(f"\nWrote {len(out)} clauses to {GOLD} at annotation round {ANNOTATION_ROUND}")
-    print(f"  substituted : {substituted}")
-    print(f"  text refreshed: {refreshed}")
-    print(f"  verdicts cleared: {len(out)} (all three fields, every clause)")
+    carried = [r for r in out if r["gold"]["text_correct"] is not None]
+    print(f"\nWrote {len(out)} clauses to {GOLD} at annotation round {round_no + 1}")
+    print(f"  carried forward (text and anchor unchanged): {len(carried)}")
+    print(f"  cleared for blind re-annotation: {len(out) - len(carried)}")
+    for record in out:
+        if record["gold"]["text_correct"] is None:
+            print(f"    {record['clause_id']:24s} {record['source_anchor']}")
     print("\nNext: python scripts/make_gold_worksheet.py")
     return 0
 

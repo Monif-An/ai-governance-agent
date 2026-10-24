@@ -3,17 +3,22 @@ import json
 import sys
 from pathlib import Path
 
-# Merge the filled round-2 worksheet into the gold standard (M3a-P30S).
+# Merge a filled worksheet into the gold standard (M3a-P30S, any round since M3a-P30T).
 #
-# Validates before it writes anything: all 30 clauses present, no invented ids,
-# every verdict parses as a boolean, and every clause carries a reason. A partial
-# worksheet is refused rather than written, because a half-annotated gold set
-# scores as if the missing clauses did not exist.
+# Validates before it writes anything: every clause awaiting a verdict present, no
+# invented ids, no clause whose verdict was carried forward, every verdict parses as
+# a boolean, and every clause carries a reason. A partial worksheet is refused rather
+# than written, because a half-annotated gold set scores as if the missing clauses
+# did not exist.
 #
 # Run from agent/:  python scripts/ingest_gold.py
 
 GOLD = Path("corpus/gold/gold_standard.jsonl")
-WORKSHEET = Path("corpus/gold/gold_round2_worksheet.csv")
+
+
+def worksheet_for(round_no: int) -> Path:
+    return GOLD.with_name(f"gold_round{round_no}_worksheet.csv")
+
 
 TRUTHY = {"true", "t", "yes", "y", "1", "pass"}
 FALSY = {"false", "f", "no", "n", "0", "fail"}
@@ -35,14 +40,20 @@ def parse_verdict(raw: str) -> bool | None:
 
 
 def main() -> int:
-    if not GOLD.exists() or not WORKSHEET.exists():
-        print(f"ERROR: run from agent/ -- {GOLD} or {WORKSHEET} not found", file=sys.stderr)
+    if not GOLD.exists():
+        print(f"ERROR: run from agent/ -- {GOLD} not found", file=sys.stderr)
         return 1
 
     gold = load_jsonl(GOLD)
-    expected = {record["clause_id"] for record in gold}
+    round_no = max(record.get("annotation_round", 1) for record in gold)
+    worksheet = worksheet_for(round_no)
+    if not worksheet.exists():
+        print(f"ERROR: {worksheet} not found", file=sys.stderr)
+        return 1
+    expected = {record["clause_id"] for record in gold if record["gold"]["text_correct"] is None}
+    carried = {record["clause_id"] for record in gold} - expected
 
-    with WORKSHEET.open(encoding="utf-8-sig", newline="") as f:
+    with worksheet.open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
 
     problems: list[str] = []
@@ -52,6 +63,12 @@ def main() -> int:
         clause_id = (row.get("clause_id") or "").strip()
         if not clause_id:
             problems.append(f"row {i}: no clause_id")
+            continue
+        if clause_id in carried:
+            problems.append(
+                f"row {i}: {clause_id} keeps its round-{round_no - 1} verdict "
+                "(text and anchor unchanged) and is not open for re-annotation"
+            )
             continue
         if clause_id not in expected:
             problems.append(f"row {i}: {clause_id!r} is not one of the 30 gold clauses")
@@ -90,7 +107,9 @@ def main() -> int:
         return 1
 
     for record in gold:
-        record["gold"].update(filled[record["clause_id"]])
+        if record["clause_id"] in filled:
+            record["gold"].update(filled[record["clause_id"]])
+            record["verdict_round"] = round_no
 
     with GOLD.open("w", encoding="utf-8", newline="\n") as f:
         for record in gold:

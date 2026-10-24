@@ -3,20 +3,29 @@ import json
 import sys
 from pathlib import Path
 
-# Generate the blind annotation worksheet for the 30-clause gold standard (M3a-P30S).
+# Generate the blind annotation worksheet for the 30-clause gold standard (M3a-P30S,
+# generalised to any round in M3a-P30T).
 #
 # Blindness is a property of this instrument, not of self-restraint: the worksheet
 # carries the clause text, its anchor, its length and the manual-review flag, and
-# carries NO verdict and NO note from the P12 round. There is nothing in it to be
-# influenced by. The criteria are reproduced verbatim from Point12.md so the two
-# rounds judge the same question.
+# carries NO verdict and NO note from an earlier round. There is nothing in it to be
+# influenced by. The criteria are reproduced verbatim from Point12.md so every round
+# judges the same question. It lists only the clauses awaiting a verdict: from round
+# 3 on, a clause whose text and anchor did not change keeps its earlier verdict.
 #
 # Run from agent/:  python scripts/make_gold_worksheet.py
 
 GOLD = Path("corpus/gold/gold_standard.jsonl")
 OUT_DIR = Path("corpus/gold")
-CSV_OUT = OUT_DIR / "gold_round2_worksheet.csv"
-MD_OUT = OUT_DIR / "gold_round2_clauses.md"
+
+
+def csv_out(round_no: int) -> Path:
+    return OUT_DIR / f"gold_round{round_no}_worksheet.csv"
+
+
+def md_out(round_no: int) -> Path:
+    return OUT_DIR / f"gold_round{round_no}_clauses.md"
+
 
 SOURCES = {
     "EU_AI_ACT": "EU AI Act.pdf -- Official Journal, 13 June 2024",
@@ -50,9 +59,9 @@ criteria with a change in the corpus.
 
 A clause counts as **correctly extracted only when all three are `true`**.
 
-## How to fill this in
+{precedent}## How to fill this in
 
-1. Work in `gold_round2_worksheet.csv`. One row per clause, in the same order as the
+1. Work in `{worksheet}`. One row per clause, in the same order as the
    sections below.
 2. For each clause: open the source document for its framework, navigate to the anchor,
    read the source, then put `TRUE` or `FALSE` in each of the three verdict columns.
@@ -61,13 +70,34 @@ A clause counts as **correctly extracted only when all three are `true`**.
    reads, and a verdict without a reason cannot be audited.
 4. Save as you go. Nothing validates until you run the ingest, which refuses a partial
    file rather than writing a half-annotated gold set.
-5. When all 30 rows are filled: `python scripts/ingest_gold.py`
+5. When every row is filled: `python scripts/ingest_gold.py`
 
 ## Source documents
 
 All under `Policies Docuement/Core/`:
 
 """
+
+# The reading of `anchor_correct` that round 2 applied and the supervisor endorsed.
+# It is not a new criterion -- the wording above is unchanged -- but a later round
+# must apply the same reading, or a change in the figure could be a change in how
+# the criterion was read rather than in the corpus.
+ANCHOR_PRECEDENT = """## The anchor reading carried from round 2
+
+Round 2 read `anchor_correct` strictly, and the supervisor endorsed that reading on
+every clause it decided: **an anchor is correct only if it resolves to exactly one
+provision.** An anchor that omits a level (the paragraph of `Art10(a)`, the point of
+`AnnexIII(b)`) is correct only when the omitted level is still unambiguous. Apply the
+same reading here, so this round and round 2 measure the same thing.
+
+"""
+
+
+def criteria(round_no: int) -> str:
+    return CRITERIA.format(
+        precedent=ANCHOR_PRECEDENT if round_no >= 3 else "",
+        worksheet=csv_out(round_no).name,
+    )
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -80,13 +110,16 @@ def main() -> int:
         print(f"ERROR: run from agent/ -- {GOLD} not found", file=sys.stderr)
         return 1
 
-    gold = load_jsonl(GOLD)
-    annotated = [r for r in gold if r["gold"]["text_correct"] is not None]
-    if annotated:
+    everything = load_jsonl(GOLD)
+    round_no = max(r.get("annotation_round", 1) for r in everything)
+    # Only the clauses awaiting a verdict. A carried-forward verdict is neither
+    # shown nor offered for editing: it describes text this round did not change.
+    gold = [r for r in everything if r["gold"]["text_correct"] is None]
+    if not gold:
         print(
-            f"ERROR: {len(annotated)} record(s) in {GOLD} already carry verdicts. "
-            "Generating a worksheet now would either discard them or leak them into "
-            "a round meant to be blind.",
+            f"ERROR: every record in {GOLD} already carries a verdict. Open the next "
+            "round first (python scripts/refresh_gold.py); a worksheet now would leak "
+            "verdicts into a round meant to be blind.",
             file=sys.stderr,
         )
         return 1
@@ -94,7 +127,7 @@ def main() -> int:
     order = {fw: i for i, fw in enumerate(FRAMEWORK_ORDER)}
     gold.sort(key=lambda r: (order.get(r["framework"], 99), r["clause_id"]))
 
-    with CSV_OUT.open("w", encoding="utf-8", newline="") as f:
+    with csv_out(round_no).open("w", encoding="utf-8", newline="") as f:
         # .gitattributes declares LF; csv.writer defaults to \r\n, which trips the
         # mixed-line-ending hook on Windows.
         writer = csv.writer(f, lineterminator="\n")
@@ -127,13 +160,13 @@ def main() -> int:
             )
 
     lines: list[str] = [
-        "# Gold standard, round 2 -- the 30 clauses to annotate",
+        f"# Gold standard, round {round_no} -- the {len(gold)} clauses to annotate",
         "",
         "> Generated by `scripts/make_gold_worksheet.py`. **This file carries no verdicts**",
-        "> from the first round, by design: the second round is annotated blind.",
-        "> Put your verdicts in `gold_round2_worksheet.csv`.",
+        "> from an earlier round, by design: every round is annotated blind.",
+        f"> Put your verdicts in `{csv_out(round_no).name}`.",
         "",
-        CRITERIA.rstrip(),
+        criteria(round_no).rstrip(),
         "",
     ]
     for framework in FRAMEWORK_ORDER:
@@ -168,11 +201,11 @@ def main() -> int:
             "",
         ]
 
-    MD_OUT.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+    md_out(round_no).write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
-    print(f"Wrote {len(gold)} rows to {CSV_OUT}")
-    print(f"Wrote the clause texts to {MD_OUT}")
-    print("\nNo verdicts and no first-round notes are present in either file.")
+    print(f"Wrote {len(gold)} rows to {csv_out(round_no)}")
+    print(f"Wrote the clause texts to {md_out(round_no)}")
+    print("\nNo verdicts and no earlier-round notes are present in either file.")
     print("Fill the CSV, then: python scripts/ingest_gold.py")
     return 0
 

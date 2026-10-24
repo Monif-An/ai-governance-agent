@@ -14,7 +14,6 @@ from pathlib import Path
 # figure must not be obtainable quietly.
 
 GOLD = Path("corpus/gold/gold_standard.jsonl")
-ROUND1 = Path("corpus/gold/gold_standard_round1.jsonl")
 CLAUSES = Path("corpus/clauses/clauses.jsonl")
 
 TARGET_ACCURACY = 90.0
@@ -100,7 +99,7 @@ def main() -> int:
         return 0
 
     acc = correct / total * 100
-    round_label = gold[0].get("annotation_round", 1)
+    round_label = max(record.get("annotation_round", 1) for record in gold)
     print(
         f"\nParsing accuracy (annotation round {round_label}): " f"{correct}/{total} = {acc:.1f}%"
     )
@@ -120,28 +119,45 @@ def main() -> int:
         for clause_id in errors:
             print(f"  {clause_id}")
 
-    if ROUND1.exists() and round_label != 1:
-        report_delta(gold, load_jsonl(ROUND1))
+    carried = [r["clause_id"] for r in gold if r.get("verdict_round", round_label) < round_label]
+    if carried:
+        print(
+            f"\n{len(carried)} verdict(s) carried forward unchanged: text and anchor are "
+            "byte-identical to what an earlier round annotated."
+        )
+
+    rounds = frozen_rounds(round_label)
+    for number, records in rounds:
+        label = "P12, frozen" if number == 1 else "frozen"
+        prior_pass = sum(1 for r in records if passed(r))
+        print(
+            f"\nRound {number} ({label}): {prior_pass}/{len(records)} = "
+            f"{prior_pass / len(records) * 100:.1f}%"
+        )
+    if rounds:
+        report_delta(gold, *rounds[-1])
 
     return 0
 
 
-def report_delta(gold: list[dict], round1: list[dict]) -> None:
-    """Both rounds are reported, and every changed verdict is named.
+def frozen_rounds(current: int) -> list[tuple[int, list[dict]]]:
+    """Every earlier round that was frozen to a file of its own, oldest first."""
+    found: list[tuple[int, list[dict]]] = []
+    for number in range(1, current):
+        path = GOLD.with_name(f"gold_standard_round{number}.jsonl")
+        if path.exists():
+            found.append((number, load_jsonl(path)))
+    return found
+
+
+def report_delta(gold: list[dict], number: int, previous: list[dict]) -> None:
+    """Name every verdict that changed since the previous round.
 
     The supervisor spot-check reads this list: a verdict that moved is the one
     that needs a second pair of eyes, and the reason beside it is what makes the
     change auditable rather than asserted.
     """
-    before = {r["clause_id"]: r for r in round1}
-    prior_pass = sum(1 for r in round1 if r["gold"]["text_correct"] is not None and passed(r))
-    prior_total = sum(1 for r in round1 if r["gold"]["text_correct"] is not None)
-
-    print(
-        f"\nRound 1 (P12, frozen): {prior_pass}/{prior_total} = "
-        f"{prior_pass / prior_total * 100:.1f}%"
-    )
-
+    before = {r["clause_id"]: r for r in previous}
     changed: list[tuple[str, str, str, str]] = []
     for record in gold:
         if record["gold"]["text_correct"] is None:
@@ -164,10 +180,13 @@ def report_delta(gold: list[dict], round1: list[dict]) -> None:
             changed.append((record["clause_id"], was, now, record["gold"].get("reason", "")))
 
     if not changed:
-        print("\nNo verdict changed between the two rounds.")
+        print(f"\nNo verdict changed since round {number}.")
         return
 
-    print(f"\nVerdicts that changed ({len(changed)}) -- for the supervisor spot-check:")
+    print(
+        f"\nVerdicts that changed since round {number} ({len(changed)}) "
+        "-- for the supervisor spot-check:"
+    )
     for clause_id, was, now, reason in changed:
         print(f"  {clause_id:<24} {was} -> {now}")
         if reason:

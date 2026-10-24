@@ -35,14 +35,18 @@ def _load(path: Path) -> list[dict[str, Any]]:
     ]
 
 
-def _eval_gold() -> Any:
+def _script(name: str) -> Any:
     spec = importlib.util.spec_from_file_location(
-        "eval_gold_under_test", _ROOT / "scripts" / "eval_gold.py"
+        f"{name}_under_test", _ROOT / "scripts" / f"{name}.py"
     )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _eval_gold() -> Any:
+    return _script("eval_gold")
 
 
 class TestTheSample:
@@ -152,3 +156,131 @@ class TestTheFrozenBaseline:
     def test_round_one_still_holds_the_two_retired_clauses(self):
         ids = {record["clause_id"] for record in _load(_ROUND1)}
         assert {"EU-113(b)-0559", "EU-113(b)-0605"} <= ids
+
+
+def _record(clause_id: str, text: str, anchor: str, round_no: int, ok: bool | None) -> dict:
+    verdict = {field: ok for field in _VERDICTS} | {"reason": "" if ok is None else "checked"}
+    return {
+        "clause_id": clause_id,
+        "framework": "EU_AI_ACT",
+        "source_anchor": anchor,
+        "raw_text": text,
+        "manual_review_required": False,
+        "terms": [],
+        "annotation_round": round_no,
+        "gold": verdict,
+    }
+
+
+def _clause(clause_id: str, text: str, anchor: str) -> dict:
+    return {
+        "clause_id": clause_id,
+        "framework": "EU_AI_ACT",
+        "source_anchor": anchor,
+        "raw_text": text,
+        "manual_review_required": False,
+    }
+
+
+class TestOpeningTheNextRound:
+    """M3a-P30T: a later round re-annotates only what the corpus changed."""
+
+    def test_an_unchanged_clause_keeps_its_verdict_and_the_round_that_made_it(self):
+        refresh = _script("refresh_gold")
+        gold = [_record("EU-3(9)-0026", "a definition", "EU-Art3(9)", 2, True)]
+        out, problems = refresh.next_round(
+            gold, {"EU-3(9)-0026": _clause("EU-3(9)-0026", "a definition", "EU-Art3(9)")}
+        )
+        assert problems == []
+        assert out[0]["annotation_round"] == 3
+        assert out[0]["gold"]["text_correct"] is True
+        assert out[0]["verdict_round"] == 2
+
+    def test_a_changed_anchor_clears_the_verdict(self):
+        refresh = _script("refresh_gold")
+        gold = [_record("EU-10(a)-0143", "the relevant design choices;", "EU-Art10(a)", 2, False)]
+        live = {
+            "EU-10(a)-0143": _clause(
+                "EU-10(a)-0143", "the relevant design choices;", "EU-Art10(2)(a)"
+            )
+        }
+        out, _ = refresh.next_round(gold, live)
+        assert out[0]["gold"]["text_correct"] is None
+        assert out[0]["gold"]["reason"] == ""
+        assert out[0]["source_anchor"] == "EU-Art10(2)(a)"
+        assert "verdict_round" not in out[0]
+
+    def test_changed_text_clears_the_verdict(self):
+        refresh = _script("refresh_gold")
+        gold = [_record("EU-6(d)-0115", "point d and paragraphs 4 to 8", "EU-Art6(d)", 2, False)]
+        live = {"EU-6(d)-0115": _clause("EU-6(d)-0115", "point d", "EU-Art6(d)")}
+        out, _ = refresh.next_round(gold, live)
+        assert out[0]["gold"]["text_correct"] is None
+        assert out[0]["raw_text"] == "point d"
+
+    def test_round_one_to_two_cleared_everything(self):
+        # P12's verdicts were frozen against text that had since changed, so the
+        # first refresh re-annotated all 30 -- unchanged ones included.
+        refresh = _script("refresh_gold")
+        gold = [_record("EU-3(9)-0026", "a definition", "EU-Art3(9)", 1, True)]
+        out, _ = refresh.next_round(
+            gold, {"EU-3(9)-0026": _clause("EU-3(9)-0026", "a definition", "EU-Art3(9)")}
+        )
+        assert out[0]["gold"]["text_correct"] is None
+
+    def test_an_unfinished_round_is_never_reopened(self):
+        refresh = _script("refresh_gold")
+        gold = [_record("EU-3(9)-0026", "a definition", "EU-Art3(9)", 3, None)]
+        out, problems = refresh.next_round(
+            gold, {"EU-3(9)-0026": _clause("EU-3(9)-0026", "a definition", "EU-Art3(9)")}
+        )
+        assert out == []
+        assert problems and "not finished" in problems[0]
+
+    def test_a_clause_missing_from_the_corpus_blocks_the_whole_round(self):
+        refresh = _script("refresh_gold")
+        gold = [
+            _record("EU-3(9)-0026", "a definition", "EU-Art3(9)", 2, True),
+            _record("EU-99(z)-9999", "gone", "EU-Art99(z)", 2, True),
+        ]
+        out, problems = refresh.next_round(
+            gold, {"EU-3(9)-0026": _clause("EU-3(9)-0026", "a definition", "EU-Art3(9)")}
+        )
+        assert out == []
+        assert "EU-99(z)-9999" in problems[0]
+
+    def test_a_recorded_substitution_is_kept(self):
+        refresh = _script("refresh_gold")
+        record = _record(
+            "EU-AnnexIII(b)-0889", "biometric categorisation", "EU-AnnexIII(b)", 2, False
+        )
+        record["substituted_for"] = {
+            "clause_id": "EU-113(b)-0559",
+            "source_anchor": "EU-Art113(b)",
+            "reason": "r",
+        }
+        live = {
+            "EU-AnnexIII(b)-0889": _clause(
+                "EU-AnnexIII(b)-0889", "biometric categorisation", "EU-AnnexIII(1)(b)"
+            )
+        }
+        out, _ = refresh.next_round([record], live)
+        assert out[0]["substituted_for"]["clause_id"] == "EU-113(b)-0559"
+
+    def test_a_retired_clause_is_substituted_and_recorded(self):
+        refresh = _script("refresh_gold")
+        gold = [_record("EU-113(b)-0605", "a written declaration", "EU-Art113(b)", 1, True)]
+        live = {
+            "EU-AnnexVII(b)-0939": _clause(
+                "EU-AnnexVII(b)-0939", "a written declaration", "EU-AnnexVII(b)"
+            )
+        }
+        out, _ = refresh.next_round(gold, live)
+        assert out[0]["clause_id"] == "EU-AnnexVII(b)-0939"
+        assert out[0]["substituted_for"]["clause_id"] == "EU-113(b)-0605"
+
+    def test_the_worksheet_for_round_three_carries_the_anchor_precedent(self):
+        worksheet = _script("make_gold_worksheet")
+        assert "resolves to exactly one" in worksheet.criteria(3)
+        assert "resolves to exactly one" not in worksheet.criteria(2)
+        assert "gold_round3_worksheet.csv" in worksheet.criteria(3)
