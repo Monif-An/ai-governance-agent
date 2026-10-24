@@ -1,0 +1,9 @@
+clause_id,framework,source_anchor,tokens,manual_review_flagged,text_correct,anchor_correct,segmentation_correct,reason
+EU-10(a)-0143,EU_AI_ACT,EU-Art10(2)(a),4,yes,,,,
+EU-23(c)-0229,EU_AI_ACT,EU-Art23(1)(c),25,no,,,,
+EU-33-0251,EU_AI_ACT,EU-Art33(1),49,no,,,,
+EU-45(a)-0282,EU_AI_ACT,EU-Art45(1)(a),26,no,,,,
+EU-5(h)-0105,EU_AI_ACT,EU-Art5(1)(h),35,no,,,,
+EU-6(d)-0115,EU_AI_ACT,EU-Art6(3)(d),25,no,,,,
+EU-AnnexIII(b)-0889,EU_AI_ACT,EU-AnnexIII(1)(b),26,no,,,,
+EU-AnnexVII(b)-0939,EU_AI_ACT,EU-AnnexVII(4.2)(b),16,no,,,,

@@ -3,7 +3,7 @@
   "description": "M3a-P30J Part A — curated antecedent resolution for prohibitions whose grammatical subject is a pronoun the extractor cannot resolve to an actor. Each entry binds one rule_id to the actor its clause context establishes, read by hand against the source. The set is deliberately tiny and supervisor-checkable; a pronoun-subject prohibition NOT listed here falls back to the decision-engine escalate-default (Needs Review), never a universal block.",
   "resolutions": [
     {
-      "rule_id": "EU-31-0249-R08",
+      "rule_id": "EU-31(5)-1141-R02",
       "resolved_actor": "notified body",
       "note": "Article 31(5): 'They shall not engage in any activity that might conflict with their independence … for which they are notified.' The subject 'They' is the notified bodies of Article 31; the prohibition binds notified-body personnel, not every actor."
     }

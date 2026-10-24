@@ -16,6 +16,7 @@ from typing import Any
 _ROOT = Path(__file__).parent.parent
 _GOLD = _ROOT / "corpus" / "gold" / "gold_standard.jsonl"
 _ROUND1 = _ROOT / "corpus" / "gold" / "gold_standard_round1.jsonl"
+_ROUND2 = _ROOT / "corpus" / "gold" / "gold_standard_round2.jsonl"
 _CLAUSES = _ROOT / "corpus" / "clauses" / "clauses.jsonl"
 
 _STRATA = {
@@ -156,6 +157,27 @@ class TestTheFrozenBaseline:
     def test_round_one_still_holds_the_two_retired_clauses(self):
         ids = {record["clause_id"] for record in _load(_ROUND1)}
         assert {"EU-113(b)-0559", "EU-113(b)-0605"} <= ids
+
+    def test_round_two_is_preserved_and_still_scores_24_of_30(self):
+        # M3a-P30T froze the supervisor-checked round 2 before the EU re-split.
+        round2 = _load(_ROUND2)
+        assert len(round2) == 30
+        assert all(r["annotation_round"] == 2 for r in round2)
+        assert sum(1 for r in round2 if all(r["gold"][f] for f in _VERDICTS)) == 24
+
+    def test_a_verdict_is_carried_only_for_byte_identical_text_and_anchor(self):
+        before = {r["clause_id"]: r for r in _load(_ROUND2)}
+        for record in _load(_GOLD):
+            old = before[record["clause_id"]]
+            same = (record["raw_text"], record["source_anchor"]) == (
+                old["raw_text"],
+                old["source_anchor"],
+            )
+            if record.get("verdict_round", record["annotation_round"]) < record["annotation_round"]:
+                assert same, record["clause_id"]
+                assert record["gold"] == old["gold"], record["clause_id"]
+            elif record["annotation_round"] == 3 and record["gold"]["text_correct"] is None:
+                assert not same, record["clause_id"]
 
 
 def _record(clause_id: str, text: str, anchor: str, round_no: int, ok: bool | None) -> dict:

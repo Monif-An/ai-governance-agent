@@ -872,16 +872,16 @@ class TestConditionalAndActorScoping:
 class TestP30JRealCorpus:
     def test_eu31_resolved_to_notified_body(self) -> None:
         loader = PolicyLoader()
-        rule = next((r for r in loader.all_rules() if r.rule_id == "EU-31-0249-R08"), None)
+        rule = next((r for r in loader.all_rules() if r.rule_id == "EU-31(5)-1141-R02"), None)
         assert rule is not None
         assert rule.affected_actors == ["notified body"]
 
     def test_eu73_split_into_mandate_and_prohibition(self) -> None:
         loader = PolicyLoader()
         by_id = {r.rule_id: r for r in loader.all_rules()}
-        assert "EU-73-0422-R09" not in by_id
-        assert by_id["EU-73-0422-R09a"].obligation.value == "mandatory"
-        assert by_id["EU-73-0422-R09b"].obligation.value == "prohibited"
+        assert "EU-73(6)-1335-R03" not in by_id
+        assert by_id["EU-73(6)-1335-R03a"].obligation.value == "mandatory"
+        assert by_id["EU-73(6)-1335-R03b"].obligation.value == "prohibited"
 
     def test_provider_denials_reduced_to_six(self) -> None:
         from src.taxonomy import TaxonomyLoader
@@ -1059,8 +1059,10 @@ class TestInertBlockerGuard:
     allowlist it deliberately) rather than a silent drop.
     """
 
-    # Reviewed inert set (P30H_finding.md H-1 revised, corpus-wide):
-    #   EU-73-0422-R09b   — the P30J split "shall not perform any investigation which
+    # Reviewed inert set (P30H_finding.md H-1 revised, corpus-wide). M3a-P30T split
+    # Article 73 into its paragraphs, so the rule once numbered EU-73-0422-R09b is now
+    # the same sentence in the Art. 73(6) clause:
+    #   EU-73(6)-1335-R03b   — the P30J split "shall not perform any investigation which
     #                       involves altering the AI system …"; a narrow post-incident
     #                       conduct rule no MVP action constitutes (inert for mapped
     #                       intents; still applies to an unmapped intent via fail-safe).
@@ -1068,7 +1070,7 @@ class TestInertBlockerGuard:
     #                       misparsed as `prohibited`; being inert is accidentally
     #                       correct. Out of MVP scope.
     #
-    # COUPLING (P30H_finding.md F-3): EU-73-0422-R09b is BOTH the rule allowlisted
+    # COUPLING (P30H_finding.md F-3): EU-73(6)-1335-R03b is BOTH the rule allowlisted
     # here as inert AND the rule that denies an unrecognised intent in
     # test_unrecognised_intent_from_provider_is_denied (it applies via the category
     # fail-safe when the intent is unmapped). Resolve the two together, never one in
@@ -1080,7 +1082,7 @@ class TestInertBlockerGuard:
     #     branch, where an unmapped intent has no cell, so it drops out and the
     #     provider verdict falls from denied to escalated;
     #   * "allowlist it deliberately" changes neither, only this test.
-    _KNOWN_INERT = {"EU-73-0422-R09b", "NITI2-2.6-0730-R02"}
+    _KNOWN_INERT = {"EU-73(6)-1335-R03b", "NITI2-2.6-0730-R02"}
 
     def test_inert_blocker_set_is_the_known_allowlist(self) -> None:
         # F-4: reuse the engine's own predicate rather than re-implementing it, so a
@@ -1116,7 +1118,7 @@ class TestInertBlockerGuard:
 
     def test_unrecognised_intent_from_provider_is_denied(self) -> None:
         # The stronger case, kept separate because it is actor-specific. Asserting the
-        # citation makes the F-3 coupling machine-checked: if EU-73-0422-R09b is ever
+        # citation makes the F-3 coupling machine-checked: if EU-73(6)-1335-R03b is ever
         # coded to a practice, this fails loudly instead of the posture quietly
         # softening from denied to escalated.
         dec = DecisionEngine(RuleEngine(PolicyLoader()))
@@ -1129,4 +1131,4 @@ class TestInertBlockerGuard:
             )
         )
         assert d.status == DecisionStatus.denied
-        assert d.cited_rules == ["EU-73-0422-R09b"]
+        assert d.cited_rules == ["EU-73(6)-1335-R03b"]

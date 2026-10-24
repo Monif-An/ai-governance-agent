@@ -103,7 +103,16 @@ def main() -> int:
     print(
         f"\nParsing accuracy (annotation round {round_label}): " f"{correct}/{total} = {acc:.1f}%"
     )
-    print(f"Target >= {TARGET_ACCURACY}%  ->  {'PASS' if acc >= TARGET_ACCURACY else 'FAIL'}")
+    if skipped:
+        # Once verdicts are carried forward, a partial round can look complete: in
+        # P30T round 3 opened at 21/22 with only the eight re-segmented clauses
+        # missing. A subset is not the acceptance figure, so no verdict is given.
+        print(
+            f"Target >= {TARGET_ACCURACY}%  ->  NOT JUDGED: round incomplete, "
+            f"{len(skipped)} of {len(gold)} clause(s) unannotated. Do not report this figure."
+        )
+    else:
+        print(f"Target >= {TARGET_ACCURACY}%  ->  {'PASS' if acc >= TARGET_ACCURACY else 'FAIL'}")
 
     print("\nPer-framework breakdown:")
     for framework in FRAMEWORKS:

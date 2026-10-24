@@ -137,7 +137,7 @@ class DecisionEngine:
     level and both MVP domains, such an intent is **never approved**. That is the
     invariant. It resolves to *denied* only where an actor-scoped untyped
     prohibition happens to match — today that is `provider` alone, via the single
-    rule EU-73-0422-R09b — and to *escalated* for every other actor; denied is the
+    rule EU-73(6)-1335-R03b — and to *escalated* for every other actor; denied is the
     stronger case, not the rule. The inert set is pinned corpus-wide by
     ``TestInertBlockerGuard`` and the posture by
     ``test_unrecognised_intent_is_fail_safe`` so neither can drift silently.

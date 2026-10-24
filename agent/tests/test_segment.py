@@ -568,3 +568,34 @@ class TestEuChapterAndSectionLabelsEndAnArticle:
             "HIGH-RISK AI SYSTEMS\nArticle 6\nRules"
         )
         assert "CHAPTER" not in dict(segment("EU_AI_ACT", text))["5"]
+
+
+class TestTheCommittedEuCorpus:
+    """M3a-P30T acceptance gates G2 and G3, held against the shipped corpus."""
+
+    @staticmethod
+    def _eu() -> list[dict]:
+        path = _ROOT / "corpus" / "clauses" / "clauses.jsonl"
+        clauses = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        return [c for c in clauses if c["framework"] == "EU_AI_ACT"]
+
+    def test_no_eu_anchor_names_more_than_one_clause(self):
+        # 84 anchors were shared by 196 clauses before the paragraph split.
+        anchors = [c["source_anchor"] for c in self._eu()]
+        shared = sorted({a for a in anchors if anchors.count(a) > 1})
+        assert shared == [], shared
+
+    def test_no_eu_article_ends_in_a_chapter_or_section_label(self):
+        for clause in self._eu():
+            last = clause["raw_text"].splitlines()[-1].strip()
+            assert not last.startswith(("CHAPTER ", "SECTION ")), clause["clause_id"]
+
+    def test_long_eu_clauses_are_whole_paragraphs(self):
+        # 67 EU clauses exceeded 200 tokens; the seven left are single paragraphs
+        # with unnumbered subparagraphs, which are not split (D-T1).
+        long = [c for c in self._eu() if len(c["raw_text"].split()) > 200]
+        assert len(long) <= 10
+        for clause in long:
+            assert not any(
+                line.lstrip().startswith("(") for line in clause["raw_text"].splitlines()[1:]
+            ), clause["clause_id"]
