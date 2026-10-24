@@ -17,8 +17,14 @@ from src.segment import (
     PASSES,
     PATTERNS,
     TERMINATORS,
+    _is_heading,
+    _next_in_list,
+    _para_successors,
     _trailing_headings,
+    body_of,
     segment,
+    split_clauses,
+    split_eu,
     split_paragraphs,
     trim_trailing_heading,
 )
@@ -258,3 +264,307 @@ class TestCuratedAuthority:
                 assert _trailing_headings() == {}
         finally:
             _trailing_headings.cache_clear()
+
+
+# --- M3a-P30T: EU structural splitting -----------------------------------------
+# Fixtures are the Act's own text, shortened only where a line is long.
+
+_ART6 = """Classification rules for high-risk AI systems
+1. Irrespective of whether an AI system is placed on the market, that AI system shall be
+considered to be high-risk where both of the following conditions are fulfilled:
+(a) the AI system is intended to be used as a safety component of a product;
+(b) the product is required to undergo a third-party conformity assessment.
+2. In addition to the high-risk AI systems referred to in paragraph 1, AI systems in Annex III shall be
+considered to be high-risk.
+3. By derogation from paragraph 2, an AI system referred to in Annex III shall not be considered high-risk.
+The first subparagraph shall apply where any of the following conditions is fulfilled:
+(a) the AI system is intended to perform a narrow procedural task;
+(b) the AI system is intended to improve the result of a previously completed human activity;
+(c) the AI system is intended to detect decision-making patterns;
+(d) the AI system is intended to perform a preparatory task to an assessment relevant for the use cases
+listed in Annex III.
+Notwithstanding the first subparagraph, an AI system referred to in Annex III shall always be considered
+high-risk where the AI system performs profiling of natural persons.
+4. A provider who considers that an AI system referred to in Annex III is not high-risk shall document its
+assessment before that system is placed on the market or put into service."""
+
+_ART5 = """Prohibited AI practices
+1. The following AI practices shall be prohibited:
+(a) the use of subliminal techniques;
+(b) the exploitation of vulnerabilities;
+(c) social scoring;
+(d) risk assessments of natural persons;
+(e) untargeted scraping of facial images;
+(f) emotion recognition in the workplace;
+(g) the use of biometric categorisation systems;
+(h) the use of real-time remote biometric identification systems, unless and in so far as such use is
+strictly necessary for one of the following objectives:
+(i) the targeted search for specific victims of abduction;
+(ii) the prevention of a specific, substantial and imminent threat;
+(iii) the localisation or identification of a person suspected of having committed a criminal offence.
+Point (h) of the first subparagraph is without prejudice to Article 9 of Regulation (EU) 2016/679.
+2. The use of real-time remote biometric identification systems shall be deployed only to confirm identity."""
+
+
+def _split(body: str, annex: bool = False) -> list[tuple[str, str, str]]:
+    return list(split_eu(body, annex=annex))
+
+
+def _anchors(body: str, annex: bool = False) -> list[str]:
+    return [anchor for _, anchor, _ in _split(body, annex)]
+
+
+class TestEuParagraphsAreSplit:
+    def test_each_paragraph_and_point_is_its_own_clause(self):
+        assert _anchors(_ART6) == [
+            "(1)",
+            "(1)(a)",
+            "(1)(b)",
+            "(2)",
+            "(3)",
+            "(3)(a)",
+            "(3)(b)",
+            "(3)(c)",
+            "(3)(d)",
+            "(3)-after(d)",
+            "(4)",
+        ]
+
+    def test_the_heading_stays_with_paragraph_1_lead_in(self):
+        stem, anchor, text = _split(_ART6)[0]
+        assert (stem, anchor) == ("", "(1)")
+        assert text.startswith("Classification rules for high-risk AI systems\n1. Irrespective")
+        assert text.endswith("conditions are fulfilled:")
+
+    def test_point_d_no_longer_runs_on_into_the_next_paragraphs(self):
+        d = next(t for _, a, t in _split(_ART6) if a == "(3)(d)")
+        assert d.endswith("listed in Annex III.")
+        assert "Notwithstanding" not in d
+        assert "4." not in d
+
+    def test_a_point_keeps_its_leaf_stem_so_its_clause_id_survives(self):
+        stems = {a: s for s, a, _ in _split(_ART6)}
+        assert stems["(3)(d)"] == "(d)"
+        assert stems["(4)"] == "(4)"
+
+    def test_the_subparagraph_after_the_last_point_belongs_to_the_paragraph(self):
+        stem, anchor, text = next(u for u in _split(_ART6) if "after" in u[1])
+        assert (stem, anchor) == ("(3)", "(3)-after(d)")
+        assert text.startswith("Notwithstanding the first subparagraph")
+
+    def test_a_paragraph_without_points_is_one_clause(self):
+        two = next(t for _, a, t in _split(_ART6) if a == "(2)")
+        assert two.startswith("In addition to")
+        assert two.endswith("high-risk.")
+
+    def test_an_article_without_numbered_paragraphs_keeps_its_old_anchors(self):
+        body = "Tasks of the Board\nThe Board shall:\n(a) contribute to coordination;\n(b) collect expertise."
+        assert _split(body) == [
+            ("", "", "Tasks of the Board\nThe Board shall:"),
+            ("(a)", "(a)", "contribute to coordination;"),
+            ("(b)", "(b)", "collect expertise."),
+        ]
+
+
+class TestEuRomanSubPoints:
+    def test_roman_sub_points_sit_under_their_point(self):
+        assert _anchors(_ART5) == [
+            "(1)",
+            "(1)(a)",
+            "(1)(b)",
+            "(1)(c)",
+            "(1)(d)",
+            "(1)(e)",
+            "(1)(f)",
+            "(1)(g)",
+            "(1)(h)",
+            "(1)(h)(i)",
+            "(1)(h)(ii)",
+            "(1)(h)(iii)",
+            "(1)-after(h)",
+            "(2)",
+        ]
+
+    def test_i_after_h_ending_in_a_colon_is_roman_not_a_letter(self):
+        stems = [s for s, a, _ in _split(_ART5) if a.startswith("(1)(h)(")]
+        assert stems == ["(i)", "(ii)", "(iii)"]
+
+    def test_i_after_h_ending_in_a_semicolon_is_the_letter(self):
+        letters = "".join(f"({c}) task {c};\n" for c in "abcdefg")
+        body = f"Heading\nThe Board shall:\n{letters}(h) cooperate with others;\n(i) contribute."
+        assert _anchors(body)[-1] == "(i)"
+
+    def test_a_list_resumes_its_letters_after_a_roman_run(self):
+        body = (
+            "Heading\nThe Board shall:\n(a) coordinate;\n(b) collect;\n(c) advise;\n(d) harmonise;\n"
+            "(e) issue opinions on:\n(i) codes of conduct;\n"
+            "(ii) technical specifications;\n(f) support the Commission."
+        )
+        assert _anchors(body)[-1] == "(f)"
+
+    def test_a_numbered_list_with_a_nested_letter_list(self):
+        body = (
+            "Definitions\nFor the purposes of this Regulation:\n(1) 'risk' means a combination;\n"
+            "(2) 'product' means either:\n(a) a good;\n(b) a service;\n(3) 'user' means a person."
+        )
+        assert _anchors(body) == ["", "(1)", "(2)", "(2)(a)", "(2)(b)", "(3)"]
+
+    def test_the_last_roman_numeral_ends_the_run(self):
+        assert _next_in_list("roman", "xii") is None
+        assert _next_in_list("roman", "iv") == "v"
+        assert _next_in_list("num", "9") == "10"
+
+
+class TestEuMarkersAreAcceptedOnlyWhereTheStructureAllowsThem:
+    def test_a_wrapped_cross_reference_is_not_a_point(self):
+        # Article 60(4): "... Article 49(4), point" / "(d), with a Union-wide ..."
+        body = (
+            "Testing\n1. Providers may test.\n2. Providers may test only where:\n"
+            "(a) a plan is drawn up;\n(b) the authority has approved it;\n"
+            "(c) the testing has been registered according to Article 49(4), point\n"
+            "(d), with a Union-wide unique single identification number;\n"
+            "(d) the provider is established in the Union."
+        )
+        split = _split(body)
+        assert [a for _, a, _ in split] == ["(1)", "(2)", "(2)(a)", "(2)(b)", "(2)(c)", "(2)(d)"]
+        assert "(d), with a Union-wide" in split[4][2]
+
+    def test_a_wrapped_number_is_not_a_paragraph(self):
+        body = "Heading\n1. The Commission shall act under the procedure in Article\n5. The rest of it."
+        assert _anchors(body) == ["(1)"]
+
+    def test_a_paragraph_number_out_of_sequence_is_not_a_paragraph(self):
+        body = "Heading\n1. First paragraph.\n3. Not the next paragraph."
+        assert _anchors(body) == ["(1)"]
+
+    def test_a_letter_out_of_sequence_is_not_a_point(self):
+        body = "Heading\nThe Board shall:\n(a) cooperate;\n(c) not the next letter."
+        assert _anchors(body) == ["", "(a)"]
+
+    def test_a_letter_with_no_open_list_is_not_a_point(self):
+        body = "Heading\nThe Board shall act.\n(b) a stray letter."
+        assert _anchors(body) == [""]
+
+    def test_a_line_with_no_marker_continues_the_unit(self):
+        body = "Heading\nThe Board shall:\n(a) cooperate with the\nCommission;"
+        assert _split(body)[-1][2] == "cooperate with the\nCommission;"
+
+    def test_an_empty_head_yields_nothing(self):
+        assert _anchors("(a) a point before any heading") == ["(a)"]
+
+
+class TestEuAnnexStructure:
+    def test_annex_iii_names_the_area_as_well_as_the_point(self):
+        body = (
+            "High-risk AI systems referred to in Article 6(2)\nThe areas are the following:\n"
+            "1. Biometrics, in so far as their use is permitted:\n"
+            "(a) remote biometric identification systems.\n"
+            "This shall not include AI systems intended to be used for biometric verification;\n"
+            "(b) AI systems intended to be used for biometric categorisation;\n"
+            "3. Education and vocational training:\n"
+            "(b) AI systems intended to evaluate learning outcomes."
+        )
+        anchors = _anchors(body, annex=True)
+        assert anchors.count("(1)(b)") == 1
+
+    def test_a_points_own_second_sentence_stays_in_it_when_more_points_follow(self):
+        body = (
+            "Title\nThe areas are the following:\n1. Biometrics:\n"
+            "(a) remote biometric identification systems.\n"
+            "This shall not include biometric verification;\n(b) biometric categorisation."
+        )
+        a = next(t for _, an, t in _split(body, annex=True) if an == "(1)(a)")
+        assert a.endswith("This shall not include biometric verification;")
+
+    def test_dotted_numbers_follow_a_heading(self):
+        body = (
+            "Conformity based on an assessment\n1. Introduction\n2. Overview\n"
+            "3. Quality management system\n"
+            "3.1. The application of the provider shall include:\n(a) the name of the provider;\n"
+            "(b) the list of AI systems.\n4. Control of the technical documentation.\n"
+            "4.1. An application shall be lodged.\n"
+            "4.2. The application shall include:\n(b) a written declaration;"
+        )
+        anchors = _anchors(body, annex=True)
+        assert "(3.1)(b)" in anchors
+        assert "(4.2)" in anchors
+
+    def test_a_list_may_open_under_a_heading_line(self):
+        body = (
+            "Union legislative acts\n1. Schengen Information System\n(a) Regulation (EU) 2018/1860;\n"
+            "(b) Regulation (EU) 2018/1861.\n2. Visa Information System\n(a) Regulation (EU) 2021/1133."
+        )
+        assert _anchors(body, annex=True) == ["(1)", "(1)(a)", "(1)(b)", "(2)", "(2)(a)"]
+
+    def test_sections_restart_the_numbering_and_name_themselves(self):
+        body = (
+            "Information to be submitted\nSection A — Information by providers\n"
+            "The following information shall be provided:\n1. The name of the provider;\n"
+            "2. The trade name;\nSection B — Information by deployers\n"
+            "The following information shall be provided:\n1. The name of the deployer;"
+        )
+        assert _anchors(body, annex=True) == ["", "-A", "-A(1)", "-A(2)", "-B", "-B(1)"]
+
+    def test_numbering_may_continue_across_a_section(self):
+        body = (
+            "List of legislation\nSection A. Legislation based on the New Legislative Framework\n"
+            "1. Directive 2006/42/EC;\nSection B. List of other Union harmonisation legislation\n"
+            "2. Regulation (EC) No 300/2008;"
+        )
+        assert _anchors(body, annex=True)[-1] == "-B(2)"
+
+    def test_an_article_has_no_sections(self):
+        body = "Heading\nSection A. is not a section here;"
+        assert _anchors(body) == [""]
+
+
+class TestEuHelpers:
+    def test_paragraph_successors(self):
+        assert _para_successors(None) == {(1,)}
+        assert _para_successors((3, 1)) == {(3, 1, 1), (3, 2), (4,)}
+
+    def test_heading_shape(self):
+        assert _is_heading("section", "anything at all, even prose.")
+        assert _is_heading("para", "Quality management system")
+        assert not _is_heading("para", "Control of the technical documentation.")
+        assert not _is_heading("point", "Schengen")
+
+    def test_body_of_drops_the_paragraph_number(self):
+        assert body_of("3.1. The application") == "The application"
+        assert body_of("(a) a point") == "(a) a point"
+
+
+class TestSplitClausesDispatch:
+    def test_eu_articles_and_annexes_use_the_structural_splitter(self):
+        assert list(split_clauses("EU_AI_ACT", "6", _ART6))[-1][1] == "(4)"
+        assert (
+            list(split_clauses("EU_AI_ACT", "AnnexX", "T\n1. Schengen\n(a) R;"))[-1][1] == "(1)(a)"
+        )
+
+    def test_other_frameworks_keep_the_paragraph_splitter(self):
+        body = "(1) First item.\n(2) Second item."
+        assert list(split_clauses("CAC_ALGO", "16", body)) == [
+            ("(1)", "(1)", "First item."),
+            ("(2)", "(2)", "Second item."),
+        ]
+
+    def test_eu_anchor_carries_the_full_path(self):
+        assert build_anchor("EU_AI_ACT", "EU", "6", "(3)(d)") == "EU-Art6(3)(d)"
+        assert build_anchor("EU_AI_ACT", "EU", "AnnexVIII", "-A(1)") == "EU-AnnexVIII-A(1)"
+
+
+class TestEuChapterAndSectionLabelsEndAnArticle:
+    def test_an_article_stops_before_a_section_label(self):
+        text = (
+            "Article 7\nAmendments\n1. The Commission shall act.\nSECTION 2\n"
+            "Requirements\nArticle 8\nCompliance"
+        )
+        bodies = dict(segment("EU_AI_ACT", text))
+        assert bodies["7"].endswith("The Commission shall act.")
+
+    def test_an_article_stops_before_a_chapter_label(self):
+        text = (
+            "Article 5\nProhibited\n1. Practices are prohibited.\nCHAPTER III\n"
+            "HIGH-RISK AI SYSTEMS\nArticle 6\nRules"
+        )
+        assert "CHAPTER" not in dict(segment("EU_AI_ACT", text))["5"]

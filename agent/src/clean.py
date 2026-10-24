@@ -41,6 +41,18 @@ def clean_eu_ai_act(text: str) -> str:
     text = re.sub(r"^\s*EN\s*$", "", text, flags=re.MULTILINE)
     # "n/144" page number on its own line
     text = re.sub(r"^\s*\d{1,3}/\d{1,3}\s*$", "", text, flags=re.MULTILINE)
+    # Footnotes citing another act, "(57) Directive (EU) 2016/943 ... (OJ L 157,
+    # 15.6.2016, p. 1)." -- printed at the foot of the page, so the extractor puts
+    # them between two paragraphs of an article. M3a-P30T: the old splitter made
+    # each one a clause; the structural splitter would append it to the paragraph.
+    text = re.sub(
+        r"^\(\d{1,3}\)[ \t]+(?:Council[ \t]+|Commission[ \t]+)?"
+        r"(?:Directive|Regulation|Decision|Framework[ \t]+Decision|Recommendation)\b"
+        r"[^\n]*(?:\n[^\n]*){0,4}?\(OJ[ \t]+L[^)\n]*\)\.?[ \t]*$",
+        "",
+        text,
+        flags=re.MULTILINE,
+    )
 
     # --- pre-2024 layout (kept: costs nothing, and an older PDF may appear) --
     # OJ header: "L 240/12 Official Journal of the European Union 12.7.2024"

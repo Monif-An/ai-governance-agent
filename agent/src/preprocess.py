@@ -35,7 +35,7 @@ from .columns import (
     header_row_bottom,
     straddle_free_split,
 )
-from .segment import segment, split_paragraphs
+from .segment import segment, split_clauses
 
 _PKG_ROOT = Path(__file__).parent.parent
 
@@ -214,11 +214,13 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
             # elsewhere shifted its position among clauses sharing its stem.
             units: list[tuple[str, str, str]] = []
             for section, body in segment(framework, cleaned_text):
-                for para_suffix, para_text in split_paragraphs(body):
+                for stem_suffix, anchor_suffix, para_text in split_clauses(
+                    framework, section, body
+                ):
                     if not para_text:
                         continue
-                    anchor = build_anchor(framework, prefix, section, para_suffix)
-                    units.append((f"{prefix}-{section}{para_suffix}", anchor, para_text))
+                    anchor = build_anchor(framework, prefix, section, anchor_suffix)
+                    units.append((f"{prefix}-{section}{stem_suffix}", anchor, para_text))
 
             ordinals = registry.assign_all(framework, [(stem, text) for stem, _, text in units])
             for (stem, anchor, para_text), ordinal in zip(units, ordinals, strict=True):

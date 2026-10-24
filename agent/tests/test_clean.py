@@ -67,6 +67,32 @@ class TestEuPageFurniture:
             assert not stripped.startswith("ELI:")
 
 
+class TestEuFootnotes:
+    # M3a-P30T: the two footnotes that fall inside article bodies, as extracted.
+    def test_a_wrapped_footnote_citing_another_act_is_dropped(self):
+        text = (
+            "national public authorities or bodies referred to in Article 77(1).\n"
+            "(57) Directive (EU) 2016/943 of the European Parliament and of the Council of 8 June 2016 on the\n"
+            "protection of undisclosed know-how and business information (trade secrets) against their unlawful\n"
+            "acquisition, use and disclosure (OJ L 157, 15.6.2016, p. 1).\n"
+            "2. Where the market surveillance authority considers"
+        )
+        out = clean_eu_ai_act(text)
+        assert "2016/943" not in out
+        assert "Article 77(1)." in out
+        assert "2. Where the market surveillance authority considers" in out
+
+    def test_a_numbered_point_of_the_regulation_is_kept(self):
+        text = "(1) 'AI system' means a machine-based system;\n(2) 'risk' means the combination."
+        assert clean_eu_ai_act(text).strip() == text
+
+    def test_a_cited_act_without_an_oj_reference_is_kept(self):
+        text = (
+            "(45) Commission Decision of 24.1.2024 establishing the European AI Office C/2024/390."
+        )
+        assert clean_eu_ai_act(text).strip() == text
+
+
 class TestNitiFigureFurniture:
     def test_drops_the_upright_axis_label(self):
         # The rotated labels ("rebmuN fo IA noitacilbuP" = "Number of AI
