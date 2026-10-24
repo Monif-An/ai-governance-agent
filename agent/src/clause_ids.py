@@ -13,6 +13,13 @@ position is unambiguous, and is given a fresh ordinal above every ordinal ever
 issued when it is genuinely new. Retired keys stay in the file so that an
 ordinal is never reissued for different text.
 
+Text is matched before position, across a whole framework at once (M3a-P30T).
+Position is "the n-th clause with this stem", so a re-segmentation that adds or
+drops one clause with a stem shifts every later occurrence of it; matched by
+position alone, an unchanged clause would then inherit its neighbour's ordinal.
+A clause whose text is unchanged therefore reclaims its own ordinal wherever it
+now sits, and position only decides among clauses whose text did change.
+
 An empty registry reproduces the legacy numbering exactly, because every clause
 then takes the mint path in document order.
 """
@@ -61,10 +68,18 @@ class ClauseIdRegistry:
         self.seeded_from = seeded_from
 
         self._by_natural: dict[tuple[str, str, int], tuple[str, int]] = {}
+        self._by_text: dict[tuple[str, str, str], list[tuple[int, str, int]]] = {}
         for key, ordinal in self._loaded.items():
             natural = self._natural_of(key)
-            if natural is not None and natural not in self._by_natural:
+            if natural is None:
+                continue
+            if natural not in self._by_natural:
                 self._by_natural[natural] = (key, ordinal)
+            framework, stem, occurrence = natural
+            text_key = (framework, stem, key.rsplit(_KEY_SEP, 1)[1])
+            self._by_text.setdefault(text_key, []).append((occurrence, key, ordinal))
+        for candidates in self._by_text.values():
+            candidates.sort()
 
         self._seen: dict[tuple[str, str], int] = {}
         self._assigned: dict[str, int] = {}
@@ -139,36 +154,63 @@ class ClauseIdRegistry:
 
     def assign(self, framework: str, stem: str, text: str) -> int:
         """Return this clause's ordinal, preserving it wherever possible."""
-        seen_key = (framework, stem)
-        occurrence = self._seen.get(seen_key, 0) + 1
-        self._seen[seen_key] = occurrence
+        return self.assign_all(framework, [(stem, text)])[0]
 
-        key = make_key(framework, stem, occurrence, text)
-        ordinal = self._preserved_ordinal(key, (framework, stem, occurrence))
+    def assign_all(self, framework: str, clauses: list[tuple[str, str]]) -> list[int]:
+        """Return the ordinals of a framework's ``(stem, text)`` clauses, in order.
 
-        if ordinal is None:
-            ordinal = self._next_ordinal
-            self._next_ordinal += 1
-            self.minted += 1
-        else:
-            self.preserved += 1
+        Resolved in rungs over the whole list, so a rung never takes an ordinal a
+        stronger rung would have given to a later clause: exact key, then the same
+        text under the same stem at any occurrence, then the same position, and
+        only then a fresh ordinal, minted in document order.
+        """
+        keys: list[str] = []
+        naturals: list[tuple[str, str, int]] = []
+        for stem, text in clauses:
+            seen_key = (framework, stem)
+            occurrence = self._seen.get(seen_key, 0) + 1
+            self._seen[seen_key] = occurrence
+            keys.append(make_key(framework, stem, occurrence, text))
+            naturals.append((framework, stem, occurrence))
 
-        self._assigned[key] = ordinal
+        ordinals: list[int | None] = [None] * len(clauses)
+        for i, key in enumerate(keys):
+            ordinals[i] = self._take(key, self._loaded.get(key))
+        for i, key in enumerate(keys):
+            if ordinals[i] is None:
+                ordinals[i] = self._take_same_text(key)
+        for i, natural in enumerate(naturals):
+            if ordinals[i] is None:
+                candidate = self._by_natural.get(natural)
+                if candidate is not None:
+                    ordinals[i] = self._take(*candidate)
+
+        out: list[int] = []
+        for key, ordinal in zip(keys, ordinals, strict=True):
+            if ordinal is None:
+                ordinal = self._next_ordinal
+                self._next_ordinal += 1
+                self.minted += 1
+            else:
+                self.preserved += 1
+            self._assigned[key] = ordinal
+            self._claimed_ordinals.add(ordinal)
+            out.append(ordinal)
+        return out
+
+    def _take(self, stored_key: str, ordinal: int | None) -> int | None:
+        if ordinal is None or stored_key in self._consumed or ordinal in self._claimed_ordinals:
+            return None
+        self._consumed.add(stored_key)
         self._claimed_ordinals.add(ordinal)
         return ordinal
 
-    def _preserved_ordinal(self, key: str, natural: tuple[str, str, int]) -> int | None:
-        exact = self._loaded.get(key)
-        if exact is not None and exact not in self._claimed_ordinals:
-            self._consumed.add(key)
-            return exact
-
-        candidate = self._by_natural.get(natural)
-        if candidate is not None:
-            stored_key, ordinal = candidate
-            if stored_key not in self._consumed and ordinal not in self._claimed_ordinals:
-                self._consumed.add(stored_key)
-                return ordinal
+    def _take_same_text(self, key: str) -> int | None:
+        framework, stem, _, text_print = key.split(_KEY_SEP)
+        for _, stored_key, ordinal in self._by_text.get((framework, stem, text_print), []):
+            taken = self._take(stored_key, ordinal)
+            if taken is not None:
+                return taken
         return None
 
     def entries(self) -> dict[str, int]:

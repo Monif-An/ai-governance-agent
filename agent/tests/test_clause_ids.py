@@ -174,6 +174,63 @@ class TestSimulatedResegmentation:
         assert _assign_all(after, truncated) == expected
 
 
+class TestTextIsMatchedBeforePosition:
+    # Annex III in miniature: three points share the stem "(b)". A re-segmentation that
+    # mis-reads the first one shifts the later two up a position. Matched by position
+    # alone, each unchanged clause would inherit its predecessor's ordinal.
+    _ANNEX = [
+        ("EU_AI_ACT", "EU-AnnexIII(b)", "biometric categorisation"),
+        ("EU_AI_ACT", "EU-AnnexIII(b)", "evaluate learning outcomes"),
+        ("EU_AI_ACT", "EU-AnnexIII(b)", "terms of work-related relationships"),
+    ]
+
+    def _seeded(self, tmp_path: Path) -> tuple[Path, list[int]]:
+        first = ClauseIdRegistry()
+        expected = first.assign_all("EU_AI_ACT", [(s, t) for _, s, t in self._ANNEX])
+        return _write(tmp_path, first.entries(), 4), expected
+
+    def test_an_occurrence_shift_does_not_move_an_unchanged_clause(self, tmp_path):
+        path, expected = self._seeded(tmp_path)
+        shifted = [(s, t) for _, s, t in self._ANNEX[1:]]
+
+        registry = ClauseIdRegistry.load(path)
+        assert registry.assign_all("EU_AI_ACT", shifted) == expected[1:]
+
+    def test_text_match_beats_a_position_match_made_earlier_in_the_list(self, tmp_path):
+        path, expected = self._seeded(tmp_path)
+        # occurrence 1 now carries new text; occurrence 2 carries what used to be 1
+        reordered = [
+            ("EU-AnnexIII(b)", "a point the old corpus never had"),
+            ("EU-AnnexIII(b)", "biometric categorisation"),
+        ]
+        registry = ClauseIdRegistry.load(path)
+        ordinals = registry.assign_all("EU_AI_ACT", reordered)
+
+        assert ordinals[1] == expected[0]
+        assert ordinals[0] != expected[0]
+
+    def test_a_changed_clause_still_keeps_an_unclaimed_position(self, tmp_path):
+        path, expected = self._seeded(tmp_path)
+        truncated = [(s, t) for _, s, t in self._ANNEX]
+        truncated[2] = ("EU-AnnexIII(b)", "terms of work")
+
+        registry = ClauseIdRegistry.load(path)
+        assert registry.assign_all("EU_AI_ACT", truncated) == expected
+        assert registry.minted == 0
+
+    def test_new_clauses_are_minted_in_document_order(self):
+        registry = ClauseIdRegistry()
+        assert registry.assign_all("EU_AI_ACT", [(s, t) for _, s, t in _CORPUS]) == [1, 2, 3]
+
+    def test_batch_and_one_at_a_time_agree_on_an_unchanged_corpus(self, tmp_path):
+        first = ClauseIdRegistry()
+        expected = _assign_all(first, _CORPUS)
+        path = _write(tmp_path, first.entries(), 4)
+
+        registry = ClauseIdRegistry.load(path)
+        assert registry.assign_all("EU_AI_ACT", [(s, t) for _, s, t in _CORPUS]) == expected
+
+
 class TestLoaderIsForgiving:
     def test_missing_file_warns_and_mints_from_one(self, tmp_path):
         with pytest.warns(UserWarning):
