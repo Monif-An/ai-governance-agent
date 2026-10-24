@@ -1,31 +1,31 @@
 clause_id,framework,source_anchor,tokens,manual_review_flagged,text_correct,anchor_correct,segmentation_correct,reason
-EU-10(a)-0143,EU_AI_ACT,EU-Art10(a),4,yes,,,,
-EU-23(c)-0229,EU_AI_ACT,EU-Art23(c),25,no,,,,
-EU-3(64)-0090,EU_AI_ACT,EU-Art3(64),18,no,,,,
-EU-3(9)-0026,EU_AI_ACT,EU-Art3(9),22,no,,,,
-EU-33-0251,EU_AI_ACT,EU-Art33,143,no,,,,
-EU-45(a)-0282,EU_AI_ACT,EU-Art45(a),26,no,,,,
-EU-5(h)-0105,EU_AI_ACT,EU-Art5(h),35,no,,,,
-EU-6(d)-0115,EU_AI_ACT,EU-Art6(d),371,yes,,,,
-EU-AnnexIII(b)-0889,EU_AI_ACT,EU-AnnexIII(b),26,no,,,,
-EU-AnnexVII(b)-0939,EU_AI_ACT,EU-AnnexVII(b),16,no,,,,
-NIST-GOVERN 1.5-0649,NIST_AI_RMF,NIST-GOVERN1.5,29,no,,,,
-NIST-GOVERN 1.6-0650,NIST_AI_RMF,NIST-GOVERN1.6,16,no,,,,
-NIST-GOVERN 1.7-0651,NIST_AI_RMF,NIST-GOVERN1.7,28,no,,,,
-NIST-GOVERN 5-0659,NIST_AI_RMF,NIST-GOVERN5,11,no,,,,
-NIST-GOVERN 5.2-0660,NIST_AI_RMF,NIST-GOVERN5.2,27,no,,,,
-NIST-MEASURE 4-0700,NIST_AI_RMF,NIST-MEASURE4,9,yes,,,,
-NITI1-1-0712,NITI_PART1,NITI1-P1,70,no,,,,
-NITI1-2-0713,NITI_PART1,NITI1-P2,13,no,,,,
-NITI1-5-0716,NITI_PART1,NITI1-P5,34,no,,,,
-NITI1-7-0718,NITI_PART1,NITI1-P7,73,no,,,,
-NITI2-3.52-0788,NITI_PART2,NITI2-S3.52,86,no,,,,
-NITI2-4.1.8-0802,NITI_PART2,NITI2-S4.1.8,48,no,,,,
-NITI2-4.2.4-0808,NITI_PART2,NITI2-S4.2.4,66,no,,,,
-NITI2-4.2.6-0810,NITI_PART2,NITI2-S4.2.6,109,no,,,,
-CAC-ALGO-15-0826,CAC_ALGO,CAC-ALGO-Art15,40,no,,,,
-CAC-ALGO-27-0838,CAC_ALGO,CAC-ALGO-Art27,25,no,,,,
-CAC-ALGO-29-0840,CAC_ALGO,CAC-ALGO-Art29,47,no,,,,
-CAC-DEEP-1-0847,CAC_DEEP,CAC-DEEP-Art1,83,no,,,,
-CAC-DEEP-16-0864,CAC_DEEP,CAC-DEEP-Art16,41,no,,,,
-CAC-DEEP-25-0884,CAC_DEEP,CAC-DEEP-Art25,9,yes,,,,
+EU-10(a)-0143,EU_AI_ACT,EU-Art10(a),4,yes,TRUE,FALSE,TRUE,"Text matches Art.10(2)(a) on p.57 word-for-word and is the complete sub-point ending at its semicolon before (b), so short is correct; Anchor rule (ambiguity test): FALSE because Art.10 has an (a) in both para 2 and para 5, so 'Art10(a)' cannot pick out one provision."
+EU-23(c)-0229,EU_AI_ACT,EU-Art23(c),25,no,TRUE,TRUE,TRUE,"Text matches Art.23(1)(c) on p.65 exactly and stops before (d); Anchor rule (ambiguity test): TRUE because para 1 is the only paragraph of Art.23 with lettered points, so 'Art23(c)' resolves uniquely."
+EU-3(64)-0090,EU_AI_ACT,EU-Art3(64),18,no,TRUE,TRUE,TRUE,Definition matches Art.3 point (64) on p.50 word-for-word (curly quotes are in the source) and stops before (65); Anchor rule (ambiguity test): TRUE because Art.3 point numbers are unique with no intermediate paragraph level.
+EU-3(9)-0026,EU_AI_ACT,EU-Art3(9),22,no,TRUE,TRUE,TRUE,Definition matches Art.3 point (9) on p.47 word-for-word and stops before (10); Anchor rule (ambiguity test): TRUE because Art.3 point numbers are unique with no intermediate paragraph level.
+EU-33-0251,EU_AI_ACT,EU-Art33,143,no,TRUE,TRUE,TRUE,"Text matches the whole of Art.33 on p.73 (heading plus paras 1-4, 143 words = source); the anchor names the whole article, so a whole-article unit is a natural boundary, and it stops before Art.34; Anchor rule (ambiguity test): TRUE because an article-level anchor is complete and unique."
+EU-45(a)-0282,EU_AI_ACT,EU-Art45(a),26,no,TRUE,FALSE,TRUE,"Text matches Art.45(1)(a) on p.79 exactly and stops before (b); Anchor rule (ambiguity test): FALSE because Art.45 has an (a) in both para 1 and para 2, so 'Art45(a)' cannot pick out one provision."
+EU-5(h)-0105,EU_AI_ACT,EU-Art5(h),35,no,TRUE,TRUE,TRUE,"Judgement call on segmentation, TRUE: text matches Art.5(1)(h) on p.52 and ends at the colon right before the separately numbered objectives (i)-(iii), the same kind of boundary as a sub-point starting after its lead-in; Anchor rule (ambiguity test): TRUE because only para 1 of Art.5 reaches point (h), so 'Art5(h)' resolves uniquely."
+EU-6(d)-0115,EU_AI_ACT,EU-Art6(d),371,yes,TRUE,TRUE,FALSE,"Words are genuine Art.6 text from p.54, but sub-point (d) should end at 'Annex III.' and instead the clause swallows the 'Notwithstanding' subparagraph and paras 4-8 up to Art.7, so several provisions are merged; Anchor rule (ambiguity test): TRUE because only para 3 of Art.6 has a point (d), so 'Art6(d)' resolves uniquely to where the text starts."
+EU-AnnexIII(b)-0889,EU_AI_ACT,EU-AnnexIII(b),26,no,TRUE,FALSE,TRUE,"Text is in Annex III point 1(b) on p.127 (Biometrics), matches exactly and stops before 1(c); Anchor rule (ambiguity test): FALSE because Annex III has a (b) under points 1, 3, 4, 5, 6, 7 and 8, so 'AnnexIII(b)' cannot pick out one of seven."
+EU-AnnexVII(b)-0939,EU_AI_ACT,EU-AnnexVII(b),16,no,TRUE,FALSE,TRUE,"Text is in Annex VII point 4.2(b) on p.134, matches exactly and stops before 4.2(c); Anchor rule (ambiguity test): FALSE because Annex VII has a (b) under both 3.1 and 4.2 (and these exact words also appear at 3.1(f)), so 'AnnexVII(b)' cannot pick out one provision."
+NIST-GOVERN 1.5-0649,NIST_AI_RMF,NIST-GOVERN1.5,29,no,TRUE,TRUE,TRUE,"Checked visually on the p.28 table: matches the GOVERN 1.5 cell word-for-word with 'organizational' correctly rejoined, and stops before 1.6; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NIST-GOVERN 1.6-0650,NIST_AI_RMF,NIST-GOVERN1.6,16,no,TRUE,TRUE,TRUE,"Checked visually on the p.28 table: matches the GOVERN 1.6 cell with no mashed words, and contains only that cell; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NIST-GOVERN 1.7-0651,NIST_AI_RMF,NIST-GOVERN1.7,28,no,TRUE,TRUE,TRUE,"Checked visually on the p.28 table: matches GOVERN 1.7 with 'decommissioning', 'manner' and 'organization's' all correct, and it is the 1.7 cell only; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NIST-GOVERN 5-0659,NIST_AI_RMF,NIST-GOVERN5,11,no,TRUE,TRUE,TRUE,"Checked visually on the p.29 table: this is the GOVERN 5 category cell in the left column (not 5.1/5.2) and matches exactly; the line breaks just come from the narrow column; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NIST-GOVERN 5.2-0660,NIST_AI_RMF,NIST-GOVERN5.2,27,no,TRUE,TRUE,TRUE,"Checked visually on the p.29 table: matches the GOVERN 5.2 cell with 'and implementation' intact, and stops before GOVERN 6; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NIST-MEASURE 4-0700,NIST_AI_RMF,NIST-MEASURE4,9,yes,TRUE,TRUE,TRUE,"Checked visually: the MEASURE 4 category cell is on PDF p.36 (not ~p.33) and reads exactly this, with no text leaking in from the 4.1-4.3 subcategory column; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NITI1-1-0712,NITI_PART1,NITI1-P1,70,no,TRUE,TRUE,TRUE,"Matches the body of Principle 1 (Safety and Reliability) on p.50 word-for-word (the 'Principle of...' title label is left off) and stops before Principle 2; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NITI1-2-0713,NITI_PART1,NITI1-P2,13,no,TRUE,TRUE,TRUE,"This is the complete statement of Principle 2 (Equality) on p.50; the source sentence itself has no full stop, and the clause stops before Principle 3; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NITI1-5-0716,NITI_PART1,NITI1-P5,34,no,TRUE,TRUE,TRUE,"Matches the body of Principle 5 (Transparency) on p.50 exactly and stops before Principle 6; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NITI1-7-0718,NITI_PART1,NITI1-P7,73,no,TRUE,TRUE,FALSE,"Judgement call - FALSE: the first two lines are Principle 7, but the 'It is important to ensure that these Principles are updated...' paragraph is a separate closing paragraph for the whole section (set flush-left, outside the indented numbered list on p.51), so two different units are merged; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NITI2-3.52-0788,NITI_PART2,NITI2-S3.52,86,no,TRUE,TRUE,TRUE,"Matches Section 3.52 on p.35: the a-j list is complete and in order (86 words = source), it ends with the 'coopting' tail, stops before 3.53, and no Fig. 2 caption text is included; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NITI2-4.1.8-0802,NITI_PART2,NITI2-S4.1.8,48,no,TRUE,TRUE,TRUE,"Matches the body of Section 4.1.8 on p.40 (48 words = source) and correctly leaves out the following 'Compliance mechanisms' heading before 4.1.9; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NITI2-4.2.4-0808,NITI_PART2,NITI2-S4.2.4,66,no,TRUE,TRUE,TRUE,"Matches Section 4.2.4 on p.41 as clean prose (66 words = source); no axis labels, years or footnote URLs from the nearby Fig. 4/5 charts leaked in; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+NITI2-4.2.6-0810,NITI_PART2,NITI2-S4.2.6,109,no,TRUE,TRUE,TRUE,"Matches Section 4.2.6 on p.43 (109 words = source) and stops before 4.2.7; the '60' stuck to 'consequences' is a footnote marker, which the guide treats as an allowed OCR quirk; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+CAC-ALGO-15-0826,CAC_ALGO,CAC-ALGO-Art15,40,no,TRUE,TRUE,TRUE,"Faithfully reproduces Art.15 of the CAC ALGO text, including the source's own awkward wording 'the lawfully provide', and stops before the 'Chapter III' heading and Art.16; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+CAC-ALGO-27-0838,CAC_ALGO,CAC-ALGO-Art27,25,no,TRUE,TRUE,TRUE,"Matches Art.27 of the CAC ALGO text exactly and stops before Art.28; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+CAC-ALGO-29-0840,CAC_ALGO,CAC-ALGO-Art29,47,no,TRUE,TRUE,TRUE,"Matches Art.29 of the CAC ALGO text exactly and stops before Art.30 (the 'Chapter V: Legal Responsibility' heading comes after Art.30, and none of it is included); Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+CAC-DEEP-1-0847,CAC_DEEP,CAC-DEEP-Art1,83,no,TRUE,TRUE,TRUE,"Matches Art.1 of the CAC DEEP text exactly, leaves out the preceding 'Chapter I: General Provisions' heading, and stops before Art.2; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+CAC-DEEP-16-0864,CAC_DEEP,CAC-DEEP-Art16,41,no,TRUE,TRUE,TRUE,"Matches Art.16 of the CAC DEEP text exactly and stops before Art.17; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
+CAC-DEEP-25-0884,CAC_DEEP,CAC-DEEP-Art25,9,yes,TRUE,TRUE,TRUE,"Art.25 is the last article and really is this one sentence; the clause is complete, so being short is correct; Anchor rule (ambiguity test): TRUE because the anchor gives the full identifier with no omitted level, so it resolves uniquely."
