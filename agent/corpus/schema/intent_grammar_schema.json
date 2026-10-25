@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:intent_grammar_schema:v1",
+  "title": "IntentGrammar",
+  "description": "Template grammar for the action-intent training set (M3b-P32). A frame is a pattern whose {slots} are filled from the intent's lexicon, then the domain's, then the shared one.",
+  "type": "object",
+  "required": ["grammar_version", "description", "shared", "domains", "intents"],
+  "additionalProperties": false,
+  "properties": {
+    "grammar_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "description": { "type": "string" },
+    "shared": { "$ref": "#/$defs/lexicon" },
+    "domains": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "education": { "$ref": "#/$defs/lexicon" },
+        "healthcare": { "$ref": "#/$defs/lexicon" }
+      }
+    },
+    "intents": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["lexicon", "frames"],
+        "additionalProperties": false,
+        "properties": {
+          "lexicon": { "$ref": "#/$defs/lexicon" },
+          "frames": {
+            "type": "array",
+            "minItems": 8,
+            "items": {
+              "type": "object",
+              "required": ["id", "register", "pattern"],
+              "additionalProperties": false,
+              "properties": {
+                "id": { "type": "string", "pattern": "^F[0-9]{2}$" },
+                "register": { "enum": ["imperative", "declarative", "log"] },
+                "pattern": { "type": "string", "minLength": 5 }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "lexicon": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 2,
+        "uniqueItems": true,
+        "items": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

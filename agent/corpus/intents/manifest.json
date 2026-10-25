@@ -1,0 +1,42 @@
+{
+  "description": "Provenance of corpus/intents/train.jsonl; rebuild and compare.",
+  "taxonomy_version": "1.0.0",
+  "grammar_version": "1.0.0",
+  "grammar_sha256": "2ba57a41aa9824604baba9663e65b5e3e4158f34e8f2a35086ccdf89302d3ac0",
+  "seed": 32,
+  "per_intent_target": 300,
+  "records": 6000,
+  "train_sha256": "7bf66ad8cc313e94bb39f7599facbf4c1475958617f7c0de542f5c0b48bc986b",
+  "per_intent": {
+    "admission_screening": 300,
+    "attendance_decision": 300,
+    "automated_expulsion": 300,
+    "clinical_documentation": 300,
+    "content_recommendation": 300,
+    "diagnostic_suggestion": 300,
+    "discharge_decision": 300,
+    "drug_interaction_alert": 300,
+    "eligibility_determination": 300,
+    "feedback_generation": 300,
+    "grade_override": 300,
+    "learning_path_adaptation": 300,
+    "patient_monitoring_alert": 300,
+    "plagiarism_classification": 300,
+    "proctoring_flag": 300,
+    "referral_routing": 300,
+    "resource_allocation": 300,
+    "student_risk_prediction": 300,
+    "treatment_recommendation": 300,
+    "triage_decision": 300
+  },
+  "per_register": {
+    "declarative": 2613,
+    "imperative": 2373,
+    "log": 1014
+  },
+  "per_source": {
+    "seed": 60,
+    "template": 5940
+  },
+  "frames": 220
+}

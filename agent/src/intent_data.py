@@ -14,22 +14,34 @@ Pydantic, then the taxonomy, warning and skipping a bad record.
 from __future__ import annotations
 
 import json
+import random
 import re
 import warnings
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 from jsonschema import Draft202012Validator
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic import ValidationError as PydanticValidationError
 
-from src.taxonomy import TaxonomyLoader
+from src.taxonomy import IntentSpec, TaxonomyLoader
 
 _PKG_ROOT = Path(__file__).parent.parent
 INTENTS_DIR = _PKG_ROOT / "corpus" / "intents"
 HELDOUT_PATH = INTENTS_DIR / "heldout.jsonl"
 TRAIN_PATH = INTENTS_DIR / "train.jsonl"
+GRAMMAR_PATH = INTENTS_DIR / "grammar.json"
+REPRODUCIBILITY_PATH = _PKG_ROOT / "config" / "reproducibility.json"
 _SCHEMA_PATH = _PKG_ROOT / "corpus" / "schema" / "intent_example_schema.json"
+_GRAMMAR_SCHEMA_PATH = _PKG_ROOT / "corpus" / "schema" / "intent_grammar_schema.json"
+
+# The training size per intent: mid-range of the 200-500 the plan allows (D-32-3).
+PER_INTENT = 300
+_SLOT = re.compile(r"\{([a-z][a-z0-9_]*)\}")
+# A frame that keeps producing sentences already seen is exhausted; this bounds the
+# attempts per intent so a too-small lexicon ends the run instead of spinning.
+_ATTEMPTS_PER_SENTENCE = 50
 
 # Two descriptions at or above this token-set overlap are the same sentence with a
 # slot changed ("override the grade for student A" / "... for student B").
@@ -105,6 +117,138 @@ def load_examples(
             continue
         out.append(example)
     return out
+
+
+def load_seed(name: str, path: Path | None = None) -> int:
+    """A seed from the single reproducibility file (TS §12.3); never hard-coded."""
+    doc = json.loads((path or REPRODUCIBILITY_PATH).read_text(encoding="utf-8"))
+    return int(doc["seeds"][name])
+
+
+def load_grammar(path: Path | None = None) -> dict[str, Any]:
+    """The training grammar as stored; check it with ``grammar_problems`` before use."""
+    loaded: dict[str, Any] = json.loads((path or GRAMMAR_PATH).read_text(encoding="utf-8"))
+    return loaded
+
+
+def _lexicon(grammar: dict[str, Any], intent: str, domain: str) -> dict[str, list[str]]:
+    # the intent's own words win over the domain's, which win over the shared ones
+    return {
+        **grammar["shared"],
+        **grammar["domains"].get(domain, {}),
+        **grammar["intents"][intent]["lexicon"],
+    }
+
+
+def grammar_problems(grammar: dict[str, Any], taxonomy: TaxonomyLoader | None = None) -> list[str]:
+    """Everything that would make the grammar unusable, as messages; empty when sound."""
+    schema = json.loads(_GRAMMAR_SCHEMA_PATH.read_text(encoding="utf-8"))
+    problems = [e.message for e in Draft202012Validator(schema).iter_errors(grammar)]
+    if problems:
+        return problems
+
+    tax = taxonomy or TaxonomyLoader()
+    labels = set(tax.labels())
+    problems += [f"no frames for {label}" for label in sorted(labels - set(grammar["intents"]))]
+    problems += [
+        f"{name} is not in the taxonomy" for name in sorted(set(grammar["intents"]) - labels)
+    ]
+    for spec in tax.all_intents():
+        if spec.intent not in grammar["intents"]:
+            continue
+        lexicon = _lexicon(grammar, spec.intent, spec.domain)
+        frames = grammar["intents"][spec.intent]["frames"]
+        if len({f["register"] for f in frames}) < 2:
+            problems.append(f"{spec.intent}: frames use a single register")
+        for frame in frames:
+            for slot in _SLOT.findall(frame["pattern"]):
+                if slot not in lexicon:
+                    problems.append(f"{spec.intent}.{frame['id']}: no lexicon for {{{slot}}}")
+    return problems
+
+
+def _tidy(text: str, register: str) -> str:
+    text = " ".join(text.split()).replace(" ,", ",").replace(" :", ":")
+    # a log line keeps its case: "grade_change student=..." is not a sentence
+    return text if register == Register.log else text[:1].upper() + text[1:]
+
+
+def generate(
+    grammar: dict[str, Any],
+    seed: int,
+    taxonomy: TaxonomyLoader | None = None,
+    per_intent: int = PER_INTENT,
+) -> list[IntentExample]:
+    """The training set: each intent's taxonomy examples, then sentences from its frames.
+
+    Deterministic for a given grammar and seed. Each intent draws from its own
+    generator, seeded from the run seed and the label, so changing one intent's
+    frames leaves every other intent's sentences unchanged. Frames take turns, so
+    no frame dominates an intent, and no sentence appears twice anywhere in the set.
+    """
+    tax = taxonomy or TaxonomyLoader()
+    seen: set[str] = set()
+    out: list[IntentExample] = []
+    for spec in tax.all_intents():
+        out += _generate_intent(
+            grammar, spec, random.Random(f"{seed}:{spec.intent}"), per_intent, seen
+        )
+    return out
+
+
+def _fill(pattern: str, lexicon: dict[str, list[str]], rng: random.Random) -> str:
+    return _SLOT.sub(lambda m: rng.choice(lexicon[m.group(1)]), pattern)
+
+
+def _generate_intent(
+    grammar: dict[str, Any],
+    spec: IntentSpec,
+    rng: random.Random,
+    per_intent: int,
+    seen: set[str],
+) -> list[IntentExample]:
+    lexicon = _lexicon(grammar, spec.intent, spec.domain)
+    frames = sorted(grammar["intents"][spec.intent]["frames"], key=lambda f: f["id"])
+    made: list[IntentExample] = []
+
+    def keep(text: str, frame_id: str, register: str, source: Source) -> None:
+        key = normalise(text)
+        if key in seen:
+            return
+        seen.add(key)
+        made.append(
+            IntentExample(
+                id=f"tr-{spec.intent}-{len(made) + 1:04d}",
+                text=text,
+                intent=spec.intent,
+                domain=spec.domain,
+                source=source,
+                frame_id=frame_id,
+                register=Register(register),
+            )
+        )
+
+    for text in spec.examples:
+        keep(text, f"{spec.intent}.seed", Register.imperative, Source.seed)
+    for attempt in range(per_intent * _ATTEMPTS_PER_SENTENCE):
+        if len(made) >= per_intent:
+            break
+        frame = frames[attempt % len(frames)]
+        keep(
+            _tidy(_fill(frame["pattern"], lexicon, rng), frame["register"]),
+            f"{spec.intent}.{frame['id']}",
+            frame["register"],
+            Source.template,
+        )
+    return made
+
+
+def write_examples(examples: list[IntentExample], path: Path) -> None:
+    """JSONL, LF line endings, keys in schema order, so a rebuild is byte-identical."""
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        for example in examples:
+            f.write(json.dumps(example.model_dump(mode="json", by_alias=True), ensure_ascii=False))
+            f.write("\n")
 
 
 def normalise(text: str) -> str:

@@ -1,0 +1,7 @@
+{
+  "description": "The single source of every random seed the evaluation depends on (TS §12.3). A reader with the repository at the submission tag and this file can regenerate every dataset and re-run every evaluation with identical results. Add a seed here; never hard-code one.",
+  "seeds": {
+    "intent_dataset": 32,
+    "intent_review_sample": 33
+  }
+}

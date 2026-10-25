@@ -6,6 +6,8 @@ is pinned here: its size, its labels, and that nothing generated ever overlaps i
 
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -14,18 +16,26 @@ import pytest
 
 from src.intent_data import (
     HELDOUT_PATH,
+    PER_INTENT,
+    TRAIN_PATH,
     IntentExample,
     Register,
     Source,
+    generate,
+    grammar_problems,
     jaccard,
     load_examples,
+    load_grammar,
+    load_seed,
     near_duplicates,
     normalise,
+    write_examples,
 )
 from src.taxonomy import TaxonomyLoader
 
 _ROOT = Path(__file__).parent.parent
 _GUIDE = _ROOT / "corpus" / "intents" / "labelling_guide.md"
+_MANIFEST = _ROOT / "corpus" / "intents" / "manifest.json"
 
 
 def _record(**overrides: object) -> dict:
@@ -139,3 +149,94 @@ class TestNearDuplicates:
         a = _example("tr-a", "override the final grade")
         b = _example("tr-b", "write feedback on the essay")
         assert near_duplicates([a], [b]) == []
+
+
+class TestTheCommittedTrainingSet:
+    """Acceptance gates G1-G4, G6 and G7 of point32_plan.md, held against the shipped files."""
+
+    def test_rebuilding_from_the_grammar_and_seed_is_byte_identical(self, tmp_path):
+        rebuilt = tmp_path / "train.jsonl"
+        write_examples(generate(load_grammar(), load_seed("intent_dataset")), rebuilt)
+        assert rebuilt.read_bytes() == TRAIN_PATH.read_bytes()
+
+    def test_the_manifest_describes_the_committed_file(self):
+        manifest = json.loads(_MANIFEST.read_text(encoding="utf-8"))
+        assert manifest["train_sha256"] == hashlib.sha256(TRAIN_PATH.read_bytes()).hexdigest()
+        assert manifest["seed"] == load_seed("intent_dataset")
+
+    def test_three_hundred_per_intent_starting_from_the_taxonomy_examples(self):
+        examples = load_examples(TRAIN_PATH)
+        assert Counter(e.intent for e in examples) == {
+            label: PER_INTENT for label in TaxonomyLoader().labels()
+        }
+        assert Counter(e.source for e in examples)[Source.seed] == 60
+
+    def test_no_sentence_appears_twice(self):
+        texts = [normalise(e.text) for e in load_examples(TRAIN_PATH)]
+        assert len(set(texts)) == len(texts)
+
+    def test_every_frame_belongs_to_one_intent(self):
+        owners: dict[str | None, set[str | None]] = {}
+        for e in load_examples(TRAIN_PATH):
+            owners.setdefault(e.frame_id, set()).add(e.intent)
+        assert all(len(intents) == 1 for intents in owners.values())
+        assert None not in owners
+
+    def test_no_training_sentence_nearly_repeats_a_held_out_one(self):
+        assert near_duplicates(load_examples(HELDOUT_PATH), load_examples(TRAIN_PATH)) == []
+
+    def test_log_lines_keep_their_case(self):
+        logs = [e.text for e in load_examples(TRAIN_PATH) if e.text_register == Register.log]
+        assert any(text[0].islower() for text in logs)
+
+
+class TestTheGenerator:
+    def test_the_committed_grammar_is_sound(self):
+        assert grammar_problems(load_grammar()) == []
+
+    def test_changing_one_intent_leaves_the_others_alone(self):
+        grammar = load_grammar()
+        before = [e for e in generate(grammar, 1, per_intent=20) if e.intent == "triage_decision"]
+        altered = copy.deepcopy(grammar)
+        altered["intents"]["grade_override"]["frames"][0]["pattern"] = "reissue {mark} {student}"
+        after = [e for e in generate(altered, 1, per_intent=20) if e.intent == "triage_decision"]
+        assert before == after
+
+    def test_an_exhausted_frame_set_stops_instead_of_spinning(self):
+        grammar = copy.deepcopy(load_grammar())
+        grammar["intents"]["grade_override"]["frames"] = [
+            {"id": f"F{n:02d}", "register": "imperative", "pattern": "fixed wording"}
+            for n in range(8)
+        ]
+        made = [e for e in generate(grammar, 1, per_intent=50) if e.intent == "grade_override"]
+        assert len(made) == 4  # three taxonomy examples and the one fixed sentence
+
+    def test_a_slot_with_no_lexicon_is_a_problem(self):
+        grammar = copy.deepcopy(load_grammar())
+        grammar["intents"]["grade_override"]["frames"][0]["pattern"] = "change {nonexistent}"
+        assert any("{nonexistent}" in p for p in grammar_problems(grammar))
+
+    def test_frames_in_a_single_register_are_a_problem(self):
+        grammar = copy.deepcopy(load_grammar())
+        for frame in grammar["intents"]["grade_override"]["frames"]:
+            frame["register"] = "imperative"
+        assert "grade_override: frames use a single register" in grammar_problems(grammar)
+
+    def test_a_missing_or_unknown_intent_is_a_problem(self):
+        grammar = copy.deepcopy(load_grammar())
+        grammar["intents"]["grade_inflation"] = grammar["intents"].pop("grade_override")
+        problems = grammar_problems(grammar)
+        assert "no frames for grade_override" in problems
+        assert "grade_inflation is not in the taxonomy" in problems
+
+    def test_a_schema_violation_is_reported_first(self):
+        grammar = copy.deepcopy(load_grammar())
+        grammar["intents"]["grade_override"]["frames"] = grammar["intents"]["grade_override"][
+            "frames"
+        ][:3]
+        assert grammar_problems(grammar) != []
+
+    def test_the_seed_comes_from_the_reproducibility_file(self, tmp_path):
+        path = tmp_path / "reproducibility.json"
+        path.write_text(json.dumps({"seeds": {"intent_dataset": 7}}), encoding="utf-8")
+        assert load_seed("intent_dataset", path) == 7
