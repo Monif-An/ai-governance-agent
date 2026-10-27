@@ -118,3 +118,20 @@ def test_evaluate_refuses_an_uncommitted_comparison(
     monkeypatch.setattr(script, "RESULT_PATH", path)
     assert script.main(["--evaluate"]) == 1
     assert "commit the comparison first" in capsys.readouterr().out
+
+
+def test_challenger_heldout_figures_reproduce_from_a_refit(
+    script: Any, doc: dict[str, Any]
+) -> None:
+    recomputed = script.evaluate(doc)
+    assert set(recomputed) == {"heldout", "scholar"}
+    assert recomputed["heldout"] == doc["heldout"]
+    assert recomputed["scholar"] == doc["scholar"]
+
+
+def test_heldout_scoring_quotes_the_baseline_and_keeps_the_decision(
+    doc: dict[str, Any], baseline_doc: dict[str, Any]
+) -> None:
+    assert doc["baseline"]["heldout_macro_f1"] == baseline_doc["heldout"]["macro_f1"]
+    assert doc["heldout"]["n"] == 200 and doc["scholar"]["n"] == 40
+    assert doc["final_model"]["kind"] == ("candidate" if doc["decision"]["adopt"] else "baseline")
