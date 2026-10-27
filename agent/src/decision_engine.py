@@ -434,7 +434,8 @@ class DecisionEngine:
             cited_rules=list(decision.cited_rules),
             recommended_human_action=(
                 f"Confirm the action's intent (classified as '{action.intent}' with "
-                f"confidence {action.intent_confidence:.2f} < τ "
+                # ASCII only: the CLI prints this to consoles that cannot encode "τ".
+                f"confidence {action.intent_confidence:.2f} < threshold "
                 f"{self._config.confidence_threshold:.2f}) before relying on the "
                 "governance rules, then approve or reject."
             ),
