@@ -1,4 +1,6 @@
-"""Hermetic unit tests for src/enrich.py — no file I/O, no spaCy model."""
+"""Hermetic unit tests for src/enrich.py — no spaCy model."""
+
+import json
 
 from src.enrich import (
     DOMAIN_MAP,
@@ -10,6 +12,9 @@ from src.enrich import (
     derive_autonomy_level,
     derive_ethical_principle,
     derive_oversight_required,
+    derive_principles,
+    enrich_all,
+    enrich_rule,
 )
 
 
@@ -186,3 +191,80 @@ def test_result_is_deterministic_and_deduplicated():
     first = derive_applicable_domains("NITI_PART2", text)
     assert first == derive_applicable_domains("NITI_PART2", text)
     assert len(first) == len(set(first))
+
+
+class TestDerivedPrinciples:
+    """M3a-P30U (G-15): four procedural terms imply a principle; role vocabulary does not."""
+
+    def test_a_direct_ethical_term_wins_and_is_marked_direct(self):
+        assert derive_principles(["fairness", "technical_documentation"]) == (
+            ["fairness"],
+            "direct",
+        )
+
+    def test_the_four_procedural_terms_map(self):
+        assert derive_principles(["technical_documentation"]) == (["transparency"], "derived")
+        assert derive_principles(["conformity_assessment"]) == (["accountability"], "derived")
+        assert derive_principles(["risk_management"]) == (["safety"], "derived")
+        assert derive_principles(["data_governance"]) == (["privacy"], "derived")
+
+    def test_role_and_scope_vocabulary_implies_no_principle(self):
+        terms = [
+            "provider",
+            "deployer",
+            "notified_body",
+            "high_risk",
+            "foundation_model",
+            "market_surveillance",
+            "deep_synthesis",
+            "algorithmic_recommendation",
+        ]
+        assert derive_principles(terms) == ([], "none")
+
+    def test_derived_principles_are_unique_and_sorted(self):
+        assert derive_principles(
+            ["risk_management", "technical_documentation", "risk_management"]
+        ) == (
+            ["safety", "transparency"],
+            "derived",
+        )
+
+
+_RULE = {
+    "rule_id": "EU-9(1)-9001-R01",
+    "clause_id": "EU-9(1)-9001",
+    "framework": "EU_AI_ACT",
+    "source_anchor": "EU-Art9(1)",
+    "obligation": "mandatory",
+    "actor": "provider",
+    "raw_sentence": "The provider shall keep logs.",
+    "residue": "An unused sentence.",
+    "manual_review_required": True,
+}
+
+
+def test_enrichment_carries_the_parse_time_audit_fields_unchanged():
+    enriched = enrich_rule(dict(_RULE), ["technical_documentation"])
+    assert enriched["residue"] == "An unused sentence."
+    assert enriched["manual_review_required"] is True
+    assert (enriched["ethical_principle"], enriched["principle_source"]) == (
+        ["transparency"],
+        "derived",
+    )
+
+
+def test_enrich_all_lists_the_rules_left_without_a_principle(tmp_path):
+    rules = tmp_path / "rules.jsonl"
+    clauses = tmp_path / "clauses.jsonl"
+    other = dict(_RULE, rule_id="EU-9(1)-9002-R01", clause_id="EU-9(1)-9002")
+    rules.write_text(json.dumps(_RULE) + "\n" + json.dumps(other) + "\n", encoding="utf-8")
+    clauses.write_text(
+        json.dumps({"clause_id": "EU-9(1)-9001", "terms": ["fairness"]})
+        + "\n"
+        + json.dumps({"clause_id": "EU-9(1)-9002", "terms": ["provider"]})
+        + "\n",
+        encoding="utf-8",
+    )
+    assert enrich_all(rules, clauses, tmp_path / "rules_enriched.jsonl") == 2
+    listed = (tmp_path / "ethical_principle_empty.txt").read_text(encoding="utf-8").split()
+    assert listed == ["EU-9(1)-9002-R01"]

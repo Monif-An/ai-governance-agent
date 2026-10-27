@@ -136,6 +136,22 @@ ETHICAL_TERMS: set[str] = {
     "prohibited_practice",
 }
 
+# M3a-P30U (gap G-15): procedural terms that imply a principle, applied only when a
+# clause carries no ethical term of its own. Kept apart from ETHICAL_TERMS, and
+# recorded on each rule as principle_source="derived", so the inference is visible
+# and reversible. Role and scope vocabulary (provider, deployer, notified_body,
+# high_risk, foundation_model, market_surveillance, deep_synthesis,
+# algorithmic_recommendation) is deliberately absent: it implies no principle, and
+# mapping it would invent one.
+DERIVED_PRINCIPLE_MAP: dict[str, str] = {
+    # documentation duties exist to make the system inspectable
+    "technical_documentation": "transparency",
+    # an assessment regime is an accountability mechanism
+    "conformity_assessment": "accountability",
+    "risk_management": "safety",
+    "data_governance": "privacy",
+}
+
 _PKG_ROOT = Path(__file__).parent.parent
 
 IN_RULES = _PKG_ROOT / "corpus" / "rules" / "rules.jsonl"
@@ -241,6 +257,15 @@ def derive_ethical_principle(terms: list[str]) -> list[str]:
     return sorted(t for t in terms if t in ETHICAL_TERMS)
 
 
+def derive_principles(terms: list[str]) -> tuple[list[str], str]:
+    """A rule's ethical principles and where they came from: direct, derived or none."""
+    direct = derive_ethical_principle(terms)
+    if direct:
+        return direct, "direct"
+    derived = sorted({DERIVED_PRINCIPLE_MAP[t] for t in terms if t in DERIVED_PRINCIPLE_MAP})
+    return derived, "derived" if derived else "none"
+
+
 @lru_cache(maxsize=1)
 def _glossary() -> dict:
     """Compiled glossary, loaded once — for sentence-level category tagging (P30F Part 1)."""
@@ -294,7 +319,7 @@ def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
     enriched["applicable_domains"] = derive_applicable_domains(
         rule.get("framework", ""), rule.get("raw_sentence", "")
     )
-    enriched["ethical_principle"] = derive_ethical_principle(clause_terms)
+    enriched["ethical_principle"], enriched["principle_source"] = derive_principles(clause_terms)
     return enriched
 
 
@@ -308,6 +333,7 @@ def enrich_all(rules_file: Path, clauses_file: Path, out_file: Path) -> int:
     out_file.parent.mkdir(parents=True, exist_ok=True)
     count = 0
     unspecified: list[str] = []
+    no_principle: list[str] = []
     with (
         rules_file.open(encoding="utf-8") as fin,
         out_file.open("w", encoding="utf-8", newline="\n") as fout,
@@ -320,12 +346,18 @@ def enrich_all(rules_file: Path, clauses_file: Path, out_file: Path) -> int:
             count += 1
             if enriched["autonomy_level"] == "unspecified":
                 unspecified.append(enriched["rule_id"])
+            if enriched["principle_source"] == "none":
+                no_principle.append(enriched["rule_id"])
 
-    # Manual-review discipline: never infer an autonomy level silently — record every
-    # rule left 'unspecified' so it can be confirmed by a human.
-    report = out_file.parent / "autonomy_unspecified.txt"
-    with report.open("w", encoding="utf-8", newline="\n") as fh:
-        fh.write("\n".join(unspecified) + ("\n" if unspecified else ""))
+    # Manual-review discipline: never infer a label silently. Record every rule left
+    # without an autonomy level, and (M3a-P30U, G-15) every rule left without an
+    # ethical principle, so a human can confirm each set.
+    for name, ids in (
+        ("autonomy_unspecified.txt", unspecified),
+        ("ethical_principle_empty.txt", no_principle),
+    ):
+        with (out_file.parent / name).open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n".join(ids) + ("\n" if ids else ""))
     return count
 
 
