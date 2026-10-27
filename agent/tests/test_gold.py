@@ -17,6 +17,7 @@ _ROOT = Path(__file__).parent.parent
 _GOLD = _ROOT / "corpus" / "gold" / "gold_standard.jsonl"
 _ROUND1 = _ROOT / "corpus" / "gold" / "gold_standard_round1.jsonl"
 _ROUND2 = _ROOT / "corpus" / "gold" / "gold_standard_round2.jsonl"
+_ROUND3 = _ROOT / "corpus" / "gold" / "gold_standard_round3.jsonl"
 _CLAUSES = _ROOT / "corpus" / "clauses" / "clauses.jsonl"
 
 _STRATA = {
@@ -165,9 +166,20 @@ class TestTheFrozenBaseline:
         assert all(r["annotation_round"] == 2 for r in round2)
         assert sum(1 for r in round2 if all(r["gold"][f] for f in _VERDICTS)) == 24
 
+    def test_round_three_is_preserved_and_still_scores_28_of_30(self):
+        # M3a-P30U froze round 3 (the RQ1 pass) before moving titles out of clauses.
+        round3 = _load(_ROUND3)
+        assert len(round3) == 30
+        assert all(r["annotation_round"] == 3 for r in round3)
+        assert sum(1 for r in round3 if all(r["gold"][f] for f in _VERDICTS)) == 28
+
     def test_a_verdict_is_carried_only_for_byte_identical_text_and_anchor(self):
-        before = {r["clause_id"]: r for r in _load(_ROUND2)}
-        for record in _load(_GOLD):
+        # against the round just before the current one, whichever that is
+        gold = _load(_GOLD)
+        current = max(r["annotation_round"] for r in gold)
+        previous = _ROOT / "corpus" / "gold" / f"gold_standard_round{current - 1}.jsonl"
+        before = {r["clause_id"]: r for r in _load(previous)}
+        for record in gold:
             old = before[record["clause_id"]]
             same = (record["raw_text"], record["source_anchor"]) == (
                 old["raw_text"],
@@ -176,7 +188,7 @@ class TestTheFrozenBaseline:
             if record.get("verdict_round", record["annotation_round"]) < record["annotation_round"]:
                 assert same, record["clause_id"]
                 assert record["gold"] == old["gold"], record["clause_id"]
-            elif record["annotation_round"] == 3 and record["gold"]["text_correct"] is None:
+            elif record["gold"]["text_correct"] is None:
                 assert not same, record["clause_id"]
 
 

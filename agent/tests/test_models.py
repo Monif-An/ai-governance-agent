@@ -17,6 +17,7 @@ from src.models import (
     Explanation,
     Framework,
     Obligation,
+    PrincipleSource,
     Rule,
     Severity,
     autonomy_satisfies,
@@ -159,6 +160,22 @@ class TestRule:
         rule = Rule.model_validate(d)
         assert rule.applicable_domains == ["general", "high_risk_systems"]
         assert rule.ethical_principle == ["human_oversight"]
+
+    def test_v13_audit_fields_default(self):
+        rule = Rule.model_validate(dict(_VALID_RULE_DICT))
+        assert rule.residue is None
+        assert rule.manual_review_required is False
+        assert rule.principle_source == PrincipleSource.none
+
+    def test_v13_audit_fields_round_trip(self):
+        d = dict(_VALID_RULE_DICT) | {
+            "residue": "Unused sentence.",
+            "manual_review_required": True,
+            "principle_source": "derived",
+        }
+        rule = Rule.from_jsonl_line(json.dumps(d))
+        assert (rule.residue, rule.manual_review_required) == ("Unused sentence.", True)
+        assert rule.principle_source == PrincipleSource.derived
 
     def test_empty_lists_default(self):
         d = dict(_VALID_RULE_DICT)

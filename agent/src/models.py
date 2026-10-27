@@ -53,6 +53,14 @@ class AutonomyLevel(StrEnum):
     unspecified = "unspecified"
 
 
+class PrincipleSource(StrEnum):
+    """Where a rule's ``ethical_principle`` came from (v1.3.0)."""
+
+    direct = "direct"
+    derived = "derived"
+    none = "none"
+
+
 # M3a-P30G — satisfaction rank for autonomy levels by *human-control strength*.
 # `advisory` and `human_in_the_loop` sit at the SAME top tier: "the AI only
 # advises" and "the AI proposes, a human approves before it takes effect" are two
@@ -186,6 +194,10 @@ class Rule(BaseModel):
     # All governance dimensions the rule implicates (v1.2.0). `category` stays the
     # primary/highest-priority value == categories[0] (or None when empty).
     categories: list[Category] = Field(default_factory=list)
+    # v1.3.0 (M3a-P30U): audit metadata, never read by matching or decisions.
+    principle_source: PrincipleSource = PrincipleSource.none
+    residue: str | None = None
+    manual_review_required: bool = False
 
     @model_validator(mode="before")
     @classmethod

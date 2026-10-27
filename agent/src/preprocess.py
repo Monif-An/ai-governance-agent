@@ -212,18 +212,18 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
             # (stem, anchor, text) for the whole framework, so ordinals are resolved
             # together: an unchanged clause reclaims its own ordinal even if a split
             # elsewhere shifted its position among clauses sharing its stem.
-            units: list[tuple[str, str, str]] = []
+            units: list[tuple[str, str, str, str | None]] = []
             for section, body in segment(framework, cleaned_text):
-                for stem_suffix, anchor_suffix, para_text in split_clauses(
+                for stem_suffix, anchor_suffix, para_text, heading in split_clauses(
                     framework, section, body
                 ):
                     if not para_text:
                         continue
                     anchor = build_anchor(framework, prefix, section, anchor_suffix)
-                    units.append((f"{prefix}-{section}{stem_suffix}", anchor, para_text))
+                    units.append((f"{prefix}-{section}{stem_suffix}", anchor, para_text, heading))
 
-            ordinals = registry.assign_all(framework, [(stem, text) for stem, _, text in units])
-            for (stem, anchor, para_text), ordinal in zip(units, ordinals, strict=True):
+            ordinals = registry.assign_all(framework, [(u[0], u[2]) for u in units])
+            for (stem, anchor, para_text, heading), ordinal in zip(units, ordinals, strict=True):
                 flag = needs_manual_review(para_text)
                 if flag:
                     total_flagged += 1
@@ -233,6 +233,7 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
                             "clause_id": f"{stem}-{ordinal:04d}",
                             "framework": framework,
                             "source_anchor": anchor,
+                            "heading": heading,
                             "raw_text": para_text,
                             "manual_review_required": flag,
                         },

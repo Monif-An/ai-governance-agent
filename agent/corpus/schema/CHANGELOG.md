@@ -3,6 +3,19 @@
 > Note: `action_intent_schema.json` (v1, M3b-P31) is a **separate** schema for the action-intent
 > taxonomy (`corpus/taxonomy/action_intents.json`) — it does not affect the rule schema below.
 
+## v1.3.0
+- Added optional `residue` (string or null) and `manual_review_required` (boolean): FR-PP-8, gap G-01.
+  `residue` holds, verbatim, the sentences of a rule's clause that produced no rule; it is the same on
+  every rule from that clause. `manual_review_required` is true when the rule's own extraction was
+  incomplete (`confidence < 1.0`) or its clause left residue. A clause that produced no rule at all is
+  not in the rule corpus; `clause_map.jsonl` records it.
+- Added optional `principle_source` (enum: direct, derived, none): gap G-15. Says whether
+  `ethical_principle` came from an ethical glossary term, from the four-term derived map, or is empty.
+- None of the three is in `required[]`; v1.2.0 records remain valid (model defaults: `None`, `False`,
+  `none`).
+- `v1.0.0.json`, `v1.1.0.json` and `v1.2.0.json` remain locked historical baselines and are unchanged.
+- `rule_schema.json` tracks the current schema (== v1.3.0).
+
 ## v1.2.0
 - Added optional `categories` (array of: safety, oversight, autonomy, transparency, ethics; `uniqueItems`).
   All governance dimensions a rule implicates, in priority order. `category` is retained as the

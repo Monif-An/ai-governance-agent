@@ -301,15 +301,26 @@ def parse_sentence(sent, clause: dict, rule_n: int) -> dict | None:
     return _build_rule_from_text(text, clause, rule_id, sent.as_doc())
 
 
-def parse_clause(clause: dict, nlp) -> list[dict]:
+def parse_clause(clause: dict, nlp, min_conf: float = 0.0) -> list[dict]:
+    """Extract a clause's rules, and attach the text that yielded none (M3a-P30U).
+
+    FR-PP-8: no clause text may be silently dropped. A sentence that produced no
+    rule, or only a rule below ``min_conf``, is kept verbatim as ``residue`` on
+    every rule the clause did produce, and those rules are flagged for review.
+    """
     text = clause.get("raw_text", "").strip()
     if not text:
         return []
     doc = nlp(text)
     rules: list[dict] = []
+    # the sentence each rule came from, so unused sentences can be named
+    sources: list[str] = []
+    sentences: list[str] = []
     rule_n = 1
     for sent in doc.sents:
         stext = sent.text.strip()
+        if stext:
+            sentences.append(stext)
         # M3a-P30J Part B — a coordinated mandate+prohibition becomes two rules
         # (`-R{n}a` mandate, `-R{n}b` prohibition), keeping every other rule_id in
         # the clause byte-identical (only the split sentence's own id changes). The
@@ -326,11 +337,13 @@ def parse_clause(clause: dict, nlp) -> list[dict]:
                 halves.append(sub)
             if len(halves) == 2:
                 rules.extend(halves)
+                sources += [stext, stext]
                 rule_n += 1
                 continue
         rule = parse_sentence(sent, clause, rule_n)
         if rule is not None:
             rules.append(rule)
+            sources.append(stext)
             rule_n += 1
 
     # M3a-P30K — mint a prohibited rule for a curated Article 5 practice clause that
@@ -338,9 +351,21 @@ def parse_clause(clause: dict, nlp) -> list[dict]:
     # when the clause is on the curated mint list AND has not already produced a
     # prohibited rule of its own — so a clause that parses normally is never doubled.
     cid = clause["clause_id"]
+    minted = False
     if cid in _art5_mint_clauses() and not any(r["obligation"] == "prohibited" for r in rules):
         rules.append(_mint_art5_rule(clause, len(rules) + 1, doc))
-    return rules
+        sources.append(text)
+        minted = True
+
+    kept = [(r, s) for r, s in zip(rules, sources, strict=True) if r["confidence"] >= min_conf]
+    used = {s for _, s in kept}
+    # a minted rule's sentence is the whole clause, so nothing is left over
+    leftover = [] if minted else [s for s in sentences if s not in used]
+    residue = "\n".join(leftover) or None
+    for rule, _ in kept:
+        rule["residue"] = residue
+        rule["manual_review_required"] = rule["confidence"] < 1.0 or residue is not None
+    return [r for r, _ in kept]
 
 
 def parse_all(in_file: Path, out_file: Path, model: str, min_conf: float) -> int:
@@ -353,10 +378,9 @@ def parse_all(in_file: Path, out_file: Path, model: str, min_conf: float) -> int
     ):
         for line in fin:
             clause = json.loads(line)
-            for rule in parse_clause(clause, nlp):
-                if rule["confidence"] >= min_conf:
-                    fout.write(json.dumps(rule, ensure_ascii=False) + "\n")
-                    count += 1
+            for rule in parse_clause(clause, nlp, min_conf):
+                fout.write(json.dumps(rule, ensure_ascii=False) + "\n")
+                count += 1
     return count
 
 

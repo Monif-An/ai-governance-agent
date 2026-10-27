@@ -5,8 +5,40 @@ from src.parse import (
     detect_obligation,
     extract_actor,
     extract_condition,
+    parse_clause,
     split_compound_obligation,
 )
+
+
+class _Doc:
+    """A stand-in for a spaCy doc: sentences split on '. ', and no parse tree.
+
+    With no tokens, ``extract_action`` finds no verb, so every rule built from it
+    has confidence below 1.0 -- enough to test which text a clause leaves unused.
+    """
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def __iter__(self):
+        return iter(())
+
+    @property
+    def sents(self):
+        parts = [p for p in self.text.split(". ") if p.strip()]
+        return [_Doc(p if p.endswith(".") else p + ".") for p in parts]
+
+    def as_doc(self):
+        return self
+
+
+def _clause(text: str, clause_id: str = "EU-9(1)-9001") -> dict:
+    return {
+        "clause_id": clause_id,
+        "framework": "EU_AI_ACT",
+        "source_anchor": "EU-Art9(1)",
+        "raw_text": text,
+    }
 
 
 def test_detect_obligation_mandatory():
@@ -242,3 +274,46 @@ class TestArticle5MintSet:
         assert "EU-5(d)-0101" not in got  # already coded (mint=false)
         assert "EU-5(a)-0107" not in got  # Article 5(2) assessment factor
         assert "EU-5(i)-0100" not in got  # social-scoring definitional sub-limb
+
+
+class TestResidue:
+    """M3a-P30U (G-01, FR-PP-8): text a clause yields no rule for is kept, not dropped."""
+
+    def test_a_sentence_with_no_obligation_becomes_residue(self):
+        text = "The provider shall keep logs. This Article applies from 2026."
+        [rule] = parse_clause(_clause(text), _Doc)
+        assert rule["residue"] == "This Article applies from 2026."
+        assert rule["manual_review_required"] is True
+
+    def test_every_rule_from_the_clause_carries_the_same_residue(self):
+        text = "The provider shall keep logs. The deployer shall inform users. Recital text here."
+        rules = parse_clause(_clause(text), _Doc)
+        assert len(rules) == 2
+        assert {r["residue"] for r in rules} == {"Recital text here."}
+
+    def test_a_fully_used_clause_has_no_residue(self):
+        text = "The provider shall keep logs. The deployer shall inform users."
+        rules = parse_clause(_clause(text), _Doc)
+        assert all(r["residue"] is None for r in rules)
+
+    def test_incomplete_extraction_alone_still_needs_review(self):
+        # no residue, but no action was extracted, so confidence is below 1.0
+        [rule] = parse_clause(_clause("The provider shall keep logs."), _Doc)
+        assert rule["residue"] is None
+        assert rule["confidence"] < 1.0
+        assert rule["manual_review_required"] is True
+
+    def test_a_rule_below_the_floor_turns_its_sentence_into_residue(self):
+        text = "The provider shall keep logs. The deployer shall inform users."
+        rules = parse_clause(_clause(text), _Doc, min_conf=0.95)
+        assert rules == []
+
+    def test_a_minted_article_5_clause_is_fully_used(self):
+        text = "the placing on the market of an AI system that deploys subliminal techniques."
+        [rule] = parse_clause(_clause(text, clause_id="EU-5(a)-0097"), _Doc)
+        assert rule["obligation"] == "prohibited"
+        assert rule["residue"] is None
+        assert rule["manual_review_required"] is False
+
+    def test_an_empty_clause_yields_nothing(self):
+        assert parse_clause(_clause("   "), _Doc) == []

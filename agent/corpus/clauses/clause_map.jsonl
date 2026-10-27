@@ -998,7 +998,6 @@
 {"clause_id": "EU-113(b)-0556", "framework": "EU_AI_ACT", "source_anchor": "EU-Art113(b)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-113(b)-0556-R01"]}
 {"clause_id": "EU-113(c)-0557", "framework": "EU_AI_ACT", "source_anchor": "EU-Art113(c)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-113(c)-0557-R01"]}
 {"clause_id": "EU-113-1455", "framework": "EU_AI_ACT", "source_anchor": "EU-Art113-after(c)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-113-1455-R01"]}
-{"clause_id": "EU-AnnexI-0885", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexI", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "EU-AnnexI-A-1456", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexI-A", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexI-A(1)-1457", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexI-A(1)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexI-A(1)-1457-R01"]}
 {"clause_id": "EU-AnnexI-A(2)-1458", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexI-A(2)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
@@ -1022,7 +1021,8 @@
 {"clause_id": "EU-AnnexI-B(19)-1476", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexI-B(19)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexI-B(20)-1477", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexI-B(20)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexII-0886", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexII", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "EU-AnnexIII-0887", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIII(1)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
+{"clause_id": "EU-AnnexIII-0887", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIII", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
+{"clause_id": "EU-AnnexIII(1)-1570", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIII(1)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIII(a)-0888", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIII(1)(a)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexIII(a)-0888-R01"]}
 {"clause_id": "EU-AnnexIII(b)-0889", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIII(1)(b)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIII(c)-0890", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIII(1)(c)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
@@ -1054,7 +1054,8 @@
 {"clause_id": "EU-AnnexIII(8)-1484", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIII(8)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "EU-AnnexIII(a)-0910", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIII(8)(a)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIII(b)-0911", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIII(8)(b)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "EU-AnnexIV-0912", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIV(1)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexIV-0912-R01"]}
+{"clause_id": "EU-AnnexIV-0912", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIV", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexIV-0912-R01"]}
+{"clause_id": "EU-AnnexIV(1)-1571", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIV(1)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "EU-AnnexIV(a)-0913", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIV(1)(a)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIV(b)-0914", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIV(1)(b)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIV(c)-0915", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIV(1)(c)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
@@ -1079,7 +1080,8 @@
 {"clause_id": "EU-AnnexIV(7)-1490", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIV(7)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIV(8)-1491", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIV(8)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIV(9)-1492", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIV(9)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "EU-AnnexV-0929", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexV(1)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexV-0929-R01"]}
+{"clause_id": "EU-AnnexV-0929", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexV", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexV-0929-R01"]}
+{"clause_id": "EU-AnnexV(1)-1572", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexV(1)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexV(2)-1493", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexV(2)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexV(3)-1494", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexV(3)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexV(4)-1495", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexV(4)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
@@ -1119,7 +1121,6 @@
 {"clause_id": "EU-AnnexVII(5.1)-1518", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVII(5.1)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexVII(5.2)-1519", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVII(5.2)", "rule_count": 2, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexVII(5.2)-1519-R01", "EU-AnnexVII(5.2)-1519-R02"]}
 {"clause_id": "EU-AnnexVII(5.3)-1520", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVII(5.3)", "rule_count": 2, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexVII(5.3)-1520-R01", "EU-AnnexVII(5.3)-1520-R02"]}
-{"clause_id": "EU-AnnexVIII-0941", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVIII", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexVIII-A-1521", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVIII-A", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexVIII-A-1521-R01"]}
 {"clause_id": "EU-AnnexVIII-A(1)-1522", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVIII-A(1)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "EU-AnnexVIII-A(2)-1523", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVIII-A(2)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
@@ -1150,12 +1151,13 @@
 {"clause_id": "EU-AnnexVIII-C(3)-1548", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVIII-C(3)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexVIII-C(4)-1549", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVIII-C(4)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexVIII-C(5)-1550", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexVIII-C(5)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "EU-AnnexIX-0942", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIX(1)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexIX-0942-R01"]}
+{"clause_id": "EU-AnnexIX-0942", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIX", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexIX-0942-R01"]}
+{"clause_id": "EU-AnnexIX(1)-1573", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIX(1)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIX(2)-1551", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIX(2)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIX(3)-1552", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIX(3)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIX(4)-1553", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIX(4)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexIX(5)-1554", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexIX(5)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "EU-AnnexX-0943", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexX(1)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
+{"clause_id": "EU-AnnexX-0943", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexX(1)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "EU-AnnexX(a)-0944", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexX(1)(a)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexX(b)-0945", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexX(1)(b)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexX(c)-0946", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexX(1)(c)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
@@ -1171,7 +1173,6 @@
 {"clause_id": "EU-AnnexX(7)-1560", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexX(7)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "EU-AnnexX(a)-0951", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexX(7)(a)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexX(a)-0951-R01"]}
 {"clause_id": "EU-AnnexX(b)-0952", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexX(7)(b)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexX(b)-0952-R01"]}
-{"clause_id": "EU-AnnexXI-0953", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXI", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexXI-1-1561", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXI-1", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexXI-1-1561-R01"]}
 {"clause_id": "EU-AnnexXI-1(1)-1562", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXI-1(1)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexXI(a)-0954", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXI-1(1)(a)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
@@ -1191,7 +1192,8 @@
 {"clause_id": "EU-AnnexXI-2(1)-1566", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXI-2(1)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexXI-2(1)-1566-R01"]}
 {"clause_id": "EU-AnnexXI-2(2)-1567", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXI-2(2)", "rule_count": 0, "mapping_status": "definitional", "flag_reason": "definitional_clause", "rule_ids": []}
 {"clause_id": "EU-AnnexXI-2(3)-1568", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXI-2(3)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "EU-AnnexXII-0965", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXII(1)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexXII-0965-R01"]}
+{"clause_id": "EU-AnnexXII-0965", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXII", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-AnnexXII-0965-R01"]}
+{"clause_id": "EU-AnnexXII(1)-1574", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXII(1)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexXII(a)-0966", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXII(1)(a)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "EU-AnnexXII(b)-0967", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXII(1)(b)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "EU-AnnexXII(c)-0968", "framework": "EU_AI_ACT", "source_anchor": "EU-AnnexXII(1)(c)", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
