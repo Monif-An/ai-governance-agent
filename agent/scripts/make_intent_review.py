@@ -3,6 +3,10 @@
     python scripts/make_intent_review.py            # the held-out set, every row
     python scripts/make_intent_review.py --train    # 5 generated sentences per intent
 
+A training sample is drawn per review round. Round 1 checked grammar 1.0.0; after
+its defects were fixed the set was regenerated and round 2 draws a fresh sample
+with its own seed, written beside round 1's sheet, which stays as evidence.
+
 The held-out set was drafted separately from, and committed before, the training
 grammar; the scholar reviews every row and may relabel it, rewrite it or drop it.
 A row the scholar changes is the scholar's. The training sample checks the grammar:
@@ -32,6 +36,7 @@ from src.taxonomy import TaxonomyLoader  # noqa: E402
 
 HELDOUT_REVIEW = INTENTS_DIR / "heldout_review.csv"
 TRAIN_REVIEW = INTENTS_DIR / "train_review_sample.csv"
+TRAIN_ROUND = 2  # the review round the current training set is checked in
 SAMPLE_PER_INTENT = 5
 
 HELDOUT_COLUMNS = [
@@ -58,6 +63,17 @@ TRAIN_COLUMNS = [
 ]
 
 
+def train_review_path(round_no: int = TRAIN_ROUND) -> Path:
+    """Round 1's sheet keeps its original name; later rounds are numbered."""
+    if round_no == 1:
+        return TRAIN_REVIEW
+    return TRAIN_REVIEW.with_name(f"train_review_sample_round{round_no}.csv")
+
+
+def train_seed_name(round_no: int = TRAIN_ROUND) -> str:
+    return "intent_review_sample" + ("" if round_no == 1 else f"_round{round_no}")
+
+
 def train_sample(examples: list[IntentExample], seed: int) -> list[IntentExample]:
     """A fixed number of generated (not seed) sentences per intent, drawn reproducibly."""
     rng = random.Random(seed)
@@ -70,7 +86,7 @@ def train_sample(examples: list[IntentExample], seed: int) -> list[IntentExample
 
 def main() -> int:
     train = "--train" in sys.argv[1:]
-    out = TRAIN_REVIEW if train else HELDOUT_REVIEW
+    out = train_review_path() if train else HELDOUT_REVIEW
     if out.exists():
         print(f"ERROR: {out} exists; it may hold a review in progress.", file=sys.stderr)
         return 1
@@ -79,7 +95,7 @@ def main() -> int:
     with out.open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         if train:
-            rows = train_sample(load_examples(TRAIN_PATH), load_seed("intent_review_sample"))
+            rows = train_sample(load_examples(TRAIN_PATH), load_seed(train_seed_name()))
             writer.writerow(TRAIN_COLUMNS)
             for e in rows:
                 writer.writerow([e.id, e.domain, e.frame_id, e.text, e.intent, "", "", ""])

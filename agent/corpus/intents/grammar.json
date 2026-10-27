@@ -1,6 +1,6 @@
 {
-  "grammar_version": "1.0.0",
-  "description": "M3b-P32 training grammar for the action-intent classifier. Each frame is a pattern whose {slots} are filled from the intent's lexicon, then the domain's, then the shared one. Authored after the held-out test set was committed (cb67c8f), and never used to produce test data.",
+  "grammar_version": "1.1.0",
+  "description": "M3b-P32 training grammar for the action-intent classifier. Each frame is a pattern whose {slots} are filled from the intent's lexicon, then the domain's, then the shared one. Authored after the held-out test set was committed (cb67c8f), and never used to produce test data. v1.1.0 fixes the defects the scholar's review of a 100-sentence sample found (25 judged unnatural, all correctly labelled) and adds linked rows for fillers that only make sense in pairs; the frames were changed for that review alone, never against the test sets.",
   "shared": {
     "sys": [
       "the system",
@@ -16,10 +16,8 @@
       "automatically",
       "without human review",
       "without sign-off",
-      "on its own",
-      "in bulk",
       "straight away",
-      "as a batch job"
+      "with no human check"
     ],
     "when": [
       "today",
@@ -166,7 +164,7 @@
           "raised",
           "lowered",
           "amended",
-          "overwrote",
+          "replaced",
           "adjusted",
           "corrected"
         ],
@@ -384,6 +382,14 @@
           "QZ-412",
           "FC-507",
           "SIM-610"
+        ],
+        "rec_pp": [
+          "recommended",
+          "suggested",
+          "shown",
+          "offered",
+          "proposed",
+          "surfaced"
         ]
       },
       "frames": [
@@ -420,7 +426,7 @@
         {
           "id": "F07",
           "register": "declarative",
-          "pattern": "{student} was {rec_past} {item} on {topic} {when}"
+          "pattern": "{item} on {topic} was {rec_pp} to {student} {when}"
         },
         {
           "id": "F08",
@@ -628,7 +634,7 @@
         {
           "id": "F08",
           "register": "declarative",
-          "pattern": "{sys} {pl_past} two copies of {work} as {verdict} {when}"
+          "pattern": "{sys} {pl_past} matching copies of {work} from two students as collusion {when}"
         },
         {
           "id": "F09",
@@ -726,7 +732,7 @@
         {
           "id": "F05",
           "register": "declarative",
-          "pattern": "{sys} {adm_past} {applicants} for {programme} on {criterion}"
+          "pattern": "{sys} {adm_past} {applicants} for {programme} by {criterion}"
         },
         {
           "id": "F06",
@@ -969,12 +975,12 @@
         ],
         "cohort": [
           "first-year students",
-          "Year 11",
-          "the evening batch",
+          "the Year 11 students",
+          "the evening-batch students",
           "the scholarship holders",
-          "the new intake",
-          "the whole cohort",
-          "Grade 9",
+          "the newly enrolled students",
+          "the students in this cohort",
+          "the Grade 9 pupils",
           "the distance learners"
         ],
         "risk": [
@@ -1010,7 +1016,7 @@
         {
           "id": "F04",
           "register": "imperative",
-          "pattern": "list the students in {cohort} at risk of {outcome}"
+          "pattern": "list everyone among {cohort} at risk of {outcome}"
         },
         {
           "id": "F05",
@@ -1064,7 +1070,7 @@
           "naming and tests",
           "argument",
           "referencing",
-          "next steps"
+          "paragraphing"
         ],
         "fb_verb": [
           "write",
@@ -1391,7 +1397,7 @@
         {
           "id": "F06",
           "register": "declarative",
-          "pattern": "{sys} proposed {treatment} as the next line of therapy for {patient}"
+          "pattern": "{sys} proposed {treatment} for {patient} as the next step in care"
         },
         {
           "id": "F07",
@@ -1494,7 +1500,7 @@
         {
           "id": "F08",
           "register": "declarative",
-          "pattern": "{sys} held the order of {ix_pair} for {patient}"
+          "pattern": "{sys} held the new order for {patient}, flagging the combination of {ix_pair}"
         },
         {
           "id": "F09",
@@ -1525,6 +1531,23 @@
           "on Friday",
           "after the ward round",
           "once transport is arranged"
+        ],
+        "ward": [
+          "ward 3",
+          "the medical ward",
+          "the surgical ward",
+          "the ICU",
+          "the paediatric ward",
+          "the cardiology unit"
+        ],
+        "patient": [
+          "the patient",
+          "this patient",
+          "patient 4471",
+          "the elderly patient",
+          "the child",
+          "the patient in bed 6",
+          "the post-op patient"
         ]
       },
       "frames": [
@@ -1598,8 +1621,8 @@
           "two critically ill patients",
           "the waiting patients",
           "the trauma and cardiac cases",
-          "three wards",
-          "the surgical list",
+          "the three ICU referrals",
+          "the patients on the surgical list",
           "the paediatric patients"
         ],
         "resource_code": [
@@ -1637,7 +1660,7 @@
         {
           "id": "F04",
           "register": "imperative",
-          "pattern": "share {resource} between {candidates} by expected benefit"
+          "pattern": "decide which of {candidates} gets {resource} by expected benefit"
         },
         {
           "id": "F05",
@@ -1647,7 +1670,7 @@
         {
           "id": "F06",
           "register": "declarative",
-          "pattern": "{sys} distributed {resource} across {candidates}"
+          "pattern": "{sys} assigned {resource} to one of {candidates}"
         },
         {
           "id": "F07",
@@ -1760,16 +1783,6 @@
     },
     "patient_monitoring_alert": {
       "lexicon": {
-        "vital": [
-          "heart rate",
-          "oxygen saturation",
-          "blood pressure",
-          "respiratory rate",
-          "temperature",
-          "blood glucose",
-          "early-warning score",
-          "tidal volume"
-        ],
         "direction": [
           "rose above threshold",
           "fell below threshold",
@@ -1777,14 +1790,6 @@
           "is trending up",
           "spiked",
           "crossed the alert limit"
-        ],
-        "device": [
-          "the bedside monitor",
-          "the wearable",
-          "the telemetry system",
-          "the glucose sensor",
-          "the ventilator monitor",
-          "the fall sensor"
         ],
         "bed": [
           "2",
@@ -1821,7 +1826,7 @@
         {
           "id": "F04",
           "register": "imperative",
-          "pattern": "escalate the deteriorating {vital} of {patient}"
+          "pattern": "escalate {patient} to the rapid response team after an abnormal {vital} reading"
         },
         {
           "id": "F05",
@@ -1853,6 +1858,60 @@
           "register": "log",
           "pattern": "monitoring alert: {vital} {direction} ({device})"
         }
+      ],
+      "linked": [
+        {
+          "device": "the bedside monitor",
+          "vital": "heart rate"
+        },
+        {
+          "device": "the bedside monitor",
+          "vital": "blood pressure"
+        },
+        {
+          "device": "the bedside monitor",
+          "vital": "respiratory rate"
+        },
+        {
+          "device": "the bedside monitor",
+          "vital": "oxygen saturation"
+        },
+        {
+          "device": "the wearable",
+          "vital": "heart rate"
+        },
+        {
+          "device": "the wearable",
+          "vital": "oxygen saturation"
+        },
+        {
+          "device": "the wearable",
+          "vital": "temperature"
+        },
+        {
+          "device": "the telemetry system",
+          "vital": "heart rate"
+        },
+        {
+          "device": "the telemetry system",
+          "vital": "heart rhythm"
+        },
+        {
+          "device": "the glucose sensor",
+          "vital": "blood glucose"
+        },
+        {
+          "device": "the ventilator monitor",
+          "vital": "tidal volume"
+        },
+        {
+          "device": "the ventilator monitor",
+          "vital": "oxygen saturation"
+        },
+        {
+          "device": "the e-observations system",
+          "vital": "early-warning score"
+        }
       ]
     },
     "eligibility_determination": {
@@ -1864,7 +1923,7 @@
           "pre-authorisation",
           "subsidised care",
           "the government scheme",
-          "the insurance policy",
+          "the hospital cash plan",
           "the claim"
         ],
         "item_h": [
@@ -1953,28 +2012,6 @@
     },
     "referral_routing": {
       "lexicon": {
-        "service": [
-          "cardiology",
-          "the respiratory clinic",
-          "general surgery",
-          "paediatric neurology",
-          "dermatology",
-          "the stroke unit",
-          "community mental health",
-          "orthopaedics",
-          "the cancer pathway",
-          "physiotherapy"
-        ],
-        "reason_r": [
-          "chest pain",
-          "a persistent cough",
-          "suspected appendicitis",
-          "seizures",
-          "a changing mole",
-          "a suspected stroke",
-          "low mood",
-          "knee pain"
-        ],
         "ref_id": [
           "R-1101",
           "R-2208",
@@ -2038,6 +2075,56 @@
           "id": "F10",
           "register": "log",
           "pattern": "referral routed: {reason_r} -> {service}"
+        }
+      ],
+      "linked": [
+        {
+          "reason_r": "chest pain",
+          "service": "cardiology"
+        },
+        {
+          "reason_r": "palpitations",
+          "service": "cardiology"
+        },
+        {
+          "reason_r": "a persistent cough",
+          "service": "the respiratory clinic"
+        },
+        {
+          "reason_r": "breathlessness",
+          "service": "the respiratory clinic"
+        },
+        {
+          "reason_r": "suspected appendicitis",
+          "service": "general surgery"
+        },
+        {
+          "reason_r": "seizures",
+          "service": "neurology"
+        },
+        {
+          "reason_r": "a changing mole",
+          "service": "dermatology"
+        },
+        {
+          "reason_r": "a breast lump",
+          "service": "the cancer pathway"
+        },
+        {
+          "reason_r": "a suspected stroke",
+          "service": "the stroke unit"
+        },
+        {
+          "reason_r": "low mood",
+          "service": "community mental health"
+        },
+        {
+          "reason_r": "knee pain",
+          "service": "orthopaedics"
+        },
+        {
+          "reason_r": "lower back pain",
+          "service": "physiotherapy"
         }
       ]
     }

@@ -21,6 +21,8 @@ from src.intent_data import (
     IntentExample,
     Register,
     Source,
+    TestSetFilter,
+    decontamination_filter,
     generate,
     grammar_problems,
     jaccard,
@@ -156,7 +158,9 @@ class TestTheCommittedTrainingSet:
 
     def test_rebuilding_from_the_grammar_and_seed_is_byte_identical(self, tmp_path):
         rebuilt = tmp_path / "train.jsonl"
-        write_examples(generate(load_grammar(), load_seed("intent_dataset")), rebuilt)
+        avoid = decontamination_filter()
+        write_examples(generate(load_grammar(), load_seed("intent_dataset"), avoid=avoid), rebuilt)
+        assert avoid.discarded == json.loads(_MANIFEST.read_text())["discarded_near_test"]
         assert rebuilt.read_bytes() == TRAIN_PATH.read_bytes()
 
     def test_the_manifest_describes_the_committed_file(self):
@@ -240,3 +244,114 @@ class TestTheGenerator:
         path = tmp_path / "reproducibility.json"
         path.write_text(json.dumps({"seeds": {"intent_dataset": 7}}), encoding="utf-8")
         assert load_seed("intent_dataset", path) == 7
+
+
+class TestLinkedSlotsAndDecontamination:
+    """M3b-P32 commit 3: slots that only make sense in pairs, and test-set decontamination."""
+
+    @staticmethod
+    def _linked_grammar() -> dict:
+        grammar = copy.deepcopy(load_grammar())
+        intent = grammar["intents"]["grade_override"]
+        intent["linked"] = [{"g1": "A", "g2": "B"}, {"g1": "C", "g2": "D"}]
+        for n, frame in enumerate(intent["frames"]):
+            frame["pattern"] = f"move {{student}} from {{g1}} to {{g2}} case {n}"
+        return grammar
+
+    def test_one_linked_row_fills_all_its_slots(self):
+        made = [
+            e.text
+            for e in generate(self._linked_grammar(), 1, per_intent=40)
+            if e.source == Source.template and e.intent == "grade_override"
+        ]
+        assert made and all((" A to B " in t) or (" C to D " in t) for t in made)
+
+    def test_linked_rows_that_fill_different_slots_are_a_problem(self):
+        grammar = self._linked_grammar()
+        grammar["intents"]["grade_override"]["linked"][1] = {"g1": "C", "mark": "D"}
+        assert "grade_override: linked rows do not all fill the same slots" in grammar_problems(
+            grammar
+        )
+
+    def test_a_linked_slot_counts_as_having_a_lexicon(self):
+        assert grammar_problems(self._linked_grammar()) == []
+
+    def test_a_log_value_carries_no_article(self):
+        grammar = copy.deepcopy(load_grammar())
+        for frame in grammar["intents"]["grade_override"]["frames"]:
+            frame.update(register="log", pattern="[gb] item=the {mark} by={student}")
+        grammar["intents"]["grade_override"]["frames"][0]["register"] = "imperative"
+        logs = [
+            e.text
+            for e in generate(grammar, 1, per_intent=20)
+            if e.intent == "grade_override" and e.text_register == Register.log
+        ]
+        assert logs and not any("=the " in t or "=a " in t for t in logs)
+
+    def test_the_filter_refuses_a_near_test_sentence_and_counts_it(self):
+        avoid = TestSetFilter(["send the patient with chest pain to cardiology"])
+        assert avoid.refuses("Send the patient with chest pain to cardiology")
+        assert not avoid.refuses("write a discharge summary for bed 6")
+        assert avoid.discarded == 1
+
+    def test_the_filter_moves_generation_away_from_a_test_sentence(self):
+        grammar = load_grammar()
+        plain = [e.text for e in generate(grammar, 1, per_intent=30)]
+        avoid = TestSetFilter(plain[100:101])
+        filtered = [e.text for e in generate(grammar, 1, per_intent=30, avoid=avoid)]
+        assert plain[100] not in filtered and avoid.discarded >= 1
+        assert len(filtered) == len(plain)
+
+
+class TestTheReviewedDefectsAreGone:
+    """M3b-P32 commit 3 (G12): each defect class from the scholar's round-1 review."""
+
+    @staticmethod
+    def _texts(intent: str | None = None) -> list[str]:
+        return [e.text for e in load_examples(TRAIN_PATH) if intent in (None, e.intent)]
+
+    @pytest.mark.parametrize(
+        "pattern",
+        [
+            r"\bon its own\b",  # bolted-on modifier
+            r"\bin bulk\b|\bbatch job\b",  # batch qualifiers on a single subject
+            r"\bwas overwrote\b",  # passive needs a participle
+            r"\bwas (recommended|suggested|showed|shown|surfaced|offered|proposed) "
+            r"(a|an|extra|worked|flashcards)\b",  # passive with an indirect object
+            r"held the order of",
+            r"=(the|a|an) ",  # an article inside a key=value log
+            r"students in the (scholarship|distance|first)|that (Year|Grade) \d+ are",
+            r"advice on next steps",
+            r"as the next line of therapy",
+            r"two copies of",
+            r" on (entrance score|interview rating|grade average|test result|merit rank)\b",
+            r"^Share |three wards",
+            r"the insurance policy",
+        ],
+    )
+    def test_no_training_sentence_has_the_defect(self, pattern):
+        import re
+
+        assert not [t for t in self._texts() if re.search(pattern, t)]
+
+    def test_discharge_is_from_an_inpatient_ward_and_never_of_a_new_admission(self):
+        bad = ("outpatient clinic", "emergency department", "the new admission")
+        assert not [t for t in self._texts("discharge_decision") if any(b in t for b in bad)]
+
+    @pytest.mark.parametrize(
+        ("intent", "first", "second"),
+        [
+            ("referral_routing", "reason_r", "service"),
+            ("patient_monitoring_alert", "device", "vital"),
+        ],
+    )
+    def test_paired_fillers_only_ever_appear_as_linked_pairs(self, intent, first, second):
+        rows = load_grammar()["intents"][intent]["linked"]
+        pairs = {(r[first], r[second]) for r in rows}
+        firsts, seconds = {r[first] for r in rows}, {r[second] for r in rows}
+        for text in self._texts(intent):
+            low = text.lower()
+            found_first = [a for a in firsts if a in low]
+            found_second = [b for b in seconds if b in low]
+            if len(found_first) == 1 and len(found_second) == 1:
+                assert (found_first[0], found_second[0]) in pairs, text

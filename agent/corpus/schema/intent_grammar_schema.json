@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:governance-agent:intent_grammar_schema:v1",
+  "$id": "urn:governance-agent:intent_grammar_schema:v1.1",
   "title": "IntentGrammar",
-  "description": "Template grammar for the action-intent training set (M3b-P32). A frame is a pattern whose {slots} are filled from the intent's lexicon, then the domain's, then the shared one.",
+  "description": "Template grammar for the action-intent training set (M3b-P32). A frame is a pattern whose {slots} are filled from the intent's lexicon, then the domain's, then the shared one. v1.1 (P32 commit 3) adds 'linked': rows whose slots one sentence fills together, for fillers that only make sense in pairs.",
   "type": "object",
   "required": ["grammar_version", "description", "shared", "domains", "intents"],
   "additionalProperties": false,
@@ -27,6 +27,16 @@
         "additionalProperties": false,
         "properties": {
           "lexicon": { "$ref": "#/$defs/lexicon" },
+          "linked": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "object",
+              "minProperties": 2,
+              "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+              "additionalProperties": { "type": "string", "minLength": 1 }
+            }
+          },
           "frames": {
             "type": "array",
             "minItems": 8,

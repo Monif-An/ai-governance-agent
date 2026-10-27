@@ -9,9 +9,12 @@ validated before anything is written, and a partial or tampered sheet is refused
   text, a corrected label replaces the label, ``keep = N`` drops the row. The
   columns the scholar reviewed against (id, domain, text, proposed intent) must be
   as generated, or the verdicts would refer to something else.
-* ``train_review_sample.csv``: evidence only, nothing is written from it. The
-  grammar passes when at least 95% of the 100 sampled sentences are correctly
-  labelled; naturalness is reported.
+* the training review sheet of the current round (``train_review_sample.csv`` for
+  round 1, ``train_review_sample_round2.csv`` once the grammar was fixed and the
+  set regenerated): evidence only, nothing is written from it. The grammar passes
+  when at least 95% of the 100 sampled sentences are correctly labelled;
+  naturalness is reported. Earlier rounds' sheets refer to an earlier training set
+  and are kept as evidence, not re-checked.
 * ``P32_Scholar_Own_40_sentences.csv``: the scholar's own sentences, 2 per intent,
   written before the review sheets were opened. They become
   ``heldout_scholar.jsonl``, reported separately as the fully independent subset.
@@ -43,8 +46,12 @@ from src.intent_data import (  # noqa: E402
 )
 from src.taxonomy import TaxonomyLoader  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from make_intent_review import train_review_path  # noqa: E402
+
+TRAIN_REVIEW = train_review_path()
+
 HELDOUT_REVIEW = INTENTS_DIR / "heldout_review.csv"
-TRAIN_REVIEW = INTENTS_DIR / "train_review_sample.csv"
 SCHOLAR_SHEET = INTENTS_DIR / "P32_Scholar_Own_40_sentences.csv"
 TRAIN_GATE = 0.95
 SCHOLAR_PER_INTENT = 2

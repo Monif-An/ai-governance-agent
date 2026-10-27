@@ -161,7 +161,10 @@ def grammar_problems(grammar: dict[str, Any], taxonomy: TaxonomyLoader | None = 
     for spec in tax.all_intents():
         if spec.intent not in grammar["intents"]:
             continue
-        lexicon = _lexicon(grammar, spec.intent, spec.domain)
+        linked = grammar["intents"][spec.intent].get("linked", [])
+        if any(set(row) != set(linked[0]) for row in linked):
+            problems.append(f"{spec.intent}: linked rows do not all fill the same slots")
+        lexicon = {**_lexicon(grammar, spec.intent, spec.domain), **_linked_slots(linked)}
         frames = grammar["intents"][spec.intent]["frames"]
         if len({f["register"] for f in frames}) < 2:
             problems.append(f"{spec.intent}: frames use a single register")
@@ -172,10 +175,19 @@ def grammar_problems(grammar: dict[str, Any], taxonomy: TaxonomyLoader | None = 
     return problems
 
 
+def _linked_slots(linked: list[dict[str, str]]) -> dict[str, list[str]]:
+    """Every value each linked slot can take, so a frame can be checked against them."""
+    slots = {slot for row in linked for slot in row}
+    return {slot: [row[slot] for row in linked if slot in row] for slot in sorted(slots)}
+
+
 def _tidy(text: str, register: str) -> str:
     text = " ".join(text.split()).replace(" ,", ",").replace(" :", ":")
-    # a log line keeps its case: "grade_change student=..." is not a sentence
-    return text if register == Register.log else text[:1].upper() + text[1:]
+    if register == Register.log:
+        # a log value has no article ("document=progress note", not "=the progress note"),
+        # and a log line keeps its case: "grade_change student=..." is not a sentence
+        return re.sub(r"=(?:the|a|an) ", "=", text)
+    return text[:1].upper() + text[1:]
 
 
 def generate(
@@ -183,25 +195,72 @@ def generate(
     seed: int,
     taxonomy: TaxonomyLoader | None = None,
     per_intent: int = PER_INTENT,
+    avoid: TestSetFilter | None = None,
 ) -> list[IntentExample]:
     """The training set: each intent's taxonomy examples, then sentences from its frames.
 
-    Deterministic for a given grammar and seed. Each intent draws from its own
-    generator, seeded from the run seed and the label, so changing one intent's
-    frames leaves every other intent's sentences unchanged. Frames take turns, so
-    no frame dominates an intent, and no sentence appears twice anywhere in the set.
+    Deterministic for a given grammar, seed and ``avoid`` filter. Each intent draws
+    from its own generator, seeded from the run seed and the label, so changing one
+    intent's frames leaves every other intent's sentences unchanged. Frames take
+    turns, so no frame dominates an intent, and no sentence appears twice anywhere in
+    the set. A generated sentence that ``avoid`` finds too close to a test sentence is
+    discarded and another drawn (see ``TestSetFilter``).
     """
     tax = taxonomy or TaxonomyLoader()
     seen: set[str] = set()
     out: list[IntentExample] = []
     for spec in tax.all_intents():
         out += _generate_intent(
-            grammar, spec, random.Random(f"{seed}:{spec.intent}"), per_intent, seen
+            grammar, spec, random.Random(f"{seed}:{spec.intent}"), per_intent, seen, avoid
         )
     return out
 
 
-def _fill(pattern: str, lexicon: dict[str, list[str]], rng: random.Random) -> str:
+class TestSetFilter:
+    """Decontamination: refuses a generated sentence that nearly duplicates a test one.
+
+    It only ever moves the training set away from the test sets, never towards them,
+    and ``discarded`` counts what it refused so the manifest can report it.
+    """
+
+    __test__ = False  # not a pytest class, despite the name
+
+    def __init__(self, texts: list[str]) -> None:
+        self._tokens = [set(normalise(t).split()) for t in texts]
+        self.discarded = 0
+
+    def refuses(self, text: str) -> bool:
+        words = set(normalise(text).split())
+        if any(
+            words and other and len(words & other) / len(words | other) >= NEAR_DUPLICATE_JACCARD
+            for other in self._tokens
+        ):
+            self.discarded += 1
+            return True
+        return False
+
+
+def decontamination_filter(taxonomy: TaxonomyLoader | None = None) -> TestSetFilter:
+    """The filter the committed training set was built with: every test sentence there is."""
+    tests = [path for path in (HELDOUT_PATH, SCHOLAR_PATH) if path.exists()]
+    return TestSetFilter([e.text for path in tests for e in load_examples(path, taxonomy)])
+
+
+def _fill(
+    pattern: str,
+    lexicon: dict[str, list[str]],
+    rng: random.Random,
+    linked: list[dict[str, str]] | None = None,
+) -> str:
+    """Fill each slot independently, except linked slots, which one linked row fills together.
+
+    Some fillers only make sense in pairs (a glucose sensor reports blood glucose, knee
+    pain goes to orthopaedics), so an intent can list linked rows; a frame that uses
+    any of their slots draws one row for all of them.
+    """
+    if linked and set(_SLOT.findall(pattern)) & set(linked[0]):
+        row = rng.choice(linked)
+        lexicon = {**lexicon, **{slot: [value] for slot, value in row.items()}}
     return _SLOT.sub(lambda m: rng.choice(lexicon[m.group(1)]), pattern)
 
 
@@ -211,14 +270,18 @@ def _generate_intent(
     rng: random.Random,
     per_intent: int,
     seen: set[str],
+    avoid: TestSetFilter | None = None,
 ) -> list[IntentExample]:
     lexicon = _lexicon(grammar, spec.intent, spec.domain)
+    linked = grammar["intents"][spec.intent].get("linked", [])
     frames = sorted(grammar["intents"][spec.intent]["frames"], key=lambda f: f["id"])
     made: list[IntentExample] = []
 
     def keep(text: str, frame_id: str, register: str, source: Source) -> None:
         key = normalise(text)
         if key in seen:
+            return
+        if source == Source.template and avoid is not None and avoid.refuses(text):
             return
         seen.add(key)
         made.append(
@@ -240,7 +303,7 @@ def _generate_intent(
             break
         frame = frames[attempt % len(frames)]
         keep(
-            _tidy(_fill(frame["pattern"], lexicon, rng), frame["register"]),
+            _tidy(_fill(frame["pattern"], lexicon, rng, linked), frame["register"]),
             f"{spec.intent}.{frame['id']}",
             frame["register"],
             Source.template,
