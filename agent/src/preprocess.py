@@ -207,7 +207,10 @@ def preprocess(raw_dir: Path, processed_dir: Path, out_file: Path, registry_file
 
             # Persist cleaned text for inspection in the notebook
             cleaned_path = processed_dir / f"{prefix.lower()}.txt"
-            cleaned_path.write_text(cleaned_text, encoding="utf-8")
+            # LF and one final newline, as the repository's text hooks require
+            cleaned_path.write_text(
+                cleaned_text.rstrip("\n") + "\n", encoding="utf-8", newline="\n"
+            )
 
             # (stem, anchor, text) for the whole framework, so ordinals are resolved
             # together: an unchanged clause reclaims its own ordinal even if a split

@@ -9,12 +9,29 @@ pdfplumber's default tolerance of 3 points is wider than that font's word gap.
 
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 from typing import Any
 
-from src.preprocess import _TEXT_SETTINGS, upright_only
+import pytest
+
+from src.preprocess import _TEXT_SETTINGS, SOURCES, upright_only
 
 _PROCESSED = Path(__file__).parent.parent / "corpus" / "processed"
+
+
+@pytest.mark.parametrize("prefix", [prefix for _, _, prefix in SOURCES])
+def test_extracted_text_is_committed_with_lf(prefix: str) -> None:
+    # The PDFs are not in the repository, so a test reading an untracked extract
+    # passes here and fails in CI (as 17 did until M3a-P30X).
+    path = _PROCESSED / f"{prefix.lower()}.txt"
+    tracked = subprocess.run(
+        ["git", "ls-files", "--error-unmatch", path.name],
+        cwd=_PROCESSED,
+        capture_output=True,
+    )
+    assert tracked.returncode == 0, f"{path.name} is not tracked by git"
+    assert b"\r" not in path.read_bytes()
 
 
 class _StubPage:
