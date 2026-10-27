@@ -3,6 +3,7 @@ from __future__ import annotations
 from src.config import AgentConfig
 from src.logger import get_logger
 from src.models import (
+    LOW_CONFIDENCE,
     CitedRuleExplanation,
     Decision,
     DecisionStatus,
@@ -162,6 +163,14 @@ class ExplainerModule:
                 f"{label} — {verb} by organisational policy, not by a regulation: "
                 f"{citations[0].source_anchor}.{also}"
             )
+        # M3b-P35 — the confidence threshold raised this verdict; the cited rules
+        # approved the action, so naming them as the cause would misattribute it.
+        if decision.review_reason == LOW_CONFIDENCE:
+            return (
+                "NEEDS REVIEW — the action's intent was classified with confidence below "
+                "the configured threshold; a human must confirm the intent before the "
+                f"governance rules are relied on. {total} governance rule(s) apply."
+            )
         if not citations:
             # P30I follow-on — a non-approved verdict must never print "SAFE". With
             # no citation the cause is outside the corpus, so say that rather than
@@ -204,6 +213,9 @@ class ExplainerModule:
         if citations and citations[0].framework == _LOCAL_POLICY_FRAMEWORK:
             if decision.recommended_human_action:
                 return decision.recommended_human_action
+        # M3b-P35 — the review is about the intent itself, not a rule's category.
+        if decision.review_reason == LOW_CONFIDENCE:
+            return decision.recommended_human_action
         if not citations:
             return None
         category = citations[0].category

@@ -113,6 +113,9 @@ class Action(BaseModel):
     target: str
     domain: str
     payload: dict[str, Any] = Field(default_factory=dict)
+    # M3b-P35: the classifier's confidence in ``intent``. None = a structured intent
+    # (supplied, not inferred), which the confidence threshold never touches.
+    intent_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
 
 
 class ActionContext(BaseModel):
@@ -224,6 +227,11 @@ class Rule(BaseModel):
         return cls.model_validate(json.loads(line))
 
 
+# M3b-P35 — Decision.review_reason when the confidence threshold raised the verdict
+# (the FS alternate flow's `reason=low_confidence`).
+LOW_CONFIDENCE = "low_confidence"
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -231,6 +239,9 @@ class Decision(BaseModel):
     rationale: str
     cited_rules: list[str] = Field(default_factory=list)
     recommended_human_action: str | None = None
+    # M3b-P35: why a verdict was raised by something other than a cited rule.
+    # "low_confidence" (FS alternate flow) when the confidence threshold raised it.
+    review_reason: str | None = None
 
 
 class CitedRuleExplanation(BaseModel):

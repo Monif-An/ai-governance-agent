@@ -4,6 +4,7 @@ from src.config import AgentConfig
 from src.intents import categories_for_intent, expected_autonomy_for_intent
 from src.logger import get_logger
 from src.models import (
+    LOW_CONFIDENCE,
     Action,
     ActionContext,
     Decision,
@@ -339,6 +340,17 @@ class DecisionEngine:
                     cited_rules=[r.rule_id for r in matched],
                 )
 
+        # M3b-P35 — a classified intent below τ is held for review (FR-GD-6, BR-5).
+        # Before the overlay, so organisational policy stays the last word.
+        threshold = self._config.confidence_threshold
+        below = (
+            threshold is not None
+            and action.intent_confidence is not None
+            and action.intent_confidence < threshold
+        )
+        if below:
+            decision = self._apply_low_confidence(action, decision)
+
         # M3a-P30I — final pass: an organisation's tighten-only local-policy overlay.
         # Applied last (most-restrictive-wins), it can only raise strictness.
         decision = self._apply_local_overrides(action, context, decision)
@@ -354,9 +366,41 @@ class DecisionEngine:
                 # P30G — the parsed context that fed the decision (audit trail).
                 "context_autonomy_level": str(context.autonomy_level),
                 "context_human_in_the_loop": context.human_in_the_loop,
+                # P35 — what the confidence threshold saw (audit trail, M4).
+                "intent_confidence": action.intent_confidence,
+                "confidence_threshold": threshold,
+                "below_threshold": below,
+                "review_reason": decision.review_reason,
             },
         )
         return decision
+
+    def _apply_low_confidence(self, action: Action, decision: Decision) -> Decision:
+        """Floor a below-τ classification at Needs Review (M3b-P35, FR-GD-6).
+
+        Tighten-only: ``approved`` becomes ``escalated`` with
+        ``review_reason="low_confidence"``; ``escalated`` and ``denied`` keep their
+        status (a rule already holds or blocks the action) and gain a note only.
+        """
+        note = (
+            f" The intent '{action.intent}' was classified with confidence "
+            f"{action.intent_confidence:.2f}, below the threshold "
+            f"{self._config.confidence_threshold:.2f}."
+        )
+        if strictness(decision.status) >= strictness(DecisionStatus.escalated):
+            return decision.model_copy(update={"rationale": decision.rationale + note})
+        return Decision(
+            status=DecisionStatus.escalated,
+            rationale=decision.rationale + note + " Held for review: low classifier confidence.",
+            cited_rules=list(decision.cited_rules),
+            recommended_human_action=(
+                f"Confirm the action's intent (classified as '{action.intent}' with "
+                f"confidence {action.intent_confidence:.2f} < τ "
+                f"{self._config.confidence_threshold:.2f}) before relying on the "
+                "governance rules, then approve or reject."
+            ),
+            review_reason=LOW_CONFIDENCE,
+        )
 
     def _apply_local_overrides(
         self, action: Action, context: ActionContext, decision: Decision
