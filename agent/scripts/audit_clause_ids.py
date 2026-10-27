@@ -20,17 +20,38 @@ from pathlib import Path
 # M3a-P30U adds "narrowed": the new text is a contiguous part of the old, which is
 # what moving an article title out of paragraph 1's text produces (a suffix), or an
 # annex's title and point 1 out of its lead-in (a middle).
+#
+# M3a-P30W adds the same guard for rules. A rule id is its clause id plus a running
+# number, so a new rule found early in a clause would renumber the rules after it.
+# A surviving rule id must keep its sentence, or a truncation, extension or part of
+# it (P30V's titles left their rules' sentences); new ids are listed.
 
 CLAUSES = Path("corpus/clauses/clauses.jsonl")
+RULES = Path("corpus/rules/rules.jsonl")
 
 
 def load(lines: list[str]) -> dict[str, dict]:
     return {c["clause_id"]: c for c in (json.loads(line) for line in lines if line.strip())}
 
 
-def committed(rev: str) -> list[str]:
+def load_rules(lines: list[str]) -> dict[str, dict]:
+    return {r["rule_id"]: r for r in (json.loads(line) for line in lines if line.strip())}
+
+
+def audit_rules(before: dict[str, dict], after: dict[str, dict]) -> tuple[list[str], list[str]]:
+    """Return (new rule ids, surviving rule ids that now name a different sentence)."""
+    new = sorted(set(after) - set(before))
+    changed = sorted(
+        rule_id
+        for rule_id in set(before) & set(after)
+        if classify(before[rule_id]["raw_sentence"], after[rule_id]["raw_sentence"]) == "CHANGED"
+    )
+    return new, changed
+
+
+def committed(rev: str, path: Path = CLAUSES) -> list[str]:
     out = subprocess.run(
-        ["git", "show", f"{rev}:agent/{CLAUSES.as_posix()}"],
+        ["git", "show", f"{rev}:agent/{path.as_posix()}"],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -88,14 +109,37 @@ def main() -> int:
     for framework, tally in counts.items():
         print(f"  {framework:14s}" + "".join(f"{tally[c]:11d}" for c in columns))
 
+    rules_before = load_rules(committed(args.before, RULES))
+    rules_after = load_rules(RULES.read_text(encoding="utf-8").splitlines())
+    new_rules, moved = audit_rules(rules_before, rules_after)
+    retired = sorted(set(rules_before) - set(rules_after))
+    print(
+        f"\nRule ids: {len(rules_before)} -> {len(rules_after)} rules; "
+        f"{len(new_rules)} new, {len(retired)} retired, {len(moved)} CHANGED"
+    )
+    for rule_id in new_rules:
+        print(f"  new:     {rule_id}")
+    for rule_id in retired:
+        print(f"  retired: {rule_id}")
+
     if hijacked:
         print(f"\nFAIL: {len(hijacked)} id(s) now name different text:", file=sys.stderr)
         for clause_id in hijacked:
             print(f"  {clause_id}", file=sys.stderr)
             print(f"    was: {norm(before[clause_id]['raw_text'])[:100]}", file=sys.stderr)
             print(f"    now: {norm(after[clause_id]['raw_text'])[:100]}", file=sys.stderr)
+    if moved:
+        print(f"\nFAIL: {len(moved)} rule id(s) now name a different sentence:", file=sys.stderr)
+        for rule_id in moved:
+            print(f"  {rule_id}", file=sys.stderr)
+            print(f"    was: {norm(rules_before[rule_id]['raw_sentence'])[:100]}", file=sys.stderr)
+            print(f"    now: {norm(rules_after[rule_id]['raw_sentence'])[:100]}", file=sys.stderr)
+    if hijacked or moved:
         return 1
-    print("\nOK: every surviving id names the same text, or a truncation, extension or part of it.")
+    print(
+        "\nOK: every surviving clause and rule id names the same text, "
+        "or a truncation, extension or part of it."
+    )
     return 0
 
 

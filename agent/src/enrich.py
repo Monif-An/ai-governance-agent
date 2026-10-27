@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from src.parse import ACTOR_PATTERNS
-from src.tag import load_glossary, tag_clause
+from src.tag import load_glossary, phrase_pattern, tag_clause
 
 ACTION_CLASS_MAP: dict[str, str] = {
     "prohibited": "prohibit",
@@ -178,7 +178,8 @@ def derive_autonomy_level(
         return "human_in_the_loop"
     if oversight_required:
         return "human_in_the_loop"
-    text = raw_sentence.lower()
+    # one line, so "prior\napproval" still reads as "prior approval" (M3a-P30W)
+    text = " ".join(raw_sentence.lower().split())
     if any(kw in text for kw in _HITL_TERMS):
         return "human_in_the_loop"
     if any(kw in text for kw in _HOTL_TERMS):
@@ -229,7 +230,7 @@ def derive_affected_actors(raw_sentence: str) -> list[str]:
     found: set[str] = set()
     for pattern in ACTOR_PATTERNS:
         for m in re.finditer(pattern, raw_sentence, re.IGNORECASE):
-            found.add(m.group(1).lower())
+            found.add(" ".join(m.group(1).lower().split()))
     return sorted(found)
 
 
@@ -248,7 +249,7 @@ def derive_applicable_domains(framework: str, raw_sentence: str = "") -> list[st
     domains = list(DOMAIN_MAP.get(framework, ["general"]))
     text = raw_sentence.lower()
     for sector, terms in SECTOR_TERM_MAP.items():
-        if any(re.search(rf"\b{re.escape(t)}", text) for t in terms) and sector not in domains:
+        if any(re.search(rf"\b{phrase_pattern(t)}", text) for t in terms) and sector not in domains:
             domains.append(sector)
     return domains
 

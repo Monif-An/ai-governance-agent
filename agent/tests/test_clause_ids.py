@@ -332,3 +332,46 @@ class TestShippedRegistry:
             ordinal = registry.assign(clause["framework"], stem, clause["raw_text"])
             assert f"{stem}-{ordinal:04d}" == clause["clause_id"]
         assert registry.minted == 0
+
+
+def _audit():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "audit_clause_ids_under_test", _ROOT / "scripts" / "audit_clause_ids.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class TestRuleIdAudit:
+    """M3a-P30W: a regeneration must not hand an existing rule id to another sentence."""
+
+    @staticmethod
+    def _rules(**sentences: str) -> dict:
+        return {rid: {"rule_id": rid, "raw_sentence": s} for rid, s in sentences.items()}
+
+    def test_unchanged_rules_pass(self):
+        rules = self._rules(R01="The provider shall act.")
+        assert _audit().audit_rules(rules, dict(rules)) == ([], [])
+
+    def test_an_appended_rule_is_listed_as_new(self):
+        before = self._rules(R01="The provider shall act.")
+        after = self._rules(
+            R01="The provider shall act.", R02="Tribunals are required to give reasons."
+        )
+        assert _audit().audit_rules(before, after) == (["R02"], [])
+
+    def test_whitespace_and_a_removed_title_are_not_a_change(self):
+        before = self._rules(R01="Tasks of the Board The Board\nshall advise.")
+        after = self._rules(R01="The Board shall advise.")
+        assert _audit().audit_rules(before, after) == ([], [])
+
+    def test_a_reused_id_with_another_sentence_fails(self):
+        before = self._rules(R01="The provider shall act.", R02="The deployer shall log.")
+        after = self._rules(
+            R01="The product is required to be assessed.", R02="The provider shall act."
+        )
+        assert _audit().audit_rules(before, after) == ([], ["R01", "R02"])

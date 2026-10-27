@@ -8,16 +8,18 @@ from pathlib import Path
 
 import spacy
 
+# Every multi-word pattern below separates its words with \s+, never a literal space:
+# clause text keeps the PDF's line breaks, so "shall\nnot" must still match (M3a-P30W).
 OBLIGATION_PATTERNS: list[tuple[str, str]] = [
-    (r"\bshall not\b", "prohibited"),
-    (r"\bmust not\b", "prohibited"),
+    (r"\bshall\s+not\b", "prohibited"),
+    (r"\bmust\s+not\b", "prohibited"),
     (r"\bnot\s+permitted\b", "prohibited"),
     (r"\bshall\b", "mandatory"),
     (r"\bmust\b", "mandatory"),
-    (r"\bis required to\b", "mandatory"),
-    (r"\bare required to\b", "mandatory"),
+    (r"\bis\s+required\s+to\b", "mandatory"),
+    (r"\bare\s+required\s+to\b", "mandatory"),
     (r"\bshould\b", "recommended"),
-    (r"\bis recommended\b", "recommended"),
+    (r"\bis\s+recommended\b", "recommended"),
     (r"\bmay\b", "permitted"),
 ]
 
@@ -114,13 +116,13 @@ def split_compound_obligation(text: str) -> tuple[str, str] | None:
 
 
 ACTOR_PATTERNS: list[str] = [
-    r"\b(algorithmic recommendation service providers?)\b",
-    r"\b(deep synthesis service providers?)\b",
-    r"\b(notified bod(?:y|ies))\b",
-    r"\b(supervisory authorit(?:y|ies))\b",
-    r"\b(national authorit(?:y|ies))\b",
-    r"\b(member states?)\b",
-    r"\b(the [Cc]ommission)\b",
+    r"\b(algorithmic\s+recommendation\s+service\s+providers?)\b",
+    r"\b(deep\s+synthesis\s+service\s+providers?)\b",
+    r"\b(notified\s+bod(?:y|ies))\b",
+    r"\b(supervisory\s+authorit(?:y|ies))\b",
+    r"\b(national\s+authorit(?:y|ies))\b",
+    r"\b(member\s+states?)\b",
+    r"\b(the\s+[Cc]ommission)\b",
     r"\b(providers?)\b",
     r"\b(deployers?)\b",
     r"\b(operators?)\b",
@@ -130,7 +132,7 @@ ACTOR_PATTERNS: list[str] = [
     # every action. Ordered before the generic terms are irrelevant (all are scanned).
     r"\b(importers?)\b",
     r"\b(distributors?)\b",
-    r"\b(authorised representatives?)\b",
+    r"\b(authorised\s+representatives?)\b",
 ]
 
 CONDITION_PATTERNS: list[str] = [
@@ -138,16 +140,16 @@ CONDITION_PATTERNS: list[str] = [
     r"\b(where\s[^,;.]{3,80})",
     r"\b(unless\s[^,;.]{3,80})",
     r"\b(when\s[^,;.]{3,80})",
-    r"\b(provided that\s[^,;.]{3,80})",
-    r"\b(in so far as\s[^,;.]{3,80})",
-    r"\b(to the extent\s[^,;.]{3,80})",
+    r"\b(provided\s+that\s[^,;.]{3,80})",
+    r"\b(in\s+so\s+far\s+as\s[^,;.]{3,80})",
+    r"\b(to\s+the\s+extent\s[^,;.]{3,80})",
 ]
 
 SANCTION_PATTERNS: list[str] = [
     r"\b(fine[s]?[^.;]{3,80})",
     r"\b(penalt(?:y|ies)[^.;]{3,80})",
-    r"\b(shall be subject to[^.;]{3,80})",
-    r"\b(administrative measure[s]?[^.;]{3,80})",
+    r"\b(shall\s+be\s+subject\s+to[^.;]{3,80})",
+    r"\b(administrative\s+measure[s]?[^.;]{3,80})",
     r"\b(infringement[^.;]{3,80})",
 ]
 
@@ -215,7 +217,8 @@ def extract_actor(text: str, doc) -> str | None:
     for pattern in ACTOR_PATTERNS:
         m = re.search(pattern, text, re.IGNORECASE)
         if m:
-            return m.group(1).lower()
+            # a match may span a line break; the actor is stored on one line
+            return " ".join(m.group(1).lower().split())
     if doc is None:
         return None
     # spaCy nsubj fallback

@@ -54,3 +54,37 @@ def test_tag_clause_result_is_sorted():
     text = "The provider shall ensure transparency for deep synthesis systems."
     result = tag_clause(text, g)
     assert result == sorted(result)
+
+
+class TestPhrasesAcrossLineBreaks:
+    """M3a-P30W: clause text keeps the PDF's line breaks; a phrase must not depend on them."""
+
+    @staticmethod
+    def _glossary() -> dict:
+        from src.tag import phrase_pattern
+
+        aliases = {"market_surveillance": ["market surveillance authority"], "bias": ["bias"]}
+        return {
+            term: [re.compile(r"\b" + phrase_pattern(a) + r"\b", re.IGNORECASE) for a in names]
+            for term, names in aliases.items()
+        }
+
+    def test_a_phrase_split_by_a_line_break_is_found(self):
+        text = "complaints to the relevant market\nsurveillance authority."
+        assert tag_clause(text, self._glossary()) == ["market_surveillance"]
+
+    def test_a_phrase_with_several_spaces_is_found(self):
+        assert tag_clause("market   surveillance authority", self._glossary()) == [
+            "market_surveillance"
+        ]
+
+    def test_a_single_word_alias_still_needs_word_boundaries(self):
+        assert tag_clause("unbiased outputs", self._glossary()) == []
+
+    def test_the_shipped_glossary_reads_split_phrases(self):
+        from src.tag import GLOSSARY_PATH, load_glossary
+
+        terms = tag_clause(
+            "the relevant market\nsurveillance authority", load_glossary(GLOSSARY_PATH)
+        )
+        assert "market_surveillance" in terms

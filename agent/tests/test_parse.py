@@ -317,3 +317,31 @@ class TestResidue:
 
     def test_an_empty_clause_yields_nothing(self):
         assert parse_clause(_clause("   "), _Doc) == []
+
+
+class TestPhrasesAcrossLineBreaks:
+    """M3a-P30W: a multi-word pattern must match whatever whitespace the PDF left."""
+
+    def test_shall_not_split_by_a_line_break_is_a_prohibition(self):
+        assert detect_obligation("The provider shall\nnot place the system on the market.") == (
+            "prohibited"
+        )
+
+    def test_a_split_scope_carve_out_is_still_not_a_prohibition(self):
+        assert detect_obligation("This paragraph shall\nnot apply to third parties.") == (
+            "mandatory"
+        )
+
+    def test_is_required_to_split_by_a_line_break_is_a_mandate(self):
+        assert detect_obligation("The product is\nrequired to undergo an assessment.") == (
+            "mandatory"
+        )
+
+    def test_a_split_actor_is_found_and_stored_on_one_line(self):
+        assert extract_actor("After consulting, the\nCommission adopts acts.", None) == (
+            "the commission"
+        )
+
+    def test_a_split_condition_lead_is_found(self):
+        condition = extract_condition("It applies to the\nextent those specifications cover it.")
+        assert condition is not None and condition.startswith("to the\nextent")
