@@ -340,10 +340,10 @@ class TestEuParagraphsAreSplit:
         assert "Classification rules" not in text
         assert text.endswith("conditions are fulfilled:")
 
-    def test_an_article_without_paragraphs_keeps_its_title_in_the_text(self):
-        # its single clause is anchored to the whole article, which the title names
+    def test_an_article_without_paragraphs_drops_its_title_too(self):
+        # M3a-P30V: one rule, no exception; the title is the clause's heading
         body = "Tasks of the Board\nThe Board shall advise the Commission."
-        assert _split(body) == [("", "", body)]
+        assert _split(body) == [("", "", "The Board shall advise the Commission.")]
 
     def test_point_d_no_longer_runs_on_into_the_next_paragraphs(self):
         d = next(t for _, a, t in _split(_ART6) if a == "(3)(d)")
@@ -369,7 +369,7 @@ class TestEuParagraphsAreSplit:
     def test_an_article_without_numbered_paragraphs_keeps_its_old_anchors(self):
         body = "Tasks of the Board\nThe Board shall:\n(a) contribute to coordination;\n(b) collect expertise."
         assert _split(body) == [
-            ("", "", "Tasks of the Board\nThe Board shall:"),
+            ("", "", "The Board shall:"),  # M3a-P30V: the title is the heading
             ("(a)", "(a)", "contribute to coordination;"),
             ("(b)", "(b)", "collect expertise."),
         ]
@@ -600,6 +600,44 @@ class TestEuTitlesAreMetadata:
     def test_a_short_title_stops_at_the_body(self):
         assert eu_heading("Tasks of the Board\nThe Board shall advise.") == "Tasks of the Board"
 
+    # M3a-P30V: articles and annexes with no paragraph 1 follow the same rule
+    def test_a_wrapped_title_leaves_an_article_without_paragraphs(self):
+        body = (
+            "Reporting of infringements and protection of\nreporting persons\n"
+            "Directive (EU) 2019/1937 shall apply."
+        )
+        assert _split(body) == [("", "", "Directive (EU) 2019/1937 shall apply.")]
+
+    def test_a_list_article_keeps_only_its_lead_in_as_the_head(self):
+        body = (
+            "Definitions\nFor the purposes of this Regulation:\n(1) 'risk' means a combination;\n"
+            "(2) 'user' means a person."
+        )
+        split = _split(body)
+        assert split[0] == ("", "", "For the purposes of this Regulation:")
+        assert [a for _, a, _ in split] == ["", "(1)", "(2)"]
+
+    def test_an_annex_without_numbered_points_drops_its_title(self):
+        body = (
+            "List of criminal offences\nCriminal offences referred to in Article 5:\n- terrorism."
+        )
+        assert _split(body, annex=True) == [
+            ("", "", "Criminal offences referred to in Article 5:\n- terrorism.")
+        ]
+
+    def test_a_title_only_head_is_still_not_a_clause(self):
+        body = (
+            "Information submitted in accordance with\nArticle 49\nSection A. Providers\n1. Name;"
+        )
+        assert all(text != "" for *_, text in _split(body, annex=True))
+        assert "Information submitted" not in _split(body, annex=True)[0][2]
+
+    def test_the_title_stays_available_as_the_heading(self):
+        body = "Entry into force and application\nThis Regulation shall enter into force."
+        [(stem, anchor, text, heading)] = list(split_clauses("EU_AI_ACT", "113", body))
+        assert (stem, anchor, text) == ("", "", "This Regulation shall enter into force.")
+        assert heading == "Entry into force and application"
+
 
 class TestNitiPrinciple7EndsAtItsOwnText:
     def test_the_closing_paragraph_of_the_principles_is_not_principle_7(self):
@@ -664,3 +702,13 @@ class TestTheCommittedEuCorpus:
             assert not any(
                 line.lstrip().startswith("(") for line in clause["raw_text"].splitlines()[1:]
             ), clause["clause_id"]
+
+    def test_no_whole_article_clause_repeats_its_title(self):
+        # M3a-P30V gate G2: 21 such clauses carried their title in the text too.
+        # Paragraph anchors are exempt: some paragraphs open with the title's words.
+        whole = [c for c in self._eu() if "(" not in c["source_anchor"]]
+        repeated = [c["source_anchor"] for c in whole if c["raw_text"].startswith(c["heading"])]
+        assert repeated == [], repeated
+
+    def test_every_eu_clause_has_a_heading(self):
+        assert all(c["heading"] for c in self._eu())
