@@ -702,3 +702,13 @@ class TestTheCommittedEuCorpus:
             assert not any(
                 line.lstrip().startswith("(") for line in clause["raw_text"].splitlines()[1:]
             ), clause["clause_id"]
+
+    def test_no_whole_article_clause_repeats_its_title(self):
+        # M3a-P30V gate G2: 21 such clauses carried their title in the text too.
+        # Paragraph anchors are exempt: some paragraphs open with the title's words.
+        whole = [c for c in self._eu() if "(" not in c["source_anchor"]]
+        repeated = [c["source_anchor"] for c in whole if c["raw_text"].startswith(c["heading"])]
+        assert repeated == [], repeated
+
+    def test_every_eu_clause_has_a_heading(self):
+        assert all(c["heading"] for c in self._eu())
