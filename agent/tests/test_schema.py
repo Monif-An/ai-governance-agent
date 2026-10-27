@@ -107,3 +107,36 @@ def test_v12_categories_bad_enum_rejected():
     rule = copy.deepcopy(VALID_RULE)
     rule["categories"] = ["safety", "bogus"]
     assert not VALIDATOR_V12.is_valid(rule)
+
+
+# --- v1.3.0 (M3a-P30U): residue, manual review, principle source ---
+SCHEMA_V13 = json.loads((Path("corpus/schema/v1.3.0.json")).read_text(encoding="utf-8"))
+VALIDATOR_V13 = Draft202012Validator(SCHEMA_V13)
+
+
+def test_v13_snapshot_is_the_current_schema():
+    assert SCHEMA_V13 == json.loads((Path("corpus/schema/rule_schema.json")).read_text("utf-8"))
+
+
+def test_v13_new_fields_accepted():
+    rule = copy.deepcopy(VALID_RULE)
+    rule |= {
+        "residue": "Unused sentence.",
+        "manual_review_required": True,
+        "principle_source": "derived",
+    }
+    assert VALIDATOR_V13.is_valid(rule)
+
+
+def test_v13_residue_may_be_null():
+    rule = copy.deepcopy(VALID_RULE) | {"residue": None}
+    assert VALIDATOR_V13.is_valid(rule)
+
+
+def test_v13_fields_are_optional_so_v12_records_stay_valid():
+    assert VALIDATOR_V13.is_valid(copy.deepcopy(VALID_RULE))
+
+
+def test_v13_bad_principle_source_rejected():
+    rule = copy.deepcopy(VALID_RULE) | {"principle_source": "guessed"}
+    assert not VALIDATOR_V13.is_valid(rule)

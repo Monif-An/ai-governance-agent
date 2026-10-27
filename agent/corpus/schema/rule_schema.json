@@ -118,6 +118,19 @@
       "description": "Ethical/governance principles from the clause term list that apply to this rule.",
       "items": { "type": "string" },
       "uniqueItems": true
+    },
+    "principle_source": {
+      "type": "string",
+      "description": "Where ethical_principle came from (v1.3.0): 'direct' from an ethical glossary term in the clause, 'derived' from a procedural term by the documented four-term map, 'none' when the clause implies no principle.",
+      "enum": ["direct", "derived", "none"]
+    },
+    "residue": {
+      "type": ["string", "null"],
+      "description": "Verbatim text of the sentences in this rule's clause that produced no rule, newline-joined (v1.3.0, FR-PP-8); null when the clause was fully used. Identical on every rule from the clause, so each record is self-contained for audit."
+    },
+    "manual_review_required": {
+      "type": "boolean",
+      "description": "True when the rule's own extraction was incomplete (confidence < 1.0) or its clause left residue (v1.3.0, FR-PP-8)."
     }
   }
 }
