@@ -1,4 +1,4 @@
-"""Tests for the baseline action-intent classifier (M3b-P33).
+"""Tests for the action-intent classifier: P33 baseline and P34 candidates.
 
 Small synthetic sets keep these fast; the full-data figures are pinned against
 `reproducibility/intent_baseline.json` in `test_intent_baseline.py`.
@@ -13,6 +13,7 @@ from src.intent_data import IntentExample, load_seed
 from src.intent_model import (
     BaselineConfig,
     CVResult,
+    ModelConfig,
     bootstrap_macro_f1,
     build_pipeline,
     cross_validate,
@@ -204,3 +205,53 @@ def test_wilson_interval() -> None:
     assert high == pytest.approx(0.9604, abs=1e-4)
     assert wilson_interval(0, 0) == (0.0, 1.0)
     assert wilson_interval(40, 40)[1] == 1.0
+
+
+def test_word_candidate_matches_the_baseline_features() -> None:
+    pipeline = build_pipeline(ModelConfig(features="word", c=30.0))
+    assert pipeline.named_steps["tfidf"].ngram_range == (1, 1)
+    assert pipeline.named_steps["lr"].C == 30.0
+
+
+def test_char_candidate_reads_ngrams_inside_words() -> None:
+    pipeline = build_pipeline(ModelConfig(features="char", char_min=3, char_max=4, c=1.0))
+    analyse = pipeline.named_steps["tfidf"].build_analyzer()
+    grams = analyse("ab cde")
+    assert set(grams) == {" ab", "ab ", " cd", "cde", "de ", " ab ", " cde", "cde "}
+    assert all(" " not in g.strip() for g in grams)
+
+
+def test_union_candidate_joins_word_and_char_features(examples: list[IntentExample]) -> None:
+    pipeline = fit(examples, ModelConfig(features="union", c=1.0))
+    union = pipeline.named_steps["tfidf"]
+    assert [name for name, _ in union.transformer_list] == ["word", "char"]
+    words = len(union.transformer_list[0][1].vocabulary_)
+    chars = len(union.transformer_list[1][1].vocabulary_)
+    assert union.transform(["mark grade"]).shape[1] == words + chars
+
+
+def test_svm_needs_calibration_folds() -> None:
+    with pytest.raises(ValueError, match="calibration folds"):
+        build_pipeline(ModelConfig(features="char", model="svm", c=1.0))
+
+
+def test_svm_candidate_is_calibrated_and_deterministic(
+    examples: list[IntentExample], taxonomy: TaxonomyLoader
+) -> None:
+    config = ModelConfig(features="char", model="svm", c=1.0)
+    a, b = fit(examples, config), fit(examples, config)
+    assert a.named_steps["svm"].method == "sigmoid"
+    assert len(a.named_steps["svm"].calibrated_classifiers_) == 5
+    text = ["urgent triage queue"]
+    assert np.array_equal(a.predict_proba(text), b.predict_proba(text))
+    assert a.predict_proba(text).sum() == pytest.approx(1.0)
+    labels, _ = predict_masked(a, text, ["healthcare"], taxonomy)
+    assert labels == ["triage_decision"]
+
+
+def test_candidates_cross_validate(examples: list[IntentExample], taxonomy: TaxonomyLoader) -> None:
+    folds = grouped_folds(examples, 5, seed=35)
+    result = cross_validate(
+        examples, ModelConfig(features="char", c=10.0), folds, _LABELS, taxonomy
+    )
+    assert len(result.fold_macro_f1) == 5

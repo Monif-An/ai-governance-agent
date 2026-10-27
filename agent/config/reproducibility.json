@@ -5,6 +5,7 @@
     "intent_review_sample": 33,
     "intent_review_sample_round2": 34,
     "intent_cv": 35,
-    "intent_bootstrap": 36
+    "intent_bootstrap": 36,
+    "intent_svm": 37
   }
 }

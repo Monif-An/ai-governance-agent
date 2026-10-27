@@ -1,4 +1,4 @@
-"""Baseline action-intent classifier: TF-IDF over tokenised text, then logistic regression (M3b-P33).
+"""Action-intent classifier: TF-IDF features, then a linear model (M3b-P33 baseline, P34 candidates).
 
 TS §6 chose this model because it is deterministic and every weight can be read
 back at a viva. The caller always knows the domain (``classify(text, domain)``),
@@ -22,18 +22,21 @@ from typing import Any, Literal
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict
+from sklearn.calibration import CalibratedClassifierCV
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix, f1_score, precision_recall_fscore_support
 from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import FeatureUnion, Pipeline
+from sklearn.svm import LinearSVC
 
-from src.intent_data import IntentExample
+from src.intent_data import IntentExample, load_seed
 from src.taxonomy import TaxonomyLoader
 
 Fold = tuple[np.ndarray, np.ndarray]
 
 _MAX_ITER = 2000
+_CALIBRATION_SPLITS = 5
 
 
 class BaselineConfig(BaseModel):
@@ -44,6 +47,25 @@ class BaselineConfig(BaseModel):
     tokenizer: Literal["sklearn", "spacy"]
     ngram_max: int
     c: float
+
+
+class ModelConfig(BaseModel):
+    """One P34 candidate: word, character or word-and-character features, then LR or a linear SVM.
+
+    Character n-grams (``char_wb``) are read inside word boundaries, so they reach
+    word forms the template vocabulary never produced (plurals, abbreviations).
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    features: Literal["word", "char", "union"]
+    char_min: int = 2
+    char_max: int = 5
+    model: Literal["lr", "svm"] = "lr"
+    c: float
+
+
+AnyConfig = BaselineConfig | ModelConfig
 
 
 class _SpacyTokenizer:
@@ -58,28 +80,59 @@ class _SpacyTokenizer:
         return [t.text for t in self._nlp(text) if not (t.is_punct or t.is_space)]
 
 
-def build_pipeline(config: BaselineConfig) -> Pipeline:
-    """An unfitted TF-IDF -> logistic-regression pipeline for *config*."""
-    if config.tokenizer == "spacy":
-        vectorizer = TfidfVectorizer(
-            tokenizer=_SpacyTokenizer(),
-            token_pattern=None,
-            ngram_range=(1, config.ngram_max),
-            sublinear_tf=True,
-        )
+def _char_vectorizer(char_min: int, char_max: int) -> TfidfVectorizer:
+    return TfidfVectorizer(analyzer="char_wb", ngram_range=(char_min, char_max), sublinear_tf=True)
+
+
+def _logistic(c: float) -> LogisticRegression:
+    return LogisticRegression(C=c, solver="lbfgs", max_iter=_MAX_ITER)
+
+
+def build_pipeline(config: AnyConfig, calibration_folds: Sequence[Fold] | None = None) -> Pipeline:
+    """An unfitted TF-IDF -> classifier pipeline for *config*.
+
+    An SVM has no probabilities of its own, so it is wrapped in sigmoid calibration
+    over *calibration_folds* (grouped folds of the data it is about to be fitted on).
+    """
+    if isinstance(config, BaselineConfig):
+        if config.tokenizer == "spacy":
+            vectorizer = TfidfVectorizer(
+                tokenizer=_SpacyTokenizer(),
+                token_pattern=None,
+                ngram_range=(1, config.ngram_max),
+                sublinear_tf=True,
+            )
+        else:
+            vectorizer = TfidfVectorizer(ngram_range=(1, config.ngram_max), sublinear_tf=True)
+        return Pipeline([("tfidf", vectorizer), ("lr", _logistic(config.c))])
+
+    features: Any
+    if config.features == "word":
+        features = TfidfVectorizer(sublinear_tf=True)
+    elif config.features == "char":
+        features = _char_vectorizer(config.char_min, config.char_max)
     else:
-        vectorizer = TfidfVectorizer(ngram_range=(1, config.ngram_max), sublinear_tf=True)
-    return Pipeline(
-        [
-            ("tfidf", vectorizer),
-            ("lr", LogisticRegression(C=config.c, solver="lbfgs", max_iter=_MAX_ITER)),
-        ]
-    )
+        features = FeatureUnion(
+            [
+                ("word", TfidfVectorizer(sublinear_tf=True)),
+                ("char", _char_vectorizer(config.char_min, config.char_max)),
+            ]
+        )
+    if config.model == "lr":
+        return Pipeline([("tfidf", features), ("lr", _logistic(config.c))])
+    if calibration_folds is None:
+        raise ValueError("an SVM candidate needs calibration folds")
+    svm = LinearSVC(C=config.c, random_state=load_seed("intent_svm"), max_iter=_MAX_ITER)
+    calibrated = CalibratedClassifierCV(svm, method="sigmoid", cv=list(calibration_folds))
+    return Pipeline([("tfidf", features), ("svm", calibrated)])
 
 
-def fit(examples: Sequence[IntentExample], config: BaselineConfig) -> Pipeline:
-    """Fit *config* on labelled *examples*."""
-    pipeline = build_pipeline(config)
+def fit(examples: Sequence[IntentExample], config: AnyConfig) -> Pipeline:
+    """Fit *config* on labelled *examples* (an SVM is calibrated on grouped folds of them)."""
+    folds = None
+    if isinstance(config, ModelConfig) and config.model == "svm":
+        folds = grouped_folds(examples, _CALIBRATION_SPLITS, load_seed("intent_cv"))
+    pipeline = build_pipeline(config, folds)
     pipeline.fit([e.text for e in examples], [e.intent for e in examples])
     return pipeline
 
@@ -158,7 +211,7 @@ class CVResult(BaseModel):
 
 def cross_validate(
     examples: Sequence[IntentExample],
-    config: BaselineConfig,
+    config: AnyConfig,
     folds: Sequence[Fold],
     labels: Sequence[str],
     taxonomy: TaxonomyLoader | None = None,

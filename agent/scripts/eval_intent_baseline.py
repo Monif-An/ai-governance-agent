@@ -27,6 +27,8 @@ from itertools import product
 from pathlib import Path
 from typing import Any
 
+from sklearn.pipeline import Pipeline
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.intent_data import (  # noqa: E402
@@ -209,10 +211,15 @@ def _errors(examples: list[IntentExample], predicted: list[str], confidence: Any
 def evaluate(selection: dict[str, Any]) -> dict[str, Any]:
     """Score the committed selection once on the held-out 200 and the scholar's 40."""
     taxonomy = TaxonomyLoader()
-    labels = selection["labels"]
     config = BaselineConfig(**selection["selected"])
     pipeline = fit(load_examples(TRAIN_PATH, taxonomy), config)
+    return score_test_sets(pipeline, selection["labels"], taxonomy)
 
+
+def score_test_sets(
+    pipeline: Pipeline, labels: list[str], taxonomy: TaxonomyLoader
+) -> dict[str, Any]:
+    """The held-out and scholar blocks for a fitted *pipeline*, judged against the P33 target."""
     heldout = [e for e in load_examples(HELDOUT_PATH, taxonomy) if e.source == Source.heldout]
     predicted, confidence = predict_masked(
         pipeline, [e.text for e in heldout], [e.domain for e in heldout], taxonomy
