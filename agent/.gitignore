@@ -15,8 +15,7 @@ Thumbs.db
 # IDEs
 .idea/
 
-# Project artefacts that are regenerated from source
-corpus/processed/
+# corpus/processed/*.txt is committed: the extraction tests read it and CI has no PDFs
 # corpus/clauses/clauses.jsonl is committed — it is the M2a pipeline deliverable
 
 # Notebook checkpoints
