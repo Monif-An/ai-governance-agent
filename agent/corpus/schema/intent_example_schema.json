@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:governance-agent:intent_example_schema:v1",
+  "$id": "urn:governance-agent:intent_example_schema:v1.1",
   "title": "IntentExample",
-  "description": "One labelled action description for the action-intent classifier (M3b-P32). Training records come from the intent grammar and carry the frame that produced them, so cross-validation can keep a frame's sentences in one fold; held-out and out-of-scope records are hand-authored and carry no frame. An out-of-scope record has no intent: it is evaluation-only, never a training class.",
+  "description": "One labelled action description for the action-intent classifier (M3b-P32). Training records come from the intent grammar and carry the frame that produced them, so cross-validation can keep a frame's sentences in one fold; held-out, scholar-written and out-of-scope records are hand-authored and carry no frame. v1.1 (P32 commit 2) adds the scholar's own sentences: source 'scholar', id prefix 'hs'. An out-of-scope record has no intent: it is evaluation-only, never a training class.",
   "type": "object",
   "required": ["id", "text", "intent", "domain", "source", "frame_id", "register"],
   "additionalProperties": false,
   "properties": {
-    "id": { "type": "string", "pattern": "^(tr|ho|oos)-[a-z0-9_.-]+$" },
+    "id": { "type": "string", "pattern": "^(tr|ho|hs|oos)-[a-z0-9_.-]+$" },
     "text": { "type": "string", "minLength": 3 },
     "intent": {
       "type": ["string", "null"],
@@ -15,7 +15,7 @@
       "description": "One of the taxonomy's labels (checked against the taxonomy by the loader), or null for out-of-scope."
     },
     "domain": { "enum": ["education", "healthcare", "other"] },
-    "source": { "enum": ["seed", "template", "heldout", "out_of_scope"] },
+    "source": { "enum": ["seed", "template", "heldout", "scholar", "out_of_scope"] },
     "frame_id": { "type": ["string", "null"] },
     "register": { "enum": ["imperative", "declarative", "log", "question"] }
   },
@@ -26,7 +26,7 @@
       "else": { "properties": { "intent": { "type": "string" }, "domain": { "enum": ["education", "healthcare"] } } }
     },
     {
-      "if": { "properties": { "source": { "enum": ["heldout", "out_of_scope"] } } },
+      "if": { "properties": { "source": { "enum": ["heldout", "scholar", "out_of_scope"] } } },
       "then": { "properties": { "frame_id": { "type": "null" } } }
     }
   ]

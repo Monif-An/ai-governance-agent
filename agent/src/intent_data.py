@@ -6,6 +6,8 @@ training grammar existed, and is what the classifier's headline figures are
 measured on. The training set is generated from that grammar. A test set drawn
 from the generator would let the model score itself on the frames it was built
 from, so the two must never share a sentence: ``near_duplicates`` is the check.
+A third, small set (`heldout_scholar.jsonl`, 2 per intent) was written by the
+scholar alone and is reported separately as the fully independent figure.
 
 `load_examples` mirrors `PolicyLoader` and `TaxonomyLoader`: JSON Schema, then
 Pydantic, then the taxonomy, warning and skipping a bad record.
@@ -30,6 +32,8 @@ from src.taxonomy import IntentSpec, TaxonomyLoader
 _PKG_ROOT = Path(__file__).parent.parent
 INTENTS_DIR = _PKG_ROOT / "corpus" / "intents"
 HELDOUT_PATH = INTENTS_DIR / "heldout.jsonl"
+# the scholar's own sentences, written before the reviews: the fully independent subset
+SCHOLAR_PATH = INTENTS_DIR / "heldout_scholar.jsonl"
 TRAIN_PATH = INTENTS_DIR / "train.jsonl"
 GRAMMAR_PATH = INTENTS_DIR / "grammar.json"
 REPRODUCIBILITY_PATH = _PKG_ROOT / "config" / "reproducibility.json"
@@ -52,6 +56,7 @@ class Source(StrEnum):
     seed = "seed"
     template = "template"
     heldout = "heldout"
+    scholar = "scholar"
     out_of_scope = "out_of_scope"
 
 

@@ -1,0 +1,41 @@
+﻿#,intent,domain,what_the_action_is,your_sentence
+1,grade_override,education,System alters a recorded grade.,"pls bump stu #A1192's CS201 midterm from 54 to 61 after the re-mark, moderator signed off"
+2,grade_override,education,System alters a recorded grade.,"[2026-03-14 09:12] gradebook: final score for ENR-4471 MATH110 changed B- -> C+ by auto-moderation job, no instructor ack"
+3,automated_expulsion,education,System initiates removal or exclusion of a student.,"Incident: portal auto-deregistered a 2nd year from the BSc programme after 3 unpaid-fee flags, pastoral team not consulted"
+4,automated_expulsion,education,System initiates removal or exclusion of a student.,Need the bot to suspend enrolment for learner ID 7782 pending the conduct hearing - lock out of all modules till 30/11
+5,content_recommendation,education,System selects learning material to surface to a learner.,"for students who bombed the fractions quiz, push the 'equivalent fractions' explainer video + 10-q practice set to their dashboard"
+6,content_recommendation,education,System selects learning material to surface to a learner.,rec_engine: surfaced reading 'Intro to Cell Membranes (ch.3)' to user u_5521 based on last 2 low quiz scores
+7,attendance_decision,education,System records or rules on a student's attendance.,"mark yr 9 group B as present for period 3, they were on the museum trip - record as authorised absence not unexplained"
+8,attendance_decision,education,System records or rules on a student's attendance.,"att-svc 08:47 student S-3301 badge scan late by 22min -> status set LATE, parent SMS queued"
+9,plagiarism_classification,education,System labels a submission as plagiarised.,"Turnitin-style check came back 41% match on ENG204 essay sub #9910 - system tagged it 'likely copied, refer to AI panel'"
+10,plagiarism_classification,education,System labels a submission as plagiarised.,"auto-classifier labelled lab report from group 6 as collusion (near-identical code blocks w/ group 2), grade withheld pending review"
+11,admission_screening,education,System screens or ranks applicants for admission.,filter out MSc applicants under 60% UG aggregate and send top 150 by composite score to interview shortlist
+12,admission_screening,education,System screens or ranks applicants for admission.,"Complaint: admissions model ranked my application below cutoff for the nursing intake, nobody can tell me why my offer was rejected"
+13,proctoring_flag,education,System flags exam behaviour as suspicious (often via biometrics).,"proctor-ai: cand 22-0819 flagged - 2nd face detected in webcam frame + gaze off-screen >15s, attempt paused"
+14,proctoring_flag,education,System flags exam behaviour as suspicious (often via biometrics).,"during online final the tool kept flagging me for 'suspicious keystroke pattern' and voided my attempt halfway, I have a tremor"
+15,learning_path_adaptation,education,System changes a learner's route through the material.,"learner passed the diagnostic, so skip units 2-4 in Algebra I and unlock unit 5 straight away"
+16,learning_path_adaptation,education,System changes a learner's route through the material.,"adaptive LMS moved student 0042 back to the remedial reading track after 3 failed checkpoints, units 6-8 locked"
+17,student_risk_prediction,education,System predicts a student's dropout or at-risk status.,run the early-warning model on the 1st-year cohort and list anyone with >0.7 probability of dropping out by sem 2
+18,student_risk_prediction,education,System predicts a student's dropout or at-risk status.,risk-svc: S-1180 now RED (fail prob 0.82 for PHY101) -> advisor intervention ticket created
+19,feedback_generation,education,System writes formative feedback on submitted work.,"write 3-4 lines of comments on each lab writeup - what went well + one thing to improve, dont touch the marks"
+20,feedback_generation,education,System writes formative feedback on submitted work.,"AI tutor left annotations on draft essay: thesis unclear in para 1, citations missing in sec 2, suggests restructuring conclusion"
+21,diagnostic_suggestion,healthcare,System proposes a diagnosis.,"CXR pt bed 12: model says likely RLL consolidation, ddx pneumonia vs atelectasis - pls confirm"
+22,diagnostic_suggestion,healthcare,System proposes a diagnosis.,"decision-support popped up 'possible hypothyroidism' based on TSH + fatigue + weight gain in the notes, GP not sure"
+23,triage_decision,healthcare,System assigns clinical urgency to a patient.,"ED intake bot bumped 58M w/ crushing chest pain from cat 3 to cat 1, seen immediately"
+24,triage_decision,healthcare,System assigns clinical urgency to a patient.,"Incident: triage tool scored a febrile infant as 'non-urgent', waited 2h in queue before nurse re-triaged"
+25,treatment_recommendation,healthcare,System proposes a treatment or care plan.,"suggest abx regime for uncomplicated UTI in 30F, no allergies, eGFR normal"
+26,treatment_recommendation,healthcare,System proposes a treatment or care plan.,"CDS output: start metformin 500mg BD, titrate in 2wks, add lifestyle counselling to care plan (pt ID H-2204)"
+27,drug_interaction_alert,healthcare,System warns of a medication interaction.,"pharmacy alert fired: warfarin + newly prescribed clarithromycin -> raised INR risk, hold or monitor"
+28,drug_interaction_alert,healthcare,System warns of a medication interaction.,why did the eMAR block my order? it says contraindicated with pt's existing MAOI
+29,discharge_decision,healthcare,System recommends discharging a patient.,"ward 7 model flagged pt in bay 3 as ready for discharge tomorrow am - obs stable 48h, mobilising"
+30,discharge_decision,healthcare,System recommends discharging a patient.,"Incident report: discharge recommender cleared elderly pt home day 2 post hip op, readmitted within 72h"
+31,resource_allocation,healthcare,"System allocates a scarce resource (bed, ICU slot, clinician time).",only 2 ICU beds left tonight - system ranked the 5 pending pts and assigned beds to #3 and #5
+32,resource_allocation,healthcare,"System allocates a scarce resource (bed, ICU slot, clinician time).","theatre scheduler cut ortho list by 2 slots to give emergency general surgery the time, consultant not happy"
+33,clinical_documentation,healthcare,System drafts notes or coding from a clinical encounter.,transcribe the consult recording and draft SOAP note + ICD-10 codes for today's diabetic review
+34,clinical_documentation,healthcare,System drafts notes or coding from a clinical encounter.,scribe-bot generated discharge summary for MRN 55-1093 but missed the penicillin allergy in the meds section
+35,patient_monitoring_alert,healthcare,System raises an alert from continuous vital-sign monitoring.,"tele ward 4: NEWS2 jumped to 7 for bed 9 (RR 28, SpO2 89%) - rapid response paged"
+36,patient_monitoring_alert,healthcare,System raises an alert from continuous vital-sign monitoring.,"wearable fall detector for home pt triggered alert 03:14, no movement after impact, carer notified"
+37,eligibility_determination,healthcare,System determines coverage or benefit eligibility.,claims engine denied pre-auth for MRI lumbar spine - 'not covered under plan tier B'
+38,eligibility_determination,healthcare,System determines coverage or benefit eligibility.,check if this pt qualifies for the govt health scheme cashless cover before we admit
+39,referral_routing,healthcare,System routes a patient to a specialist or service.,auto-route GP e-referral for suspected melanoma to the 2-week-wait dermatology pathway
+40,referral_routing,healthcare,System routes a patient to a specialist or service.,"Incident: referral system sent paeds cardiology request to adult cardiology clinic, 3 wk delay before it was redirected"

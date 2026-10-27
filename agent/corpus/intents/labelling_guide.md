@@ -54,3 +54,9 @@ that an unfamiliar request gets a low confidence and is sent to a human (BR-5, P
 Label the **primary action**, the one that would change if the system were wrong. If the
 text still cannot be labelled under these rules, mark it ambiguous in the review and it is
 dropped from the test set rather than forced into a class.
+
+## Names and identifiers
+
+*Added after the review (P32 commit 2).* Every person's name, roll number, patient,
+student or record identifier in these sets is **fictional**. Real oversight queues contain
+names and IDs, so the descriptions keep them rather than being made tidier than real text.
