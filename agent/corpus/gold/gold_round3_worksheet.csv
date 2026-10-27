@@ -1,9 +1,9 @@
 clause_id,framework,source_anchor,tokens,manual_review_flagged,text_correct,anchor_correct,segmentation_correct,reason
-EU-10(a)-0143,EU_AI_ACT,EU-Art10(2)(a),4,yes,,,,
-EU-23(c)-0229,EU_AI_ACT,EU-Art23(1)(c),25,no,,,,
-EU-33-0251,EU_AI_ACT,EU-Art33(1),49,no,,,,
-EU-45(a)-0282,EU_AI_ACT,EU-Art45(1)(a),26,no,,,,
-EU-5(h)-0105,EU_AI_ACT,EU-Art5(1)(h),35,no,,,,
-EU-6(d)-0115,EU_AI_ACT,EU-Art6(3)(d),25,no,,,,
-EU-AnnexIII(b)-0889,EU_AI_ACT,EU-AnnexIII(1)(b),26,no,,,,
-EU-AnnexVII(b)-0939,EU_AI_ACT,EU-AnnexVII(4.2)(b),16,no,,,,
+EU-10(a)-0143,EU_AI_ACT,EU-Art10(2)(a),4,yes,TRUE,TRUE,TRUE,"Text matches Art.10(2)(a) on p.57 word-for-word and is the complete sub-point ending at its semicolon before (b); Anchor rule (strict, one provision): TRUE because Art.10(2)(a) names exactly one provision (the other (a) in Art.10 is 10(5)(a))."
+EU-23(c)-0229,EU_AI_ACT,EU-Art23(1)(c),25,no,TRUE,TRUE,TRUE,"Text matches Art.23(1)(c) on p.65 exactly and stops before (d); Anchor rule (strict, one provision): TRUE because Art.23(1)(c) names exactly one provision."
+EU-33-0251,EU_AI_ACT,EU-Art33(1),49,no,TRUE,TRUE,FALSE,"Text matches p.73 word-for-word (49 words: 6-word article heading + para 1), and para 1 correctly stops before para 2; Anchor rule (strict, one provision): TRUE because Art.33(1) names exactly one provision; segmentation FALSE because the heading 'Subsidiaries of notified bodies and subcontracting' belongs to the whole of Art.33, not to para 1, so a heading is glued onto the paragraph (same test used for the Chapter headings in the CAC clauses)."
+EU-45(a)-0282,EU_AI_ACT,EU-Art45(1)(a),26,no,TRUE,TRUE,TRUE,"Text matches Art.45(1)(a) on p.79 exactly and stops before (b); Anchor rule (strict, one provision): TRUE because Art.45(1)(a) names exactly one provision, separating it from 45(2)(a)."
+EU-5(h)-0105,EU_AI_ACT,EU-Art5(1)(h),35,no,TRUE,TRUE,TRUE,"Text matches Art.5(1)(h) on p.52 and ends at the colon right before the separately numbered objectives (i)-(iii), which are their own sub-points, so the boundary is natural (judgement call); Anchor rule (strict, one provision): TRUE because Art.5(1)(h) names exactly one provision."
+EU-6(d)-0115,EU_AI_ACT,EU-Art6(3)(d),25,no,TRUE,TRUE,TRUE,"Text matches Art.6(3)(d) on p.54 word-for-word (25 words) and now ends at its own full stop after 'Annex III.', before the 'Notwithstanding' subparagraph and para 4; Anchor rule (strict, one provision): TRUE because Art.6(3)(d) names exactly one provision."
+EU-AnnexIII(b)-0889,EU_AI_ACT,EU-AnnexIII(1)(b),26,no,TRUE,TRUE,TRUE,"Text matches Annex III point 1(b) (Biometrics) on p.127 exactly and stops before 1(c); Anchor rule (strict, one provision): TRUE because Annex III(1)(b) names exactly one of the seven (b) points in the annex."
+EU-AnnexVII(b)-0939,EU_AI_ACT,EU-AnnexVII(4.2)(b),16,no,TRUE,TRUE,TRUE,"Text matches Annex VII point 4.2(b) on p.134 exactly and stops before 4.2(c); Anchor rule (strict, one provision): TRUE because Annex VII(4.2)(b) names exactly one provision, separating it from 3.1(b) and from the identical wording at 3.1(f)."
