@@ -88,7 +88,10 @@ TERMINATORS: dict[str, tuple[str, ...]] = {
     # no longer followed by its own subcategories, so a trailing cell could run on
     # into the next prose section ("5.4 Manage"). That heading is a boundary too.
     "NIST_AI_RMF": (r"^\s*Appendix\s*[A-Z]\s*:", r"^\s*\d+\.\d+\s+[A-Z]"),
-    "NITI_PART1": (r"^\s*Appendix\b",),
+    # M3a-P30U: the paragraph after Principle 7 ("It is important to ensure that
+    # these Principles are updated...") closes the list of principles as a whole;
+    # it belongs to no principle, and RQ1 round 3 failed NITI1-7 for carrying it.
+    "NITI_PART1": (r"^\s*Appendix\b", r"^\s*It is important to ensure that these Principles\b"),
     "NITI_PART2": (r"^\s*Appendix\b",),
     "CAC_ALGO": (r"^\s*Chapter\s+[IVXLC]+\s*:",),
     "CAC_DEEP": (r"^\s*Chapter\s+[IVXLC]+\s*:",),
@@ -299,10 +302,37 @@ def split_eu(body: str, annex: bool = False) -> Iterator[tuple[str, str, str]]:
         state.feed(line, start)
     state.units[-1].end = len(body)
 
+    title = body[: state.title_end].strip()
     for unit in _with_trailing_subparagraphs(state.units, body):
         text = body[unit.start : unit.end].strip()
-        if text:
+        # a head that is nothing but the title (an annex whose title is followed
+        # straight by "Section A") is metadata, not a clause
+        if text and not (unit.kind == "head" and text == title):
             yield unit.stem, unit.anchor, text
+
+
+# A wrapped title's next line starts lower-case, or follows a line ending in a word
+# that cannot end a title ("...in accordance with" / "Article 49").
+_TITLE_CONTINUES = re.compile(
+    r"\b(?:with|of|in|to|for|and|or|the|their|its|on|by|under|from|a|an|at|as)\s*$",
+    re.IGNORECASE,
+)
+
+
+def _title_end(body: str) -> int:
+    """Offset just past an EU article or annex title (its first, possibly wrapped, line)."""
+    lines = body.split("\n")
+    end = len(lines[0])
+    for previous, line in zip(lines, lines[1:], strict=False):
+        if not (line[:1].islower() or _TITLE_CONTINUES.search(previous)):
+            break
+        end += 1 + len(line)
+    return min(end, len(body))
+
+
+def eu_heading(body: str) -> str:
+    """The title of an EU article or annex body, on one line (M3a-P30U clause metadata)."""
+    return " ".join(body[: _title_end(body)].split())
 
 
 class _EuState:
@@ -310,6 +340,8 @@ class _EuState:
 
     def __init__(self, body: str, annex: bool) -> None:
         self.units = [_EuUnit(0, "", "", "head")]
+        self.body = body
+        self.title_end = _title_end(body)
         self.annex = annex
         self.section = ""
         self.para: tuple[int, ...] | None = None
@@ -360,9 +392,16 @@ class _EuState:
         label = f"{self.section}({m.group(1)})"
         head = self.units[-1]
         if head.kind == "head" and number == (1,) and not self.section:
-            # paragraph 1 stays with the heading, as it always has
-            head.anchor = head.group = label
-            return True
+            # M3a-P30U: the title names the whole article, so it is metadata, not
+            # paragraph 1's text. With nothing between title and "1.", paragraph 1
+            # takes over the head's clause (and so its id); an annex's lead-in
+            # sentence instead stays a clause of the whole annex.
+            if not self.body[self.title_end : start].strip():
+                head.start, head.lines = start + m.end(), []
+                head.anchor = head.group = label
+                return True
+            head.start = self.title_end
+            return _EuUnit(start + m.end(), label, label, "para")
         return _EuUnit(start + m.end(), label, label, "para")
 
     def _point(self, line: str, start: int) -> _EuUnit | None:
@@ -416,17 +455,22 @@ def _with_trailing_subparagraphs(units: list[_EuUnit], body: str) -> list[_EuUni
     return out
 
 
-def split_clauses(framework: str, section: str, body: str) -> Iterator[tuple[str, str, str]]:
-    """Yield ``(stem_suffix, anchor_suffix, text)`` for one section of a framework.
+def split_clauses(
+    framework: str, section: str, body: str
+) -> Iterator[tuple[str, str, str, str | None]]:
+    """Yield ``(stem_suffix, anchor_suffix, text, heading)`` for one section of a framework.
 
     Only the EU AI Act numbers its paragraphs "1.", so only it needs the
     structural splitter; elsewhere the stem and anchor suffix are the same marker.
+    Every EU clause carries its article or annex title as ``heading``.
     """
     if framework == "EU_AI_ACT":
-        yield from split_eu(body, annex=section.startswith("Annex"))
+        heading = eu_heading(body)
+        for stem, anchor, text in split_eu(body, annex=section.startswith("Annex")):
+            yield stem, anchor, text, heading
         return
     for suffix, text in split_paragraphs(body):
-        yield suffix, suffix, text
+        yield suffix, suffix, text, None
 
 
 def segment(framework: str, text: str) -> Iterator[tuple[str, str]]:

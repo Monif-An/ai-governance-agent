@@ -17,6 +17,9 @@ from pathlib import Path
 # So every regeneration is compared with the committed corpus. A surviving id whose
 # text is identical, a truncation of its old text, or an extension of it is the
 # registry working as designed; anything else is a hijack and fails the audit.
+# M3a-P30U adds "narrowed": the new text is a contiguous part of the old, which is
+# what moving an article title out of paragraph 1's text produces (a suffix), or an
+# annex's title and point 1 out of its lead-in (a middle).
 
 CLAUSES = Path("corpus/clauses/clauses.jsonl")
 
@@ -48,6 +51,8 @@ def classify(old: str, new: str) -> str:
         return "truncated"
     if b.startswith(a):
         return "extended"
+    if b and b in a:
+        return "narrowed"
     return "CHANGED"
 
 
@@ -77,7 +82,7 @@ def main() -> int:
         if clause_id not in before:
             counts.setdefault(new["framework"], Counter())["minted"] += 1
 
-    columns = ("identical", "truncated", "extended", "CHANGED", "retired", "minted")
+    columns = ("identical", "truncated", "extended", "narrowed", "CHANGED", "retired", "minted")
     print(f"Clause ids: {args.before} -> working tree ({len(before)} -> {len(after)} clauses)")
     print(f"  {'framework':14s}" + "".join(f"{c:>11s}" for c in columns))
     for framework, tally in counts.items():
@@ -90,9 +95,7 @@ def main() -> int:
             print(f"    was: {norm(before[clause_id]['raw_text'])[:100]}", file=sys.stderr)
             print(f"    now: {norm(after[clause_id]['raw_text'])[:100]}", file=sys.stderr)
         return 1
-    print(
-        "\nOK: every surviving id names the same text, a truncation of it, or an extension of it."
-    )
+    print("\nOK: every surviving id names the same text, or a truncation, extension or part of it.")
     return 0
 
 

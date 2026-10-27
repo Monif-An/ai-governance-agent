@@ -22,6 +22,7 @@ from src.segment import (
     _para_successors,
     _trailing_headings,
     body_of,
+    eu_heading,
     segment,
     split_clauses,
     split_eu,
@@ -330,11 +331,19 @@ class TestEuParagraphsAreSplit:
             "(4)",
         ]
 
-    def test_the_heading_stays_with_paragraph_1_lead_in(self):
+    def test_the_title_is_not_part_of_paragraph_1(self):
+        # M3a-P30U: paragraph 1 keeps the head's stem (and so its clause id), but
+        # the title names the whole article and is carried as metadata instead
         stem, anchor, text = _split(_ART6)[0]
         assert (stem, anchor) == ("", "(1)")
-        assert text.startswith("Classification rules for high-risk AI systems\n1. Irrespective")
+        assert text.startswith("Irrespective of whether")
+        assert "Classification rules" not in text
         assert text.endswith("conditions are fulfilled:")
+
+    def test_an_article_without_paragraphs_keeps_its_title_in_the_text(self):
+        # its single clause is anchored to the whole article, which the title names
+        body = "Tasks of the Board\nThe Board shall advise the Commission."
+        assert _split(body) == [("", "", body)]
 
     def test_point_d_no_longer_runs_on_into_the_next_paragraphs(self):
         d = next(t for _, a, t in _split(_ART6) if a == "(3)(d)")
@@ -503,7 +512,8 @@ class TestEuAnnexStructure:
             "2. The trade name;\nSection B — Information by deployers\n"
             "The following information shall be provided:\n1. The name of the deployer;"
         )
-        assert _anchors(body, annex=True) == ["", "-A", "-A(1)", "-A(2)", "-B", "-B(1)"]
+        # the title alone is not a clause (M3a-P30U): it is the heading metadata
+        assert _anchors(body, annex=True) == ["-A", "-A(1)", "-A(2)", "-B", "-B(1)"]
 
     def test_numbering_may_continue_across_a_section(self):
         body = (
@@ -544,9 +554,64 @@ class TestSplitClausesDispatch:
     def test_other_frameworks_keep_the_paragraph_splitter(self):
         body = "(1) First item.\n(2) Second item."
         assert list(split_clauses("CAC_ALGO", "16", body)) == [
-            ("(1)", "(1)", "First item."),
-            ("(2)", "(2)", "Second item."),
+            ("(1)", "(1)", "First item.", None),
+            ("(2)", "(2)", "Second item.", None),
         ]
+
+    def test_every_eu_clause_carries_its_article_title(self):
+        headings = {h for *_, h in split_clauses("EU_AI_ACT", "6", _ART6)}
+        assert headings == {"Classification rules for high-risk AI systems"}
+
+
+class TestEuTitlesAreMetadata:
+    """M3a-P30U: a title names the whole article or annex, never paragraph 1 alone."""
+
+    def test_an_annex_lead_in_stays_a_clause_of_the_whole_annex(self):
+        body = (
+            "High-risk AI systems referred to in Article 6(2)\n"
+            "High-risk AI systems are the AI systems listed in any of the following areas:\n"
+            "1. Biometrics:\n(a) remote biometric identification systems."
+        )
+        split = _split(body, annex=True)
+        assert split[0] == (
+            "",
+            "",
+            "High-risk AI systems are the AI systems listed in any of the following areas:",
+        )
+        assert split[1][:2] == ("(1)", "(1)")
+        assert split[1][2] == "Biometrics:"
+
+    def test_a_title_wrapped_onto_a_lower_case_line(self):
+        body = (
+            "Further processing of personal data in the AI regulatory\nsandbox\n1. Personal data."
+        )
+        assert eu_heading(body) == (
+            "Further processing of personal data in the AI regulatory sandbox"
+        )
+        assert _split(body)[0][2] == "Personal data."
+
+    def test_a_title_wrapped_after_a_word_that_cannot_end_it(self):
+        body = (
+            "Information submitted in accordance with\nArticle 49\nSection A. Providers\n1. Name;"
+        )
+        assert eu_heading(body) == "Information submitted in accordance with Article 49"
+        assert _anchors(body, annex=True)[0] == "-A"
+
+    def test_a_short_title_stops_at_the_body(self):
+        assert eu_heading("Tasks of the Board\nThe Board shall advise.") == "Tasks of the Board"
+
+
+class TestNitiPrinciple7EndsAtItsOwnText:
+    def test_the_closing_paragraph_of_the_principles_is_not_principle_7(self):
+        text = (
+            "7. Principle of protection and reinforcement of positive human values: AI should\n"
+            "promote positive human values\n"
+            "It is important to ensure that these Principles are updated in the future.\n"
+            "Appendix 1"
+        )
+        [(section, body)] = list(segment("NITI_PART1", text))
+        assert section == "7"
+        assert body.endswith("promote positive human values")
 
     def test_eu_anchor_carries_the_full_path(self):
         assert build_anchor("EU_AI_ACT", "EU", "6", "(3)(d)") == "EU-Art6(3)(d)"
