@@ -97,3 +97,18 @@ def test_evaluate_refuses_an_uncommitted_tau(
     monkeypatch.setattr(script, "RESULT_PATH", path)
     assert script.main(["--evaluate"]) == 1
     assert "commit tau first" in capsys.readouterr().out
+
+
+def test_test_set_figures_reproduce_from_a_refit(script: Any, doc: dict[str, Any]) -> None:
+    recomputed = script.evaluate(doc)
+    assert set(recomputed) == {"heldout", "scholar", "out_of_scope"}
+    for key in recomputed:
+        assert recomputed[key] == doc[key]
+
+
+def test_reporting_kept_tau_and_covers_every_test_sentence(doc: dict[str, Any]) -> None:
+    assert doc["heldout"]["at_tau"]["tau"] == doc["cv"]["tau"]
+    assert (doc["heldout"]["n"], doc["scholar"]["n"], doc["out_of_scope"]["n"]) == (200, 40, 40)
+    oos = doc["out_of_scope"]
+    assert oos["below_tau"] == sum(i["confidence"] < doc["cv"]["tau"] for i in oos["items"])
+    assert sum(d["n"] for d in oos["by_domain"].values()) == 40
