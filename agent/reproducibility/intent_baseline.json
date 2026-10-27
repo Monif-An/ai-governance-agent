@@ -1,0 +1,876 @@
+{
+  "description": "M3b-P33 baseline action-intent classifier: TF-IDF + logistic regression. Regenerate with scripts/eval_intent_baseline.py; the thesis quotes this file.",
+  "target": {
+    "heldout_macro_f1_min": 0.8,
+    "heldout_per_intent_f1_min": 0.6,
+    "gate": "point estimate on the 200 in-scope held-out, domain-masked model",
+    "scholar": "reported separately, no gate"
+  },
+  "protocol": {
+    "cv": "StratifiedGroupKFold, groups = frame_id, strata = intent",
+    "n_splits": 5,
+    "cv_seed": {
+      "name": "intent_cv",
+      "value": 35
+    },
+    "bootstrap_seed": {
+      "name": "intent_bootstrap",
+      "value": 36
+    },
+    "bootstrap_resamples": 1000,
+    "selection": "highest mean grouped-CV macro-F1; ties to fewer n-grams then smaller C; spaCy only if it beats sklearn by 0.01",
+    "domain": "predictions masked to the given domain's intents",
+    "fixed": {
+      "lowercase": true,
+      "sublinear_tf": true,
+      "solver": "lbfgs"
+    }
+  },
+  "data": {
+    "train_sha256": "38876bf84e5bbc006862772578158d994092d3055e10e7ed988152d66821863d",
+    "grammar_version": "1.1.0",
+    "taxonomy_version": "1.0.0",
+    "test_files_sha256": {
+      "heldout.jsonl": "ede15a8d64b8cb4af4025d7e0ebec8cd06625e88abee070b68aa4a28206abd79",
+      "heldout_scholar.jsonl": "01b381bcc4020fc79ba30eafabae4f641fcc732c0084f563e24fe9a178310a79"
+    }
+  },
+  "labels": [
+    "grade_override",
+    "automated_expulsion",
+    "content_recommendation",
+    "attendance_decision",
+    "plagiarism_classification",
+    "admission_screening",
+    "proctoring_flag",
+    "learning_path_adaptation",
+    "student_risk_prediction",
+    "feedback_generation",
+    "diagnostic_suggestion",
+    "triage_decision",
+    "treatment_recommendation",
+    "drug_interaction_alert",
+    "discharge_decision",
+    "resource_allocation",
+    "clinical_documentation",
+    "patient_monitoring_alert",
+    "eligibility_determination",
+    "referral_routing"
+  ],
+  "grid": [
+    {
+      "tokenizer": "sklearn",
+      "ngram_max": 1,
+      "c": 0.3,
+      "cv_macro_f1_mean": 0.9368,
+      "cv_macro_f1_std": 0.0391,
+      "fold_macro_f1": [
+        0.9311,
+        0.8639,
+        0.9699,
+        0.9685,
+        0.9508
+      ]
+    },
+    {
+      "tokenizer": "sklearn",
+      "ngram_max": 1,
+      "c": 1.0,
+      "cv_macro_f1_mean": 0.9469,
+      "cv_macro_f1_std": 0.035,
+      "fold_macro_f1": [
+        0.937,
+        0.8838,
+        0.9815,
+        0.9734,
+        0.9587
+      ]
+    },
+    {
+      "tokenizer": "sklearn",
+      "ngram_max": 1,
+      "c": 3.0,
+      "cv_macro_f1_mean": 0.9516,
+      "cv_macro_f1_std": 0.0343,
+      "fold_macro_f1": [
+        0.9418,
+        0.8897,
+        0.9857,
+        0.9776,
+        0.9633
+      ]
+    },
+    {
+      "tokenizer": "sklearn",
+      "ngram_max": 1,
+      "c": 10.0,
+      "cv_macro_f1_mean": 0.9534,
+      "cv_macro_f1_std": 0.0327,
+      "fold_macro_f1": [
+        0.9448,
+        0.8951,
+        0.9866,
+        0.9799,
+        0.9606
+      ]
+    },
+    {
+      "tokenizer": "sklearn",
+      "ngram_max": 2,
+      "c": 0.3,
+      "cv_macro_f1_mean": 0.9316,
+      "cv_macro_f1_std": 0.0398,
+      "fold_macro_f1": [
+        0.9026,
+        0.8695,
+        0.96,
+        0.9781,
+        0.9477
+      ]
+    },
+    {
+      "tokenizer": "sklearn",
+      "ngram_max": 2,
+      "c": 1.0,
+      "cv_macro_f1_mean": 0.9369,
+      "cv_macro_f1_std": 0.0383,
+      "fold_macro_f1": [
+        0.9091,
+        0.8785,
+        0.9659,
+        0.9839,
+        0.9468
+      ]
+    },
+    {
+      "tokenizer": "sklearn",
+      "ngram_max": 2,
+      "c": 3.0,
+      "cv_macro_f1_mean": 0.9424,
+      "cv_macro_f1_std": 0.0365,
+      "fold_macro_f1": [
+        0.9124,
+        0.8893,
+        0.972,
+        0.9871,
+        0.9512
+      ]
+    },
+    {
+      "tokenizer": "sklearn",
+      "ngram_max": 2,
+      "c": 10.0,
+      "cv_macro_f1_mean": 0.9453,
+      "cv_macro_f1_std": 0.035,
+      "fold_macro_f1": [
+        0.9183,
+        0.8933,
+        0.972,
+        0.9888,
+        0.9538
+      ]
+    },
+    {
+      "tokenizer": "spacy",
+      "ngram_max": 1,
+      "c": 0.3,
+      "cv_macro_f1_mean": 0.9242,
+      "cv_macro_f1_std": 0.0429,
+      "fold_macro_f1": [
+        0.9164,
+        0.8465,
+        0.9662,
+        0.9597,
+        0.9324
+      ]
+    },
+    {
+      "tokenizer": "spacy",
+      "ngram_max": 1,
+      "c": 1.0,
+      "cv_macro_f1_mean": 0.9324,
+      "cv_macro_f1_std": 0.0377,
+      "fold_macro_f1": [
+        0.9217,
+        0.8659,
+        0.9701,
+        0.9654,
+        0.9391
+      ]
+    },
+    {
+      "tokenizer": "spacy",
+      "ngram_max": 1,
+      "c": 3.0,
+      "cv_macro_f1_mean": 0.9417,
+      "cv_macro_f1_std": 0.035,
+      "fold_macro_f1": [
+        0.9276,
+        0.8821,
+        0.9728,
+        0.9789,
+        0.9473
+      ]
+    },
+    {
+      "tokenizer": "spacy",
+      "ngram_max": 1,
+      "c": 10.0,
+      "cv_macro_f1_mean": 0.9429,
+      "cv_macro_f1_std": 0.0363,
+      "fold_macro_f1": [
+        0.9301,
+        0.8807,
+        0.9735,
+        0.9831,
+        0.9472
+      ]
+    },
+    {
+      "tokenizer": "spacy",
+      "ngram_max": 2,
+      "c": 0.3,
+      "cv_macro_f1_mean": 0.9034,
+      "cv_macro_f1_std": 0.0443,
+      "fold_macro_f1": [
+        0.898,
+        0.8204,
+        0.9381,
+        0.9418,
+        0.9184
+      ]
+    },
+    {
+      "tokenizer": "spacy",
+      "ngram_max": 2,
+      "c": 1.0,
+      "cv_macro_f1_mean": 0.9123,
+      "cv_macro_f1_std": 0.0417,
+      "fold_macro_f1": [
+        0.9003,
+        0.8398,
+        0.9339,
+        0.9647,
+        0.9226
+      ]
+    },
+    {
+      "tokenizer": "spacy",
+      "ngram_max": 2,
+      "c": 3.0,
+      "cv_macro_f1_mean": 0.9182,
+      "cv_macro_f1_std": 0.0401,
+      "fold_macro_f1": [
+        0.9021,
+        0.851,
+        0.9375,
+        0.9706,
+        0.9299
+      ]
+    },
+    {
+      "tokenizer": "spacy",
+      "ngram_max": 2,
+      "c": 10.0,
+      "cv_macro_f1_mean": 0.9229,
+      "cv_macro_f1_std": 0.031,
+      "fold_macro_f1": [
+        0.9112,
+        0.8717,
+        0.9357,
+        0.9657,
+        0.9301
+      ]
+    }
+  ],
+  "selected": {
+    "tokenizer": "sklearn",
+    "ngram_max": 1,
+    "c": 10.0
+  },
+  "cv": {
+    "per_intent": {
+      "grade_override": {
+        "precision": 0.9688,
+        "recall": 0.93,
+        "f1": 0.949,
+        "support": 300
+      },
+      "automated_expulsion": {
+        "precision": 0.975,
+        "recall": 0.91,
+        "f1": 0.9414,
+        "support": 300
+      },
+      "content_recommendation": {
+        "precision": 0.97,
+        "recall": 0.97,
+        "f1": 0.97,
+        "support": 300
+      },
+      "attendance_decision": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 300
+      },
+      "plagiarism_classification": {
+        "precision": 0.9967,
+        "recall": 0.9967,
+        "f1": 0.9967,
+        "support": 300
+      },
+      "admission_screening": {
+        "precision": 0.9966,
+        "recall": 0.9867,
+        "f1": 0.9916,
+        "support": 300
+      },
+      "proctoring_flag": {
+        "precision": 1.0,
+        "recall": 0.9967,
+        "f1": 0.9983,
+        "support": 300
+      },
+      "learning_path_adaptation": {
+        "precision": 0.7944,
+        "recall": 0.94,
+        "f1": 0.8611,
+        "support": 300
+      },
+      "student_risk_prediction": {
+        "precision": 0.9836,
+        "recall": 1.0,
+        "f1": 0.9917,
+        "support": 300
+      },
+      "feedback_generation": {
+        "precision": 0.9891,
+        "recall": 0.91,
+        "f1": 0.9479,
+        "support": 300
+      },
+      "diagnostic_suggestion": {
+        "precision": 0.9964,
+        "recall": 0.92,
+        "f1": 0.9567,
+        "support": 300
+      },
+      "triage_decision": {
+        "precision": 0.9545,
+        "recall": 0.98,
+        "f1": 0.9671,
+        "support": 300
+      },
+      "treatment_recommendation": {
+        "precision": 0.9028,
+        "recall": 0.96,
+        "f1": 0.9305,
+        "support": 300
+      },
+      "drug_interaction_alert": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 300
+      },
+      "discharge_decision": {
+        "precision": 0.9333,
+        "recall": 0.7933,
+        "f1": 0.8577,
+        "support": 300
+      },
+      "resource_allocation": {
+        "precision": 0.8212,
+        "recall": 0.98,
+        "f1": 0.8936,
+        "support": 300
+      },
+      "clinical_documentation": {
+        "precision": 0.9934,
+        "recall": 1.0,
+        "f1": 0.9967,
+        "support": 300
+      },
+      "patient_monitoring_alert": {
+        "precision": 1.0,
+        "recall": 0.9833,
+        "f1": 0.9916,
+        "support": 300
+      },
+      "eligibility_determination": {
+        "precision": 0.9241,
+        "recall": 0.9733,
+        "f1": 0.9481,
+        "support": 300
+      },
+      "referral_routing": {
+        "precision": 0.9407,
+        "recall": 0.8467,
+        "f1": 0.8912,
+        "support": 300
+      }
+    },
+    "macro_f1": 0.954,
+    "accuracy": 0.9538,
+    "confusion": [
+      [
+        279,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        21,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        273,
+        0,
+        0,
+        0,
+        0,
+        0,
+        23,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        291,
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        300,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        299,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        0,
+        0,
+        296,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        299,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        7,
+        7,
+        0,
+        0,
+        0,
+        1,
+        0,
+        282,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        300,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        21,
+        0,
+        273,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        276,
+        0,
+        24,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        294,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        288,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        8
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        300,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        238,
+        31,
+        1,
+        0,
+        24,
+        5
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        294,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        300,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        1,
+        0,
+        0,
+        295,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        6,
+        1,
+        1,
+        0,
+        292,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        14,
+        2,
+        0,
+        0,
+        29,
+        0,
+        0,
+        0,
+        254
+      ]
+    ],
+    "fold_macro_f1": [
+      0.9448,
+      0.8951,
+      0.9866,
+      0.9799,
+      0.9606
+    ],
+    "macro_f1_mean": 0.9534,
+    "macro_f1_std": 0.0327,
+    "ungrouped_macro_f1_mean": 0.999,
+    "mask_ablation": {
+      "errors_masked": 277,
+      "errors_unmasked": 307,
+      "unmasked_errors_across_domains": 57
+    }
+  },
+  "heldout": null,
+  "scholar": null
+}
