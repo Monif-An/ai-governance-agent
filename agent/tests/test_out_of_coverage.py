@@ -193,11 +193,13 @@ def test_audit_log_records_the_coverage_check(tmp_path: Path) -> None:
     logger.addHandler(handler)
     logger.setLevel(logging.INFO)
     try:
-        _engine(tmp_path, DecisionStatus.approved).classify(_action(0.98))
+        classified = _action(0.98).model_copy(update={"source_text": "book a table"})
+        _engine(tmp_path, DecisionStatus.approved).classify(classified)
         _engine(tmp_path, DecisionStatus.approved).classify(_action(None))
     finally:
         logger.removeHandler(handler)
         logger.setLevel(level)
     held, structured = [r for r in handler.records if r.getMessage() == "governance_decision"]
     assert held.out_of_coverage is True and held.review_reason == OUT_OF_COVERAGE
-    assert structured.out_of_coverage is False
+    assert held.source_text == "book a table"
+    assert structured.out_of_coverage is False and structured.source_text is None

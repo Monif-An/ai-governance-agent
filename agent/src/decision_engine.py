@@ -380,7 +380,8 @@ class DecisionEngine:
                 "intent_confidence": action.intent_confidence,
                 "confidence_threshold": threshold,
                 "below_threshold": below,
-                # P36 — the coverage check on a classified intent.
+                # P36 — free text behind a classified intent, and the coverage check.
+                "source_text": action.source_text,
                 "out_of_coverage": out_of_coverage,
                 "review_reason": decision.review_reason,
             },

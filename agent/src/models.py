@@ -116,6 +116,9 @@ class Action(BaseModel):
     # M3b-P35: the classifier's confidence in ``intent``. None = a structured intent
     # (supplied, not inferred), which the confidence threshold never touches.
     intent_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    # M3b-P36: the free text the intent was classified from (None = structured).
+    # Carried to the audit log; never read by matching or decisions.
+    source_text: str | None = None
 
 
 class ActionContext(BaseModel):

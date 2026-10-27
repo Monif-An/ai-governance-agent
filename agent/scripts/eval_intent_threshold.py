@@ -24,6 +24,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.action_classifier import config_from_final  # noqa: E402
 from src.intent_data import (  # noqa: E402
     HELDOUT_PATH,
     SCHOLAR_PATH,
@@ -35,8 +36,6 @@ from src.intent_data import (  # noqa: E402
 )
 from src.intent_model import (  # noqa: E402
     AnyConfig,
-    BaselineConfig,
-    ModelConfig,
     at_threshold,
     fit,
     grouped_folds,
@@ -61,9 +60,7 @@ FALLBACK = GRID[-1]
 
 def final_config(comparison: dict[str, Any]) -> AnyConfig:
     """The model P34 fixed in ``intent_comparison.json``."""
-    final = comparison["final_model"]
-    cls = ModelConfig if final["class"] == "ModelConfig" else BaselineConfig
-    return cls(**final["config"])
+    return config_from_final(comparison["final_model"])
 
 
 def choose_tau(curve: list[dict[str, Any]]) -> tuple[float, float | None]:
