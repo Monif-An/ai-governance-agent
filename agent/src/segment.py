@@ -292,7 +292,7 @@ def split_eu(body: str, annex: bool = False) -> Iterator[tuple[str, str, str]]:
     Yields ``(stem_suffix, anchor_suffix, text)``. The stem suffix is the leaf
     marker, as ``split_paragraphs`` gave it, so an unchanged point keeps its
     clause id; the anchor suffix is the full path, ``(3)(d)``, so it names one
-    provision. The heading stays with paragraph 1's lead-in, as before. Only an
+    provision. The title is never clause text: it is the clause's heading. Only an
     annex has sections (Annex VIII's A, B and C each restart their numbering).
     """
     state = _EuState(body, annex)
@@ -302,12 +302,14 @@ def split_eu(body: str, annex: bool = False) -> Iterator[tuple[str, str, str]]:
         state.feed(line, start)
     state.units[-1].end = len(body)
 
-    title = body[: state.title_end].strip()
+    # M3a-P30V: a head no paragraph 1 took over (an article without numbered
+    # paragraphs) starts after the title too; one that is only a title is then empty
+    head = state.units[0]
+    if head.kind == "head" and head.start == 0:
+        head.start = state.title_end
     for unit in _with_trailing_subparagraphs(state.units, body):
         text = body[unit.start : unit.end].strip()
-        # a head that is nothing but the title (an annex whose title is followed
-        # straight by "Section A") is metadata, not a clause
-        if text and not (unit.kind == "head" and text == title):
+        if text:
             yield unit.stem, unit.anchor, text
 
 
