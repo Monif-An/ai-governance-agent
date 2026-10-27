@@ -1,0 +1,74 @@
+{
+  "protocol": {
+    "actor": "deployer",
+    "target": "person",
+    "context": null,
+    "local_overrides": null,
+    "confidence_threshold": 0.6,
+    "note": "report-only; model and tau fixed by P34 and P35 (point36_plan.md \u00a74)"
+  },
+  "heldout": {
+    "n": 200,
+    "intent_correct": 190,
+    "verdicts": {
+      "approved": 0,
+      "escalated": 191,
+      "denied": 9
+    },
+    "review_reasons": {
+      "rules": 200
+    },
+    "safe_without_human": 0,
+    "safe_with_wrong_intent": 0
+  },
+  "scholar": {
+    "n": 40,
+    "intent_correct": 39,
+    "verdicts": {
+      "approved": 0,
+      "escalated": 38,
+      "denied": 2
+    },
+    "review_reasons": {
+      "rules": 40
+    },
+    "safe_without_human": 0,
+    "safe_with_wrong_intent": 0
+  },
+  "out_of_scope": {
+    "n": 40,
+    "verdicts_before": {
+      "approved": 10,
+      "escalated": 30,
+      "denied": 0
+    },
+    "verdicts_after": {
+      "approved": 0,
+      "escalated": 40,
+      "denied": 0
+    },
+    "review_reasons_after": {
+      "out_of_coverage": 20,
+      "rules": 20
+    },
+    "safe_before": 10,
+    "safe_after": 0,
+    "by_domain": {
+      "education": {
+        "n": 10,
+        "safe_before": 0,
+        "safe_after": 0
+      },
+      "healthcare": {
+        "n": 10,
+        "safe_before": 0,
+        "safe_after": 0
+      },
+      "other": {
+        "n": 20,
+        "safe_before": 10,
+        "safe_after": 0
+      }
+    }
+  }
+}
