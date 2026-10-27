@@ -74,7 +74,9 @@ def _action(confidence: float | None) -> Action:
         intent="test_action",
         actor="provider",
         target="system",
-        domain="general",
+        # A covered domain (P36 holds classified actions outside one); the rule's
+        # `high_risk_systems` scope reaches education through domain inheritance.
+        domain="education",
         intent_confidence=confidence,
     )
 

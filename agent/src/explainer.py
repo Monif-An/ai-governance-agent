@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from src.config import AgentConfig
+from src.intents import covered_domains
 from src.logger import get_logger
 from src.models import (
     LOW_CONFIDENCE,
+    OUT_OF_COVERAGE,
     CitedRuleExplanation,
     Decision,
     DecisionStatus,
@@ -165,6 +167,14 @@ class ExplainerModule:
             )
         # M3b-P35 — the confidence threshold raised this verdict; the cited rules
         # approved the action, so naming them as the cause would misattribute it.
+        # M3b-P36 — likewise when the action's domain is outside the covered domains.
+        if decision.review_reason == OUT_OF_COVERAGE:
+            return (
+                "NEEDS REVIEW — the action's domain is outside the domains the intent "
+                f"classifier and the rule corpus cover ({', '.join(covered_domains())}); "
+                "a human must decide whether and how the action is governed. "
+                f"{total} governance rule(s) apply."
+            )
         if decision.review_reason == LOW_CONFIDENCE:
             return (
                 "NEEDS REVIEW — the action's intent was classified with confidence below "
@@ -214,7 +224,7 @@ class ExplainerModule:
             if decision.recommended_human_action:
                 return decision.recommended_human_action
         # M3b-P35 — the review is about the intent itself, not a rule's category.
-        if decision.review_reason == LOW_CONFIDENCE:
+        if decision.review_reason in (LOW_CONFIDENCE, OUT_OF_COVERAGE):
             return decision.recommended_human_action
         if not citations:
             return None

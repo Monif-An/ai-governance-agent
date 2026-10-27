@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 from src.config import AgentConfig
-from src.intents import categories_for_intent, expected_autonomy_for_intent
+from src.intents import categories_for_intent, covered_domains, expected_autonomy_for_intent
 from src.logger import get_logger
 from src.models import (
     LOW_CONFIDENCE,
+    OUT_OF_COVERAGE,
     Action,
     ActionContext,
     Decision,
@@ -340,6 +341,15 @@ class DecisionEngine:
                     cited_rules=[r.rule_id for r in matched],
                 )
 
+        # M3b-P36 — a classified intent whose domain the taxonomy does not cover is
+        # held for review (BR-5): no label can be right there, and with no rules it
+        # would otherwise be approved. Before τ, so this more specific reason wins.
+        out_of_coverage = (
+            action.intent_confidence is not None and action.domain not in covered_domains()
+        )
+        if out_of_coverage:
+            decision = self._apply_out_of_coverage(action, decision)
+
         # M3b-P35 — a classified intent below τ is held for review (FR-GD-6, BR-5).
         # Before the overlay, so organisational policy stays the last word.
         threshold = self._config.confidence_threshold
@@ -370,10 +380,38 @@ class DecisionEngine:
                 "intent_confidence": action.intent_confidence,
                 "confidence_threshold": threshold,
                 "below_threshold": below,
+                # P36 — the coverage check on a classified intent.
+                "out_of_coverage": out_of_coverage,
                 "review_reason": decision.review_reason,
             },
         )
         return decision
+
+    def _apply_out_of_coverage(self, action: Action, decision: Decision) -> Decision:
+        """Floor a classified action outside the covered domains at Needs Review (P36).
+
+        Tighten-only, as with τ: ``approved`` becomes ``escalated`` with
+        ``review_reason="out_of_coverage"``; ``escalated`` and ``denied`` keep their
+        status and gain a note only.
+        """
+        covered = ", ".join(covered_domains())
+        note = (
+            f" The domain '{action.domain}' is outside the domains the intent "
+            f"classifier covers ({covered})."
+        )
+        if strictness(decision.status) >= strictness(DecisionStatus.escalated):
+            return decision.model_copy(update={"rationale": decision.rationale + note})
+        return Decision(
+            status=DecisionStatus.escalated,
+            rationale=decision.rationale + note + " Held for review: out of coverage.",
+            cited_rules=list(decision.cited_rules),
+            recommended_human_action=(
+                f"Decide whether and how this action is governed: its domain "
+                f"'{action.domain}' is not covered, so the classified intent "
+                f"'{action.intent}' cannot be relied on. Then approve or reject."
+            ),
+            review_reason=OUT_OF_COVERAGE,
+        )
 
     def _apply_low_confidence(self, action: Action, decision: Decision) -> Decision:
         """Floor a below-τ classification at Needs Review (M3b-P35, FR-GD-6).

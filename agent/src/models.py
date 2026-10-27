@@ -230,6 +230,9 @@ class Rule(BaseModel):
 # M3b-P35 — Decision.review_reason when the confidence threshold raised the verdict
 # (the FS alternate flow's `reason=low_confidence`).
 LOW_CONFIDENCE = "low_confidence"
+# M3b-P36 — Decision.review_reason when a classified intent's domain has no intents in
+# the taxonomy (BR-5): any label there is wrong by construction, so a human decides.
+OUT_OF_COVERAGE = "out_of_coverage"
 
 
 class Decision(BaseModel):
@@ -240,7 +243,8 @@ class Decision(BaseModel):
     cited_rules: list[str] = Field(default_factory=list)
     recommended_human_action: str | None = None
     # M3b-P35: why a verdict was raised by something other than a cited rule.
-    # "low_confidence" (FS alternate flow) when the confidence threshold raised it.
+    # "low_confidence" (FS alternate flow) when the confidence threshold raised it;
+    # "out_of_coverage" (P36) when a classified intent's domain is not covered.
     review_reason: str | None = None
 
 
