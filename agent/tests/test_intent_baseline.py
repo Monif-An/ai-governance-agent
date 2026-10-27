@@ -113,3 +113,21 @@ def test_diff_names_every_drifted_value(script: Any) -> None:
         ".a.b: committed 1 != recomputed 2",
         ".c: committed None != recomputed 3",
     ]
+
+
+def test_heldout_figures_reproduce_from_a_refit(script: Any, doc: dict[str, Any]) -> None:
+    recomputed = script.evaluate(doc)
+    assert recomputed["heldout"] == doc["heldout"]
+    assert recomputed["scholar"] == doc["scholar"]
+
+
+def test_heldout_verdict_matches_the_target(doc: dict[str, Any]) -> None:
+    heldout, target = doc["heldout"], doc["target"]
+    assert heldout["n"] == 200 and doc["scholar"]["n"] == 40
+    below = [
+        k for k, m in heldout["per_intent"].items() if m["f1"] < target["heldout_per_intent_f1_min"]
+    ]
+    passed = heldout["macro_f1"] >= target["heldout_macro_f1_min"] and not below
+    assert heldout["verdict"] == ("PASS" if passed else "FAIL")
+    assert heldout["intents_below_floor"] == below
+    assert len(heldout["errors"]) == round(200 * (1 - heldout["accuracy"]))
