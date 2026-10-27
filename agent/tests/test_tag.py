@@ -88,3 +88,17 @@ class TestPhrasesAcrossLineBreaks:
             "the relevant market\nsurveillance authority", load_glossary(GLOSSARY_PATH)
         )
         assert "market_surveillance" in terms
+
+    def test_no_committed_clause_depends_on_where_its_lines_break(self):
+        # M3a-P30W gate G2: 14 clauses lost a term to a PDF line break.
+        import json
+        from pathlib import Path
+
+        from src.tag import GLOSSARY_PATH, load_glossary
+
+        glossary = load_glossary(GLOSSARY_PATH)
+        path = Path(__file__).parent.parent / "corpus" / "clauses" / "clauses_tagged.jsonl"
+        for line in path.read_text(encoding="utf-8").splitlines():
+            clause = json.loads(line)
+            flat = " ".join(clause["raw_text"].split())
+            assert clause["terms"] == tag_clause(flat, glossary), clause["clause_id"]

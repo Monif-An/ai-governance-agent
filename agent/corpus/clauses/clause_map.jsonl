@@ -134,7 +134,7 @@
 {"clause_id": "EU-5(8)-1035", "framework": "EU_AI_ACT", "source_anchor": "EU-Art5(8)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-5(8)-1035-R01"]}
 {"clause_id": "EU-6-0109", "framework": "EU_AI_ACT", "source_anchor": "EU-Art6(1)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-6-0109-R01"]}
 {"clause_id": "EU-6(a)-0110", "framework": "EU_AI_ACT", "source_anchor": "EU-Art6(1)(a)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "EU-6(b)-0111", "framework": "EU_AI_ACT", "source_anchor": "EU-Art6(1)(b)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
+{"clause_id": "EU-6(b)-0111", "framework": "EU_AI_ACT", "source_anchor": "EU-Art6(1)(b)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-6(b)-0111-R01"]}
 {"clause_id": "EU-6(2)-1036", "framework": "EU_AI_ACT", "source_anchor": "EU-Art6(2)", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-6(2)-1036-R01"]}
 {"clause_id": "EU-6(3)-1037", "framework": "EU_AI_ACT", "source_anchor": "EU-Art6(3)", "rule_count": 2, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["EU-6(3)-1037-R01", "EU-6(3)-1037-R02"]}
 {"clause_id": "EU-6(a)-0112", "framework": "EU_AI_ACT", "source_anchor": "EU-Art6(3)(a)", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
@@ -1344,7 +1344,7 @@
 {"clause_id": "NITI2-3.12-0748", "framework": "NITI_PART2", "source_anchor": "NITI2-S3.12", "rule_count": 2, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NITI2-3.12-0748-R01", "NITI2-3.12-0748-R02"]}
 {"clause_id": "NITI2-3.13-0749", "framework": "NITI_PART2", "source_anchor": "NITI2-S3.13", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NITI2-3.13-0749-R01"]}
 {"clause_id": "NITI2-3.14-0750", "framework": "NITI_PART2", "source_anchor": "NITI2-S3.14", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NITI2-3.14-0750-R01"]}
-{"clause_id": "NITI2-3.15-0751", "framework": "NITI_PART2", "source_anchor": "NITI2-S3.15", "rule_count": 2, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NITI2-3.15-0751-R01", "NITI2-3.15-0751-R02"]}
+{"clause_id": "NITI2-3.15-0751", "framework": "NITI_PART2", "source_anchor": "NITI2-S3.15", "rule_count": 3, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NITI2-3.15-0751-R01", "NITI2-3.15-0751-R02", "NITI2-3.15-0751-R03"]}
 {"clause_id": "NITI2-3.16-0752", "framework": "NITI_PART2", "source_anchor": "NITI2-S3.16", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NITI2-3.17-0753", "framework": "NITI_PART2", "source_anchor": "NITI2-S3.17", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NITI2-3.18-0754", "framework": "NITI_PART2", "source_anchor": "NITI2-S3.18", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NITI2-3.18-0754-R01"]}
