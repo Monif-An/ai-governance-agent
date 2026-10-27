@@ -268,3 +268,23 @@ def test_enrich_all_lists_the_rules_left_without_a_principle(tmp_path):
     assert enrich_all(rules, clauses, tmp_path / "rules_enriched.jsonl") == 2
     listed = (tmp_path / "ethical_principle_empty.txt").read_text(encoding="utf-8").split()
     assert listed == ["EU-9(1)-9002-R01"]
+
+
+class TestPhrasesAcrossLineBreaks:
+    """M3a-P30W: actors, sector terms and autonomy keywords survive a PDF line break."""
+
+    def test_a_split_actor_is_one_line_in_affected_actors(self):
+        from src.enrich import derive_affected_actors
+
+        assert derive_affected_actors("The notified\nbodies shall verify.") == ["notified bodies"]
+
+    def test_a_split_sector_phrase_tags_its_sector(self):
+        assert "education" in derive_applicable_domains(
+            "EU_AI_ACT", "access to vocational\ntraining"
+        )
+
+    def test_a_split_approval_keyword_is_human_in_the_loop(self):
+        assert (
+            derive_autonomy_level("mandatory", False, [], "requires prior\napproval by the board")
+            == "human_in_the_loop"
+        )

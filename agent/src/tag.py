@@ -13,6 +13,15 @@ IN_PATH = _PKG_ROOT / "corpus" / "clauses" / "clauses.jsonl"
 OUT_PATH = _PKG_ROOT / "corpus" / "clauses" / "clauses_tagged.jsonl"
 
 
+def phrase_pattern(phrase: str) -> str:
+    """A literal phrase as a regex whose spaces also match a line break (M3a-P30W).
+
+    Clause text keeps the PDF's line breaks, so "market surveillance authority" is
+    often stored as "market\\nsurveillance authority".
+    """
+    return r"\s+".join(re.escape(word) for word in phrase.split())
+
+
 def load_glossary(path: Path) -> dict[str, list[re.Pattern]]:
     """Return {canonical_term: [compiled alias patterns]}."""
     with path.open(encoding="utf-8") as f:
@@ -20,7 +29,7 @@ def load_glossary(path: Path) -> dict[str, list[re.Pattern]]:
     result: dict[str, list[re.Pattern]] = {}
     for entry in data["terms"]:
         patterns = [
-            re.compile(r"\b" + re.escape(alias) + r"\b", re.IGNORECASE)
+            re.compile(r"\b" + phrase_pattern(alias) + r"\b", re.IGNORECASE)
             for alias in entry["aliases"]
         ]
         result[entry["term"]] = patterns
