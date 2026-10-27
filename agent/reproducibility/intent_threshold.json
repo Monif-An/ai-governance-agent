@@ -1,0 +1,273 @@
+{
+  "description": "M3b-P35 confidence threshold for the final intent model, chosen from grouped-CV confidences. Regenerate with scripts/eval_intent_threshold.py.",
+  "rule": {
+    "selective_target": 0.99,
+    "spec_default_floor": 0.6,
+    "grid": [
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "fallback": 0.95,
+    "text": "tau = max(0.6, smallest grid tau with out-of-fold selective accuracy >= 0.99); 0.95 if no grid point meets it"
+  },
+  "final_model": {
+    "kind": "candidate",
+    "class": "ModelConfig",
+    "config": {
+      "features": "union",
+      "char_min": 2,
+      "char_max": 5,
+      "model": "svm",
+      "c": 0.1
+    }
+  },
+  "protocol": {
+    "folds": "the P33 folds: StratifiedGroupKFold by frame_id, strata = intent",
+    "n_splits": 5,
+    "cv_seed": {
+      "name": "intent_cv",
+      "value": 35
+    },
+    "confidence": "renormalised domain-masked top probability (predict_masked)"
+  },
+  "reproduces_p34": true,
+  "cv": {
+    "n": 6000,
+    "accuracy": 0.9713,
+    "curve": [
+      {
+        "tau": 0.3,
+        "accepted": 5994,
+        "coverage": 0.999,
+        "selective_accuracy": 0.9718,
+        "errors": 172,
+        "errors_caught": 3,
+        "errors_caught_share": 0.0174
+      },
+      {
+        "tau": 0.35,
+        "accepted": 5983,
+        "coverage": 0.9972,
+        "selective_accuracy": 0.9726,
+        "errors": 172,
+        "errors_caught": 8,
+        "errors_caught_share": 0.0465
+      },
+      {
+        "tau": 0.4,
+        "accepted": 5962,
+        "coverage": 0.9937,
+        "selective_accuracy": 0.9748,
+        "errors": 172,
+        "errors_caught": 22,
+        "errors_caught_share": 0.1279
+      },
+      {
+        "tau": 0.45,
+        "accepted": 5919,
+        "coverage": 0.9865,
+        "selective_accuracy": 0.9785,
+        "errors": 172,
+        "errors_caught": 45,
+        "errors_caught_share": 0.2616
+      },
+      {
+        "tau": 0.5,
+        "accepted": 5862,
+        "coverage": 0.977,
+        "selective_accuracy": 0.9831,
+        "errors": 172,
+        "errors_caught": 73,
+        "errors_caught_share": 0.4244
+      },
+      {
+        "tau": 0.55,
+        "accepted": 5781,
+        "coverage": 0.9635,
+        "selective_accuracy": 0.9879,
+        "errors": 172,
+        "errors_caught": 102,
+        "errors_caught_share": 0.593
+      },
+      {
+        "tau": 0.6,
+        "accepted": 5692,
+        "coverage": 0.9487,
+        "selective_accuracy": 0.9903,
+        "errors": 172,
+        "errors_caught": 117,
+        "errors_caught_share": 0.6802
+      },
+      {
+        "tau": 0.65,
+        "accepted": 5589,
+        "coverage": 0.9315,
+        "selective_accuracy": 0.9932,
+        "errors": 172,
+        "errors_caught": 134,
+        "errors_caught_share": 0.7791
+      },
+      {
+        "tau": 0.7,
+        "accepted": 5468,
+        "coverage": 0.9113,
+        "selective_accuracy": 0.9943,
+        "errors": 172,
+        "errors_caught": 141,
+        "errors_caught_share": 0.8198
+      },
+      {
+        "tau": 0.75,
+        "accepted": 5291,
+        "coverage": 0.8818,
+        "selective_accuracy": 0.9957,
+        "errors": 172,
+        "errors_caught": 149,
+        "errors_caught_share": 0.8663
+      },
+      {
+        "tau": 0.8,
+        "accepted": 5063,
+        "coverage": 0.8438,
+        "selective_accuracy": 0.997,
+        "errors": 172,
+        "errors_caught": 157,
+        "errors_caught_share": 0.9128
+      },
+      {
+        "tau": 0.85,
+        "accepted": 4770,
+        "coverage": 0.795,
+        "selective_accuracy": 0.9979,
+        "errors": 172,
+        "errors_caught": 162,
+        "errors_caught_share": 0.9419
+      },
+      {
+        "tau": 0.9,
+        "accepted": 4382,
+        "coverage": 0.7303,
+        "selective_accuracy": 0.9979,
+        "errors": 172,
+        "errors_caught": 163,
+        "errors_caught_share": 0.9477
+      },
+      {
+        "tau": 0.95,
+        "accepted": 3560,
+        "coverage": 0.5933,
+        "selective_accuracy": 0.9992,
+        "errors": 172,
+        "errors_caught": 169,
+        "errors_caught_share": 0.9826
+      }
+    ],
+    "reliability": [
+      {
+        "low": 0.0,
+        "high": 0.1,
+        "n": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "low": 0.1,
+        "high": 0.2,
+        "n": 0,
+        "mean_confidence": null,
+        "accuracy": null
+      },
+      {
+        "low": 0.2,
+        "high": 0.3,
+        "n": 6,
+        "mean_confidence": 0.2608,
+        "accuracy": 0.5
+      },
+      {
+        "low": 0.3,
+        "high": 0.4,
+        "n": 32,
+        "mean_confidence": 0.3621,
+        "accuracy": 0.4062
+      },
+      {
+        "low": 0.4,
+        "high": 0.5,
+        "n": 100,
+        "mean_confidence": 0.456,
+        "accuracy": 0.49
+      },
+      {
+        "low": 0.5,
+        "high": 0.6,
+        "n": 170,
+        "mean_confidence": 0.5521,
+        "accuracy": 0.7412
+      },
+      {
+        "low": 0.6,
+        "high": 0.7,
+        "n": 224,
+        "mean_confidence": 0.653,
+        "accuracy": 0.8929
+      },
+      {
+        "low": 0.7,
+        "high": 0.8,
+        "n": 405,
+        "mean_confidence": 0.755,
+        "accuracy": 0.9605
+      },
+      {
+        "low": 0.8,
+        "high": 0.9,
+        "n": 681,
+        "mean_confidence": 0.8538,
+        "accuracy": 0.9912
+      },
+      {
+        "low": 0.9,
+        "high": 1.0,
+        "n": 4382,
+        "mean_confidence": 0.9682,
+        "accuracy": 0.9979
+      }
+    ],
+    "tau_from_data": 0.6,
+    "tau": 0.6,
+    "at_tau": {
+      "tau": 0.6,
+      "accepted": 5692,
+      "coverage": 0.9487,
+      "selective_accuracy": 0.9903,
+      "errors": 172,
+      "errors_caught": 117,
+      "errors_caught_share": 0.6802
+    },
+    "at_spec_default": {
+      "tau": 0.6,
+      "accepted": 5692,
+      "coverage": 0.9487,
+      "selective_accuracy": 0.9903,
+      "errors": 172,
+      "errors_caught": 117,
+      "errors_caught_share": 0.6802
+    }
+  },
+  "heldout": null,
+  "scholar": null,
+  "out_of_scope": null
+}

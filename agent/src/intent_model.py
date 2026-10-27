@@ -236,6 +236,27 @@ def cross_validate(
     return CVResult(fold_macro_f1=scores, y_true=y_true, y_pred=y_pred, y_pred_unmasked=y_unmasked)
 
 
+def out_of_fold(
+    examples: Sequence[IntentExample],
+    config: AnyConfig,
+    folds: Sequence[Fold],
+    taxonomy: TaxonomyLoader | None = None,
+) -> tuple[list[str], np.ndarray]:
+    """Domain-masked predictions and confidences for every example, each from the fold that held it out."""
+    tax = taxonomy or TaxonomyLoader()
+    predicted: list[str] = [""] * len(examples)
+    confidence = np.zeros(len(examples))
+    for train, test in folds:
+        pipeline = fit([examples[i] for i in train], config)
+        held = [examples[i] for i in test]
+        labels, conf = predict_masked(
+            pipeline, [e.text for e in held], [e.domain for e in held], tax
+        )
+        for i, label, c in zip(test, labels, conf, strict=True):
+            predicted[i], confidence[i] = label, c
+    return predicted, confidence
+
+
 def macro_f1(y_true: Sequence[str], y_pred: Sequence[str], labels: Sequence[str]) -> float:
     """Macro-F1 over the *labels* present in *y_true*."""
     present = [label for label in labels if label in set(y_true)]
@@ -275,6 +296,54 @@ def bootstrap_macro_f1(
         stats.append(macro_f1(list(truth[idx]), list(pred[idx]), labels))
     low, high = np.percentile(stats, [2.5, 97.5])
     return float(low), float(high)
+
+
+def at_threshold(
+    y_true: Sequence[str], y_pred: Sequence[str], confidence: Sequence[float], tau: float
+) -> dict[str, Any]:
+    """What a threshold *tau* does: how much it accepts, how right that is, which errors it holds.
+
+    ``selective_accuracy`` is the accuracy of the accepted predictions (confidence
+    >= tau; None if none is accepted); ``errors_caught`` is the share of all
+    errors that fall below tau and so go to a human.
+    """
+    conf = np.asarray(confidence, dtype=float)
+    correct = np.array([t == p for t, p in zip(y_true, y_pred, strict=True)])
+    accepted = conf >= tau
+    errors = ~correct
+    return {
+        "tau": tau,
+        "accepted": int(accepted.sum()),
+        "coverage": float(accepted.mean()) if len(conf) else 0.0,
+        "selective_accuracy": float(correct[accepted].mean()) if accepted.any() else None,
+        "errors": int(errors.sum()),
+        "errors_caught": int((errors & ~accepted).sum()),
+        "errors_caught_share": (
+            float((errors & ~accepted).sum() / errors.sum()) if errors.any() else None
+        ),
+    }
+
+
+def reliability(
+    y_true: Sequence[str], y_pred: Sequence[str], confidence: Sequence[float], bins: int = 10
+) -> list[dict[str, Any]]:
+    """Confidence binned into *bins* equal-width bins, with the accuracy in each (a reliability diagram)."""
+    conf = np.asarray(confidence, dtype=float)
+    correct = np.array([t == p for t, p in zip(y_true, y_pred, strict=True)])
+    index = np.minimum((conf * bins).astype(int), bins - 1)
+    out = []
+    for b in range(bins):
+        members = index == b
+        out.append(
+            {
+                "low": b / bins,
+                "high": (b + 1) / bins,
+                "n": int(members.sum()),
+                "mean_confidence": float(conf[members].mean()) if members.any() else None,
+                "accuracy": float(correct[members].mean()) if members.any() else None,
+            }
+        )
+    return out
 
 
 def wilson_interval(successes: int, n: int, z: float = 1.959964) -> tuple[float, float]:

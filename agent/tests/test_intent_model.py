@@ -14,14 +14,17 @@ from src.intent_model import (
     BaselineConfig,
     CVResult,
     ModelConfig,
+    at_threshold,
     bootstrap_macro_f1,
     build_pipeline,
     cross_validate,
     fit,
     grouped_folds,
     macro_f1,
+    out_of_fold,
     predict_masked,
     predict_unmasked,
+    reliability,
     score,
     ungrouped_folds,
     wilson_interval,
@@ -255,3 +258,43 @@ def test_candidates_cross_validate(examples: list[IntentExample], taxonomy: Taxo
         examples, ModelConfig(features="char", c=10.0), folds, _LABELS, taxonomy
     )
     assert len(result.fold_macro_f1) == 5
+
+
+def test_out_of_fold_matches_cross_validation(
+    examples: list[IntentExample], taxonomy: TaxonomyLoader
+) -> None:
+    folds = grouped_folds(examples, 5, seed=35)
+    predicted, confidence = out_of_fold(examples, _SKLEARN, folds, taxonomy)
+    assert predicted == cross_validate(examples, _SKLEARN, folds, _LABELS, taxonomy).y_pred
+    assert confidence.shape == (len(examples),)
+    assert ((confidence > 0) & (confidence <= 1)).all()
+
+
+def test_at_threshold_counts_what_it_accepts_and_catches() -> None:
+    truth = ["a", "a", "b", "b"]
+    pred = ["a", "b", "b", "a"]
+    result = at_threshold(truth, pred, [0.9, 0.4, 0.8, 0.7], tau=0.6)
+    assert result == {
+        "tau": 0.6,
+        "accepted": 3,
+        "coverage": 0.75,
+        "selective_accuracy": pytest.approx(2 / 3),
+        "errors": 2,
+        "errors_caught": 1,
+        "errors_caught_share": 0.5,
+    }
+    nothing = at_threshold(truth, truth, [0.1] * 4, tau=0.6)
+    assert nothing["selective_accuracy"] is None and nothing["errors_caught_share"] is None
+
+
+def test_reliability_bins_confidence_and_accuracy() -> None:
+    bins = reliability(["a", "a", "b"], ["a", "b", "b"], [0.95, 0.91, 1.0], bins=10)
+    assert len(bins) == 10
+    assert bins[9] == {
+        "low": 0.9,
+        "high": 1.0,
+        "n": 3,
+        "mean_confidence": pytest.approx((0.95 + 0.91 + 1.0) / 3),
+        "accuracy": pytest.approx(2 / 3),
+    }
+    assert bins[0]["n"] == 0 and bins[0]["accuracy"] is None

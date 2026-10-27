@@ -120,9 +120,16 @@ def test_held_or_blocked_keep_status_and_gain_a_note(
 def test_structured_intent_and_unset_threshold_are_no_ops(
     tmp_path: Path, verdict: DecisionStatus
 ) -> None:
-    reference = _engine(tmp_path, verdict).classify(_action(None))
+    reference = _engine(tmp_path, verdict, confidence_threshold=None).classify(_action(None))
     assert _engine(tmp_path, verdict, confidence_threshold=0.7).classify(_action(None)) == reference
-    assert _engine(tmp_path, verdict).classify(_action(0.1)) == reference
+    assert _engine(tmp_path, verdict).classify(_action(None)) == reference
+    assert _engine(tmp_path, verdict, confidence_threshold=None).classify(_action(0.1)) == reference
+
+
+def test_default_config_holds_a_low_confidence_classification(tmp_path: Path) -> None:
+    assert _engine(tmp_path, DecisionStatus.approved).classify(_action(0.59)).review_reason == (
+        LOW_CONFIDENCE
+    )
 
 
 def test_at_threshold_is_not_below(tmp_path: Path) -> None:

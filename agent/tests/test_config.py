@@ -15,7 +15,9 @@ def test_defaults_match_historical_behaviour():
     assert c.precedence_policy == PrecedencePolicy.most_restrictive_wins
     assert c.jurisdiction_order[0] == Framework.EU_AI_ACT
     assert len(c.jurisdiction_order) == 6
-    assert c.confidence_threshold is None
+    # M3b-P35: on by default (FR-GD-6); it acts only on classified intents, so the
+    # historical structured behaviour is unchanged
+    assert c.confidence_threshold == 0.60
 
 
 def test_is_frozen():

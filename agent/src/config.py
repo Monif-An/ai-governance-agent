@@ -50,8 +50,11 @@ class AgentConfig(BaseModel):
     active_frameworks: frozenset[Framework] | None = None  # None = all frameworks apply
     precedence_policy: PrecedencePolicy = PrecedencePolicy.most_restrictive_wins
     jurisdiction_order: tuple[Framework, ...] = _DEFAULT_JURISDICTION_ORDER
-    # Consumed at M3b-P35 (below τ → downgrade to Needs Review); carried here for forward-compat.
-    confidence_threshold: float | None = Field(default=None, ge=0.0, le=1.0)
+    # M3b-P35 (FR-GD-6): a classified intent below τ is held for review. The default is
+    # the τ chosen from grouped-CV confidences (reproducibility/intent_threshold.json;
+    # a test pins the two together). It acts only on Action.intent_confidence, so
+    # structured intents are unaffected. None switches the threshold off.
+    confidence_threshold: float | None = Field(default=0.60, ge=0.0, le=1.0)
     # P30D: {domain: scope tags it also matches}. Config-driven so M5's sensitivity
     # analysis can widen or narrow inheritance without a code change.
     domain_inheritance: dict[str, tuple[str, ...]] = Field(
