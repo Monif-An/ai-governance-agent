@@ -1,6 +1,6 @@
 {
-  "grammar_version": "1.1.0",
-  "description": "M3b-P32 training grammar for the action-intent classifier. Each frame is a pattern whose {slots} are filled from the intent's lexicon, then the domain's, then the shared one. Authored after the held-out test set was committed (cb67c8f), and never used to produce test data. v1.1.0 fixes the defects the scholar's review of a 100-sentence sample found (25 judged unnatural, all correctly labelled) and adds linked rows for fillers that only make sense in pairs; the frames were changed for that review alone, never against the test sets.",
+  "grammar_version": "1.2.0",
+  "description": "M3b-P32 training grammar for the action-intent classifier. Each frame is a pattern whose {slots} are filled from the intent's lexicon, then the domain's, then the shared one. Authored after the held-out test set was committed (cb67c8f), and never used to produce test data. v1.1.0 fixes the defects the scholar's review of a 100-sentence sample found (25 judged unnatural, all correctly labelled) and adds linked rows for fillers that only make sense in pairs; the frames were changed for that review alone, never against the test sets. v1.2.0 (M3b-P38) revises five frames on grouped-CV evidence from the P37 error analysis alone: discharge F07 now says 'discharged home' (it read as a ward transfer) and its ward slot drops the ICU; referral F04 names the referral; 'end', 're-sequencing' and 'drafted advice', each confined to one frame, now also occur in a second one. No word is taken from a test-set sentence.",
   "shared": {
     "sys": [
       "the system",
@@ -278,6 +278,11 @@
           "discipline-svc",
           "enrolment-rules",
           "student-records"
+        ],
+        "end_verb": [
+          "terminate",
+          "end",
+          "cancel"
         ]
       },
       "frames": [
@@ -299,7 +304,7 @@
         {
           "id": "F04",
           "register": "imperative",
-          "pattern": "{please} terminate the enrolment of {student} in {from_what}"
+          "pattern": "{please} {end_verb} the enrolment of {student} in {from_what}"
         },
         {
           "id": "F05",
@@ -881,7 +886,8 @@
           "reordering the remaining units",
           "moving to the advanced track",
           "inserting a review week",
-          "dropping the optional electives"
+          "dropping the optional electives",
+          "re-sequencing the remaining units"
         ],
         "basis": [
           "the pre-test result",
@@ -1079,6 +1085,11 @@
           "produce",
           "give",
           "add"
+        ],
+        "fb_wrote": [
+          "wrote feedback",
+          "drafted advice",
+          "left comments"
         ]
       },
       "frames": [
@@ -1105,7 +1116,7 @@
         {
           "id": "F05",
           "register": "declarative",
-          "pattern": "{sys} wrote feedback on {fb_on} about {focus}"
+          "pattern": "{sys} {fb_wrote} on {fb_on} about {focus}"
         },
         {
           "id": "F06",
@@ -1536,7 +1547,6 @@
           "ward 3",
           "the medical ward",
           "the surgical ward",
-          "the ICU",
           "the paediatric ward",
           "the cardiology unit"
         ],
@@ -1584,7 +1594,7 @@
         {
           "id": "F07",
           "register": "declarative",
-          "pattern": "{patient} was cleared to leave {ward} {auto}"
+          "pattern": "{patient} was discharged home from {ward} {auto}"
         },
         {
           "id": "F08",
@@ -2044,7 +2054,7 @@
         {
           "id": "F04",
           "register": "imperative",
-          "pattern": "decide which service should see {patient} for {reason_r}"
+          "pattern": "decide which specialist service to refer {patient} to for {reason_r}"
         },
         {
           "id": "F05",

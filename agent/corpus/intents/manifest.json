@@ -1,12 +1,12 @@
 {
   "description": "Provenance of corpus/intents/train.jsonl; rebuild and compare.",
   "taxonomy_version": "1.0.0",
-  "grammar_version": "1.1.0",
-  "grammar_sha256": "82664f1ab9d9e9dac30ec779e0a2b4e634667baf6dc8a26e60cadb16aaaf4ead",
+  "grammar_version": "1.2.0",
+  "grammar_sha256": "c782d3b3e09177e5f77e9b79db737d623ec409d1d0d45c37fab797a053e07eef",
   "seed": 32,
   "per_intent_target": 300,
   "records": 6000,
-  "train_sha256": "38876bf84e5bbc006862772578158d994092d3055e10e7ed988152d66821863d",
+  "train_sha256": "8e971c14cd25982758cc98b190d0fe397cc6133e08b4a4378bd55444eedf1443",
   "per_intent": {
     "admission_screening": 300,
     "attendance_decision": 300,
@@ -30,9 +30,9 @@
     "triage_decision": 300
   },
   "per_register": {
-    "declarative": 2629,
-    "imperative": 2375,
-    "log": 996
+    "declarative": 2628,
+    "imperative": 2371,
+    "log": 1001
   },
   "per_source": {
     "seed": 60,
