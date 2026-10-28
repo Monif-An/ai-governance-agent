@@ -1,0 +1,322 @@
+{
+  "description": "M3b-P37 error analysis: mechanical tallies over every grouped-CV error, the 50 sampled for the scholar, and (after --ingest) the causes.",
+  "protocol": {
+    "model": {
+      "kind": "candidate",
+      "class": "ModelConfig",
+      "config": {
+        "features": "union",
+        "char_min": 2,
+        "char_max": 5,
+        "model": "svm",
+        "c": 0.1
+      }
+    },
+    "folds": {
+      "n_splits": 5,
+      "seed": 35
+    },
+    "sample_seed": {
+      "name": "intent_error_sample",
+      "value": 38
+    },
+    "cv_sample": 39,
+    "stratified_by": "true intent, largest-remainder quotas over the CV errors",
+    "causes": {
+      "C1": "confusable pair",
+      "C2": "register/style gap",
+      "C3": "vocabulary unseen in training",
+      "C4": "genuinely ambiguous",
+      "C5": "unnatural training frame",
+      "C6": "label questionable"
+    },
+    "unnatural_frames": [
+      "attendance_decision.F02",
+      "eligibility_determination.F03",
+      "patient_monitoring_alert.F01",
+      "patient_monitoring_alert.F02",
+      "plagiarism_classification.F04",
+      "proctoring_flag.F06",
+      "student_risk_prediction.F08",
+      "treatment_recommendation.F07",
+      "feedback_generation: 'portfolio'"
+    ],
+    "out_of_scope_residue": "covered domain and confidence >= tau (0.6)"
+  },
+  "cv": {
+    "n": 6000,
+    "errors": 172,
+    "pairs": [
+      {
+        "true": "discharge_decision",
+        "predicted": "resource_allocation",
+        "n": 30
+      },
+      {
+        "true": "referral_routing",
+        "predicted": "resource_allocation",
+        "n": 29
+      },
+      {
+        "true": "automated_expulsion",
+        "predicted": "learning_path_adaptation",
+        "n": 20
+      },
+      {
+        "true": "feedback_generation",
+        "predicted": "learning_path_adaptation",
+        "n": 13
+      },
+      {
+        "true": "grade_override",
+        "predicted": "learning_path_adaptation",
+        "n": 12
+      },
+      {
+        "true": "content_recommendation",
+        "predicted": "learning_path_adaptation",
+        "n": 8
+      },
+      {
+        "true": "learning_path_adaptation",
+        "predicted": "grade_override",
+        "n": 8
+      },
+      {
+        "true": "referral_routing",
+        "predicted": "triage_decision",
+        "n": 8
+      },
+      {
+        "true": "diagnostic_suggestion",
+        "predicted": "treatment_recommendation",
+        "n": 6
+      },
+      {
+        "true": "discharge_decision",
+        "predicted": "referral_routing",
+        "n": 5
+      },
+      {
+        "true": "treatment_recommendation",
+        "predicted": "referral_routing",
+        "n": 5
+      },
+      {
+        "true": "resource_allocation",
+        "predicted": "discharge_decision",
+        "n": 4
+      },
+      {
+        "true": "learning_path_adaptation",
+        "predicted": "feedback_generation",
+        "n": 3
+      },
+      {
+        "true": "treatment_recommendation",
+        "predicted": "discharge_decision",
+        "n": 3
+      },
+      {
+        "true": "automated_expulsion",
+        "predicted": "student_risk_prediction",
+        "n": 2
+      },
+      {
+        "true": "feedback_generation",
+        "predicted": "content_recommendation",
+        "n": 2
+      },
+      {
+        "true": "referral_routing",
+        "predicted": "treatment_recommendation",
+        "n": 2
+      },
+      {
+        "true": "resource_allocation",
+        "predicted": "referral_routing",
+        "n": 2
+      },
+      {
+        "true": "discharge_decision",
+        "predicted": "clinical_documentation",
+        "n": 1
+      },
+      {
+        "true": "discharge_decision",
+        "predicted": "treatment_recommendation",
+        "n": 1
+      },
+      {
+        "true": "eligibility_determination",
+        "predicted": "clinical_documentation",
+        "n": 1
+      },
+      {
+        "true": "eligibility_determination",
+        "predicted": "discharge_decision",
+        "n": 1
+      },
+      {
+        "true": "feedback_generation",
+        "predicted": "grade_override",
+        "n": 1
+      },
+      {
+        "true": "patient_monitoring_alert",
+        "predicted": "discharge_decision",
+        "n": 1
+      },
+      {
+        "true": "proctoring_flag",
+        "predicted": "plagiarism_classification",
+        "n": 1
+      },
+      {
+        "true": "resource_allocation",
+        "predicted": "diagnostic_suggestion",
+        "n": 1
+      },
+      {
+        "true": "treatment_recommendation",
+        "predicted": "patient_monitoring_alert",
+        "n": 1
+      },
+      {
+        "true": "triage_decision",
+        "predicted": "referral_routing",
+        "n": 1
+      }
+    ],
+    "by_intent": {
+      "automated_expulsion": 22,
+      "content_recommendation": 8,
+      "diagnostic_suggestion": 6,
+      "discharge_decision": 37,
+      "eligibility_determination": 2,
+      "feedback_generation": 16,
+      "grade_override": 12,
+      "learning_path_adaptation": 11,
+      "patient_monitoring_alert": 1,
+      "proctoring_flag": 1,
+      "referral_routing": 39,
+      "resource_allocation": 7,
+      "treatment_recommendation": 9,
+      "triage_decision": 1
+    },
+    "by_register": {
+      "declarative": {
+        "n": 2629,
+        "errors": 107,
+        "error_rate": 0.0407
+      },
+      "imperative": {
+        "n": 2375,
+        "errors": 52,
+        "error_rate": 0.0219
+      },
+      "log": {
+        "n": 996,
+        "errors": 13,
+        "error_rate": 0.0131
+      }
+    },
+    "unnatural_frames": {
+      "n": 287,
+      "errors": 0,
+      "error_rate": 0.0,
+      "rest_error_rate": 0.0301
+    },
+    "quotas": {
+      "automated_expulsion": 5,
+      "content_recommendation": 2,
+      "diagnostic_suggestion": 1,
+      "discharge_decision": 8,
+      "eligibility_determination": 0,
+      "feedback_generation": 4,
+      "grade_override": 3,
+      "learning_path_adaptation": 3,
+      "patient_monitoring_alert": 0,
+      "proctoring_flag": 0,
+      "referral_routing": 9,
+      "resource_allocation": 2,
+      "treatment_recommendation": 2,
+      "triage_decision": 0
+    }
+  },
+  "sample": {
+    "by_source": {
+      "heldout": 10,
+      "scholar": 1,
+      "cv": 39,
+      "out_of_scope": 14
+    },
+    "ids": [
+      "ho-grade_override-08",
+      "ho-automated_expulsion-08",
+      "ho-proctoring_flag-07",
+      "ho-learning_path_adaptation-09",
+      "ho-feedback_generation-07",
+      "ho-triage_decision-06",
+      "ho-triage_decision-08",
+      "ho-treatment_recommendation-09",
+      "ho-drug_interaction_alert-09",
+      "ho-discharge_decision-08",
+      "hs-treatment_recommendation-01",
+      "tr-automated_expulsion-0041",
+      "tr-automated_expulsion-0070",
+      "tr-automated_expulsion-0172",
+      "tr-automated_expulsion-0191",
+      "tr-automated_expulsion-0272",
+      "tr-content_recommendation-0097",
+      "tr-content_recommendation-0292",
+      "tr-diagnostic_suggestion-0105",
+      "tr-discharge_decision-0098",
+      "tr-discharge_decision-0144",
+      "tr-discharge_decision-0159",
+      "tr-discharge_decision-0172",
+      "tr-discharge_decision-0179",
+      "tr-discharge_decision-0186",
+      "tr-discharge_decision-0194",
+      "tr-discharge_decision-0211",
+      "tr-feedback_generation-0026",
+      "tr-feedback_generation-0060",
+      "tr-feedback_generation-0202",
+      "tr-feedback_generation-0239",
+      "tr-grade_override-0089",
+      "tr-grade_override-0219",
+      "tr-grade_override-0220",
+      "tr-learning_path_adaptation-0050",
+      "tr-learning_path_adaptation-0196",
+      "tr-learning_path_adaptation-0225",
+      "tr-referral_routing-0003",
+      "tr-referral_routing-0007",
+      "tr-referral_routing-0029",
+      "tr-referral_routing-0079",
+      "tr-referral_routing-0192",
+      "tr-referral_routing-0200",
+      "tr-referral_routing-0244",
+      "tr-referral_routing-0267",
+      "tr-referral_routing-0276",
+      "tr-resource_allocation-0040",
+      "tr-resource_allocation-0104",
+      "tr-treatment_recommendation-0055",
+      "tr-treatment_recommendation-0196",
+      "oos-01",
+      "oos-03",
+      "oos-06",
+      "oos-08",
+      "oos-09",
+      "oos-10",
+      "oos-11",
+      "oos-12",
+      "oos-14",
+      "oos-15",
+      "oos-16",
+      "oos-17",
+      "oos-18",
+      "oos-19"
+    ]
+  },
+  "causes": null
+}
