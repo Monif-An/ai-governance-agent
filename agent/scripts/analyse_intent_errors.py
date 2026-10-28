@@ -275,12 +275,85 @@ def _write(doc: dict[str, Any]) -> None:
     RESULT_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
+def problems_in(filled: list[dict[str, str]], rows: list[dict[str, Any]]) -> list[str]:
+    """Why the scholar's CSV cannot be ingested (empty when it can)."""
+    if [{k: r.get(k) for k in COLUMNS if k not in SCHOLAR_COLUMNS} for r in filled] != _as_text(
+        rows
+    ):
+        return ["rows or non-cause columns differ from the committed sample"]
+    found: list[str] = []
+    for r in filled:
+        primary, secondary = r["primary_cause"].strip(), r["secondary_cause"].strip()
+        where = f"row {r['row']} ({r['id']})"
+        if r["source"] == "out_of_scope":
+            if primary or secondary:
+                found.append(f"{where}: an out-of-scope row takes a note, not a cause")
+            if not r["note"].strip():
+                found.append(f"{where}: an out-of-scope row needs a note")
+            continue
+        if primary not in CAUSES:
+            found.append(f"{where}: primary_cause {primary!r} is not one of {sorted(CAUSES)}")
+        if secondary and (secondary not in CAUSES or secondary == primary):
+            found.append(f"{where}: secondary_cause {secondary!r} must be another code or empty")
+    return found
+
+
+def tally(filled: list[dict[str, str]]) -> dict[str, Any]:
+    """The scholar's causes, counted by source and by confusion pair."""
+    errors = [r for r in filled if r["source"] != "out_of_scope"]
+
+    def count(selected: list[dict[str, str]], column: str) -> dict[str, int]:
+        found = Counter(r[column].strip() for r in selected if r[column].strip())
+        return {code: found.get(code, 0) for code in CAUSES}
+
+    groups = {
+        "all": errors,
+        "test": [r for r in errors if r["source"] in ("heldout", "scholar")],
+        "cv": [r for r in errors if r["source"] == "cv"],
+    }
+    pairs: dict[str, Counter[str]] = {}
+    for r in errors:
+        pairs.setdefault(f"{r['true_intent']} -> {r['predicted_intent']}", Counter())[
+            r["primary_cause"].strip()
+        ] += 1
+    return {
+        "assigned_by": "the scholar, blind (no cause proposed; point37_plan.md §4 option A)",
+        "n": len(errors),
+        "primary": {name: count(rows, "primary_cause") for name, rows in groups.items()},
+        "secondary": {name: count(rows, "secondary_cause") for name, rows in groups.items()},
+        "by_pair": {
+            pair: dict(sorted(c.items()))
+            for pair, c in sorted(pairs.items(), key=lambda kv: (-sum(kv[1].values()), kv[0]))
+        },
+        "label_questionable": [
+            r["id"] for r in errors if "C6" in (r["primary_cause"], r["secondary_cause"])
+        ],
+        "out_of_scope_notes": sum(1 for r in filled if r["source"] == "out_of_scope"),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     stage = parser.add_mutually_exclusive_group(required=True)
     stage.add_argument("--sample", action="store_true")
+    stage.add_argument("--ingest", action="store_true")
     stage.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
+
+    if args.ingest:
+        doc, rows = sample()
+        filled = _read_csv(CSV_PATH)
+        found = problems_in(filled, rows)
+        for problem in found:
+            print(problem)
+        if found:
+            print(f"not ingested: {len(found)} problem(s)")
+            return 1
+        doc["causes"] = tally(filled)
+        _write(doc)
+        print(f"primary causes: {doc['causes']['primary']}")
+        print(f"wrote {RESULT_PATH.name}")
+        return 0
 
     if args.sample:
         if CSV_PATH.exists() and any(r[c] for r in _read_csv(CSV_PATH) for c in SCHOLAR_COLUMNS):
@@ -295,10 +368,11 @@ def main(argv: list[str] | None = None) -> int:
 
     committed = json.loads(RESULT_PATH.read_text(encoding="utf-8"))
     doc, rows = sample()
-    problems = _diff({**committed, "causes": None}, doc)
-    if _as_text(rows) != [
-        {k: r[k] for k in r if k not in SCHOLAR_COLUMNS} for r in _read_csv(CSV_PATH)
-    ]:
+    filled = _read_csv(CSV_PATH)
+    if committed.get("causes") is not None:
+        doc["causes"] = tally(filled)
+    problems = _diff(committed, doc)
+    if _as_text(rows) != [{k: r[k] for k in r if k not in SCHOLAR_COLUMNS} for r in filled]:
         problems.append(f"{CSV_PATH.name}: a non-cause column differs from the recomputed sample")
     for problem in problems:
         print(problem)

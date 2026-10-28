@@ -318,5 +318,145 @@
       "oos-19"
     ]
   },
-  "causes": null
+  "causes": {
+    "assigned_by": "the scholar, blind (no cause proposed; point37_plan.md \u00a74 option A)",
+    "n": 50,
+    "primary": {
+      "all": {
+        "C1": 16,
+        "C2": 2,
+        "C3": 23,
+        "C4": 7,
+        "C5": 1,
+        "C6": 1
+      },
+      "test": {
+        "C1": 1,
+        "C2": 2,
+        "C3": 8,
+        "C4": 0,
+        "C5": 0,
+        "C6": 0
+      },
+      "cv": {
+        "C1": 15,
+        "C2": 0,
+        "C3": 15,
+        "C4": 7,
+        "C5": 1,
+        "C6": 1
+      }
+    },
+    "secondary": {
+      "all": {
+        "C1": 1,
+        "C2": 2,
+        "C3": 2,
+        "C4": 1,
+        "C5": 10,
+        "C6": 0
+      },
+      "test": {
+        "C1": 0,
+        "C2": 2,
+        "C3": 2,
+        "C4": 0,
+        "C5": 0,
+        "C6": 0
+      },
+      "cv": {
+        "C1": 1,
+        "C2": 0,
+        "C3": 0,
+        "C4": 1,
+        "C5": 10,
+        "C6": 0
+      }
+    },
+    "by_pair": {
+      "referral_routing -> resource_allocation": {
+        "C1": 7
+      },
+      "automated_expulsion -> learning_path_adaptation": {
+        "C3": 5
+      },
+      "discharge_decision -> resource_allocation": {
+        "C4": 4,
+        "C6": 1
+      },
+      "discharge_decision -> referral_routing": {
+        "C2": 1,
+        "C4": 2
+      },
+      "feedback_generation -> learning_path_adaptation": {
+        "C3": 3
+      },
+      "grade_override -> learning_path_adaptation": {
+        "C1": 2,
+        "C5": 1
+      },
+      "content_recommendation -> learning_path_adaptation": {
+        "C3": 2
+      },
+      "feedback_generation -> content_recommendation": {
+        "C3": 2
+      },
+      "learning_path_adaptation -> grade_override": {
+        "C3": 2
+      },
+      "resource_allocation -> discharge_decision": {
+        "C1": 2
+      },
+      "treatment_recommendation -> diagnostic_suggestion": {
+        "C2": 1,
+        "C3": 1
+      },
+      "automated_expulsion -> student_risk_prediction": {
+        "C3": 1
+      },
+      "diagnostic_suggestion -> treatment_recommendation": {
+        "C3": 1
+      },
+      "discharge_decision -> clinical_documentation": {
+        "C4": 1
+      },
+      "drug_interaction_alert -> patient_monitoring_alert": {
+        "C3": 1
+      },
+      "grade_override -> attendance_decision": {
+        "C3": 1
+      },
+      "learning_path_adaptation -> content_recommendation": {
+        "C3": 1
+      },
+      "learning_path_adaptation -> feedback_generation": {
+        "C3": 1
+      },
+      "proctoring_flag -> feedback_generation": {
+        "C3": 1
+      },
+      "referral_routing -> treatment_recommendation": {
+        "C1": 1
+      },
+      "referral_routing -> triage_decision": {
+        "C1": 1
+      },
+      "treatment_recommendation -> patient_monitoring_alert": {
+        "C1": 1
+      },
+      "treatment_recommendation -> referral_routing": {
+        "C1": 1
+      },
+      "triage_decision -> referral_routing": {
+        "C1": 1
+      },
+      "triage_decision -> resource_allocation": {
+        "C3": 1
+      }
+    },
+    "label_questionable": [
+      "tr-discharge_decision-0172"
+    ],
+    "out_of_scope_notes": 14
+  }
 }

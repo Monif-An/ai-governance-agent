@@ -52,7 +52,7 @@ def csv_rows(script: Any) -> list[dict[str, str]]:
 def test_committed_tallies_reproduce(
     doc: dict[str, Any], recomputed: tuple[dict[str, Any], list[dict[str, Any]]]
 ) -> None:
-    assert {**doc, "causes": None} == recomputed[0]
+    assert {**doc, "causes": None} == {**recomputed[0], "causes": None}
 
 
 def test_committed_csv_reproduces_bar_the_causes(
@@ -97,10 +97,72 @@ def test_cv_rows_follow_the_quotas_and_are_errors(
             assert r["true_intent"] != r["predicted_intent"]
 
 
-def test_the_cause_columns_start_empty(script: Any, csv_rows: list[dict[str, str]]) -> None:
-    # Option A: the scholar assigns every cause blind. Fails once the CSV is filled,
-    # and is then replaced by the ingest tests (commit 3).
-    assert all(not r[c] for r in csv_rows for c in script.SCHOLAR_COLUMNS)
+def test_committed_causes_are_the_csv_tally(
+    script: Any,
+    doc: dict[str, Any],
+    csv_rows: list[dict[str, str]],
+    recomputed: tuple[dict[str, Any], list[dict[str, Any]]],
+) -> None:
+    assert script.problems_in(csv_rows, recomputed[1]) == []
+    assert doc["causes"] == script.tally(csv_rows)
+
+
+def test_every_error_has_one_primary_cause(doc: dict[str, Any]) -> None:
+    causes = doc["causes"]
+    assert causes["n"] == 50 and causes["out_of_scope_notes"] == 14
+    assert sum(causes["primary"]["all"].values()) == 50
+    assert sum(causes["primary"]["test"].values()) == 11
+    assert sum(causes["primary"]["cv"].values()) == 39
+    assert sum(sum(c.values()) for c in causes["by_pair"].values()) == 50
+
+
+def _filled(rows: list[dict[str, Any]]) -> list[dict[str, str]]:
+    out = []
+    for r in rows:
+        text = {k: str(v) for k, v in r.items()}
+        if r["source"] == "out_of_scope":
+            text["note"] = "looks in scope"
+        else:
+            text["primary_cause"] = "C1"
+        out.append(text)
+    return out
+
+
+def test_ingest_accepts_a_complete_review(
+    script: Any, recomputed: tuple[dict[str, Any], list[dict[str, Any]]]
+) -> None:
+    assert script.problems_in(_filled(recomputed[1]), recomputed[1]) == []
+
+
+@pytest.mark.parametrize(
+    ("row", "column", "value", "message"),
+    [
+        (0, "primary_cause", "", "is not one of"),
+        (0, "primary_cause", "C9", "is not one of"),
+        (0, "secondary_cause", "C1", "another code"),
+        (60, "primary_cause", "C1", "takes a note"),
+        (60, "note", "", "needs a note"),
+        (0, "text", "edited", "differ from the committed sample"),
+        (0, "true_intent", "attendance_decision", "differ from the committed sample"),
+    ],
+)
+def test_ingest_refuses_a_bad_review(
+    script: Any,
+    recomputed: tuple[dict[str, Any], list[dict[str, Any]]],
+    row: int,
+    column: str,
+    value: str,
+    message: str,
+) -> None:
+    filled = _filled(recomputed[1])
+    filled[row][column] = value
+    assert any(message in p for p in script.problems_in(filled, recomputed[1]))
+
+
+def test_ingest_refuses_a_missing_row(
+    script: Any, recomputed: tuple[dict[str, Any], list[dict[str, Any]]]
+) -> None:
+    assert script.problems_in(_filled(recomputed[1])[:-1], recomputed[1])
 
 
 def test_unseen_words_are_absent_from_training(script: Any, csv_rows: list[dict[str, str]]) -> None:
