@@ -1,238 +1,301 @@
 # Cross-Framework Governance Gaps
 
 **Project:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
-**Scholar:** Monif ANWAR | **Institution:** IIT Patna | **Milestone:** M2b
+**Scholar:** Monif ANWAR | **Institution:** IIT Patna | **Milestones:** M2b, re-read in M3a-P30Y
 
-12 gaps documented across 6 frameworks (EU AI Act, NIST AI RMF, NITI Aayog Part 1 & 2, CAC Algorithmic Recommendations, CAC Deep Synthesis).
+13 gaps across 6 frameworks (EU AI Act, NIST AI RMF, NITI Aayog Part 1 & 2, CAC Algorithmic Recommendations, CAC Deep Synthesis), re-verified against the 1,156-rule corpus. Counts are multi-label (a rule counts under every category it carries); the primary-category count is in brackets.
+
+| Status | Gaps |
+|---|---|
+| holds | GAP-02, GAP-05 |
+| moved | GAP-01, GAP-03, GAP-07, GAP-09, GAP-11 |
+| closed | GAP-04, GAP-06, GAP-08, GAP-10, GAP-12 |
+| new | GAP-13 |
 
 ---
 
-## GAP-01 — Mandatory human oversight: EU AI Act = 98 rules, NIST AI RMF = 0
+## GAP-01 — Mandatory human oversight: EU AI Act = 218 rules, NIST AI RMF = 0, CAC Deep Synthesis = 2
 
-**Category:** oversight | **Gap type:** `mandatory_vs_absent`
+**Status:** moved | **Category:** oversight | **Gap type:** `mandatory_vs_absent`
 
-| Framework | Obligation | Rule count |
+*EU mandatory oversight rules grew from 98 to 218 as the EU text was segmented at paragraph level; NIST still has none, but CAC Deep Synthesis now has 2.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| EU_AI_ACT | mandatory | **98** |
-| NIST_AI_RMF | mandatory | 0 |
-| CAC_DEEP | mandatory | 0 |
+| EU_AI_ACT | mandatory | **218** [149] |
+| NIST_AI_RMF | mandatory | 0 [0] |
+| CAC_DEEP | mandatory | 2 [0] |
+
+**M2b:** Mandatory human oversight: EU AI Act = 98 rules, NIST AI RMF = 0
 
 **Example rules (EU_AI_ACT):**
+- `EU-Art2(5)` (EU-2(5)-1014-R01): "This Regulation shall not affect the application of the provisions on the liability of providers of intermediary service"
 - `EU-Art3(48)` (EU-3(48)-0067-R01): "‘national competent authority’ means a notifying authority or a market surveillance authority; as regards AI systems
 put"
-- `EU-Art18(e)` (EU-18(e)-0216-R01): "Each Member State shall determine conditions under which the documentation referred to in paragraph 1 remains at
-the dis"
 
-**Thesis implication:** EU AI Act Art.14 creates a legally binding obligation requiring providers of high-risk AI systems to implement human oversight measures, enabling deployers to monitor, correct, and override AI outputs. NIST AI RMF and CAC Deep Synthesis Regulation contain no equivalent mandatory oversight requirement — oversight remains discretionary. This gap creates a fundamental asymmetry: EU-deployed AI systems face enforceable oversight duties while US-framework-aligned systems may deploy without binding human-in-the-loop guarantees.
+**Thesis implication:** EU AI Act Art.14 creates a legally binding obligation requiring providers of high-risk AI systems to implement human oversight measures, enabling deployers to monitor, correct, and override AI outputs; the corpus holds 218 mandatory oversight rules for it. NIST AI RMF contains no mandatory oversight requirement and CAC Deep Synthesis only 2, so oversight elsewhere remains largely discretionary. EU-deployed AI systems face enforceable oversight duties while US-framework-aligned systems may deploy without binding human-in-the-loop guarantees.
 
 ---
 
-## GAP-02 — Safety prohibitions: EU AI Act = 36 rules, all other frameworks = 0
+## GAP-02 — Safety prohibitions: EU AI Act = 5 rules, all other frameworks = 0
 
-**Category:** safety | **Gap type:** `prohibited_vs_absent`
+**Status:** holds | **Category:** safety | **Gap type:** `prohibited_vs_absent`
 
-| Framework | Obligation | Rule count |
+*Still EU-only, but 5 safety prohibitions, not 36: the M2b count included mandates the parser later read as obligations (P30E/P30F) and rules P30Q-T re-segmented. The shape of the gap (EU alone prohibits) is unchanged.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| EU_AI_ACT | prohibited | **36** |
-| NIST_AI_RMF | prohibited | 0 |
-| NITI_PART1 | prohibited | 0 |
-| NITI_PART2 | prohibited | 0 |
-| CAC_ALGO | prohibited | 0 |
-| CAC_DEEP | prohibited | 0 |
+| EU_AI_ACT | prohibited | **5** [5] |
+| NIST_AI_RMF | prohibited | 0 [0] |
+| NITI_PART1 | prohibited | 0 [0] |
+| NITI_PART2 | prohibited | 0 [0] |
+| CAC_ALGO | prohibited | 0 [0] |
+| CAC_DEEP | prohibited | 0 [0] |
+
+**M2b:** Safety prohibitions: EU AI Act = 36 rules, all other frameworks = 0
 
 **Example rules (EU_AI_ACT):**
-- `EU-Art2(g)` (EU-2(g)-0016-R01): "This Regulation does not apply to areas outside the scope of Union law, and shall not, in any event, affect the
-competen"
-- `EU-Art2(g)` (EU-2(g)-0016-R02): "This Regulation shall not affect the application of the provisions on the liability of providers of intermediary service"
+- `EU-Art5(1)(f)` (EU-5(f)-0103-R01): "the placing on the market, the putting into service for this specific purpose, or the use of AI systems to infer emotion"
+- `EU-Art23(2)` (EU-23(2)-1095-R01): "Where an importer has sufficient reason to consider that a high-risk AI system is not in conformity with this
+Regulation"
 
-**Thesis implication:** The EU AI Act is the only framework among the six studied to contain explicit safety-category prohibitions (36 rules). No other framework — NIST AI RMF, NITI Aayog, CAC Algorithmic Recommendations, or CAC Deep Synthesis — contains a comparable set of safety-specific prohibitions. This reveals a fundamental regulatory philosophy gap: the EU treats certain AI safety risks as categorically impermissible, while other frameworks treat similar risks as hazards to be managed or mitigated rather than categorically banned.
+**Thesis implication:** The EU AI Act is the only framework among the six studied to contain explicit safety-category prohibitions (5 rules). No other framework (NIST AI RMF, NITI Aayog, CAC Algorithmic Recommendations, or CAC Deep Synthesis) contains a safety-specific prohibition. The EU treats certain AI safety risks as categorically impermissible, while the other frameworks treat similar risks as hazards to be managed or mitigated rather than banned.
 
 ---
 
-## GAP-03 — Safety obligations: EU mandates 523 rules, NIST AI RMF only recommends
+## GAP-03 — Safety obligations: EU mandates 218 rules, NIST AI RMF only recommends
 
-**Category:** safety | **Gap type:** `mandatory_vs_recommended`
+**Status:** moved | **Category:** safety | **Gap type:** `mandatory_vs_recommended`
 
-| Framework | Obligation | Rule count |
+*EU mandatory safety rules fall from 523 to 218 (the M2b count included rules re-categorised by P30H and re-segmented by P30Q-T); NIST still mandates none and now carries 1 recommended safety rule, not 10.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| EU_AI_ACT | mandatory | **523** |
-| NIST_AI_RMF | mandatory | 0 |
+| EU_AI_ACT | mandatory | **218** [218] |
+| NIST_AI_RMF | mandatory | 0 [0] |
+
+**M2b:** Safety obligations: EU mandates 523 rules, NIST AI RMF only recommends
 
 **Example rules (EU_AI_ACT):**
-- `EU-Art2(g)` (EU-2(g)-0016-R04): "Such activities shall be conducted in accordance with
-applicable Union law."
-- `EU-Art5(i)` (EU-5(i)-0106-R01): "The use of ‘real-time’ remote biometric identification systems in publicly accessible spaces for the purposes of law
-enf"
+- `EU-Art5(2)-after(b)` (EU-5(2)-1029-R01): "In addition, the use of ‘real-time’ remote biometric identification systems in publicly accessible spaces for the purpos"
+- `EU-Art6(1)` (EU-6-0109-R01): "Irrespective of whether an AI system is placed on the market or put into service independently of the products
+referred "
 
-**Thesis implication:** The EU AI Act's 523 mandatory safety rules create binding legal obligations for AI providers. NIST AI RMF, by contrast, produces zero mandatory safety rules but 10 recommended safety practices. This obligation-type divergence reflects a fundamental governance philosophy difference: the EU employs command-and-control regulation while NIST employs voluntary guidance frameworks. AI systems that comply with NIST guidance alone may not satisfy EU legal requirements, creating compliance complexity for transatlantic AI deployments.
+**Thesis implication:** The EU AI Act's 218 mandatory safety rules create binding legal obligations for AI providers. NIST AI RMF, by contrast, produces no mandatory safety rule; its safety content is voluntary guidance. The EU employs command-and-control regulation while NIST employs a voluntary framework, so AI systems that follow NIST guidance alone may not satisfy EU legal requirements, creating compliance complexity for transatlantic AI deployments.
 
 ---
 
 ## GAP-04 — Autonomy prohibitions: CAC_ALGO = 9 rules, NIST AI RMF = 0, NITI Part 1 = 0
 
-**Category:** autonomy | **Gap type:** `prohibited_vs_absent`
+**Status:** closed | **Category:** autonomy | **Gap type:** `prohibited_vs_absent`
 
-| Framework | Obligation | Rule count |
+*Closed by a change of method, not of the frameworks: P30H retired the `autonomy` category (its terms are empty), so no rule carries it. The nine CAC Algorithmic Recommendations prohibitions are now counted under transparency and ethics; their story continues as GAP-13. Autonomy is read from autonomy_level (corpus/overlay/autonomy_by_framework.csv).*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| CAC_ALGO | prohibited | **9** |
-| NIST_AI_RMF | prohibited | 0 |
-| NITI_PART1 | prohibited | 0 |
+| CAC_ALGO | prohibited | **0** [0] |
+| NIST_AI_RMF | prohibited | 0 [0] |
+| NITI_PART1 | prohibited | 0 [0] |
 
-**Example rules (CAC_ALGO):**
-- `CAC-ALGO-Art6` (CAC-ALGO-6-0817-R02): "The providers of algorithmic recommendation services must not use algorithmic recommendation services to engage in activ"
-- `CAC-ALGO-Art8` (CAC-ALGO-8-0819-R01): "The providers of algorithmic recommendation services shall periodically check, assess, and verify algorithm mechanisms, "
+**M2b:** Autonomy prohibitions: CAC_ALGO = 9 rules, NIST AI RMF = 0, NITI Part 1 = 0
 
-**Thesis implication:** CAC Algorithmic Recommendations (China) contains 9 explicit prohibitions targeting AI system autonomy — specifically prohibiting algorithmic manipulation, addiction-inducing recommendation loops, and discriminatory content amplification. NIST AI RMF and NITI Aayog Part 1 contain zero such prohibitions. This gap reflects distinct regulatory priorities: Chinese regulations treat algorithmic autonomy risks as requiring explicit prohibition, while US and Indian frameworks leave these behaviours to organizational risk management discretion.
+**Thesis implication:** M2b reading, kept as history: CAC Algorithmic Recommendations (China) contains 9 explicit prohibitions targeting algorithmic manipulation, addiction-inducing recommendation loops, and discriminatory content amplification, while NIST AI RMF and NITI Aayog Part 1 contain none.
 
 ---
 
-## GAP-05 — Transparency mandatory: CAC Deep Synthesis = 21 rules, NIST AI RMF = 0
+## GAP-05 — Transparency mandatory: CAC Deep Synthesis = 23 rules, NIST AI RMF = 0
 
-**Category:** transparency | **Gap type:** `mandatory_vs_absent`
+**Status:** holds | **Category:** transparency | **Gap type:** `mandatory_vs_absent`
 
-| Framework | Obligation | Rule count |
+*CAC Deep Synthesis transparency mandates 21 -> 23; NIST still 0.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| CAC_DEEP | mandatory | **21** |
-| NIST_AI_RMF | mandatory | 0 |
+| CAC_DEEP | mandatory | **23** [21] |
+| NIST_AI_RMF | mandatory | 0 [0] |
+
+**M2b:** Transparency mandatory: CAC Deep Synthesis = 21 rules, NIST AI RMF = 0
 
 **Example rules (CAC_DEEP):**
 - `CAC-DEEP-Art4` (CAC-DEEP-4-0850-R01): "The provision of deep synthesis services shall comply with laws and regulations, respect social mores and ethics, and ad"
-- `CAC-DEEP-Art8` (CAC-DEEP-8-0854-R01): "Deep synthesis service providers shall draft and disclose management rules and platform covenants, improve service agree"
+- `CAC-DEEP-Art7` (CAC-DEEP-7-0853-R01): "Deep synthesis service providers shall implement primary responsibility for information security, establishing and compl"
 
-**Thesis implication:** CAC Deep Synthesis Regulation (China) mandates 21 transparency-related obligations for deep synthesis service providers, including mandatory content labelling, user disclosure requirements, and consent mechanisms. NIST AI RMF contains zero mandatory transparency rules. This gap is particularly significant for AI-generated content governance: Chinese platforms face strict statutory disclosure duties while NIST-aligned systems can elect their own transparency approaches, resulting in asymmetric consumer protection across jurisdictions.
+**Thesis implication:** CAC Deep Synthesis Regulation (China) mandates 23 transparency-related obligations for deep synthesis service providers, including mandatory content labelling, user disclosure requirements, and consent mechanisms. NIST AI RMF contains no mandatory transparency rule. Chinese platforms face strict statutory disclosure duties for AI-generated content while NIST-aligned systems choose their own transparency approach, giving asymmetric consumer protection across jurisdictions.
 
 ---
 
 ## GAP-06 — Autonomy constraints mandatory: EU AI Act = 26 rules, NIST AI RMF = 0, NITI Part 1 = 0
 
-**Category:** autonomy | **Gap type:** `mandatory_vs_absent`
+**Status:** closed | **Category:** autonomy | **Gap type:** `mandatory_vs_absent`
 
-| Framework | Obligation | Rule count |
+*Closed by a change of method: P30H retired the `autonomy` category, so no rule carries it. Autonomy is read from autonomy_level instead, where no framework contemplates fully autonomous operation (corpus/overlay/autonomy_by_framework.csv).*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| EU_AI_ACT | mandatory | **26** |
-| NIST_AI_RMF | mandatory | 0 |
-| NITI_PART1 | mandatory | 0 |
+| EU_AI_ACT | mandatory | **0** [0] |
+| NIST_AI_RMF | mandatory | 0 [0] |
+| NITI_PART1 | mandatory | 0 [0] |
 
-**Example rules (EU_AI_ACT):**
-- `EU-Art4` (EU-4-0095-R01): "AI literacy
-Providers and deployers of AI systems shall take measures to ensure, to their best extent, a sufficient leve"
-- `EU-Art5` (EU-5-0096-R01): "The following AI practices shall be prohibited:"
+**M2b:** Autonomy constraints mandatory: EU AI Act = 26 rules, NIST AI RMF = 0, NITI Part 1 = 0
 
-**Thesis implication:** The EU AI Act imposes 26 mandatory rules constraining AI system autonomy — restricting what decisions AI systems may make independently without human involvement, particularly in high-risk domains. NIST AI RMF and NITI Aayog Part 1 contain zero mandatory autonomy constraints. This gap means EU-regulated AI systems face explicit, enforceable limits on autonomous decision-making scope while US and Indian governance frameworks do not define equivalent binding boundaries on AI autonomous action.
+**Thesis implication:** M2b reading, kept as history: the EU AI Act imposed 26 mandatory rules constraining AI system autonomy, while NIST AI RMF and NITI Aayog Part 1 contained none.
 
 ---
 
-## GAP-07 — Ethics framed as recommendation: NITI Aayog = 4+5 rules, EU AI Act = 0, CAC = 0
+## GAP-07 — Ethics framed as recommendation: NITI Aayog = 3+3 rules, EU AI Act = 0, CAC = 0
 
-**Category:** ethics | **Gap type:** `recommended_vs_absent`
+**Status:** moved | **Category:** ethics | **Gap type:** `recommended_vs_absent`
 
-| Framework | Obligation | Rule count |
+*NITI Aayog still alone in framing ethics as recommendation: Part 1 = 3, Part 2 = 3 (M2b: 4 and 5); EU AI Act and CAC still 0.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| NITI_PART2 | recommended | **5** |
-| EU_AI_ACT | recommended | 0 |
-| CAC_ALGO | recommended | 0 |
-| CAC_DEEP | recommended | 0 |
+| NITI_PART2 | recommended | **3** [3] |
+| EU_AI_ACT | recommended | 0 [0] |
+| CAC_ALGO | recommended | 0 [0] |
+| CAC_DEEP | recommended | 0 [0] |
+
+**M2b:** Ethics framed as recommendation: NITI Aayog = 4+5 rules, EU AI Act = 0, CAC = 0
 
 **Example rules (NITI_PART2):**
-- `NITI2-S2.11` (NITI2-2.11-0735-R03): "In addition, thinking through
-the various considerations requires a wide-ranging perspective and should
-ideally involve "
-- `NITI2-S3.19` (NITI2-3.19-0755-R02): "Relying on private initiative for areas relating to responsible AI may not be
-sufficient and national governments as wel"
+- `NITI2-S1.3` (NITI2-1.3-0721-R03): "It should also strive
+to ensure that an unfair exclusion of services or benefits does
+not happen."
+- `NITI2-S1.3` (NITI2-1.3-0721-R04): "Principle of Privacy and Security AI should maintain privacy and security of data - of individuals
+or entities that is u"
 
-**Thesis implication:** NITI Aayog's AI strategy documents uniquely frame ethics as recommended practice — 4 recommended ethics rules in Part 1 and 5 in Part 2. EU AI Act and CAC frameworks contain zero recommended ethics rules, relying instead on mandatory provisions or silence. This reflects India's principles-based ethics approach: promoting ethical AI through guidance rather than enforcement, creating a softer regulatory floor than the EU's binding ethics-adjacent requirements and a different normative model from China's mandatory-prohibition approach.
+**Thesis implication:** NITI Aayog's AI strategy documents uniquely frame ethics as recommended practice: 3 recommended ethics rules in Part 1 and 3 in Part 2. The EU AI Act and the CAC frameworks contain no recommended ethics rule, relying instead on mandatory provisions or silence. This reflects India's principles-based approach, promoting ethical AI through guidance rather than enforcement.
 
 ---
 
 ## GAP-08 — Ethics mandatory: EU AI Act = 8, NITI Part 2 = 8, NIST AI RMF = 0, CAC = 0
 
-**Category:** ethics | **Gap type:** `mandatory_vs_absent`
+**Status:** closed | **Category:** ethics | **Gap type:** `mandatory_vs_absent`
 
-| Framework | Obligation | Rule count |
+*The M2b claim (EU and NITI Part 2 mandate ethics, NIST and CAC are silent) no longer holds: NIST, CAC Algorithmic Recommendations and CAC Deep Synthesis each carry 1 mandatory ethics rule, and the EU now carries 34 against NITI Part 2's 4. The EU-heavy distribution remains visible in the overlay, but not as an absence.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| EU_AI_ACT | mandatory | **8** |
-| NIST_AI_RMF | mandatory | 0 |
-| CAC_ALGO | mandatory | 0 |
+| EU_AI_ACT | mandatory | **34** [12] |
+| NIST_AI_RMF | mandatory | 1 [1] |
+| CAC_ALGO | mandatory | 1 [0] |
+
+**M2b:** Ethics mandatory: EU AI Act = 8, NITI Part 2 = 8, NIST AI RMF = 0, CAC = 0
 
 **Example rules (EU_AI_ACT):**
-- `EU-Art65` (EU-65-0385-R01): "The Board shall be composed of one representative per Member State."
-- `EU-Art65` (EU-65-0385-R02): "The European Data Protection Supervisor shall
-participate as observer."
+- `EU-Art3(48)` (EU-3(48)-0067-R01): "‘national competent authority’ means a notifying authority or a market surveillance authority; as regards AI systems
+put"
+- `EU-Art5(4)` (EU-5(4)-1031-R01): "Without prejudice to paragraph 3, each use of a ‘real-time’ remote biometric identification system in publicly
+accessibl"
 
-**Thesis implication:** Both EU AI Act (8 rules) and NITI Aayog Part 2 (8 rules) mandate ethics-related obligations, showing rare cross-regional agreement between Europe and India on the necessity of binding ethical AI requirements. NIST AI RMF, CAC Algorithmic Recommendations, and CAC Deep Synthesis contain zero mandatory ethics rules. This EU–India convergence on ethics mandates, while the US and Chinese frameworks remain silent, represents a significant governance alignment with implications for multilateral AI standards discussions.
+**Thesis implication:** M2b reading, kept as history: both the EU AI Act and NITI Aayog Part 2 mandated ethics-related obligations (8 rules each) while NIST AI RMF and the CAC frameworks contained none.
 
 ---
 
-## GAP-09 — Safety mandate scale: EU AI Act = 523 rules, CAC_ALGO = 1, CAC_DEEP = 2
+## GAP-09 — Safety mandate scale: EU AI Act = 218 rules, CAC_ALGO = 1, CAC_DEEP = 2
 
-**Category:** safety | **Gap type:** `mandatory_vs_sparse`
+**Status:** moved | **Category:** safety | **Gap type:** `mandatory_vs_sparse`
 
-| Framework | Obligation | Rule count |
+*Scale differential still holds: EU 218 mandatory safety rules (M2b: 523) against CAC Algorithmic Recommendations 1 and CAC Deep Synthesis 2.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| EU_AI_ACT | mandatory | **523** |
-| CAC_ALGO | mandatory | 1 |
-| CAC_DEEP | mandatory | 2 |
+| EU_AI_ACT | mandatory | **218** [218] |
+| CAC_ALGO | mandatory | 1 [1] |
+| CAC_DEEP | mandatory | 2 [2] |
+
+**M2b:** Safety mandate scale: EU AI Act = 523 rules, CAC_ALGO = 1, CAC_DEEP = 2
 
 **Example rules (EU_AI_ACT):**
-- `EU-Art2(g)` (EU-2(g)-0016-R04): "Such activities shall be conducted in accordance with
-applicable Union law."
-- `EU-Art5(i)` (EU-5(i)-0106-R01): "The use of ‘real-time’ remote biometric identification systems in publicly accessible spaces for the purposes of law
-enf"
+- `EU-Art5(2)-after(b)` (EU-5(2)-1029-R01): "In addition, the use of ‘real-time’ remote biometric identification systems in publicly accessible spaces for the purpos"
+- `EU-Art6(1)` (EU-6-0109-R01): "Irrespective of whether an AI system is placed on the market or put into service independently of the products
+referred "
 
-**Thesis implication:** The EU AI Act generates 523 mandatory safety rules — 523× more than CAC Algorithmic Recommendations (1 rule) and 261× more than CAC Deep Synthesis (2 rules). Even accounting for document length differences, this scale differential reveals that comprehensive safety regulation is not a shared priority across AI governance frameworks. The EU treats safety compliance as an extensive, multi-domain obligation encompassing risk management, conformity assessment, and post-market monitoring, while Chinese AI regulations concentrate their mandatory obligations on transparency and content autonomy rather than systemic safety.
+**Thesis implication:** The EU AI Act generates 218 mandatory safety rules, against 1 in CAC Algorithmic Recommendations and 2 in CAC Deep Synthesis. Even accounting for document length, comprehensive safety regulation is not a shared priority: the EU treats safety as an extensive obligation spanning risk management, conformity assessment and post-market monitoring, while the Chinese regulations concentrate their mandates on transparency and content integrity rather than systemic safety.
 
 ---
 
 ## GAP-10 — Intra-CAC oversight split: CAC_ALGO = 6 mandatory oversight rules, CAC_DEEP = 0
 
-**Category:** oversight | **Gap type:** `mandatory_vs_absent`
+**Status:** closed | **Category:** oversight | **Gap type:** `mandatory_vs_absent`
 
-| Framework | Obligation | Rule count |
+*Closed: CAC Algorithmic Recommendations and CAC Deep Synthesis now carry 2 mandatory oversight rules each (M2b: 6 and 0), so the intra-CAC split is gone.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| CAC_ALGO | mandatory | **6** |
-| CAC_DEEP | mandatory | 0 |
+| CAC_ALGO | mandatory | **2** [2] |
+| CAC_DEEP | mandatory | 2 [0] |
+
+**M2b:** Intra-CAC oversight split: CAC_ALGO = 6 mandatory oversight rules, CAC_DEEP = 0
 
 **Example rules (CAC_ALGO):**
 - `CAC-ALGO-Art7` (CAC-ALGO-7-0818-R01): "The providers of algorithmic recommendation services shall implement entity responsibility for algorithm security, estab"
-- `CAC-ALGO-Art17` (CAC-ALGO-17-0828-R01): "The providers of algorithmic recommendation services shall provide users with options not targetting their individual ch"
+- `CAC-ALGO-Art17` (CAC-ALGO-17-0828-R04): "Where algorithmic recommendation service providers' use of algorithms causes a major impact on users' rights and interes"
 
-**Thesis implication:** Within China's two studied AI regulations, CAC Algorithmic Recommendations mandates 6 oversight rules while CAC Deep Synthesis mandates zero. Both regulations govern large-scale AI-driven services, yet only the algorithmic recommendation regulation establishes mandatory oversight requirements. This intra-jurisdictional gap — between two regulations from the same regulatory body — demonstrates that oversight requirements are technology-context-specific even within a single national regulatory framework, challenging the assumption that national AI governance is internally consistent.
+**Thesis implication:** M2b reading, kept as history: within China's two studied AI regulations, CAC Algorithmic Recommendations mandated 6 oversight rules while CAC Deep Synthesis mandated none.
 
 ---
 
-## GAP-11 — Transparency mandatory: EU AI Act = 23, CAC = 13–21, NIST AI RMF = 0
+## GAP-11 — Transparency mandatory: EU AI Act = 53, CAC = 19–23, NIST AI RMF = 0
 
-**Category:** transparency | **Gap type:** `mandatory_vs_absent`
+**Status:** moved | **Category:** transparency | **Gap type:** `mandatory_vs_absent`
 
-| Framework | Obligation | Rule count |
+*EU transparency mandates 23 -> 53 (paragraph-level EU segmentation and multi-label categories); CAC 19 and 23; NIST still 0.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| EU_AI_ACT | mandatory | **23** |
-| NIST_AI_RMF | mandatory | 0 |
+| EU_AI_ACT | mandatory | **53** [23] |
+| NIST_AI_RMF | mandatory | 0 [0] |
+
+**M2b:** Transparency mandatory: EU AI Act = 23, CAC = 13–21, NIST AI RMF = 0
 
 **Example rules (EU_AI_ACT):**
-- `EU-Art53(a)` (EU-53(a)-0303-R01): "draw up and keep up-to-date the technical documentation of the model, including its training and testing process and
-the"
-- `EU-Art53(b)` (EU-53(b)-0304-R01): "Without prejudice to the need to observe and protect
-intellectual property rights and confidential business information "
+- `EU-Art6(4)` (EU-6(4)-1039-R03): "Upon request of national competent authorities, the provider shall provide the documentation of
+the assessment."
+- `EU-Art8(2)` (EU-8(2)-1047-R02): "In ensuring
+the compliance of high-risk AI systems referred to in paragraph 1 with the requirements set out in this Sect"
 
-**Thesis implication:** EU AI Act (23 rules) and CAC frameworks (CAC_ALGO = 13, CAC_DEEP = 21) both mandate transparency obligations, while NIST AI RMF contains zero mandatory transparency rules and relies entirely on recommended practices. For organisations deploying AI globally, this creates a regulatory patchwork: EU and Chinese markets impose statutory disclosure, documentation, and labelling duties while US governance frameworks treat transparency as voluntary best practice, generating compliance asymmetry that disproportionately burdens organisations seeking simultaneous compliance across all three jurisdictions.
+**Thesis implication:** The EU AI Act (53 rules) and the CAC frameworks (CAC_ALGO = 19, CAC_DEEP = 23) both mandate transparency obligations, while NIST AI RMF contains no mandatory transparency rule. For organisations deploying AI globally this is a regulatory patchwork: EU and Chinese markets impose statutory disclosure, documentation and labelling duties while US guidance treats transparency as voluntary best practice.
 
 ---
 
 ## GAP-12 — Autonomy prohibited: EU AI Act = 7 rules, NITI Part 1 = 0, NIST AI RMF = 0
 
-**Category:** autonomy | **Gap type:** `prohibited_vs_absent`
+**Status:** closed | **Category:** autonomy | **Gap type:** `prohibited_vs_absent`
 
-| Framework | Obligation | Rule count |
+*Closed by a change of method: P30H retired the `autonomy` category. The EU's Article 5 prohibited practices are matched by the specific-practice key (corpus/taxonomy/art5_practices.json), not by a category, and are counted under safety and ethics.*
+
+| Framework | Obligation | Rule count [primary] |
 |-----------|-----------|------------|
-| EU_AI_ACT | prohibited | **7** |
-| NITI_PART1 | prohibited | 0 |
-| NIST_AI_RMF | prohibited | 0 |
+| EU_AI_ACT | prohibited | **0** [0] |
+| NITI_PART1 | prohibited | 0 [0] |
+| NIST_AI_RMF | prohibited | 0 [0] |
 
-**Example rules (EU_AI_ACT):**
-- `EU-Art5(d)` (EU-5(d)-0101-R01): "the placing on the market, the putting into service for this specific purpose, or the use of an AI system for making ris"
-- `EU-Art54(d)` (EU-54(d)-0312-R04): "The obligation set out in this Article shall not apply to providers of general-purpose AI models that are released under"
+**M2b:** Autonomy prohibited: EU AI Act = 7 rules, NITI Part 1 = 0, NIST AI RMF = 0
 
-**Thesis implication:** The EU AI Act prohibits 7 categories of AI practices related to autonomous AI behaviour — including systems that exploit psychological vulnerabilities, conduct subliminal manipulation, enable biometric social scoring, or enable real-time remote biometric identification in public spaces. NIST AI RMF and NITI Aayog Part 1 contain zero autonomy-related prohibitions. This gap reveals a regulatory maturity difference: the EU has enumerated specific AI autonomy scenarios requiring categorical prohibition into binding law, while US and Indian frameworks have not yet codified equivalent prohibitory boundaries, leaving these deployment decisions to organisational self-governance.
+**Thesis implication:** M2b reading, kept as history: the EU AI Act prohibited 7 categories of AI practices related to autonomous AI behaviour, while NIST AI RMF and NITI Aayog Part 1 contained none.
+
+---
+
+## GAP-13 — Information-integrity prohibitions: CAC_ALGO = 9, CAC_DEEP = 4, EU AI Act = 1, NIST and NITI = 0
+
+**Status:** new | **Category:** transparency | **Gap type:** `prohibited_vs_absent`
+
+*New in the P30Y re-reading. It carries GAP-04's CAC prohibitions, now counted under transparency: information-integrity bans that only the Chinese regulations contain.*
+
+| Framework | Obligation | Rule count [primary] |
+|-----------|-----------|------------|
+| CAC_ALGO | prohibited | **9** [9] |
+| CAC_DEEP | prohibited | 4 [4] |
+| EU_AI_ACT | prohibited | 1 [0] |
+| NIST_AI_RMF | prohibited | 0 [0] |
+| NITI_PART1 | prohibited | 0 [0] |
+| NITI_PART2 | prohibited | 0 [0] |
+
+**Example rules (CAC_ALGO):**
+- `CAC-ALGO-Art6` (CAC-ALGO-6-0817-R02): "The providers of algorithmic recommendation services must not use algorithmic recommendation services to engage in activ"
+- `CAC-ALGO-Art8` (CAC-ALGO-8-0819-R01): "The providers of algorithmic recommendation services shall periodically check, assess, and verify algorithm mechanisms, "
+
+**Thesis implication:** Only the Chinese regulations prohibit specific information-integrity practices: CAC Algorithmic Recommendations bans fake accounts and fabricated engagement, pushing harmful content to minors and unfair algorithmic treatment of consumers (9 rules), and CAC Deep Synthesis bans producing fake news and removing synthetic-content labels (4 rules). The EU AI Act has a single transparency-category prohibition and NIST AI RMF and NITI Aayog none. China legislates the integrity of the information AI produces as a ban; the other frameworks address it, if at all, through disclosure duties or guidance.
 
 ---
