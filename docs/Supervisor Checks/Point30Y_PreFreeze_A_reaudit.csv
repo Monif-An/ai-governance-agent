@@ -1,0 +1,68 @@
+﻿#,rule_id,framework,source_anchor,raw_sentence,actor,affected_actors,obligation,action_class,action,condition,category,categories,severity,oversight_required,ethical_principle,autonomy_level,D1_framework,D2_actor,D3_obligation,D4_action,D5_condition,D6_category,D7_severity,D8_oversight,D9_principles,D10_data_quality,Sup_ACCEPTED(Y/N),Sup_note
+1,EU-31(5)-1141-R03,EU_AI_ACT,EU-Art31(5),"This shall, in particular, apply to consultancy services.",this,,mandatory,mandate,apply,,,,high,False,prohibited_practice,unspecified,,,,,,,,,,,,
+2,EU-74(4)-1343-R02,EU_AI_ACT,EU-Art74(4),"In such cases, the relevant sectoral
+procedures shall apply instead.",procedures,,mandatory,mandate,apply,,,,high,False,prohibited_practice,unspecified,,,,,,,,,,,,
+3,NITI2-3.36-0772-R01,NITI_PART2,NITI2-S3.36,"These measures must include responsible AI
+practices.",measures,,mandatory,mandate,"include responsible AI
+ practices",,,,medium,False,,unspecified,,,,,,,,,,,,
+4,NITI2-3.43-0779-R02,NITI_PART2,NITI2-S3.43,"It should also be kept
+in mind that the process of procurement should not lead to administrative
+delays or simply exist as a mechanism to issue clearances but must be setup
+to guide responsible procurement of AI at project level.",,,mandatory,mandate,kept,,,,medium,False,,unspecified,,,,,,,,,,,,
+5,EU-27(4)-1123-R01,EU_AI_ACT,EU-Art27(4),"If any of the obligations laid down in this Article is already met through the data protection impact assessment
+conducted pursuant to Article 35 of Regulation (EU) 2016/679 or Article 27 of Directive (EU) 2016/680, the fundamental
+rights impact assessment referred to in paragraph 1 of this Article shall complement that data protection impact
+assessment.",,,mandatory,mandate,"complement that data protection impact
+ assessment",If any of the obligations laid down in this Article is already met through the data,ethics,ethics,high,False,privacy,unspecified,,,,,,,,,,,,
+6,EU-57-0323-R04,EU_AI_ACT,EU-Art57(1),"The obligation under the first subparagraph may also be fulfilled by participating in an existing sandbox in so far as that
+participation provides an equivalent level of national coverage for the participating Member States.",member states,member states,permitted,permit,fulfilled,"in so far as that
+participation provides an equivalent level of national coverage for the par",,,low,False,,advisory,,,,,,,,,,,,
+7,CAC-DEEP-14-0860-R01,CAC_DEEP,CAC-DEEP-Art14,"Deep synthesis service providers and technical supporters shall strengthen the management of training data, employ necessary measures to ensure the security of training data, and where training data includes personal information, they shall comply with relevant provisions on the protection of personal information.",deep synthesis service providers,deep synthesis service providers; providers,mandatory,mandate,comply,where training data includes personal information,transparency,transparency; ethics,medium,False,privacy,unspecified,,,,,,,,,,,,
+8,EU-112(2)-1443-R01,EU_AI_ACT,EU-Art112(2),"By 2 August 2028 and every four years thereafter, the Commission shall evaluate and report to the European
+Parliament and to the Council on the following:",the commission,the commission,mandatory,mandate,evaluate,,,,medium,True,,human_in_the_loop,,,,,,,,,,,,
+9,CAC-ALGO-27-0838-R01,CAC_ALGO,CAC-ALGO-Art27,Algorithmic recommendation service providers that have public opinion properties or capacity for social mobilization shall carry out security assessments in accordance with relevant state provisions.,algorithmic recommendation service providers,algorithmic recommendation service providers; providers,mandatory,mandate,carry out,,transparency,transparency,medium,False,,unspecified,,,,,,,,,,,,
+10,NITI2-3.15-0751-R03,NITI_PART2,NITI2-S3.15,"Similarly, administrative authorities and tribunals are required
+to give ‘sufficiently clear and explicit reasons’ in support of the orders made by them, to inspire
+confidence in their adjudicatory processes.27",,,mandatory,mandate,"require to give ‘ sufficiently clear and explicit reasons ’ in support of the orders made by them , to inspire
+ confidence in their adjudicatory processes.27",,,,high,False,privacy; safety; transparency,unspecified,,,,,,,,,,,,
+11,EU-AnnexVII(3.4)-1508-R04,EU_AI_ACT,EU-AnnexVII(3.4),"The notification shall contain the conclusions of the
+examination of the changes and the reasoned assessment decision.",notification,,mandatory,mandate,"contain the conclusions of the
+ examination of the changes and the reasoned assessment decision",,,,medium,False,,unspecified,,,,,,,,,,,,
+12,EU-57(17)-1261-R01,EU_AI_ACT,EU-Art57(17),"The Commission shall develop a single and dedicated interface containing all relevant information related to AI
+regulatory sandboxes to allow stakeholders to interact with AI regulatory sandboxes and to raise enquiries with competent
+authorities, and to seek non-binding guidance on the conformity of innovative products, services, business models
+embedding AI technologies, in accordance with Article 62(1), point (c).",the commission,the commission,mandatory,mandate,"develop a single and dedicated interface containing all relevant information related to AI
+ regulatory sandboxes to allow stakeholders to interact with AI regulatory sandboxes and to raise enquiries with competent
+ authorities , and to seek non - binding guidance on the conformity of innovative products , services , business models
+ embedding AI technologies , in accordance with Article 62(1 )",,oversight,oversight,medium,True,accountability,human_in_the_loop,,,,,,,,,,,,
+13,EU-3(1)-0018-R01,EU_AI_ACT,EU-Art3(1),"‘AI system’ means a machine-based system that is designed to operate with varying levels of autonomy and that may
+exhibit adaptiveness after deployment, and that, for explicit or implicit objectives, infers, from the input it receives,
+how to generate outputs such as predictions, content, recommendations, or decisions that can influence physical or
+virtual environments;",system,,permitted,permit,"mean a machine - based system that is designed to operate with varying levels of autonomy and that may
+ exhibit adaptiveness after deployment , and that , for explicit or implicit objectives , infers , from the input it receives ,
+ how to generate outputs such as predictions , content , recommendations , or decisions that can influence physical or
+ virtual environments",,,,low,False,,advisory,,,,,,,,,,,,
+14,EU-25-0232-R01,EU_AI_ACT,EU-Art25(1),"Any distributor, importer, deployer or other third-party shall be considered to be a provider of a high-risk AI system
+for the purposes of this Regulation and shall be subject to the obligations of the provider under Article 16, in any of the
+following circumstances:",provider,deployer; distributor; importer; provider,mandatory,mandate,"consider to be a provider of a high - risk AI system
+ for the purposes of this Regulation",,safety,safety,high,False,,unspecified,,,,,,,,,,,,
+15,EU-29(4)-1133-R02,EU_AI_ACT,EU-Art29(4),"The notified body shall update the documentation referred to in paragraphs 2 and 3 of this Article whenever
+relevant changes occur, in order to enable the authority responsible for notified bodies to monitor and verify continuous
+compliance with all the requirements laid down in Article 31.",notified body,notified bodies; notified body,mandatory,mandate,"update the documentation referred to in paragraphs 2 and 3 of this Article whenever
+ relevant changes occur",,oversight,oversight; transparency,medium,True,transparency,human_in_the_loop,,,,,,,,,,,,
+16,EU-70-0419-R01,EU_AI_ACT,EU-Art70(1),"Each Member State shall establish or designate as national competent authorities at least one notifying authority and
+at least one market surveillance authority for the purposes of this Regulation.",member state,member state,mandatory,mandate,establish at least one notifying authority,,oversight,oversight,high,False,bias; safety,unspecified,,,,,,,,,,,,
+17,EU-26(10)-1118-R10,EU_AI_ACT,EU-Art26(10),"Member States may introduce, in accordance with Union law, more restrictive laws on the use of post-remote biometric
+identification systems.",member states,member states,permitted,permit,"introduce more restrictive laws on the use of post - remote biometric
+ identification systems",,,,low,False,privacy,advisory,,,,,,,,,,,,
+18,EU-AnnexVII(4.7)-1516-R02,EU_AI_ACT,EU-AnnexVII(4.7),"The provider shall inform such notified body of its intention to introduce any of the abovementioned
+changes, or if it otherwise becomes aware of the occurrence of such changes.",notified body,notified body; provider,mandatory,mandate,"inform such notified body of its intention to introduce any of the abovementioned
+ changes",if it otherwise becomes aware of the occurrence of such changes,oversight,oversight,medium,True,accountability; transparency,human_in_the_loop,,,,,,,,,,,,
+19,EU-5(2)-1029-R03,EU_AI_ACT,EU-Art5(2)-after(b),"However, in duly justified cases of urgency, the use of such
+systems may be commenced without the registration in the EU database, provided that such registration is completed
+without undue delay.",,,permitted,permit,commenced,"provided that such registration is completed
+without undue delay",,,low,False,safety,advisory,,,,,,,,,,,,
+20,NITI2-3.15-0751-R02,NITI_PART2,NITI2-S3.15,"However, the increasing use of biometrics,
+or algorithms in predictive policing is not deemed to be “electronic evidence”
+within these provisions and may require amendments or bespoke legislation.",,,permitted,permit,"deem to be “ electronic evidence ”
+ within these provisions",,,,low,False,privacy; safety; transparency,advisory,,,,,,,,,,,,
