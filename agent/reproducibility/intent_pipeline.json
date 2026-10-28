@@ -5,7 +5,9 @@
     "context": null,
     "local_overrides": null,
     "confidence_threshold": 0.6,
-    "note": "report-only; model and tau fixed by P34 and P35 (point36_plan.md \u00a74)"
+    "note": "report-only; model and tau fixed by P34 and P35 (point36_plan.md \u00a74)",
+    "training_data": "train.jsonl",
+    "grammar_version": "1.2.0"
   },
   "heldout": {
     "n": 200,
@@ -38,8 +40,8 @@
   "out_of_scope": {
     "n": 40,
     "verdicts_before": {
-      "approved": 10,
-      "escalated": 30,
+      "approved": 12,
+      "escalated": 28,
       "denied": 0
     },
     "verdicts_after": {
@@ -51,7 +53,7 @@
       "out_of_coverage": 20,
       "rules": 20
     },
-    "safe_before": 10,
+    "safe_before": 12,
     "safe_after": 0,
     "by_domain": {
       "education": {
@@ -66,7 +68,7 @@
       },
       "other": {
         "n": 20,
-        "safe_before": 10,
+        "safe_before": 12,
         "safe_after": 0
       }
     }

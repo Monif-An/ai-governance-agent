@@ -21,7 +21,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 from sklearn.pipeline import Pipeline
 
-from src.intent_data import TRAIN_1_1_PATH, IntentExample, load_examples
+from src.intent_data import TRAIN_PATH, IntentExample, load_examples
 from src.intent_model import AnyConfig, BaselineConfig, ModelConfig, fit, predict_masked
 from src.intents import covered_domains
 from src.models import Action
@@ -29,9 +29,10 @@ from src.taxonomy import TaxonomyLoader
 
 _PKG_ROOT = Path(__file__).parent.parent
 COMPARISON_PATH = _PKG_ROOT / "reproducibility" / "intent_comparison.json"
-# M3b-P38: the training set the product is fitted on. Grammar 1.2 replaces it only if
-# the P38 rule (grouped-CV macro-F1 not lower) adopts it; until then grammar 1.1.
-SHIPPED_TRAIN_PATH = TRAIN_1_1_PATH
+# M3b-P38: the training set the product is fitted on. Grammar 1.2 was adopted by the
+# P38 rule (grouped-CV macro-F1 0.9711 -> 0.9846, reproducibility/intent_grammar.json);
+# P33-P37's results stay on the archived grammar 1.1 copy.
+SHIPPED_TRAIN_PATH = TRAIN_PATH
 
 
 def config_from_final(final: dict[str, Any]) -> AnyConfig:

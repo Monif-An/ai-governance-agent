@@ -24,6 +24,8 @@ from src.intent_model import BaselineConfig, ModelConfig
 from src.taxonomy import TaxonomyLoader
 
 _THRESHOLD_PATH = COMPARISON_PATH.parent / "intent_threshold.json"
+# M3b-P38: the shipped classifier is fitted on grammar 1.2; its test-set figures live here.
+_GRAMMAR_PATH = COMPARISON_PATH.parent / "intent_grammar.json"
 
 
 @pytest.fixture(scope="module")
@@ -100,7 +102,7 @@ def test_to_action_without_payload(small: ActionClassifier) -> None:
 def test_final_classifier_reproduces_the_recorded_out_of_scope_predictions(
     final: ActionClassifier,
 ) -> None:
-    committed = json.loads(_THRESHOLD_PATH.read_text(encoding="utf-8"))["out_of_scope"]["items"]
+    committed = json.loads(_GRAMMAR_PATH.read_text(encoding="utf-8"))["out_of_scope"]["items"]
     texts = {e.id: e for e in load_examples(HELDOUT_PATH) if e.intent is None}
     assert len(committed) == len(texts) == 40
     for item in committed:
@@ -113,8 +115,11 @@ def test_final_classifier_reproduces_the_recorded_out_of_scope_predictions(
 def test_final_classifier_reproduces_the_held_out_accuracy(final: ActionClassifier) -> None:
     examples = [e for e in load_examples(HELDOUT_PATH) if e.intent is not None]
     correct = sum(final.classify(e.text, e.domain).intent == e.intent for e in examples)
-    assert (correct, len(examples)) == (190, 200)
+    heldout = json.loads(_GRAMMAR_PATH.read_text(encoding="utf-8"))["heldout"]
+    assert (
+        (correct, len(examples)) == (round(heldout["accuracy"] * heldout["n"]), 200) == (190, 200)
+    )
 
 
 def test_default_paths_exist() -> None:
-    assert Path(COMPARISON_PATH).is_file() and _THRESHOLD_PATH.is_file()
+    assert Path(COMPARISON_PATH).is_file() and _THRESHOLD_PATH.is_file() and _GRAMMAR_PATH.is_file()

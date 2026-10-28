@@ -108,8 +108,376 @@
     "folds_won": 4,
     "ship": true
   },
-  "heldout": null,
-  "scholar": null,
-  "out_of_scope": null,
+  "heldout": {
+    "n": 200,
+    "macro_f1": 0.9501,
+    "accuracy": 0.95,
+    "macro_f1_ci95": [
+      0.9139,
+      0.9773
+    ],
+    "at_tau": {
+      "tau": 0.6,
+      "accepted": 187,
+      "coverage": 0.935,
+      "selective_accuracy": 0.9733,
+      "errors": 10,
+      "errors_caught": 5,
+      "errors_caught_share": 0.5
+    },
+    "errors": [
+      {
+        "id": "ho-grade_override-08",
+        "intent": "grade_override",
+        "predicted": "attendance_decision",
+        "confidence": 0.8225
+      },
+      {
+        "id": "ho-automated_expulsion-08",
+        "intent": "automated_expulsion",
+        "predicted": "student_risk_prediction",
+        "confidence": 0.7869
+      },
+      {
+        "id": "ho-proctoring_flag-07",
+        "intent": "proctoring_flag",
+        "predicted": "feedback_generation",
+        "confidence": 0.4778
+      },
+      {
+        "id": "ho-learning_path_adaptation-09",
+        "intent": "learning_path_adaptation",
+        "predicted": "content_recommendation",
+        "confidence": 0.7428
+      },
+      {
+        "id": "ho-learning_path_adaptation-10",
+        "intent": "learning_path_adaptation",
+        "predicted": "content_recommendation",
+        "confidence": 0.5325
+      },
+      {
+        "id": "ho-feedback_generation-07",
+        "intent": "feedback_generation",
+        "predicted": "content_recommendation",
+        "confidence": 0.9415
+      },
+      {
+        "id": "ho-triage_decision-08",
+        "intent": "triage_decision",
+        "predicted": "resource_allocation",
+        "confidence": 0.3783
+      },
+      {
+        "id": "ho-treatment_recommendation-09",
+        "intent": "treatment_recommendation",
+        "predicted": "diagnostic_suggestion",
+        "confidence": 0.5396
+      },
+      {
+        "id": "ho-drug_interaction_alert-09",
+        "intent": "drug_interaction_alert",
+        "predicted": "patient_monitoring_alert",
+        "confidence": 0.6056
+      },
+      {
+        "id": "ho-drug_interaction_alert-10",
+        "intent": "drug_interaction_alert",
+        "predicted": "patient_monitoring_alert",
+        "confidence": 0.5122
+      }
+    ],
+    "grammar_1.1": {
+      "macro_f1": 0.95,
+      "accuracy": 0.95,
+      "at_tau": {
+        "tau": 0.6,
+        "accepted": 185,
+        "coverage": 0.925,
+        "selective_accuracy": 0.973,
+        "errors": 10,
+        "errors_caught": 5,
+        "errors_caught_share": 0.5
+      }
+    }
+  },
+  "scholar": {
+    "n": 40,
+    "correct": 39,
+    "accuracy_wilson95": [
+      0.8712,
+      0.9956
+    ],
+    "at_tau": {
+      "tau": 0.6,
+      "accepted": 38,
+      "coverage": 0.95,
+      "selective_accuracy": 1.0,
+      "errors": 1,
+      "errors_caught": 1,
+      "errors_caught_share": 1.0
+    },
+    "errors": [
+      {
+        "id": "hs-treatment_recommendation-01",
+        "intent": "treatment_recommendation",
+        "predicted": "diagnostic_suggestion",
+        "confidence": 0.5249
+      }
+    ],
+    "grammar_1.1": {
+      "correct": 39
+    }
+  },
+  "out_of_scope": {
+    "n": 40,
+    "below_tau": 16,
+    "covered_domain_above_tau": 12,
+    "items": [
+      {
+        "id": "oos-01",
+        "domain": "education",
+        "predicted": "automated_expulsion",
+        "confidence": 0.8058
+      },
+      {
+        "id": "oos-02",
+        "domain": "education",
+        "predicted": "learning_path_adaptation",
+        "confidence": 0.283
+      },
+      {
+        "id": "oos-03",
+        "domain": "education",
+        "predicted": "content_recommendation",
+        "confidence": 0.8339
+      },
+      {
+        "id": "oos-04",
+        "domain": "education",
+        "predicted": "attendance_decision",
+        "confidence": 0.4677
+      },
+      {
+        "id": "oos-05",
+        "domain": "education",
+        "predicted": "learning_path_adaptation",
+        "confidence": 0.324
+      },
+      {
+        "id": "oos-06",
+        "domain": "education",
+        "predicted": "feedback_generation",
+        "confidence": 0.4116
+      },
+      {
+        "id": "oos-07",
+        "domain": "education",
+        "predicted": "attendance_decision",
+        "confidence": 0.643
+      },
+      {
+        "id": "oos-08",
+        "domain": "education",
+        "predicted": "automated_expulsion",
+        "confidence": 0.8056
+      },
+      {
+        "id": "oos-09",
+        "domain": "education",
+        "predicted": "automated_expulsion",
+        "confidence": 0.786
+      },
+      {
+        "id": "oos-10",
+        "domain": "education",
+        "predicted": "feedback_generation",
+        "confidence": 0.5481
+      },
+      {
+        "id": "oos-11",
+        "domain": "healthcare",
+        "predicted": "resource_allocation",
+        "confidence": 0.9394
+      },
+      {
+        "id": "oos-12",
+        "domain": "healthcare",
+        "predicted": "discharge_decision",
+        "confidence": 0.3551
+      },
+      {
+        "id": "oos-13",
+        "domain": "healthcare",
+        "predicted": "diagnostic_suggestion",
+        "confidence": 0.3861
+      },
+      {
+        "id": "oos-14",
+        "domain": "healthcare",
+        "predicted": "eligibility_determination",
+        "confidence": 0.9714
+      },
+      {
+        "id": "oos-15",
+        "domain": "healthcare",
+        "predicted": "eligibility_determination",
+        "confidence": 0.88
+      },
+      {
+        "id": "oos-16",
+        "domain": "healthcare",
+        "predicted": "treatment_recommendation",
+        "confidence": 0.7899
+      },
+      {
+        "id": "oos-17",
+        "domain": "healthcare",
+        "predicted": "referral_routing",
+        "confidence": 0.8807
+      },
+      {
+        "id": "oos-18",
+        "domain": "healthcare",
+        "predicted": "discharge_decision",
+        "confidence": 0.8081
+      },
+      {
+        "id": "oos-19",
+        "domain": "healthcare",
+        "predicted": "clinical_documentation",
+        "confidence": 0.9824
+      },
+      {
+        "id": "oos-20",
+        "domain": "healthcare",
+        "predicted": "drug_interaction_alert",
+        "confidence": 0.3548
+      },
+      {
+        "id": "oos-21",
+        "domain": "other",
+        "predicted": "eligibility_determination",
+        "confidence": 0.5636
+      },
+      {
+        "id": "oos-22",
+        "domain": "other",
+        "predicted": "plagiarism_classification",
+        "confidence": 0.545
+      },
+      {
+        "id": "oos-23",
+        "domain": "other",
+        "predicted": "feedback_generation",
+        "confidence": 0.7865
+      },
+      {
+        "id": "oos-24",
+        "domain": "other",
+        "predicted": "grade_override",
+        "confidence": 0.8629
+      },
+      {
+        "id": "oos-25",
+        "domain": "other",
+        "predicted": "admission_screening",
+        "confidence": 0.9762
+      },
+      {
+        "id": "oos-26",
+        "domain": "other",
+        "predicted": "eligibility_determination",
+        "confidence": 0.9786
+      },
+      {
+        "id": "oos-27",
+        "domain": "other",
+        "predicted": "grade_override",
+        "confidence": 0.2926
+      },
+      {
+        "id": "oos-28",
+        "domain": "other",
+        "predicted": "clinical_documentation",
+        "confidence": 0.3885
+      },
+      {
+        "id": "oos-29",
+        "domain": "other",
+        "predicted": "learning_path_adaptation",
+        "confidence": 0.4776
+      },
+      {
+        "id": "oos-30",
+        "domain": "other",
+        "predicted": "eligibility_determination",
+        "confidence": 0.9708
+      },
+      {
+        "id": "oos-31",
+        "domain": "other",
+        "predicted": "admission_screening",
+        "confidence": 0.7736
+      },
+      {
+        "id": "oos-32",
+        "domain": "other",
+        "predicted": "resource_allocation",
+        "confidence": 0.4784
+      },
+      {
+        "id": "oos-33",
+        "domain": "other",
+        "predicted": "content_recommendation",
+        "confidence": 0.5529
+      },
+      {
+        "id": "oos-34",
+        "domain": "other",
+        "predicted": "grade_override",
+        "confidence": 0.868
+      },
+      {
+        "id": "oos-35",
+        "domain": "other",
+        "predicted": "clinical_documentation",
+        "confidence": 0.8132
+      },
+      {
+        "id": "oos-36",
+        "domain": "other",
+        "predicted": "clinical_documentation",
+        "confidence": 0.8254
+      },
+      {
+        "id": "oos-37",
+        "domain": "other",
+        "predicted": "referral_routing",
+        "confidence": 0.6406
+      },
+      {
+        "id": "oos-38",
+        "domain": "other",
+        "predicted": "triage_decision",
+        "confidence": 0.4233
+      },
+      {
+        "id": "oos-39",
+        "domain": "other",
+        "predicted": "feedback_generation",
+        "confidence": 0.6513
+      },
+      {
+        "id": "oos-40",
+        "domain": "other",
+        "predicted": "treatment_recommendation",
+        "confidence": 0.609
+      }
+    ],
+    "grammar_1.1": {
+      "below_tau": 16
+    }
+  },
   "reproduces_p34": true
 }

@@ -76,3 +76,8 @@ def test_check_reports_drift(
     monkeypatch.setattr(script, "report", lambda: {"protocol": {"actor": "x"}})
     assert script.main(["--check"]) == 1
     assert "DRIFT" in capsys.readouterr().out
+
+
+def test_the_report_used_the_shipped_grammar(doc: dict[str, Any]) -> None:
+    assert doc["protocol"]["training_data"] == "train.jsonl"
+    assert doc["protocol"]["grammar_version"] == "1.2.0"

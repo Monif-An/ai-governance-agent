@@ -24,7 +24,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.action_classifier import ActionClassifier  # noqa: E402
+from src.action_classifier import SHIPPED_TRAIN_PATH, ActionClassifier  # noqa: E402
 from src.config import AgentConfig  # noqa: E402
 from src.decision_engine import DecisionEngine  # noqa: E402
 from src.intent_data import (  # noqa: E402
@@ -107,6 +107,11 @@ def report() -> dict[str, Any]:
             "local_overrides": None,
             "confidence_threshold": AgentConfig().confidence_threshold,
             "note": "report-only; model and tau fixed by P34 and P35 (point36_plan.md §4)",
+            # M3b-P38: the shipped classifier's training data (grammar 1.2 since P38)
+            "training_data": SHIPPED_TRAIN_PATH.name,
+            "grammar_version": json.loads(
+                (SHIPPED_TRAIN_PATH.parent / "manifest.json").read_text(encoding="utf-8")
+            )["grammar_version"],
         }
     }
     for name, examples in sets.items():
