@@ -28,7 +28,7 @@ from src.action_classifier import config_from_final  # noqa: E402
 from src.intent_data import (  # noqa: E402
     HELDOUT_PATH,
     SCHOLAR_PATH,
-    TRAIN_PATH,
+    TRAIN_1_1_PATH,
     IntentExample,
     Source,
     load_examples,
@@ -79,7 +79,7 @@ def select() -> dict[str, Any]:
     """Out-of-fold confidences of the final model on the P33 folds, the curve, and τ (no test data)."""
     taxonomy = TaxonomyLoader()
     labels = taxonomy.labels()
-    train = load_examples(TRAIN_PATH, taxonomy)
+    train = load_examples(TRAIN_1_1_PATH, taxonomy)
     comparison = json.loads(COMPARISON_PATH.read_text(encoding="utf-8"))
     config = final_config(comparison)
     folds = grouped_folds(train, N_SPLITS, load_seed("intent_cv"))
@@ -155,7 +155,7 @@ def evaluate(doc: dict[str, Any]) -> dict[str, Any]:
     """What the committed τ does on the held-out 200, the scholar's 40 and the 40 out of scope."""
     taxonomy = TaxonomyLoader()
     tau = doc["cv"]["tau"]
-    pipeline = fit(load_examples(TRAIN_PATH, taxonomy), final_config(doc))
+    pipeline = fit(load_examples(TRAIN_1_1_PATH, taxonomy), final_config(doc))
 
     def predict(examples: list[IntentExample]) -> tuple[list[str], Any]:
         return predict_masked(

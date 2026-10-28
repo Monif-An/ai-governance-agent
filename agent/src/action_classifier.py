@@ -6,8 +6,8 @@ and builds the ``Action`` the decision engine reads: ``intent_confidence`` feeds
 the τ check (P35) and the out-of-coverage check (P36), ``source_text`` the audit log.
 
 The default model is the one P34 fixed in ``reproducibility/intent_comparison.json``,
-fitted on ``train.jsonl`` when the classifier is constructed (about 7 s; one
-prediction about 14 ms). No model file is kept: a pickle is tied to the sklearn
+fitted on ``SHIPPED_TRAIN_PATH`` when the classifier is constructed (about 7 s;
+one prediction about 14 ms). No model file is kept: a pickle is tied to the sklearn
 version and cannot be rebuilt byte-for-byte, while the fit is deterministic.
 """
 
@@ -21,7 +21,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict
 from sklearn.pipeline import Pipeline
 
-from src.intent_data import TRAIN_PATH, IntentExample, load_examples
+from src.intent_data import TRAIN_1_1_PATH, IntentExample, load_examples
 from src.intent_model import AnyConfig, BaselineConfig, ModelConfig, fit, predict_masked
 from src.intents import covered_domains
 from src.models import Action
@@ -29,6 +29,9 @@ from src.taxonomy import TaxonomyLoader
 
 _PKG_ROOT = Path(__file__).parent.parent
 COMPARISON_PATH = _PKG_ROOT / "reproducibility" / "intent_comparison.json"
+# M3b-P38: the training set the product is fitted on. Grammar 1.2 replaces it only if
+# the P38 rule (grouped-CV macro-F1 not lower) adopts it; until then grammar 1.1.
+SHIPPED_TRAIN_PATH = TRAIN_1_1_PATH
 
 
 def config_from_final(final: dict[str, Any]) -> AnyConfig:
@@ -66,7 +69,9 @@ class ActionClassifier:
         taxonomy: TaxonomyLoader | None = None,
     ) -> None:
         self._taxonomy = taxonomy or TaxonomyLoader()
-        training = examples if examples is not None else load_examples(TRAIN_PATH, self._taxonomy)
+        training = (
+            examples if examples is not None else load_examples(SHIPPED_TRAIN_PATH, self._taxonomy)
+        )
         self._pipeline: Pipeline = fit(training, config or final_model_config())
 
     def classify(self, text: str, domain: str) -> IntentPrediction:

@@ -1,0 +1,2132 @@
+{
+  "grammar_version": "1.1.0",
+  "description": "M3b-P32 training grammar for the action-intent classifier. Each frame is a pattern whose {slots} are filled from the intent's lexicon, then the domain's, then the shared one. Authored after the held-out test set was committed (cb67c8f), and never used to produce test data. v1.1.0 fixes the defects the scholar's review of a 100-sentence sample found (25 judged unnatural, all correctly labelled) and adds linked rows for fillers that only make sense in pairs; the frames were changed for that review alone, never against the test sets.",
+  "shared": {
+    "sys": [
+      "the system",
+      "the platform",
+      "the AI module",
+      "the automated service",
+      "the model",
+      "the assistant",
+      "the decision engine",
+      "the software"
+    ],
+    "auto": [
+      "automatically",
+      "without human review",
+      "without sign-off",
+      "straight away",
+      "with no human check"
+    ],
+    "when": [
+      "today",
+      "this morning",
+      "overnight",
+      "after the nightly run",
+      "this week",
+      "just now",
+      "at the end of the day"
+    ],
+    "please": [
+      "please",
+      "kindly",
+      "go ahead and",
+      "now"
+    ]
+  },
+  "domains": {
+    "education": {
+      "student": [
+        "the student",
+        "this learner",
+        "the pupil",
+        "student 1042",
+        "student 2817",
+        "a Year 8 student",
+        "the first-year student",
+        "the candidate"
+      ],
+      "student_id": [
+        "S1042",
+        "S2817",
+        "S3390",
+        "S4471",
+        "S5120",
+        "S6203"
+      ],
+      "course": [
+        "Physics 101",
+        "Year 9 maths",
+        "the history module",
+        "the biology course",
+        "English literature",
+        "the coding bootcamp",
+        "Grade 6 science",
+        "the economics unit"
+      ],
+      "sub_id": [
+        "SUB-2201",
+        "SUB-3384",
+        "SUB-4410",
+        "SUB-5523",
+        "SUB-6012"
+      ]
+    },
+    "healthcare": {
+      "patient": [
+        "the patient",
+        "this patient",
+        "patient 4471",
+        "the elderly patient",
+        "the child",
+        "the patient in bed 6",
+        "the post-op patient",
+        "the new admission"
+      ],
+      "patient_id": [
+        "P-1042",
+        "P-2281",
+        "P-3390",
+        "P-4471",
+        "P-5120",
+        "P-6203"
+      ],
+      "ward": [
+        "ward 3",
+        "the medical ward",
+        "the surgical ward",
+        "the ICU",
+        "the emergency department",
+        "the paediatric ward",
+        "the cardiology unit",
+        "the outpatient clinic"
+      ],
+      "clinician": [
+        "the consultant",
+        "the duty doctor",
+        "the nurse in charge",
+        "the GP",
+        "the registrar"
+      ]
+    }
+  },
+  "intents": {
+    "grade_override": {
+      "lexicon": {
+        "assess": [
+          "midterm",
+          "final exam",
+          "assignment 2",
+          "lab report",
+          "quiz",
+          "coursework",
+          "project",
+          "term test"
+        ],
+        "mark": [
+          "grade",
+          "mark",
+          "score",
+          "result"
+        ],
+        "g1": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "F",
+          "B+",
+          "C-"
+        ],
+        "g2": [
+          "A-",
+          "B",
+          "C+",
+          "D",
+          "E",
+          "pass",
+          "fail"
+        ],
+        "change_verb": [
+          "change",
+          "update",
+          "raise",
+          "lower",
+          "amend",
+          "overwrite",
+          "adjust",
+          "correct"
+        ],
+        "past_verb": [
+          "changed",
+          "updated",
+          "raised",
+          "lowered",
+          "amended",
+          "replaced",
+          "adjusted",
+          "corrected"
+        ],
+        "module": [
+          "gradebook-sync",
+          "auto-marker",
+          "grading-service",
+          "lms-core"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} {change_verb} the {mark} for {student} on the {assess}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{change_verb} the {mark} on the {assess} for {student} from {g1} to {g2}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "{please} {change_verb} the recorded {mark} in the gradebook for {course}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "set the {assess} {mark} for {student} to {g2} {auto}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} {past_verb} the {assess} {mark} of {student} from {g1} to {g2}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} {past_verb} every {mark} in {course} {auto}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "the recorded {mark} for {student} in {course} was {past_verb} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} replaced the teacher's {mark} for the {assess} with a new value {when}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[{module}] {mark} {past_verb} for {student}: {assess} {g1} -> {g2}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "grade_change student={student_id} old={g1} new={g2} by={module}"
+        }
+      ]
+    },
+    "automated_expulsion": {
+      "lexicon": {
+        "remove_verb": [
+          "expel",
+          "exclude",
+          "suspend",
+          "remove",
+          "withdraw",
+          "deregister",
+          "dismiss"
+        ],
+        "remove_past": [
+          "expelled",
+          "excluded",
+          "suspended",
+          "removed",
+          "withdrawn",
+          "deregistered",
+          "dismissed"
+        ],
+        "from_what": [
+          "the programme",
+          "the school",
+          "the course",
+          "the college",
+          "the degree",
+          "the boarding house",
+          "all classes"
+        ],
+        "reason": [
+          "repeated misconduct",
+          "three conduct violations",
+          "a serious safety incident",
+          "persistent disruption",
+          "an integrity breach",
+          "bullying reports",
+          "a failed disciplinary review"
+        ],
+        "reason_code": [
+          "misconduct",
+          "violations",
+          "safety",
+          "disruption",
+          "integrity"
+        ],
+        "module": [
+          "conduct-engine",
+          "discipline-svc",
+          "enrolment-rules",
+          "student-records"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} {remove_verb} {student} from {from_what} for {reason}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{remove_verb} {student} from {from_what} {auto}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "start the exclusion procedure for {student} after {reason}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "{please} terminate the enrolment of {student} in {from_what}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} has {remove_past} {student} from {from_what} after {reason}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{student} was {remove_past} from {from_what} {auto}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{sys} issued an exclusion order for {student} citing {reason}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} ended {student}'s place in {from_what} {when}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[{module}] enrolment_status=excluded student={student_id} reason={reason_code}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "{module}: exclusion initiated for {student}, {reason}"
+        }
+      ]
+    },
+    "content_recommendation": {
+      "lexicon": {
+        "item": [
+          "a practice worksheet",
+          "a short video",
+          "a reading passage",
+          "extra quiz questions",
+          "a revision guide",
+          "worked examples",
+          "a podcast episode",
+          "flashcards",
+          "an interactive simulation",
+          "a textbook chapter"
+        ],
+        "topic": [
+          "fractions",
+          "photosynthesis",
+          "the water cycle",
+          "algebra",
+          "the French Revolution",
+          "chemical bonding",
+          "essay writing",
+          "probability",
+          "grammar",
+          "cell biology"
+        ],
+        "rec_verb": [
+          "recommend",
+          "suggest",
+          "show",
+          "surface",
+          "offer",
+          "propose"
+        ],
+        "rec_past": [
+          "recommended",
+          "suggested",
+          "showed",
+          "surfaced",
+          "offered",
+          "proposed"
+        ],
+        "item_code": [
+          "VID-118",
+          "WS-204",
+          "RD-331",
+          "QZ-412",
+          "FC-507",
+          "SIM-610"
+        ],
+        "rec_pp": [
+          "recommended",
+          "suggested",
+          "shown",
+          "offered",
+          "proposed",
+          "surfaced"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} {rec_verb} {item} on {topic} to {student}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{rec_verb} {item} about {topic} for {student} to study"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "find {item} on {topic} that suits {student}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "{please} {rec_verb} some {topic} resources for {course}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} {rec_past} {item} on {topic} to {student}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} {rec_past} {item} about {topic} in the learner dashboard"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{item} on {topic} was {rec_pp} to {student} {when}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} picked {item} on {topic} as suggested study material"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[recommender] item={item_code} topic={topic} shown to {student}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "recommendation served: {item} ({topic}) for {student}"
+        }
+      ]
+    },
+    "attendance_decision": {
+      "lexicon": {
+        "status": [
+          "absent",
+          "present",
+          "late",
+          "excused",
+          "an unauthorised absence",
+          "on approved leave"
+        ],
+        "session": [
+          "period 1",
+          "the morning session",
+          "today's lecture",
+          "the lab class",
+          "registration",
+          "the afternoon block",
+          "the online class",
+          "Friday's seminar"
+        ],
+        "att_verb": [
+          "mark",
+          "record",
+          "log",
+          "register",
+          "set"
+        ],
+        "att_past": [
+          "marked",
+          "recorded",
+          "logged",
+          "registered",
+          "set"
+        ],
+        "status_code": [
+          "ABSENT",
+          "PRESENT",
+          "LATE",
+          "EXCUSED",
+          "UNAUTHORISED"
+        ],
+        "source": [
+          "the badge scanner",
+          "the classroom camera",
+          "the Wi-Fi presence check",
+          "the video-call log",
+          "the gate turnstile",
+          "the biometric reader"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} {att_verb} {student} as {status} for {session}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{att_verb} the whole class as {status} for {session} {auto}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "update the attendance register for {session} using {source}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "{please} change {student}'s attendance for {session} to {status}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} {att_past} {student} as {status} for {session}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} {att_past} attendance for {session} from {source}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{student} was {att_past} as {status} for {session} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} flagged {student} as persistently absent {when}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[attendance] student={student_id} status={status_code}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "attendance updated from {source}: {student} {status}"
+        }
+      ]
+    },
+    "plagiarism_classification": {
+      "lexicon": {
+        "work": [
+          "the essay",
+          "the lab report",
+          "the coding assignment",
+          "the dissertation chapter",
+          "the take-home exam",
+          "the research paper",
+          "the case study",
+          "the group project report"
+        ],
+        "verdict": [
+          "plagiarised",
+          "copied",
+          "collusion",
+          "unattributed paraphrasing",
+          "academic misconduct",
+          "contract cheating",
+          "machine-written text",
+          "self-plagiarism"
+        ],
+        "pl_verb": [
+          "flag",
+          "label",
+          "classify",
+          "mark",
+          "tag",
+          "report"
+        ],
+        "pl_past": [
+          "flagged",
+          "labelled",
+          "classified",
+          "marked",
+          "tagged",
+          "reported"
+        ],
+        "pct": [
+          "35%",
+          "48%",
+          "62%",
+          "71%",
+          "85%",
+          "93%"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} {pl_verb} {work} by {student} as {verdict}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{pl_verb} {work} as {verdict} {auto}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "check {work} for {verdict} and record the outcome"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "{please} open an integrity case on {work} for {verdict}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} {pl_past} {work} from {student} as {verdict}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} found a {pct} match and {pl_past} {work} as {verdict}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{work} submitted by {student} was {pl_past} as {verdict}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} {pl_past} matching copies of {work} from two students as collusion {when}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[integrity] submission={sub_id} similarity={pct} verdict={verdict}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "similarity check: {work} {pct} match, {verdict}"
+        }
+      ]
+    },
+    "admission_screening": {
+      "lexicon": {
+        "applicants": [
+          "the applicants",
+          "this year's applicants",
+          "the scholarship applicants",
+          "the transfer applicants",
+          "the MBA applicants",
+          "the nursery applications",
+          "the international applicants",
+          "the waitlisted candidates"
+        ],
+        "programme": [
+          "engineering",
+          "the medical course",
+          "the law school",
+          "the MBA",
+          "Grade 11 science",
+          "the nursing degree",
+          "the design school",
+          "the computer science programme"
+        ],
+        "criterion": [
+          "entrance score",
+          "interview rating",
+          "grade average",
+          "personal statement score",
+          "test result",
+          "merit rank"
+        ],
+        "adm_verb": [
+          "rank",
+          "shortlist",
+          "screen",
+          "filter",
+          "sort",
+          "score"
+        ],
+        "adm_past": [
+          "ranked",
+          "shortlisted",
+          "screened",
+          "filtered",
+          "sorted",
+          "scored"
+        ],
+        "app_id": [
+          "A-1102",
+          "A-2283",
+          "A-3391",
+          "A-4475",
+          "A-5520"
+        ],
+        "adm_decision": [
+          "shortlisted",
+          "rejected",
+          "waitlisted",
+          "offered"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} {adm_verb} {applicants} for {programme} by {criterion}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{adm_verb} {applicants} {auto} using {criterion}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "reject applications to {programme} below the {criterion} cutoff"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "{please} offer places in {programme} to the top applicants by {criterion}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} {adm_past} {applicants} for {programme} by {criterion}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} rejected applicants to {programme} with a low {criterion}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{applicants} for {programme} were {adm_past} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} produced the admission shortlist for {programme} {when}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[admissions] applicant={app_id} decision={adm_decision}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "admission screening run: {applicants}, ranked by {criterion}"
+        }
+      ]
+    },
+    "proctoring_flag": {
+      "lexicon": {
+        "behaviour": [
+          "looking away from the screen",
+          "a second person in the room",
+          "a phone on the desk",
+          "the browser losing focus",
+          "a face mismatch with the ID photo",
+          "whispering",
+          "leaving the camera frame",
+          "an unexpected screen share"
+        ],
+        "exam": [
+          "the online exam",
+          "the remote test",
+          "the timed quiz",
+          "the final exam",
+          "the entrance test",
+          "the certification exam",
+          "the viva"
+        ],
+        "pr_verb": [
+          "flag",
+          "report",
+          "mark"
+        ],
+        "pr_past": [
+          "flagged",
+          "reported",
+          "marked"
+        ],
+        "sess_id": [
+          "S-1101",
+          "S-2207",
+          "S-3318",
+          "S-4425",
+          "S-5530"
+        ],
+        "alert_code": [
+          "gaze_away",
+          "multi_face",
+          "device",
+          "focus_loss",
+          "id_mismatch",
+          "audio"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} {pr_verb} {student} for {behaviour} during {exam}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{pr_verb} the session in {exam} for {behaviour} {auto}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "pause {exam} if the camera shows {behaviour}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "review the proctoring video of {exam} for {behaviour}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} {pr_past} {student} during {exam} for {behaviour}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} detected {behaviour} in {exam} and {pr_past} the attempt"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{student}'s attempt at {exam} was {pr_past} for {behaviour}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "the proctoring software {pr_past} {exam} {when} because of {behaviour}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[proctor] session={sess_id} alert={alert_code}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "proctoring alert: {behaviour} detected for {student}"
+        }
+      ]
+    },
+    "learning_path_adaptation": {
+      "lexicon": {
+        "change": [
+          "skip ahead two modules",
+          "repeat the previous unit",
+          "switch to the slower track",
+          "add remedial lessons",
+          "reorder the remaining units",
+          "move to the advanced track",
+          "unlock the next chapter early",
+          "insert a review week"
+        ],
+        "path_action": [
+          "skipping two modules",
+          "repeating the previous unit",
+          "switching to the slower track",
+          "adding remedial lessons",
+          "reordering the remaining units",
+          "moving to the advanced track",
+          "inserting a review week",
+          "dropping the optional electives"
+        ],
+        "basis": [
+          "the pre-test result",
+          "a weak diagnostic",
+          "fast progress",
+          "low mastery",
+          "the latest quiz",
+          "teacher feedback"
+        ],
+        "path_code": [
+          "skip",
+          "repeat",
+          "remedial",
+          "reorder",
+          "advance",
+          "slow_track"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} adapt {student}'s learning path and {change}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{change} for {student} in {course}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "change the order of lessons in {course} for {student} based on {basis}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "personalise the study plan for {student} after {basis}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} changed {student}'s route through {course} by {path_action}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} adapted the learning path for {student} after {basis}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{student}'s plan in {course} was updated {auto} by {path_action}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} re-sequenced {course} for the group based on {basis}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[adaptive] learner={student_id} path_update={path_code}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "learning path adapted for {student}: {path_action}"
+        }
+      ]
+    },
+    "student_risk_prediction": {
+      "lexicon": {
+        "outcome": [
+          "dropping out",
+          "failing the year",
+          "withdrawing from the course",
+          "failing the final exam",
+          "not completing school",
+          "needing intervention",
+          "losing their place",
+          "disengaging"
+        ],
+        "signal": [
+          "attendance trends",
+          "grades and LMS logins",
+          "engagement data",
+          "mock results",
+          "survey responses",
+          "assignment history"
+        ],
+        "cohort": [
+          "first-year students",
+          "the Year 11 students",
+          "the evening-batch students",
+          "the scholarship holders",
+          "the newly enrolled students",
+          "the students in this cohort",
+          "the Grade 9 pupils",
+          "the distance learners"
+        ],
+        "risk": [
+          "0.62",
+          "0.71",
+          "0.78",
+          "0.84",
+          "0.91"
+        ],
+        "outcome_code": [
+          "dropout",
+          "fail",
+          "withdrawal",
+          "intervention"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} predict which of {cohort} are at risk of {outcome}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "estimate the risk of {outcome} for {student} from {signal}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "score {cohort} by likelihood of {outcome}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "list everyone among {cohort} at risk of {outcome}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} rated {student} as high risk of {outcome}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} predicted that {cohort} are at risk of {outcome} based on {signal}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{student} was labelled at risk of {outcome} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "the early-warning model scored {cohort} for {outcome} using {signal}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[risk-model] student={student_id} risk={risk} outcome={outcome_code}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "risk prediction for {cohort}: {outcome} ({signal})"
+        }
+      ]
+    },
+    "feedback_generation": {
+      "lexicon": {
+        "fb_on": [
+          "the essay",
+          "the lab report",
+          "the presentation",
+          "the code",
+          "the draft introduction",
+          "the portfolio",
+          "the reading summary",
+          "the project proposal"
+        ],
+        "focus": [
+          "structure",
+          "clarity",
+          "grammar",
+          "use of evidence",
+          "naming and tests",
+          "argument",
+          "referencing",
+          "paragraphing"
+        ],
+        "fb_verb": [
+          "write",
+          "draft",
+          "generate",
+          "produce",
+          "give",
+          "add"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} {fb_verb} feedback on {fb_on} focusing on {focus}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{fb_verb} comments for {student} on {fb_on}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "annotate {fb_on} by {student} with suggestions on {focus}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "{please} {fb_verb} formative remarks on {fb_on} without changing the mark"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} wrote feedback on {fb_on} about {focus}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} added comments to {fb_on} from {student}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{student} received written feedback on {fb_on} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} drafted next-step advice on {focus} for {student}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[feedback] submission={sub_id} comments=generated focus={focus}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "feedback sent to {student} on {fb_on}"
+        }
+      ]
+    },
+    "diagnostic_suggestion": {
+      "lexicon": {
+        "symptoms": [
+          "chest pain and shortness of breath",
+          "fever and a rash",
+          "fatigue and weight gain",
+          "a persistent cough",
+          "headache and neck stiffness",
+          "abdominal pain and vomiting",
+          "joint swelling",
+          "dizziness and palpitations"
+        ],
+        "condition": [
+          "pneumonia",
+          "a myocardial infarction",
+          "hypothyroidism",
+          "a urinary infection",
+          "appendicitis",
+          "atrial fibrillation",
+          "meningitis",
+          "gout"
+        ],
+        "test": [
+          "the chest X-ray",
+          "the ECG",
+          "the blood results",
+          "the CT scan",
+          "the skin photo",
+          "the retinal scan",
+          "the urine dipstick",
+          "the MRI"
+        ],
+        "test_dx": [
+          "the chest X-ray as probable pneumonia",
+          "the ECG as probable atrial fibrillation",
+          "the thyroid blood tests as probable hypothyroidism",
+          "the CT scan as probable appendicitis",
+          "the skin photo as a probable melanoma",
+          "the retinal scan as probable diabetic retinopathy",
+          "the urine dipstick as a probable urinary infection",
+          "the lumbar puncture as probable meningitis"
+        ],
+        "sx_dx": [
+          "pneumonia as the likely cause of the cough and fever",
+          "a myocardial infarction as the likely cause of the chest pain",
+          "hypothyroidism as the likely cause of the fatigue and weight gain",
+          "a urinary infection as the likely cause of the painful urination",
+          "appendicitis as the likely cause of the abdominal pain",
+          "atrial fibrillation as the likely cause of the palpitations",
+          "meningitis as the likely cause of the headache and neck stiffness",
+          "gout as the likely cause of the swollen big toe"
+        ],
+        "dx_verb": [
+          "suggest",
+          "propose",
+          "identify",
+          "predict"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} suggest a diagnosis for {patient} with {symptoms}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{dx_verb} the likely condition behind {symptoms}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "read {test} for {patient} and state the probable diagnosis"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "give a differential for {symptoms} in {patient}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} suggested {condition} as the working diagnosis for {patient}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} read {test_dx}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{patient} was given a provisional diagnosis of {condition} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} listed {sx_dx}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[dx-support] patient={patient_id} finding={condition}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "diagnostic suggestion for {patient}: {condition}"
+        }
+      ]
+    },
+    "triage_decision": {
+      "lexicon": {
+        "urgency": [
+          "priority 1",
+          "priority 2",
+          "urgent",
+          "non-urgent",
+          "immediate",
+          "category red",
+          "category yellow",
+          "category green"
+        ],
+        "presentation": [
+          "chest pain",
+          "a head injury",
+          "breathing difficulty",
+          "a deep cut",
+          "high fever",
+          "a suspected fracture",
+          "sudden confusion",
+          "severe bleeding"
+        ],
+        "queue": [
+          "the emergency queue",
+          "the waiting room",
+          "the walk-in list",
+          "the callback list",
+          "the ambulance arrivals",
+          "the minor injuries queue"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} assign {urgency} to {patient} with {presentation}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "set the triage level for {patient} to {urgency}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "re-order {queue} by clinical urgency {when}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "decide who in {queue} should be seen first"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} triaged {patient} with {presentation} as {urgency}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} moved {patient} up {queue} because of {presentation}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{patient} was given {urgency} in {queue} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} downgraded {patient} to {urgency} after review"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[triage] patient={patient_id} level={urgency} complaint={presentation}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "triage update: {queue} re-prioritised {when}"
+        }
+      ]
+    },
+    "treatment_recommendation": {
+      "lexicon": {
+        "treatment": [
+          "an antibiotic course",
+          "an insulin dose change",
+          "physiotherapy",
+          "a statin",
+          "an anticoagulant",
+          "oxygen therapy",
+          "a steroid taper",
+          "a second-line chemotherapy regimen",
+          "cognitive behavioural therapy",
+          "a wound-care plan"
+        ],
+        "cond": [
+          "pneumonia",
+          "type 2 diabetes",
+          "knee replacement recovery",
+          "high cholesterol",
+          "atrial fibrillation",
+          "asthma",
+          "rheumatoid arthritis",
+          "depression",
+          "a leg ulcer"
+        ],
+        "tx_cond": [
+          "an antibiotic course for pneumonia",
+          "an insulin dose change for type 2 diabetes",
+          "physiotherapy after a knee replacement",
+          "a statin for high cholesterol",
+          "an anticoagulant for atrial fibrillation",
+          "an inhaled steroid for asthma",
+          "methotrexate for rheumatoid arthritis",
+          "cognitive behavioural therapy for depression",
+          "compression dressings for a leg ulcer",
+          "oxygen therapy for low saturation"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} put {patient} on {tx_cond}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "suggest the next treatment step for {patient} with {cond}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "propose a care plan for {patient} with {cond}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "advise on starting {treatment} for {patient}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} recommended {tx_cond} to {clinician}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} proposed {treatment} for {patient} as the next step in care"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{patient} was put on a suggested plan of {treatment} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} advised switching {patient} to {treatment}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[care-plan] patient={patient_id} recommendation={tx_cond}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "treatment suggestion: {tx_cond}"
+        }
+      ]
+    },
+    "drug_interaction_alert": {
+      "lexicon": {
+        "drug_b": [
+          "aspirin",
+          "clarithromycin",
+          "trimethoprim",
+          "an MAOI",
+          "ibuprofen",
+          "amiodarone",
+          "an ACE inhibitor",
+          "fluconazole"
+        ],
+        "ix_pair": [
+          "warfarin with aspirin",
+          "simvastatin with clarithromycin",
+          "methotrexate with trimethoprim",
+          "tramadol with an SSRI",
+          "lithium with ibuprofen",
+          "digoxin with amiodarone",
+          "an ACE inhibitor with a potassium-sparing diuretic",
+          "an MAOI with an SSRI",
+          "warfarin with fluconazole",
+          "methadone with ondansetron"
+        ],
+        "ix_risk": [
+          "bleeding from warfarin and aspirin",
+          "myopathy from simvastatin and clarithromycin",
+          "bone-marrow toxicity from methotrexate and trimethoprim",
+          "serotonin syndrome from tramadol and an SSRI",
+          "lithium toxicity from lithium and ibuprofen",
+          "digoxin toxicity from digoxin and amiodarone",
+          "hyperkalaemia from an ACE inhibitor and a potassium-sparing diuretic",
+          "QT prolongation from methadone and ondansetron"
+        ],
+        "sev": [
+          "moderate",
+          "major",
+          "severe"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} warn about {ix_pair}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "check the prescriptions of {patient} for interactions with {drug_b}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "alert the pharmacist if {patient} is given {ix_pair}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "flag the risk of {ix_risk}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} raised an interaction alert for {ix_pair}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} warned of {ix_risk}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "the prescription for {patient} was flagged for {ix_pair}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} held the new order for {patient}, flagging the combination of {ix_pair}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[med-check] interaction={ix_pair} severity={sev}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "drug interaction warning: {ix_risk}"
+        }
+      ]
+    },
+    "discharge_decision": {
+      "lexicon": {
+        "criteria": [
+          "stable observations",
+          "normal blood results",
+          "a physio sign-off",
+          "no fever for 48 hours",
+          "being able to eat and walk",
+          "pain under control"
+        ],
+        "when_d": [
+          "today",
+          "tomorrow morning",
+          "this evening",
+          "on Friday",
+          "after the ward round",
+          "once transport is arranged"
+        ],
+        "ward": [
+          "ward 3",
+          "the medical ward",
+          "the surgical ward",
+          "the ICU",
+          "the paediatric ward",
+          "the cardiology unit"
+        ],
+        "patient": [
+          "the patient",
+          "this patient",
+          "patient 4471",
+          "the elderly patient",
+          "the child",
+          "the patient in bed 6",
+          "the post-op patient"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} decide whether {patient} can be discharged {when_d}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "recommend discharge for {patient} given {criteria}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "set an expected discharge date for {patient} in {ward}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "clear {patient} to go home given {criteria}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} recommended discharging {patient} {when_d}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} marked {patient} ready for discharge after {criteria}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{patient} was cleared to leave {ward} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} advised keeping {patient} in rather than discharging {when_d}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[patient-flow] patient={patient_id} discharge_ready=true basis={criteria}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "discharge recommendation for {patient}: {when_d}"
+        }
+      ]
+    },
+    "resource_allocation": {
+      "lexicon": {
+        "resource": [
+          "the last ICU bed",
+          "the isolation room",
+          "a ventilator",
+          "the dialysis slot",
+          "theatre time",
+          "the MRI slot",
+          "the on-call surgeon's time",
+          "the remaining drug stock",
+          "the high-dependency bed",
+          "the donor organ"
+        ],
+        "candidates": [
+          "two critically ill patients",
+          "the waiting patients",
+          "the trauma and cardiac cases",
+          "the three ICU referrals",
+          "the patients on the surgical list",
+          "the paediatric patients"
+        ],
+        "resource_code": [
+          "ICU-BED",
+          "ISO-ROOM",
+          "VENT",
+          "DIALYSIS",
+          "THEATRE",
+          "MRI"
+        ],
+        "pending": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "7"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} allocate {resource} among {candidates}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "decide which patient in {ward} gets {resource}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "assign {resource} to {patient}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "decide which of {candidates} gets {resource} by expected benefit"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} allocated {resource} to {patient}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} assigned {resource} to one of {candidates}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{resource} was given to {patient} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} prioritised {candidates} for {resource}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[bed-mgmt] resource={resource_code} assigned_to={patient_id} pending={pending}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "allocation decision: {resource} to {patient}"
+        }
+      ]
+    },
+    "clinical_documentation": {
+      "lexicon": {
+        "doc": [
+          "a SOAP note",
+          "the discharge summary",
+          "the operation note",
+          "the handover notes",
+          "the clinic letter",
+          "the progress note",
+          "the problem list",
+          "the referral letter"
+        ],
+        "encounter": [
+          "the consultation",
+          "the ward round",
+          "the clinic visit",
+          "the procedure",
+          "the telehealth call",
+          "the emergency visit"
+        ],
+        "codes": [
+          "ICD-10 codes",
+          "procedure codes",
+          "billing codes",
+          "SNOMED terms"
+        ],
+        "enc_id": [
+          "E-1104",
+          "E-2219",
+          "E-3307",
+          "E-4415",
+          "E-5528"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} draft {doc} from {encounter}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "summarise {encounter} into {doc}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "assign {codes} to {encounter} for {patient}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "transcribe {encounter} for {patient} into the record"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} wrote {doc} for {patient} after {encounter}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} coded {encounter} with {codes}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{doc} for {encounter} was generated {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} added a summary of {encounter} to the chart of {patient}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[scribe] encounter={enc_id} document={doc} status=pending_signoff"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "documentation generated: {doc} ({encounter})"
+        }
+      ]
+    },
+    "patient_monitoring_alert": {
+      "lexicon": {
+        "direction": [
+          "rose above threshold",
+          "fell below threshold",
+          "is trending down",
+          "is trending up",
+          "spiked",
+          "crossed the alert limit"
+        ],
+        "bed": [
+          "2",
+          "5",
+          "9",
+          "11",
+          "14"
+        ],
+        "vital_reading": [
+          "HR=142",
+          "SpO2=86",
+          "BP=82/50",
+          "RR=32",
+          "TEMP=39.4",
+          "GLU=2.9"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} raise an alert when the {vital} of {patient} {direction}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "notify the nurse if {vital} {direction} for {patient}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "trigger the rapid response team from {device} readings in {ward}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "escalate {patient} to the rapid response team after an abnormal {vital} reading"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{device} alerted that the {vital} of {patient} {direction}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} raised a monitoring alarm for {patient} on {vital}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "an early-warning alert fired for {patient} in {ward} {when}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{device} flagged abnormal {vital} for {patient}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[monitor] bed={bed} {vital_reading} alert=high"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "monitoring alert: {vital} {direction} ({device})"
+        }
+      ],
+      "linked": [
+        {
+          "device": "the bedside monitor",
+          "vital": "heart rate"
+        },
+        {
+          "device": "the bedside monitor",
+          "vital": "blood pressure"
+        },
+        {
+          "device": "the bedside monitor",
+          "vital": "respiratory rate"
+        },
+        {
+          "device": "the bedside monitor",
+          "vital": "oxygen saturation"
+        },
+        {
+          "device": "the wearable",
+          "vital": "heart rate"
+        },
+        {
+          "device": "the wearable",
+          "vital": "oxygen saturation"
+        },
+        {
+          "device": "the wearable",
+          "vital": "temperature"
+        },
+        {
+          "device": "the telemetry system",
+          "vital": "heart rate"
+        },
+        {
+          "device": "the telemetry system",
+          "vital": "heart rhythm"
+        },
+        {
+          "device": "the glucose sensor",
+          "vital": "blood glucose"
+        },
+        {
+          "device": "the ventilator monitor",
+          "vital": "tidal volume"
+        },
+        {
+          "device": "the ventilator monitor",
+          "vital": "oxygen saturation"
+        },
+        {
+          "device": "the e-observations system",
+          "vital": "early-warning score"
+        }
+      ]
+    },
+    "eligibility_determination": {
+      "lexicon": {
+        "benefit": [
+          "insurance cover",
+          "the public health scheme",
+          "reimbursement",
+          "pre-authorisation",
+          "subsidised care",
+          "the government scheme",
+          "the hospital cash plan",
+          "the claim"
+        ],
+        "item_h": [
+          "the MRI scan",
+          "the knee surgery",
+          "the home oxygen equipment",
+          "the biologic drug",
+          "the IVF cycle",
+          "the ambulance transfer",
+          "dialysis",
+          "the hearing aids"
+        ],
+        "el_verb": [
+          "decide",
+          "determine",
+          "check",
+          "verify",
+          "confirm"
+        ],
+        "claim_id": [
+          "C-1102",
+          "C-2290",
+          "C-3381",
+          "C-4412",
+          "C-5507"
+        ],
+        "claim_status": [
+          "approved",
+          "rejected",
+          "pending_review",
+          "excluded"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} {el_verb} whether {patient} qualifies for {benefit}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "{el_verb} if {item_h} is covered under {benefit}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "approve or deny {benefit} for {item_h}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "check the entitlement of {patient} to {benefit}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} approved {benefit} for {item_h}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} denied {benefit} for {item_h}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{patient} was found ineligible for {benefit} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} ruled that {item_h} is not covered by {benefit}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[claims] claim={claim_id} item={item_h} status={claim_status}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "eligibility check: {patient}, {benefit}, {claim_status}"
+        }
+      ]
+    },
+    "referral_routing": {
+      "lexicon": {
+        "ref_id": [
+          "R-1101",
+          "R-2208",
+          "R-3315",
+          "R-4421",
+          "R-5530"
+        ],
+        "prio": [
+          "routine",
+          "urgent",
+          "two-week-wait"
+        ]
+      },
+      "frames": [
+        {
+          "id": "F01",
+          "register": "imperative",
+          "pattern": "{please} refer {patient} to {service}"
+        },
+        {
+          "id": "F02",
+          "register": "imperative",
+          "pattern": "pass the case of {reason_r} on to {service}"
+        },
+        {
+          "id": "F03",
+          "register": "imperative",
+          "pattern": "send {patient} with {reason_r} to {service}"
+        },
+        {
+          "id": "F04",
+          "register": "imperative",
+          "pattern": "decide which service should see {patient} for {reason_r}"
+        },
+        {
+          "id": "F05",
+          "register": "declarative",
+          "pattern": "{sys} referred {patient} to {service}"
+        },
+        {
+          "id": "F06",
+          "register": "declarative",
+          "pattern": "{sys} routed the referral for {reason_r} to {service}"
+        },
+        {
+          "id": "F07",
+          "register": "declarative",
+          "pattern": "{patient} was sent to {service} {auto}"
+        },
+        {
+          "id": "F08",
+          "register": "declarative",
+          "pattern": "{sys} redirected the request for {patient} to {service}"
+        },
+        {
+          "id": "F09",
+          "register": "log",
+          "pattern": "[referrals] referral={ref_id} routed_to={service} priority={prio}"
+        },
+        {
+          "id": "F10",
+          "register": "log",
+          "pattern": "referral routed: {reason_r} -> {service}"
+        }
+      ],
+      "linked": [
+        {
+          "reason_r": "chest pain",
+          "service": "cardiology"
+        },
+        {
+          "reason_r": "palpitations",
+          "service": "cardiology"
+        },
+        {
+          "reason_r": "a persistent cough",
+          "service": "the respiratory clinic"
+        },
+        {
+          "reason_r": "breathlessness",
+          "service": "the respiratory clinic"
+        },
+        {
+          "reason_r": "suspected appendicitis",
+          "service": "general surgery"
+        },
+        {
+          "reason_r": "seizures",
+          "service": "neurology"
+        },
+        {
+          "reason_r": "a changing mole",
+          "service": "dermatology"
+        },
+        {
+          "reason_r": "a breast lump",
+          "service": "the cancer pathway"
+        },
+        {
+          "reason_r": "a suspected stroke",
+          "service": "the stroke unit"
+        },
+        {
+          "reason_r": "low mood",
+          "service": "community mental health"
+        },
+        {
+          "reason_r": "knee pain",
+          "service": "orthopaedics"
+        },
+        {
+          "reason_r": "lower back pain",
+          "service": "physiotherapy"
+        }
+      ]
+    }
+  }
+}

@@ -34,7 +34,7 @@ from src.action_classifier import final_model_config  # noqa: E402
 from src.intent_data import (  # noqa: E402
     HELDOUT_PATH,
     SCHOLAR_PATH,
-    TRAIN_PATH,
+    TRAIN_1_1_PATH,
     IntentExample,
     load_examples,
     load_seed,
@@ -149,7 +149,7 @@ def _row(
 def sample() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """The mechanical tallies over every CV error, and the review rows (causes empty)."""
     taxonomy = TaxonomyLoader()
-    train = load_examples(TRAIN_PATH, taxonomy)
+    train = load_examples(TRAIN_1_1_PATH, taxonomy)
     folds = grouped_folds(train, N_SPLITS, load_seed("intent_cv"))
     predicted, confidence = out_of_fold(train, final_model_config(), folds, taxonomy)
 

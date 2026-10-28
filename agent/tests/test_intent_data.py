@@ -355,3 +355,25 @@ class TestTheReviewedDefectsAreGone:
             found_second = [b for b in seconds if b in low]
             if len(found_first) == 1 and len(found_second) == 1:
                 assert (found_first[0], found_second[0]) in pairs, text
+
+
+class TestGrammar11Archive:
+    """M3b-P38: the frozen grammar 1.1.0 data that P33-P37 were selected and scored on."""
+
+    def test_the_archive_matches_its_manifest(self):
+        from src.intent_data import ARCHIVE_DIR, MANIFEST_1_1_PATH, TRAIN_1_1_PATH
+
+        manifest = json.loads(MANIFEST_1_1_PATH.read_text(encoding="utf-8"))
+        assert manifest["grammar_version"] == "1.1.0"
+        assert manifest["train_sha256"] == hashlib.sha256(TRAIN_1_1_PATH.read_bytes()).hexdigest()
+        grammar = (ARCHIVE_DIR / "grammar_1.1.0.json").read_bytes()
+        assert manifest["grammar_sha256"] == hashlib.sha256(grammar).hexdigest()
+
+    def test_the_p33_results_were_computed_on_the_archive(self):
+        from src.intent_data import TRAIN_1_1_PATH
+
+        baseline = json.loads(
+            (_ROOT / "reproducibility" / "intent_baseline.json").read_text(encoding="utf-8")
+        )
+        digest = hashlib.sha256(TRAIN_1_1_PATH.read_bytes()).hexdigest()
+        assert baseline["data"]["train_sha256"] == digest

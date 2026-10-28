@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from src.intent_data import TRAIN_PATH, load_seed
+from src.intent_data import TRAIN_1_1_PATH, load_seed
 from src.intent_model import BaselineConfig
 from src.taxonomy import TaxonomyLoader
 
@@ -59,7 +59,7 @@ def test_selection_follows_the_rule_over_the_grid(script: Any, doc: dict[str, An
 
 
 def test_results_name_the_data_and_seeds_they_came_from(doc: dict[str, Any]) -> None:
-    assert doc["data"]["train_sha256"] == hashlib.sha256(TRAIN_PATH.read_bytes()).hexdigest()
+    assert doc["data"]["train_sha256"] == hashlib.sha256(TRAIN_1_1_PATH.read_bytes()).hexdigest()
     assert doc["protocol"]["cv_seed"]["value"] == load_seed("intent_cv")
     assert doc["protocol"]["bootstrap_seed"]["value"] == load_seed("intent_bootstrap")
     assert doc["labels"] == TaxonomyLoader().labels()

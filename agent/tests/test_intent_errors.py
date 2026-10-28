@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from src.intent_data import TRAIN_PATH, load_examples, load_seed
+from src.intent_data import TRAIN_1_1_PATH, load_examples, load_seed
 
 _ROOT = Path(__file__).parent.parent
 
@@ -89,7 +89,7 @@ def test_cv_rows_follow_the_quotas_and_are_errors(
     cv = [r for r in csv_rows if r["source"] == "cv"]
     counts = Counter(r["true_intent"] for r in cv)
     assert {k: v for k, v in doc["cv"]["quotas"].items() if v} == dict(counts)
-    train = {e.id: e for e in load_examples(TRAIN_PATH)}
+    train = {e.id: e for e in load_examples(TRAIN_1_1_PATH)}
     for r in cv:
         assert r["true_intent"] == train[r["id"]].intent != r["predicted_intent"]
     for r in csv_rows:
@@ -166,7 +166,7 @@ def test_ingest_refuses_a_missing_row(
 
 
 def test_unseen_words_are_absent_from_training(script: Any, csv_rows: list[dict[str, str]]) -> None:
-    vocabulary = set().union(*(script._words(e.text) for e in load_examples(TRAIN_PATH)))
+    vocabulary = set().union(*(script._words(e.text) for e in load_examples(TRAIN_1_1_PATH)))
     for r in csv_rows:
         if r["source"] != "cv":
             assert not set(r["unseen_words"].split()) & vocabulary

@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.intent_data import (  # noqa: E402
     HELDOUT_PATH,
     INTENTS_DIR,
-    TRAIN_PATH,
+    TRAIN_1_1_PATH,
     IntentExample,
     load_examples,
     load_seed,
@@ -95,7 +95,7 @@ def main() -> int:
     with out.open("w", encoding="utf-8-sig", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         if train:
-            rows = train_sample(load_examples(TRAIN_PATH), load_seed(train_seed_name()))
+            rows = train_sample(load_examples(TRAIN_1_1_PATH), load_seed(train_seed_name()))
             writer.writerow(TRAIN_COLUMNS)
             for e in rows:
                 writer.writerow([e.id, e.domain, e.frame_id, e.text, e.intent, "", "", ""])

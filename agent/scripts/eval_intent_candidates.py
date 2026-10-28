@@ -29,7 +29,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.intent_data import TRAIN_PATH, load_examples, load_seed  # noqa: E402
+from src.intent_data import TRAIN_1_1_PATH, load_examples, load_seed  # noqa: E402
 from src.intent_model import (  # noqa: E402
     BaselineConfig,
     CVResult,
@@ -116,7 +116,7 @@ def select() -> dict[str, Any]:
     """Score every candidate on the baseline's folds and apply the adoption rule (no test data)."""
     taxonomy = TaxonomyLoader()
     labels = taxonomy.labels()
-    train = load_examples(TRAIN_PATH, taxonomy)
+    train = load_examples(TRAIN_1_1_PATH, taxonomy)
     baseline_doc = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
     folds = grouped_folds(train, N_SPLITS, load_seed("intent_cv"))
 
@@ -185,7 +185,7 @@ def evaluate(comparison: dict[str, Any]) -> dict[str, Any]:
     """The challenger's held-out and scholar blocks, scored once; nothing else."""
     taxonomy = TaxonomyLoader()
     config = ModelConfig(**comparison["challenger"]["config"])
-    pipeline = fit(load_examples(TRAIN_PATH, taxonomy), config)
+    pipeline = fit(load_examples(TRAIN_1_1_PATH, taxonomy), config)
     return score_test_sets(pipeline, taxonomy.labels(), taxonomy)
 
 

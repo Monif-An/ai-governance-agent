@@ -37,7 +37,7 @@ from src.intent_data import (  # noqa: E402
     HELDOUT_PATH,
     INTENTS_DIR,
     SCHOLAR_PATH,
-    TRAIN_PATH,
+    TRAIN_1_1_PATH,
     IntentExample,
     Register,
     Source,
@@ -231,7 +231,7 @@ def main() -> int:
         read_sheet(HELDOUT_REVIEW), load_examples(HELDOUT_PATH), labels
     )
     train_problems, correct, natural = check_train_review(
-        read_sheet(TRAIN_REVIEW), load_examples(TRAIN_PATH)
+        read_sheet(TRAIN_REVIEW), load_examples(TRAIN_1_1_PATH)
     )
     scholar_problems, scholar = build_scholar_set(read_sheet(SCHOLAR_SHEET), taxonomy)
     problems += train_problems + scholar_problems

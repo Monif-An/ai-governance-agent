@@ -35,6 +35,11 @@ HELDOUT_PATH = INTENTS_DIR / "heldout.jsonl"
 # the scholar's own sentences, written before the reviews: the fully independent subset
 SCHOLAR_PATH = INTENTS_DIR / "heldout_scholar.jsonl"
 TRAIN_PATH = INTENTS_DIR / "train.jsonl"
+# M3b-P38: the grammar 1.1.0 training set, frozen. P33-P37 were selected and scored
+# on it, so their scripts read this copy and their committed results stay exact.
+ARCHIVE_DIR = INTENTS_DIR / "archive"
+TRAIN_1_1_PATH = ARCHIVE_DIR / "train_1.1.0.jsonl"
+MANIFEST_1_1_PATH = ARCHIVE_DIR / "manifest_1.1.0.json"
 GRAMMAR_PATH = INTENTS_DIR / "grammar.json"
 REPRODUCIBILITY_PATH = _PKG_ROOT / "config" / "reproducibility.json"
 _SCHEMA_PATH = _PKG_ROOT / "corpus" / "schema" / "intent_example_schema.json"

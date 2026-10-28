@@ -33,9 +33,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.intent_data import (  # noqa: E402
     HELDOUT_PATH,
-    INTENTS_DIR,
+    MANIFEST_1_1_PATH,
     SCHOLAR_PATH,
-    TRAIN_PATH,
+    TRAIN_1_1_PATH,
     IntentExample,
     Source,
     load_examples,
@@ -156,8 +156,8 @@ def select() -> dict[str, Any]:
     """The pre-registered target, the protocol and the grouped-CV selection (no test data)."""
     taxonomy = TaxonomyLoader()
     labels = taxonomy.labels()
-    train = load_examples(TRAIN_PATH, taxonomy)
-    manifest = json.loads((INTENTS_DIR / "manifest.json").read_text(encoding="utf-8"))
+    train = load_examples(TRAIN_1_1_PATH, taxonomy)
+    manifest = json.loads(MANIFEST_1_1_PATH.read_text(encoding="utf-8"))
     return _rounded(
         {
             "description": (
@@ -187,7 +187,7 @@ def select() -> dict[str, Any]:
                 "fixed": {"lowercase": True, "sublinear_tf": True, "solver": "lbfgs"},
             },
             "data": {
-                "train_sha256": _sha256(TRAIN_PATH),
+                "train_sha256": _sha256(TRAIN_1_1_PATH),
                 "grammar_version": manifest["grammar_version"],
                 "taxonomy_version": manifest["taxonomy_version"],
                 "test_files_sha256": manifest["decontaminated_against"],
@@ -212,7 +212,7 @@ def evaluate(selection: dict[str, Any]) -> dict[str, Any]:
     """Score the committed selection once on the held-out 200 and the scholar's 40."""
     taxonomy = TaxonomyLoader()
     config = BaselineConfig(**selection["selected"])
-    pipeline = fit(load_examples(TRAIN_PATH, taxonomy), config)
+    pipeline = fit(load_examples(TRAIN_1_1_PATH, taxonomy), config)
     return score_test_sets(pipeline, selection["labels"], taxonomy)
 
 

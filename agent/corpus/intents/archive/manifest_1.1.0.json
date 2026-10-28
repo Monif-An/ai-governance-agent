@@ -1,0 +1,47 @@
+{
+  "description": "Provenance of corpus/intents/train.jsonl; rebuild and compare.",
+  "taxonomy_version": "1.0.0",
+  "grammar_version": "1.1.0",
+  "grammar_sha256": "82664f1ab9d9e9dac30ec779e0a2b4e634667baf6dc8a26e60cadb16aaaf4ead",
+  "seed": 32,
+  "per_intent_target": 300,
+  "records": 6000,
+  "train_sha256": "38876bf84e5bbc006862772578158d994092d3055e10e7ed988152d66821863d",
+  "per_intent": {
+    "admission_screening": 300,
+    "attendance_decision": 300,
+    "automated_expulsion": 300,
+    "clinical_documentation": 300,
+    "content_recommendation": 300,
+    "diagnostic_suggestion": 300,
+    "discharge_decision": 300,
+    "drug_interaction_alert": 300,
+    "eligibility_determination": 300,
+    "feedback_generation": 300,
+    "grade_override": 300,
+    "learning_path_adaptation": 300,
+    "patient_monitoring_alert": 300,
+    "plagiarism_classification": 300,
+    "proctoring_flag": 300,
+    "referral_routing": 300,
+    "resource_allocation": 300,
+    "student_risk_prediction": 300,
+    "treatment_recommendation": 300,
+    "triage_decision": 300
+  },
+  "per_register": {
+    "declarative": 2629,
+    "imperative": 2375,
+    "log": 996
+  },
+  "per_source": {
+    "seed": 60,
+    "template": 5940
+  },
+  "frames": 220,
+  "decontaminated_against": {
+    "heldout.jsonl": "ede15a8d64b8cb4af4025d7e0ebec8cd06625e88abee070b68aa4a28206abd79",
+    "heldout_scholar.jsonl": "01b381bcc4020fc79ba30eafabae4f641fcc732c0084f563e24fe9a178310a79"
+  },
+  "discarded_near_test": 1
+}
