@@ -145,17 +145,20 @@ class TestTrailingHeadingTrim:
         bodies = {num: body for num, body in segment("NITI_PART2", text)}
         assert not bodies["4.1.8"].rstrip().endswith("Compliance mechanisms")
 
-    def test_eu_article_drops_a_trailing_chapter_title(self):
-        headings = _trailing_headings()["EU_AI_ACT"]
-        assert "PROHIBITED AI PRACTICES" in headings
+    def test_the_eu_entries_were_retired(self):
+        # M3a-P30Y: since P30T the CHAPTER/SECTION terminators end each EU article
+        # before its trailing title, so the 21 curated EU entries could never fire;
+        # regenerating without them was byte-identical. (P30R had already dropped
+        # the Official Journal page-header entry the same way.)
+        assert "EU_AI_ACT" not in _trailing_headings()
         body = "Some binding obligation applies.\nPROHIBITED AI PRACTICES"
-        assert trim_trailing_heading("EU_AI_ACT", body) == "Some binding obligation applies."
+        assert trim_trailing_heading("EU_AI_ACT", body) == body
 
-    def test_the_page_header_entry_was_retired(self):
-        # M3a-P30R: clean_eu_ai_act now removes the Official Journal block at
-        # source, so this entry became unreachable and was dropped from the
-        # authority rather than left as a dead rule.
-        assert "OJ L, 12.7.2024" not in _trailing_headings()["EU_AI_ACT"]
+    def test_the_shipped_eu_extract_needs_no_heading_trim(self):
+        # the terminators, not the table, keep a chapter title out of an article
+        text = (_PROCESSED / "eu.txt").read_text(encoding="utf-8")
+        bodies = [body for _, body in segment("EU_AI_ACT", text)]
+        assert not any(b.rstrip().endswith("PROHIBITED AI PRACTICES") for b in bodies)
 
     def test_an_audited_non_heading_is_never_trimmed(self):
         # "Kingdom and Singapore" is a wrapped prose fragment, recorded trim=false

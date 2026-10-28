@@ -12,11 +12,27 @@ GOLD = Path("corpus/gold/gold_rules.jsonl")
 # things over different samples, and their thresholds are deliberately not equal.
 TARGET_SPOTCHECK_PRECISION = 70.0
 
+# M3a-P30Y: a record whose rule the pipeline no longer extracts carries status
+# "retired". Its step-14 verdict is kept and listed, never counted: a rule that no
+# longer exists can be neither right nor wrong now. The step-14 figure over all 20 is
+# printed beside the live one.
+
 total = correct = 0
 total_missed = 0
 errors = []
 skipped = []
+retired: list[tuple[str, bool]] = []
 by_fw: dict[str, list[bool]] = defaultdict(list)
+
+
+def _passed(sc: dict) -> bool:
+    return bool(
+        sc["sentence_in_source"]
+        and sc["obligation_correct"]
+        and sc["actor_correct"]
+        and sc["action_correct"]
+    )
+
 
 with GOLD.open(encoding="utf-8") as f:
     for line in f:
@@ -25,14 +41,12 @@ with GOLD.open(encoding="utf-8") as f:
         if sc["sentence_in_source"] is None:
             skipped.append(r["rule_id"])
             continue
+        if r.get("status") == "retired":
+            retired.append((r["rule_id"], _passed(sc)))
+            continue
         total += 1
         total_missed += sc.get("missed_rules", 0)
-        passed = (
-            sc["sentence_in_source"]
-            and sc["obligation_correct"]
-            and sc["actor_correct"]
-            and sc["action_correct"]
-        )
+        passed = _passed(sc)
         by_fw[r["framework"]].append(passed)
         if passed:
             correct += 1
@@ -65,3 +79,10 @@ else:
         print(f"\nFailed rules ({len(errors)}):")
         for e in errors:
             print(f"  {e}")
+
+if retired:
+    then = correct + sum(ok for _, ok in retired)
+    print(f"\nRetired records ({len(retired)}; rule no longer extracted, not counted):")
+    for rule_id, ok in retired:
+        print(f"  {rule_id}  (step 14: {'pass' if ok else 'fail'})")
+    print(f"Step-14 figure over all {total + len(retired)}: {then}/{total + len(retired)}")
