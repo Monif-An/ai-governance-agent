@@ -1,15 +1,31 @@
 import csv
 import json
 import sqlite3
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from src.config import AgentConfig  # noqa: E402
 
 RULES_FILE = Path("corpus/rules/rules_enriched.jsonl")
 OVERLAY_DIR = Path("corpus/overlay")
 DB_FILE = OVERLAY_DIR / "overlay.db"
 LONG_CSV = OVERLAY_DIR / "overlay_long.csv"
 WIDE_CSV = OVERLAY_DIR / "overlay_wide.csv"
+# M3a-P30Y (G-03): the third index of ADR-4 (autonomy level) gets its own views.
+AUTONOMY_FW_CSV = OVERLAY_DIR / "autonomy_by_framework.csv"
+AUTONOMY_DOMAIN_CSV = OVERLAY_DIR / "autonomy_by_domain.csv"
 
 FRAMEWORKS = ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2", "CAC_ALGO", "CAC_DEEP"]
+AUTONOMY_LEVELS = [
+    "fully_autonomous",
+    "human_on_the_loop",
+    "human_in_the_loop",
+    "advisory",
+    "unspecified",
+]
+MVP_DOMAINS = ["education", "healthcare"]
 
 OVERLAY_DIR.mkdir(exist_ok=True)
 
@@ -125,6 +141,46 @@ with WIDE_CSV.open("w", newline="", encoding="utf-8") as f:
     writer.writerow(["category", "obligation"] + FRAMEWORKS)
     writer.writerows(wide_rows)
 
+# Autonomy level x framework, every level listed even at zero: that no framework
+# contemplates fully autonomous operation is itself a finding.
+autonomy_rows = [
+    [level]
+    + [
+        cur.execute(
+            "SELECT COUNT(*) FROM rules WHERE framework=? AND autonomy_level=?", (fw, level)
+        ).fetchone()[0]
+        for fw in FRAMEWORKS
+    ]
+    for level in AUTONOMY_LEVELS
+]
+with AUTONOMY_FW_CSV.open("w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f, lineterminator="\n")
+    writer.writerow(["autonomy_level"] + FRAMEWORKS)
+    writer.writerows(autonomy_rows)
+
+# Autonomy level x MVP domain. A rule applies to a domain the way the RuleEngine
+# matches it: its applicable_domains meet the domain plus the scope tags the domain
+# inherits (AgentConfig.domains_for; P30D: education and healthcare inherit
+# high_risk_systems, not general).
+config = AgentConfig()
+domain_rows = []
+for level in AUTONOMY_LEVELS:
+    row: list[object] = [level]
+    for domain in MVP_DOMAINS:
+        scope = config.domains_for(domain)
+        row.append(
+            sum(
+                1
+                for r in rules
+                if r.get("autonomy_level") == level and scope & set(r.get("applicable_domains", []))
+            )
+        )
+    domain_rows.append(row)
+with AUTONOMY_DOMAIN_CSV.open("w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f, lineterminator="\n")
+    writer.writerow(["autonomy_level"] + MVP_DOMAINS)
+    writer.writerows(domain_rows)
+
 con.close()
 
 print(f"Database  : {DB_FILE}")
@@ -138,3 +194,7 @@ print("-" * (26 + 14 * len(FRAMEWORKS)))
 for row in wide_rows:
     cat, obl, *counts = row
     print(f"{cat:<14} {obl:<12}" + "".join(f"  {c:<12}" for c in counts))
+print(f"\nAutonomy  : {AUTONOMY_FW_CSV}  |  {AUTONOMY_DOMAIN_CSV}")
+for row in autonomy_rows:
+    print(f"{row[0]:<18}" + "".join(f"  {c:<8}" for c in row[1:]))
+print("by domain:", {r[0]: r[1:] for r in domain_rows})

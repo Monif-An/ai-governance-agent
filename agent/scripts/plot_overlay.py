@@ -138,4 +138,38 @@ fig.savefig(OUT_DIR / "obligation_by_framework.png", dpi=150)
 plt.close(fig)
 print("  obligation_by_framework.png")
 
-print(f"\nAll three visualisations saved to {OUT_DIR}/")
+# ── Chart 4: Autonomy Level by Framework (M3a-P30Y, G-03) ─────────────────────
+# Shares, not counts: the EU's 941 rules would flatten NIST's 11. Each bar is
+# labelled with its rule count; fully_autonomous stays in the legend at zero
+# because its absence from every framework is the finding.
+AUTONOMY_LEVELS = [
+    "fully_autonomous",
+    "human_on_the_loop",
+    "human_in_the_loop",
+    "advisory",
+    "unspecified",
+]
+AUTONOMY_COLORS = ["#7f1d1d", "#e67e22", "#3498db", "#2ecc71", "#bdc3c7"]
+with (OUT_DIR / "autonomy_by_framework.csv").open(encoding="utf-8") as fh:
+    rows = {line.split(",")[0]: line.strip().split(",")[1:] for line in list(fh)[1:]}
+auto = np.array([[int(c) for c in rows[level]] for level in AUTONOMY_LEVELS])
+totals = auto.sum(axis=0)
+fig, ax = plt.subplots(figsize=(10, 5))
+bottom = np.zeros(len(FRAMEWORKS))
+for li, (level, col) in enumerate(zip(AUTONOMY_LEVELS, AUTONOMY_COLORS, strict=True)):
+    share = auto[li] / totals
+    ax.bar(FW_LABELS, share, bottom=bottom, label=f"{level} ({auto[li].sum()})", color=col)
+    bottom += share
+for j, n in enumerate(totals):
+    ax.text(j, 1.01, f"n={n}", ha="center", va="bottom", fontsize=9)
+ax.set_ylim(0, 1.08)
+ax.set_ylabel("Share of the framework's rules", fontsize=10)
+ax.set_title("Autonomy Level Stated by Each Framework", fontsize=13)
+ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=9)
+ax.tick_params(axis="x", rotation=20)
+fig.tight_layout()
+fig.savefig(OUT_DIR / "autonomy_by_framework.png", dpi=150)
+plt.close(fig)
+print("  autonomy_by_framework.png")
+
+print(f"\nAll four visualisations saved to {OUT_DIR}/")

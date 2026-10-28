@@ -63,3 +63,41 @@ def test_principle_fields_nonempty():
             if json.loads(line).get("ethical_principle"):
                 count += 1
     assert count > 0, "No rules have a non-empty ethical_principle field"
+
+
+def _csv(name: str) -> dict[str, list[int]]:
+    lines = (OVERLAY_DIR / name).read_text(encoding="utf-8").splitlines()
+    return {line.split(",")[0]: [int(c) for c in line.split(",")[1:]] for line in lines[1:]}
+
+
+def test_autonomy_chart_created():
+    f = OVERLAY_DIR / "autonomy_by_framework.png"
+    assert f.exists() and f.stat().st_size > 0
+
+
+def test_autonomy_by_framework_covers_every_rule():
+    # M3a-P30Y (G-03): the third index, autonomy_level, has its own view
+    view = _csv("autonomy_by_framework.csv")
+    rules = [json.loads(line) for line in RULES_FILE.read_text(encoding="utf-8").splitlines()]
+    assert sum(sum(counts) for counts in view.values()) == len(rules)
+    assert view["fully_autonomous"] == [0] * len(EXPECTED_FRAMEWORKS)
+
+
+def test_autonomy_by_domain_matches_the_engine_scope():
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from src.config import AgentConfig
+
+    view = _csv("autonomy_by_domain.csv")
+    rules = [json.loads(line) for line in RULES_FILE.read_text(encoding="utf-8").splitlines()]
+    config = AgentConfig()
+    for i, domain in enumerate(["education", "healthcare"]):
+        scope = config.domains_for(domain)
+        for level, counts in view.items():
+            expected = sum(
+                1
+                for r in rules
+                if r["autonomy_level"] == level and scope & set(r["applicable_domains"])
+            )
+            assert counts[i] == expected, (domain, level)
