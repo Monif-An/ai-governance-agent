@@ -36,13 +36,17 @@ def test_obligation_chart_created():
     assert f.stat().st_size > 0, "obligation_by_framework.png is empty"
 
 
-def test_heatmap_five_categories():
+def test_heatmap_categories_present():
+    # M3a-P30Y: the overlay had not been rebuilt since M2b-P20. Rebuilt, it shows four
+    # of the five categories: since P30H no rule carries `autonomy` (it was only ever
+    # reached through the dropped prohibited_practice -> autonomy coupling). Autonomy
+    # is now read from `autonomy_level`, the third index, not from a category.
     con = sqlite3.connect(DB_FILE)
-    rows = con.execute(
-        "SELECT COUNT(DISTINCT category) FROM rules WHERE category IS NOT NULL"
-    ).fetchone()
+    present = {
+        r[0] for r in con.execute("SELECT DISTINCT category FROM rules WHERE category IS NOT NULL")
+    }
     con.close()
-    assert rows[0] == 5, f"Expected 5 non-null categories, got {rows[0]}"
+    assert present == {"safety", "oversight", "transparency", "ethics"}
 
 
 def test_all_six_frameworks_in_db():

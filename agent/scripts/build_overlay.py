@@ -24,57 +24,56 @@ if DB_FILE.exists():
 con = sqlite3.connect(DB_FILE)
 cur = con.cursor()
 
-cur.executescript(
-    """
-CREATE TABLE rules (
-    rule_id           TEXT NOT NULL,
-    clause_id         TEXT NOT NULL,
-    framework         TEXT NOT NULL,
-    source_anchor     TEXT,
-    actor             TEXT,
-    obligation        TEXT NOT NULL,
-    action            TEXT,
-    condition         TEXT,
-    sanction          TEXT,
-    confidence        REAL,
-    raw_sentence      TEXT,
-    category          TEXT,
-    severity          TEXT,
-    action_class      TEXT,
-    oversight_required INTEGER,
-    affected_actors   TEXT,
-    applicable_domains TEXT,
-    ethical_principle TEXT
-);
-"""
-)
+# One row per rule-schema property: (column, SQL type, how to store it). The DDL and
+# the INSERT are both built from this list, so their arity cannot drift apart.
+# M3a-P30Y: the last five (schema v1.1.0-v1.3.0) were missing since M2b-P20; they
+# are appended so every earlier column keeps its position.
+_LIST = json.dumps
+COLUMNS: list[tuple[str, str, object]] = [
+    ("rule_id", "TEXT NOT NULL", None),
+    ("clause_id", "TEXT NOT NULL", None),
+    ("framework", "TEXT NOT NULL", None),
+    ("source_anchor", "TEXT", None),
+    ("actor", "TEXT", None),
+    ("obligation", "TEXT NOT NULL", None),
+    ("action", "TEXT", None),
+    ("condition", "TEXT", None),
+    ("sanction", "TEXT", None),
+    ("confidence", "REAL", None),
+    ("raw_sentence", "TEXT", None),
+    ("category", "TEXT", None),
+    ("severity", "TEXT", None),
+    ("action_class", "TEXT", None),
+    ("oversight_required", "INTEGER", int),
+    ("affected_actors", "TEXT", _LIST),
+    ("applicable_domains", "TEXT", _LIST),
+    ("ethical_principle", "TEXT", _LIST),
+    ("categories", "TEXT", _LIST),
+    ("autonomy_level", "TEXT", None),
+    ("principle_source", "TEXT", None),
+    ("residue", "TEXT", None),
+    ("manual_review_required", "INTEGER", int),
+]
+_LIST_DEFAULT = {"affected_actors", "applicable_domains", "ethical_principle", "categories"}
 
-cur.executemany(
-    "INSERT INTO rules VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-    [
-        (
-            r["rule_id"],
-            r["clause_id"],
-            r["framework"],
-            r.get("source_anchor"),
-            r.get("actor"),
-            r["obligation"],
-            r.get("action"),
-            r.get("condition"),
-            r.get("sanction"),
-            r.get("confidence"),
-            r["raw_sentence"],
-            r.get("category"),
-            r["severity"],
-            r["action_class"],
-            int(r["oversight_required"]),
-            json.dumps(r.get("affected_actors", [])),
-            json.dumps(r.get("applicable_domains", [])),
-            json.dumps(r.get("ethical_principle", [])),
-        )
-        for r in rules
-    ],
+
+def _row(r: dict) -> tuple:
+    values = []
+    for name, _sql, encode in COLUMNS:
+        value = r.get(name, [] if name in _LIST_DEFAULT else None)
+        values.append(encode(value) if encode is not None and value is not None else value)  # type: ignore[operator]
+    return tuple(values)
+
+
+cur.execute(
+    "CREATE TABLE rules (\n    "
+    + ",\n    ".join(f"{name} {sql}" for name, sql, _ in COLUMNS)
+    + "\n)"
 )
+cur.executemany(
+    f"INSERT INTO rules VALUES ({','.join('?' * len(COLUMNS))})", [_row(r) for r in rules]
+)
+assert cur.execute("SELECT COUNT(*) FROM rules").fetchone()[0] == len(rules)
 
 cur.executescript(
     """
@@ -115,13 +114,14 @@ con.commit()
 long_rows = cur.execute("SELECT * FROM overlay_long").fetchall()
 wide_rows = cur.execute("SELECT * FROM overlay_wide").fetchall()
 
+# LF line ends, as .gitattributes and the mixed-line-ending hook require (P30Y)
 with LONG_CSV.open("w", newline="", encoding="utf-8") as f:
-    writer = csv.writer(f)
+    writer = csv.writer(f, lineterminator="\n")
     writer.writerow(["framework", "category", "obligation", "rule_count"])
     writer.writerows(long_rows)
 
 with WIDE_CSV.open("w", newline="", encoding="utf-8") as f:
-    writer = csv.writer(f)
+    writer = csv.writer(f, lineterminator="\n")
     writer.writerow(["category", "obligation"] + FRAMEWORKS)
     writer.writerows(wide_rows)
 
