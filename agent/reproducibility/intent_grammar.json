@@ -1,0 +1,115 @@
+{
+  "description": "M3b-P38: grammar 1.2 (five frames revised on CV evidence from P37) against grammar 1.1, same final model and folds; post-hoc (point38_plan.md).",
+  "protocol": {
+    "model": {
+      "kind": "candidate",
+      "class": "ModelConfig",
+      "config": {
+        "features": "union",
+        "char_min": 2,
+        "char_max": 5,
+        "model": "svm",
+        "c": 0.1
+      }
+    },
+    "folds": {
+      "n_splits": 5,
+      "seed": 35
+    },
+    "rule": "grammar 1.2 ships iff its grouped-CV macro-F1 mean >= grammar 1.1's",
+    "tau": 0.6,
+    "tau_note": "P35's tau is kept; its rule is re-run on 1.2 as a report only",
+    "headline": "P34's held-out figures on grammar 1.1 stay the headline"
+  },
+  "review_round3": {
+    "n": 20,
+    "label_correct": 20,
+    "natural": 16,
+    "natural_share": 0.8,
+    "unnatural_by_change": {
+      "G3 expulsion F04 'end'/'cancel the enrolment'": 2,
+      "G4 learning path 're-sequencing'": 1,
+      "G5 feedback F05 'drafted advice'/'left comments'": 1
+    }
+  },
+  "cv": {
+    "grammar_1.1": {
+      "fold_macro_f1": [
+        0.9743,
+        0.9133,
+        0.9959,
+        0.9883,
+        0.9836
+      ],
+      "cv_macro_f1_mean": 0.9711,
+      "errors": 172,
+      "tracked_pairs": {
+        "discharge_decision -> resource_allocation": 30,
+        "referral_routing -> resource_allocation": 29,
+        "automated_expulsion -> learning_path_adaptation": 20,
+        "feedback_generation -> learning_path_adaptation": 13,
+        "learning_path_adaptation -> grade_override": 8
+      },
+      "tau_rule": {
+        "tau": 0.6,
+        "tau_from_data": 0.6
+      },
+      "at_tau": {
+        "tau": 0.6,
+        "accepted": 5692,
+        "coverage": 0.9487,
+        "selective_accuracy": 0.9903,
+        "errors": 172,
+        "errors_caught": 117,
+        "errors_caught_share": 0.6802
+      }
+    },
+    "grammar_1.2": {
+      "fold_macro_f1": [
+        0.9787,
+        0.98,
+        0.9992,
+        0.9761,
+        0.9892
+      ],
+      "cv_macro_f1_mean": 0.9846,
+      "errors": 89,
+      "tracked_pairs": {
+        "discharge_decision -> resource_allocation": 0,
+        "referral_routing -> resource_allocation": 1,
+        "automated_expulsion -> learning_path_adaptation": 22,
+        "feedback_generation -> learning_path_adaptation": 0,
+        "learning_path_adaptation -> grade_override": 0
+      },
+      "tau_rule": {
+        "tau": 0.6,
+        "tau_from_data": 0.5
+      },
+      "at_tau": {
+        "tau": 0.6,
+        "accepted": 5840,
+        "coverage": 0.9733,
+        "selective_accuracy": 0.9957,
+        "errors": 89,
+        "errors_caught": 64,
+        "errors_caught_share": 0.7191
+      }
+    }
+  },
+  "decision": {
+    "mean_gain": 0.0135,
+    "fold_gain": [
+      0.0044,
+      0.0667,
+      0.0033,
+      -0.0123,
+      0.0056
+    ],
+    "folds_won": 4,
+    "ship": true
+  },
+  "heldout": null,
+  "scholar": null,
+  "out_of_scope": null,
+  "reproduces_p34": true
+}

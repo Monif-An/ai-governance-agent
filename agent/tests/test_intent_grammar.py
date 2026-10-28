@@ -121,3 +121,66 @@ def test_review_writes_twenty_rows(
     monkeypatch.setattr(script, "REVIEW_PATH", path)
     assert script.main(["--review"]) == 0
     assert len(path.read_text(encoding="utf-8-sig").splitlines()) == 21
+
+
+@pytest.fixture(scope="module")
+def doc(script: Any) -> dict[str, Any]:
+    return json.loads(script.RESULT_PATH.read_text(encoding="utf-8"))
+
+
+def test_the_decision_follows_the_rule(doc: dict[str, Any]) -> None:
+    cv = doc["cv"]
+    before, after = cv["grammar_1.1"]["cv_macro_f1_mean"], cv["grammar_1.2"]["cv_macro_f1_mean"]
+    assert doc["decision"]["ship"] is (after >= before)
+    assert doc["decision"]["mean_gain"] == pytest.approx(after - before, abs=1e-4)
+    assert doc["reproduces_p34"] is True
+    assert doc["protocol"]["tau"] == 0.60
+
+
+def test_the_review_passed_the_label_gate(doc: dict[str, Any]) -> None:
+    review = doc["review_round3"]
+    assert review["n"] == 20
+    assert review["label_correct"] / review["n"] >= 0.95
+    assert review["natural"] + sum(review["unnatural_by_change"].values()) == review["n"]
+
+
+def test_the_comparison_reproduces(script: Any, doc: dict[str, Any]) -> None:
+    recomputed = script.select()
+    for key in ("review_round3", "cv", "decision", "reproduces_p34", "protocol"):
+        assert recomputed[key] == doc[key]
+
+
+def test_a_bad_review_is_refused(script: Any, tmp_path: Path) -> None:
+    path = tmp_path / "round3.csv"
+    with script.REVIEW_PATH.open(encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    rows[0]["label_correct(Y/N)"] = ""
+    rows[1]["text"] = "edited"
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows[:-1])
+    problems, _ = script.review_result(path, load_examples(TRAIN_PATH))
+    assert any("needs label_correct" in p for p in problems)
+    assert any("differs from the training set" in p for p in problems)
+    assert any("19 rows, expected 20" in p for p in problems)
+
+
+def test_evaluate_refuses_an_uncommitted_decision(
+    script: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "intent_grammar.json"
+    path.write_text(json.dumps({"heldout": None}), encoding="utf-8")
+    monkeypatch.setattr(script, "RESULT_PATH", path)
+    assert script.main(["--evaluate"]) == 1
+    assert "commit the decision first" in capsys.readouterr().out
+
+
+def test_evaluate_scores_once(
+    script: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    path = tmp_path / "intent_grammar.json"
+    path.write_text(json.dumps({"heldout": {"n": 200}}), encoding="utf-8")
+    monkeypatch.setattr(script, "RESULT_PATH", path)
+    assert script.main(["--evaluate"]) == 1
+    assert "scored once" in capsys.readouterr().out
