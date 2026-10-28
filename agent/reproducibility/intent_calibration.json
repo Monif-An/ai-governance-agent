@@ -1,0 +1,54 @@
+{
+  "description": "M3b-37A: the numbers behind the reliability diagram and the held-out confusion matrix (figures in reproducibility/figures/).",
+  "tau": 0.6,
+  "ece": {
+    "cv": 0.0665,
+    "heldout": 0.0584
+  },
+  "n": {
+    "cv": 6000,
+    "heldout": 200
+  },
+  "confusion": {
+    "n": 200,
+    "cross_domain": 0,
+    "by_domain": {
+      "education": {
+        "labels": [
+          "grade_override",
+          "automated_expulsion",
+          "content_recommendation",
+          "attendance_decision",
+          "plagiarism_classification",
+          "admission_screening",
+          "proctoring_flag",
+          "learning_path_adaptation",
+          "student_risk_prediction",
+          "feedback_generation"
+        ],
+        "n": 100,
+        "correct": 95
+      },
+      "healthcare": {
+        "labels": [
+          "diagnostic_suggestion",
+          "triage_decision",
+          "treatment_recommendation",
+          "drug_interaction_alert",
+          "discharge_decision",
+          "resource_allocation",
+          "clinical_documentation",
+          "patient_monitoring_alert",
+          "eligibility_determination",
+          "referral_routing"
+        ],
+        "n": 100,
+        "correct": 95
+      }
+    }
+  },
+  "figures": [
+    "reliability_diagram.png",
+    "confusion_heldout.png"
+  ]
+}
