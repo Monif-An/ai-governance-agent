@@ -3,7 +3,7 @@
 **Project:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
 **Scholar:** Monif ANWAR | **Institution:** IIT Patna | **Milestones:** M2b, re-read in M3a-P30Y
 
-13 gaps across 6 frameworks (EU AI Act, NIST AI RMF, NITI Aayog Part 1 & 2, CAC Algorithmic Recommendations, CAC Deep Synthesis), re-verified against the 1,156-rule corpus. Counts are multi-label (a rule counts under every category it carries); the primary-category count is in brackets.
+13 gaps across 6 frameworks (EU AI Act, NIST AI RMF, NITI Aayog Part 1 & 2, CAC Algorithmic Recommendations, CAC Deep Synthesis), re-verified against the 1,148-rule corpus. Counts are multi-label (a rule counts under every category it carries); the primary-category count is in brackets.
 
 | Status | Gaps |
 |---|---|

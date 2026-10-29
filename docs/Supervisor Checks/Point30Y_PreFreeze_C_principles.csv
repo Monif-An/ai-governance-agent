@@ -1,0 +1,47 @@
+﻿#,rule_id,framework,source_anchor,raw_sentence,obligation,Sup_correctly_empty(Y/N),Sup_principle_if_N,Sup_note
+1,EU-56(5)-1241-R02,EU_AI_ACT,EU-Art56(5),"Key performance indicators and reporting commitments shall reflect differences in
+size and capacity between various participants.",mandatory,Y,,Proportionality of KPIs to participant size; procedural. (Proportionality is not in the vocabulary; no current principle fits.)
+2,EU-92(2)-1400-R02,EU_AI_ACT,EU-Art92(2),"Independent experts appointed for this task shall meet the criteria
+outlined in Article 68(2).",mandatory,Y,,Expert-qualification cross-reference; procedural.
+3,NITI2-3.30-0766-R03,NITI_PART2,NITI2-S3.30,"Existing responsible AI practices may also
+be compiled and made available to the community.",permitted,Y,,Generic 'responsible AI practices'; no specific principle.
+4,NITI2-3.36-0772-R01,NITI_PART2,NITI2-S3.36,"These measures must include responsible AI
+practices.",mandatory,Y,,Umbrella 'responsible AI practices'; no specific principle.
+5,EU-50(7)-1216-R01,EU_AI_ACT,EU-Art50(7),"The AI Office shall encourage and facilitate the drawing up of codes of practice at Union level to facilitate the effective
+implementation of the obligations regarding the detection and labelling of artificially generated or manipulated content.",mandatory,N,transparency,Codes of practice for detection and labelling of AI-generated or manipulated content (Art.50(7)): a core transparency duty. Glossary gap: add labelling / artificially generated / manipulated content.
+6,EU-67(7)-1301-R02,EU_AI_ACT,EU-Art67(7),"The advisory forum may invite experts and other
+stakeholders to its meetings.",permitted,Y,,Procedural permission.
+7,NITI2-3.53-0789-R01,NITI_PART2,NITI2-S3.53,"The formulation of CET must take into cognizance the sectoral regulators’
+roles and be complementary to and in conjunction with the same to ensure
+CET isn’t just another layer of unnecessary supervision hampering innovation.",mandatory,Y,,Institutional design of CET.
+8,EU-113(b)-0556-R01,EU_AI_ACT,EU-Art113(b),"Chapter III Section 4, Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025, with the
+exception of Article 101;",mandatory,Y,,Application date.
+9,NITI2-4.2.2-0806-R02,NITI_PART2,NITI2-S4.2.2,"The
+ethical aspects of AI may be introduced in these courses so that need for
+responsible AI is recognised at a nascent stage.",permitted,Y,,Generic 'ethical aspects'; no specific principle.
+10,NITI2-3.47-0783-R01,NITI_PART2,NITI2-S3.47,"The body should endeavor to provide
+overall guidance and uniformity in approach while at the same time avoid
+unnecessary barriers and centralization.",recommended,Y,,Institutional guidance role.
+11,NITI2-3.25-0761-R01,NITI_PART2,NITI2-S3.25,"For example, social, legal and policy research
+must be aware of technology’s capabilities and technology research must
+be informed by the social, policy and legal context.",mandatory,Y,,Research orientation.
+12,CAC-ALGO-25-0836-R01,CAC_ALGO,CAC-ALGO-Art25,"After the state and provincial, autonomous region, or directly governed municipality cybersecurity and informatization departments receive the materials for filing from a filer, where the materials are complete, they shall file them within 30 working days and issue a file index number and display them; where the materials are incomplete, they are not to file them, and shall notify the filer and explain the reasons within 30 working days.",mandatory,Y,,Filing procedure of the departments; procedural. (accountability is arguable but weak.)
+13,EU-AnnexX(b)-0952-R01,EU_AI_ACT,EU-AnnexX(7)(b),"Regulation (EU) 2019/818 of the European Parliament and of the Council of 20 May 2019 on establishing
+a framework for interoperability between EU information systems in the field of police and judicial cooperation,
+asylum and migration and amending Regulations (EU) 2018/1726, (EU) 2018/1862 and (EU) 2019/816 (OJ
+L 135, 22.5.2019, p. 85).",permitted,Y,,Citation of a legal act in Annex X (also: obligation 'permitted' is meaningless for a citation).
+14,EU-68(3)-1307-R01,EU_AI_ACT,EU-Art68(3),"The scientific panel shall advise and support the AI Office, in particular with regard to the following tasks:",mandatory,Y,,List header.
+15,EU-3(13)-0030-R01,EU_AI_ACT,EU-Art3(13),"‘reasonably foreseeable misuse’ means the use of an AI system in a way that is not in accordance with its intended
+purpose, but which may result from reasonably foreseeable human behaviour or interaction with other systems,
+including other AI systems;",permitted,Y,,Definition; safety-related concept but definitions carry no principle by design.
+16,EU-41(1)-1174-R01,EU_AI_ACT,EU-Art41(1)-after(b),"When drafting the common specifications, the Commission shall consult the advisory forum referred to in Article 67.",mandatory,Y,,Consultation procedure.
+17,EU-56-0318-R01,EU_AI_ACT,EU-Art56(1),"The AI Office shall encourage and facilitate the drawing up of codes of practice at Union level in order to contribute
+to the proper application of this Regulation, taking into account international approaches.",mandatory,Y,,Codes of practice in general.
+18,EU-81(2)-1382-R01,EU_AI_ACT,EU-Art81(2),"Where the Commission considers the measure taken by the relevant Member State to be justified, all Member States
+shall ensure that they take appropriate restrictive measures in respect of the AI system concerned, such as requiring the
+withdrawal of the AI system from their market without undue delay, and shall inform the Commission accordingly.",mandatory,N,safety,"Union safeguard procedure (Art.81(2)): Member States must take restrictive measures, e.g. withdrawal of a risky AI system from the market. Glossary gap: add withdrawal / recall / restrictive measures."
+19,EU-50(5)-1214-R01,EU_AI_ACT,EU-Art50(5),"The information referred to in paragraphs 1 to 4 shall be provided to the natural persons concerned in a clear and
+distinguishable manner at the latest at the time of the first interaction or exposure.",mandatory,N,transparency,Art.50(5): the Art.50 transparency information must reach natural persons clearly at first interaction. Glossary gap: add information provided to natural persons / first interaction.
+20,NIST-MAP 5.2-0680-R01,NIST_AI_RMF,NIST-MAP5.2,"ion employs quantitative, qualitative, or mixed-method tools, tech-ogies to analyze, assess, benchmark, and monitor AI risk and related
+ledge relevant to AI risks identified in the MAP function and informs
+n. AI systems should be tested before their deployment and regu-on.",recommended,N,robustness; safety,"DEFECT, not only a gap: raw_sentence is garbled column text (mid-word start 'ion employs...', 'tech-ogies'), and it is the MEASURE-function introduction (p.33), not MAP 5.2, so the anchor is wrong too. All three NIST-MAP 5.2 rules (R01-R03) are corrupted. Fix before freeze."

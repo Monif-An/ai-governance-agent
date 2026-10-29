@@ -87,7 +87,13 @@ TERMINATORS: dict[str, tuple[str, ...]] = {
     # M3a-P30R: once the table's columns are read separately, a category cell is
     # no longer followed by its own subcategories, so a trailing cell could run on
     # into the next prose section ("5.4 Manage"). That heading is a boundary too.
-    "NIST_AI_RMF": (r"^\s*Appendix\s*[A-Z]\s*:", r"^\s*\d+\.\d+\s+[A-Z]"),
+    # M3a-P30Y: the last subcategory (MANAGE 4.3) is followed by "6. AI RMF Profiles",
+    # a single-level section number.
+    "NIST_AI_RMF": (
+        r"^\s*Appendix\s*[A-Z]\s*:",
+        r"^\s*\d+\.\d+\s+[A-Z]",
+        r"^\s*\d+\.\s+[A-Z]",
+    ),
     # M3a-P30U: the paragraph after Principle 7 ("It is important to ensure that
     # these Principles are updated...") closes the list of principles as a whole;
     # it belongs to no principle, and RQ1 round 3 failed NITI1-7 for carrying it.

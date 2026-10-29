@@ -13,12 +13,12 @@ NITI_PART1,null,mandatory,2
 NITI_PART2,null,mandatory,33
 CAC_ALGO,null,permitted,2
 EU_AI_ACT,null,permitted,85
-NIST_AI_RMF,null,permitted,4
+NIST_AI_RMF,null,permitted,1
 NITI_PART2,null,permitted,54
 EU_AI_ACT,null,prohibited,8
 NITI_PART2,null,prohibited,1
 EU_AI_ACT,null,recommended,2
-NIST_AI_RMF,null,recommended,4
+NIST_AI_RMF,null,recommended,1
 NITI_PART1,null,recommended,6
 NITI_PART2,null,recommended,11
 CAC_ALGO,oversight,mandatory,2
@@ -34,10 +34,8 @@ EU_AI_ACT,safety,mandatory,218
 NITI_PART1,safety,mandatory,1
 NITI_PART2,safety,mandatory,3
 EU_AI_ACT,safety,permitted,16
-NIST_AI_RMF,safety,permitted,1
 NITI_PART2,safety,permitted,9
 EU_AI_ACT,safety,prohibited,5
-NIST_AI_RMF,safety,recommended,1
 NITI_PART1,safety,recommended,1
 CAC_ALGO,transparency,mandatory,16
 CAC_DEEP,transparency,mandatory,21

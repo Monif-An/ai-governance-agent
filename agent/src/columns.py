@@ -99,6 +99,43 @@ def consensus_split(candidates: Iterable[float | None], *, min_agreeing: int = 3
     return float(median(found))
 
 
+def table_bottom(
+    words: Sequence[Word],
+    split: float,
+    body_top: float,
+    *,
+    min_lines: int = 2,
+    min_section_gap: float = 20.0,
+    tolerance: float = 3.0,
+) -> float | None:
+    """Top y of the full-width text under a table, or ``None`` if the table runs on.
+
+    The table ends where lines start crossing the column boundary: a column gap holds
+    no glyphs, so a line that crosses it is prose (M3a-P30Y: four NIST pages close a
+    function's table and open the next section's introduction, and splitting that
+    prose cut every line in two). A section heading may sit between the last row and
+    the prose without crossing the boundary, so the cut moves up to the widest gap
+    above the first crossing line when that gap is wider than any row spacing.
+    """
+    below = [w for w in words if _f(w, "top") > body_top]
+    crossing = {int(_f(w, "top") / tolerance) for w in below if _f(w, "x0") < split < _f(w, "x1")}
+    if len(crossing) < min_lines:
+        return None
+
+    first = min(_f(w, "top") for w in below if int(_f(w, "top") / tolerance) in crossing)
+    bands: list[list[float]] = []
+    for w in sorted((w for w in below if _f(w, "top") < first), key=lambda w: _f(w, "top")):
+        if bands and _f(w, "top") <= bands[-1][1]:
+            bands[-1][1] = max(bands[-1][1], _f(w, "bottom"))
+        else:
+            bands.append([_f(w, "top"), _f(w, "bottom")])
+
+    starts = [b[0] for b in bands[1:]] + [first]
+    gaps = [(start - band[1], start) for band, start in zip(bands, starts, strict=True)]
+    widest = max(gaps, default=(0.0, first))
+    return widest[1] if widest[0] >= min_section_gap else first
+
+
 def header_row_bottom(
     words: Sequence[Word], header: str, *, tolerance: float = 3.0
 ) -> float | None:

@@ -34,6 +34,7 @@ from .columns import (
     consensus_split,
     header_row_bottom,
     straddle_free_split,
+    table_bottom,
 )
 from .segment import segment, split_clauses
 
@@ -96,8 +97,9 @@ def _extract_columnwise(pdf: Any, header: str, settings: dict[str, float]) -> st
     """Extract a document whose tabular pages must be read column by column.
 
     Reading such a page line by line splices the two columns together, so each
-    tabular page is read as three regions: everything above the header row at full
-    width, then the left column, then the right. See ``src/columns.py``.
+    tabular page is read as up to four regions: everything above the header row at
+    full width, then the left column, then the right, then any prose under the table
+    at full width again. See ``src/columns.py``.
     """
     pages = [upright_only(p) for p in pdf.pages]
     tabular = [
@@ -126,11 +128,15 @@ def _extract_columnwise(pdf: Any, header: str, settings: dict[str, float]) -> st
         split_count += 1
         # +1 so the header row itself is not re-captured by the body crops
         body_top = bottom + 1
-        regions = (
+        end = table_bottom(words, split, body_top)
+        body_end = page.height if end is None else end - 1
+        regions = [
             page.crop((0, 0, page.width, bottom)),
-            page.crop((0, body_top, split, page.height)),
-            page.crop((split, body_top, page.width, page.height)),
-        )
+            page.crop((0, body_top, split, body_end)),
+            page.crop((split, body_top, page.width, body_end)),
+        ]
+        if end is not None:
+            regions.append(page.crop((0, body_end, page.width, page.height)))
         out.append(
             "\n".join(t for t in ((r.extract_text(**settings) or "") for r in regions) if t.strip())
         )
