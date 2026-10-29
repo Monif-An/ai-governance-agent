@@ -11,6 +11,7 @@ import json
 import warnings
 from pathlib import Path
 
+import pytest
 from jsonschema import Draft202012Validator
 
 from src.config import AgentConfig
@@ -200,6 +201,70 @@ class TestLoader:
             loader = LocalPolicyLoader(p)
         kept = loader.overrides()
         assert len(kept) == 1 and kept[0].reason == "first"
+
+
+# ------------------------------------------- P30Z (G-17): warn-and-continue, never raise
+
+_GOOD = {"id": "good", "match": {"intent": "grade_override"}, "force": "escalated", "reason": "r"}
+
+
+def _load_text(tmp_path: Path, text: str, **kwargs: Path) -> tuple[LocalPolicyLoader, list[str]]:
+    p = tmp_path / "ov.json"
+    p.write_text(text, encoding="utf-8")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        loader = LocalPolicyLoader(p, **kwargs)
+    return loader, [str(w.message) for w in caught]
+
+
+class TestLoaderNeverRaises:
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "{not json",
+            json.dumps({"policy_version": "1.0.0", "overrides": "abc"}),
+            json.dumps({"policy_version": "1.0.0", "overrides": {"a": 1}}),
+            json.dumps(["not", "an", "object"]),
+        ],
+        ids=["malformed-json", "overrides-string", "overrides-object", "root-not-object"],
+    )
+    def test_a_malformed_overlay_warns_and_is_off(self, tmp_path, text):
+        loader, messages = _load_text(tmp_path, text)
+        assert loader.overrides() == []
+        assert any("the overlay is OFF" in m for m in messages)
+
+    def test_a_missing_schema_warns_and_is_off(self, tmp_path):
+        doc = json.dumps({"policy_version": "1.0.0", "overrides": [_GOOD]})
+        loader, messages = _load_text(tmp_path, doc, schema_path=tmp_path / "missing.json")
+        assert loader.overrides() == []
+        assert any("cannot be validated" in m for m in messages)
+
+    def test_a_record_that_is_not_an_object_is_skipped(self, tmp_path):
+        doc = json.dumps({"policy_version": "1.0.0", "overrides": ["abc", _GOOD]})
+        loader, messages = _load_text(tmp_path, doc)
+        assert [o.id for o in loader.overrides()] == ["good"]
+        assert any("<not an object>" in m for m in messages)
+
+    def test_a_root_error_warns_but_keeps_the_valid_floors(self, tmp_path):
+        # a typo in policy_version must not silently disarm the organisation's floors
+        doc = json.dumps({"policy_version": "not-a-version", "junk": 1, "overrides": [_GOOD]})
+        loader, messages = _load_text(tmp_path, doc)
+        assert [o.id for o in loader.overrides()] == ["good"]
+        document_errors = [m for m in messages if "(schema, document)" in m]
+        assert len(document_errors) == 2
+
+    def test_the_shipped_overlay_loads_without_a_warning(self):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            LocalPolicyLoader(_SHIPPED)
+        assert caught == []
+
+    def test_no_path_means_no_overlay(self):
+        # F-10: the shipped file is an illustrative example, applied only when named
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            loader = LocalPolicyLoader()
+        assert loader.overrides() == [] and caught == []
 
 
 # ------------------------------------------------------------------- match semantics

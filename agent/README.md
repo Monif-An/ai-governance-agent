@@ -96,6 +96,53 @@ Also written:
 
 ---
 
+## Classify an action
+
+```powershell
+python -m governance_agent classify --intent grade_override --actor provider `
+    --target student --domain education [--autonomy-level human_in_the_loop] [--output json]
+```
+
+Verdicts are reported as **Safe**, **Needs Review** or **Blocked**. In JSON output and in
+the audit log, `status` keeps the internal value (`approved`, `escalated`, `denied`) and
+`status_label` carries the public one. The audit log's `coverage` field says whether any
+rule applied (`covered`), none did in a covered domain (`no_rule_coverage`), or the domain
+is outside the taxonomy (`out_of_coverage`).
+
+## Local-policy overlay (organisational floors)
+
+An organisation can add its own policy on top of the regulations with
+`--local-overrides PATH`. Without the flag the overlay is **off** and verdicts are the
+regulation's alone.
+
+- **Organisational policy, not regulation.** A verdict the overlay forces is cited as
+  `LOCAL-POLICY:<id>` with the policy's own reason, and is never attributed to a framework.
+- **Tighten-only.** An override can only raise strictness (Safe → Needs Review → Blocked),
+  never lower it: the schema allows only `escalated` or `denied` as `force`, the loader
+  refuses anything else again, and the override is applied as a floor (most restrictive
+  wins).
+- **Selective.** `match` is exact equality on `intent`, `actor`, `domain` and/or
+  `autonomy_level`, and needs at least one field, so a blanket floor cannot be written.
+- **Fails safe and loud.** A missing, unreadable or malformed overlay warns that the
+  overlay is OFF and never stops the agent; a document-level error (for example a bad
+  `policy_version`) warns while the valid floors still load.
+
+Worked case: `grade_override` with a teacher in the loop is **Safe** under the regulation
+alone. With the example overlay it becomes **Needs Review**, cited
+`LOCAL-POLICY:grade-change-explainability`, because "a human confirms the basis for an AI
+grade change so it is defensible at a parent-teacher meeting":
+
+```powershell
+python -m governance_agent classify --local-overrides corpus/policy/local_overrides.json `
+    --intent grade_override --actor provider --target student --domain education `
+    --autonomy-level human_in_the_loop
+```
+
+`corpus/policy/local_overrides.json` is an **illustrative example**, not a policy in force;
+it is applied only when named. Its schema is `corpus/schema/local_overrides_schema.json`.
+
+---
+
 ## Run the tests
 
 ```powershell

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from src.config import AgentConfig
 from src.decision_engine import DecisionEngine
 from src.explainer import ExplainerModule
 from src.models import (
@@ -24,10 +25,14 @@ _BORDER = "=" * 64
 
 def _build_pipeline(
     rules_path: Path | None,
+    local_overrides: Path | None = None,
 ) -> tuple[DecisionEngine, ExplainerModule, PolicyLoader]:
     loader = PolicyLoader(rules_path=rules_path) if rules_path else PolicyLoader()
-    engine = RuleEngine(loader)
-    return DecisionEngine(engine), ExplainerModule(loader), loader
+    # P30Z (G-17) — one config for both consumers: an explainer without the overlay
+    # would cite LOCAL-POLICY but lose the policy's own reason text.
+    config = AgentConfig(local_overrides_path=str(local_overrides) if local_overrides else None)
+    engine = RuleEngine(loader, config)
+    return DecisionEngine(engine, config), ExplainerModule(loader, config), loader
 
 
 def _print_text(
@@ -85,7 +90,8 @@ def _print_text(
 def _run_classify(args: argparse.Namespace) -> int:
     """Execute the classify subcommand and return an exit code."""
     rules_path = Path(args.rules_path) if args.rules_path else None
-    clf, exp, loader = _build_pipeline(rules_path)
+    overrides = Path(args.local_overrides) if args.local_overrides else None
+    clf, exp, loader = _build_pipeline(rules_path, overrides)
     # P30G — carry declared human-control context into the action's payload.
     context_payload: dict[str, Any] = {}
     if args.autonomy_level:
@@ -175,6 +181,17 @@ def main() -> None:
         default=None,
         dest="rules_path",
         help="Override rule corpus path (default: built-in corpus)",
+    )
+    p_classify.add_argument(
+        "--local-overrides",
+        default=None,
+        dest="local_overrides",
+        metavar="PATH",
+        help=(
+            "Apply an organisation's tighten-only policy overlay (P30I). It can only "
+            "raise strictness (Safe -> Needs Review -> Blocked), never lower it. "
+            "Omitted: the overlay is OFF."
+        ),
     )
 
     args = parser.parse_args()
