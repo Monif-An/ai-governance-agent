@@ -248,6 +248,9 @@ class Decision(BaseModel):
     rationale: str
     cited_rules: list[str] = Field(default_factory=list)
     recommended_human_action: str | None = None
+    # M3a-P30N — why a would-be block was held for review (P30H/P30J):
+    # "practice_review", "condition" or "actor_unresolved"; None otherwise.
+    hold_reason: str | None = None
 
 
 class CitedRuleExplanation(BaseModel):
@@ -274,3 +277,5 @@ class Explanation(BaseModel):
     # cited_rules stays complete regardless — nothing is hidden from the audit log.
     total_cited: int = 0
     recommended_human_action: str | None = None
+    # M3a-P30N — the Decision's hold_reason, carried to the object the user reads.
+    hold_reason: str | None = None

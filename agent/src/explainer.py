@@ -154,6 +154,7 @@ class ExplainerModule:
             citations=citations,
             total_cited=total,
             recommended_human_action=self._recommended_action(decision, citations),
+            hold_reason=decision.hold_reason,
         )
 
     def _local_policy_citation(self, cited_id: str, status: DecisionStatus) -> CitedRuleExplanation:

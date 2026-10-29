@@ -77,6 +77,22 @@ def _is_inert_blocker(rule: Rule) -> bool:
     )
 
 
+_SNIPPET_CHARS = 80
+
+
+def _snippet(text: str, limit: int = _SNIPPET_CHARS) -> str:
+    """One line of at most ``limit`` characters, cut on a word boundary (M3a-P30N).
+
+    Clause text keeps its PDF line breaks, and a hard cut left "...envisage using h"
+    with a raw newline in the user-facing rationale.
+    """
+    flat = " ".join(text.split())
+    if len(flat) <= limit:
+        return flat
+    cut = flat[:limit].rsplit(" ", 1)[0]
+    return f"{cut}..."  # ASCII: the CLI prints to consoles that may not encode "…"
+
+
 def _held_review_reason(rule: Rule) -> str | None:
     """Why a would-be blocker should be *held for review* rather than hard-block (P30J).
 
@@ -278,7 +294,7 @@ class DecisionEngine:
             elif reason == "condition":
                 detail = (
                     f"its condition is not established by the action context "
-                    f"(would block only if: '{(top_h.condition or '').strip()[:80]}')"
+                    f"(would block only if: '{_snippet(top_h.condition or '')}')"
                 )
                 point = "P30J"
             else:  # actor_unresolved
@@ -299,6 +315,7 @@ class DecisionEngine:
                     "Verify whether this prohibition applies to the specific action "
                     "and context, then approve or reject before it proceeds."
                 ),
+                hold_reason=reason,
             )
         else:
             oversight_rules = [r for r in matched if r.oversight_required and _relevant(r)]

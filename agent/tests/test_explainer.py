@@ -265,6 +265,17 @@ class TestRecommendedAction:
         decision = _make_decision(status=DecisionStatus.denied, cited_rules=[])
         assert exp.explain(decision).recommended_human_action == _BLOCKED_ACTIONS[None]
 
+    def test_the_hold_reason_reaches_the_explanation(self, tmp_path: Path) -> None:
+        # P30N (C-1): the guarantee the Decision states must survive one layer out
+        rule = _make_rule(rule_id="CRIT", severity="critical")
+        exp = _make_explainer([rule], tmp_path)
+        held = _make_decision(
+            status=DecisionStatus.escalated, cited_rules=["CRIT"], hold_reason="condition"
+        )
+        assert exp.explain(held).hold_reason == "condition"
+        plain = _make_decision(status=DecisionStatus.escalated, cited_rules=["CRIT"])
+        assert exp.explain(plain).hold_reason is None
+
     def test_every_blocked_action_says_do_not_proceed(self) -> None:
         assert all(text.startswith("Do not proceed") for text in _BLOCKED_ACTIONS.values())
         assert set(_BLOCKED_ACTIONS) == set(_CATEGORY_ACTIONS)
