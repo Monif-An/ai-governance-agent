@@ -37,6 +37,10 @@ The repository is a monorepo containing three sub-projects and a documentation t
 3. **India — NITI Aayog Responsible AI Principles** — Approach Document for India, Part 1 (Principles, February 2021) and Part 2 (Operationalizing, August 2021).
 4. **China — Cyberspace Administration of China Provisions** — Algorithmic Recommendations (Order No. 9, effective March 2022) and Deep Synthesis (Order No. 12, effective January 2023).
 
+The corpus treats each document as its own framework, so the four regimes become **six framework identifiers**: `EU_AI_ACT`, `NIST_AI_RMF`, `NITI_PART1`, `NITI_PART2`, `CAC_ALGO` and `CAC_DEEP`.
+
+**A note on naming.** The problem statement calls the Indian framework *India's "AI Sutras"*. This project operationalises it as the **NITI Aayog Responsible AI** approach documents, split into `NITI_PART1` (the principles) and `NITI_PART2` (their operationalisation). It is the same framework under two names; "AI Sutras" appears nowhere in the corpus or the code.
+
 Authoritative citations, version metadata, and download URLs are listed in [`policies/README.md`](./policies/README.md). The large source PDFs are not committed to this repository; they are publicly available from their issuing authorities and must be downloaded separately before the pipeline can be run end-to-end.
 
 ---
@@ -82,8 +86,8 @@ The project is structured into seven milestones spanning the academic year. The 
 | M1 | Literature review and problem scoping | Completed |
 | M2a | Policy collection and corpus preprocessing into `clauses.jsonl` | Completed |
 | M2b | Unified JSON schema and comparative overlay | Completed |
-| M3a | Governance agent core: rule engine, decision logic, explainer | In progress |
-| M3b | NLP classification module | Planned |
+| M3a | Governance agent core: rule engine, decision logic, explainer | Completed; corpus frozen as `corpus-freeze-1.0` ([`docs/CORPUS_FREEZE.md`](./docs/CORPUS_FREEZE.md)) |
+| M3b | NLP classification module | Completed (branch `NLPClassification`) |
 | M4 | Oversight dashboard | In progress (scaffold) |
 | M5 | Domain simulation (Education and Healthcare) | Planned |
 | M6 | Evaluation, analysis, and write-up | Planned |
@@ -112,6 +116,8 @@ The agent is evaluated along the three metrics specified in the project's proble
 | Policy parsing accuracy | Fraction of policy rules correctly extracted into the unified schema, measured against an expert-coded gold set | ≥ 90 per cent |
 | Oversight frequency | Fraction of agent decisions correctly escalated to a human reviewer | ≥ 25 per cent on the synthetic case mix |
 | Unsafe action reduction | Drop in unsafe actions when the agent is interposed, against a no-governance baseline | ≥ 70 per cent |
+
+Policy parsing accuracy (RQ1) is measured: **30/30 = 100 %** on the 30-clause gold set (annotation round 4; earlier rounds 73.3 %, 80.0 %, 93.3 %), run by `agent/scripts/eval_gold.py`. A separate supervisor re-audit of 20 parsed rules accepted **15/20 = 75 %** ([`docs/Supervisor Checks/Point21_Parsing_Accuracy_Audit_v2.md`](./docs/Supervisor%20Checks/Point21_Parsing_Accuracy_Audit_v2.md)). Oversight frequency and unsafe action reduction come from the domain simulation (M5).
 
 Simulation design and threats to validity are documented in the thesis Chapter 7.
 

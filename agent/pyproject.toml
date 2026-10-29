@@ -58,17 +58,17 @@ testpaths = ["tests"]
 addopts = "-v"
 
 # ── coverage (gate lives here; CI invokes `pytest --cov=src --cov=governance_agent`) ──
-# Interim ratchet floor, raised again after gap Phase E. Widened source
-# (src + governance_agent) measured 74.74% on 2026-10-21 over 517 tests; the gate
-# sits at 71 so that Phase A's additions to parse.py — 40% covered today — cannot
-# fail it. Never set this above the real number.
+# Final ratchet after gap Phase E (M3a-P30AA). src + governance_agent measured
+# 88.4% on 2026-10-29 over 813 tests (91% on NLPClassification with the classifier);
+# the gate sits 3 points below. Without test_decision_engine.py and test_parse.py the
+# figure is 82.9%, so the gate bites. Never set this above the real number.
 [tool.coverage.run]
 source = ["src", "governance_agent"]
 branch = false
 omit = ["src/__init__.py", "governance_agent/__init__.py"]
 
 [tool.coverage.report]
-fail_under = 71
+fail_under = 85
 show_missing = true
 skip_covered = false
 exclude_lines = [
