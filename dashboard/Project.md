@@ -21,8 +21,10 @@ AI systems in critical domains (healthcare, education, governance, finance,
 defence) operate as opaque black boxes, eroding human oversight and
 accountability. This project builds an **AI Governance Agent** that acts as a
 mediator between autonomous AI and human reviewers — parsing four global
-governance frameworks (EU AI Act, NIST AI RMF, India AI Sutras / NITI Aayog,
-China AI Regulations) into a single machine-readable JSON schema, classifying
+governance regimes (EU AI Act, NIST AI RMF, India's NITI Aayog Responsible AI —
+the problem statement's "AI Sutras" — and China's CAC provisions), held as six
+framework identifiers (`EU_AI_ACT`, `NIST_AI_RMF`, `NITI_PART1`, `NITI_PART2`,
+`CAC_ALGO`, `CAC_DEEP`), into a single machine-readable JSON schema, classifying
 AI actions as **Safe / Needs Review / Blocked**, and surfacing decisions to a
 human via this dashboard. MVP scope is one or two domains (Education
 and/or Healthcare).
@@ -60,7 +62,8 @@ Order roughly matches priority.
 
    ```ts
    interface Explanation {
-     framework: 'EU AI Act' | 'NIST AI RMF' | 'India AI Sutras' | 'China AI Regulations';
+     framework: 'EU_AI_ACT' | 'NIST_AI_RMF' | 'NITI_PART1' | 'NITI_PART2'
+              | 'CAC_ALGO' | 'CAC_DEEP' | 'LOCAL_POLICY'; // the agent's identifiers
      articleAnchor: string;     // e.g. "Article 14"
      ruleCategory: string;      // e.g. "Human Oversight"
      rationale: string;         // why the agent flagged this
