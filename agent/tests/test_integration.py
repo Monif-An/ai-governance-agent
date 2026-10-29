@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from src.decision_engine import DecisionEngine
-from src.explainer import _CATEGORY_ACTIONS, ExplainerModule
+from src.explainer import _BLOCKED_ACTIONS, _CATEGORY_ACTIONS, ExplainerModule
 from src.models import Action, Decision, DecisionStatus, Explanation
 from src.policy_loader import PolicyLoader
 from src.rule_engine import RuleEngine
@@ -86,10 +86,13 @@ class TestE2EBlocked:
         _, explanation = _run(rules, tmp_path)
         assert len(explanation.citations) > 0
 
-    def test_explanation_recommended_action_none(self, tmp_path: Path) -> None:
+    def test_explanation_recommends_how_to_handle_the_block(self, tmp_path: Path) -> None:
+        # P30Z (G-07): this pinned None until TS §7.4's "every Needs Review or
+        # Blocked Decision" carries a recommended action; the Decision is unchanged
         rules = [_make_rule(rule_id="CRIT", severity="critical", oversight_required=False)]
-        _, explanation = _run(rules, tmp_path)
-        assert explanation.recommended_human_action is None
+        decision, explanation = _run(rules, tmp_path)
+        assert decision.recommended_human_action is None
+        assert explanation.recommended_human_action == _BLOCKED_ACTIONS["oversight"]
 
     def test_cited_rules_in_explanation_match_decision(self, tmp_path: Path) -> None:
         rules = [_make_rule(rule_id="CRIT", severity="critical")]

@@ -11,7 +11,14 @@ from src.decision_engine import DecisionEngine
 from src.explainer import ExplainerModule
 from src.intents import covered_domains
 from src.logger import audit_log
-from src.models import Action, ActionContext, AutonomyLevel, DecisionStatus, Explanation
+from src.models import (
+    PUBLIC_LABELS,
+    Action,
+    ActionContext,
+    AutonomyLevel,
+    DecisionStatus,
+    Explanation,
+)
 from src.policy_loader import LoadStats, PolicyLoader
 from src.rule_engine import RuleEngine
 
@@ -19,20 +26,18 @@ if TYPE_CHECKING:
     from src.action_classifier import ActionClassifier
 
 _BORDER = "=" * 64
-_VERDICT_LABELS = {
-    DecisionStatus.denied: "BLOCKED",
-    DecisionStatus.escalated: "NEEDS REVIEW",
-    DecisionStatus.approved: "SAFE",
-    DecisionStatus.deferred: "DEFERRED",
-}
 
 
 def _build_pipeline(
     rules_path: Path | None,
+    local_overrides: Path | None = None,
 ) -> tuple[DecisionEngine, ExplainerModule, PolicyLoader]:
     loader = PolicyLoader(rules_path=rules_path) if rules_path else PolicyLoader()
-    engine = RuleEngine(loader)
-    return DecisionEngine(engine), ExplainerModule(loader), loader
+    # P30Z (G-17) — one config for both consumers: an explainer without the overlay
+    # would cite LOCAL-POLICY but lose the policy's own reason text.
+    config = AgentConfig(local_overrides_path=str(local_overrides) if local_overrides else None)
+    engine = RuleEngine(loader, config)
+    return DecisionEngine(engine, config), ExplainerModule(loader, config), loader
 
 
 def _new_classifier() -> ActionClassifier:
@@ -61,7 +66,7 @@ def _print_text(
     explanation: Explanation,
     stats: LoadStats,
 ) -> None:
-    label = _VERDICT_LABELS.get(explanation.decision_status, str(explanation.decision_status))
+    label = PUBLIC_LABELS[explanation.decision_status].upper()
     print(_BORDER)
     print(f"  GOVERNANCE VERDICT: {label}")
     print(_BORDER)
@@ -121,7 +126,8 @@ def _print_text(
 def _run_classify(args: argparse.Namespace) -> int:
     """Execute the classify subcommand and return an exit code."""
     rules_path = Path(args.rules_path) if args.rules_path else None
-    clf, exp, loader = _build_pipeline(rules_path)
+    overrides = Path(args.local_overrides) if args.local_overrides else None
+    clf, exp, loader = _build_pipeline(rules_path, overrides)
     # P30G — carry declared human-control context into the action's payload.
     context_payload: dict[str, Any] = {}
     if args.autonomy_level:
@@ -167,9 +173,15 @@ def _run_classify(args: argparse.Namespace) -> int:
                 "intent_confidence": action.intent_confidence,
             },
             "classification": _classification(action),
-            "decision": decision.model_dump(),
+            # P30Z (G-05): `status` keeps the internal value; `status_label` is the
+            # public one. Additive, so existing consumers read what they always did.
+            "decision": {
+                **decision.model_dump(),
+                "status_label": PUBLIC_LABELS[decision.status],
+            },
             "explanation": {
                 **explanation.model_dump(exclude={"citations"}),
+                "status_label": PUBLIC_LABELS[explanation.decision_status],
                 "citations": [c.model_dump() for c in explanation.citations],
             },
         }
@@ -238,6 +250,17 @@ def main() -> None:
         default=None,
         dest="audit_log",
         help="Append the decision's audit record (one JSON line) to this file.",
+    )
+    p_classify.add_argument(
+        "--local-overrides",
+        default=None,
+        dest="local_overrides",
+        metavar="PATH",
+        help=(
+            "Apply an organisation's tighten-only policy overlay (P30I). It can only "
+            "raise strictness (Safe -> Needs Review -> Blocked), never lower it. "
+            "Omitted: the overlay is OFF."
+        ),
     )
 
     args = parser.parse_args()

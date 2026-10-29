@@ -4,8 +4,11 @@ from src.config import AgentConfig
 from src.intents import categories_for_intent, covered_domains, expected_autonomy_for_intent
 from src.logger import get_logger
 from src.models import (
+    COVERED,
     LOW_CONFIDENCE,
+    NO_RULE_COVERAGE,
     OUT_OF_COVERAGE,
+    PUBLIC_LABELS,
     Action,
     ActionContext,
     Decision,
@@ -226,10 +229,20 @@ class DecisionEngine:
             else:
                 held_reviews.append((reason, r))
 
+        # M3a-P30Z (G-08, FR-GD-7) — "Safe because nothing applies" must not read
+        # like "Safe because nothing blocked": the audit log says which it was.
+        domain_covered = action.domain in covered_domains()
         if not matched:
+            # A classified action gets P36's out-of-coverage note instead (below).
+            note = (
+                ""
+                if domain_covered or action.intent_confidence is not None
+                else f" The domain '{action.domain}' is outside the covered domains "
+                f"({', '.join(covered_domains())})."
+            )
             decision = Decision(
                 status=DecisionStatus.approved,
-                rationale="No applicable governance rules found for this action.",
+                rationale="No applicable governance rules found for this action." + note,
                 cited_rules=[],
             )
         elif hard_blocks:
@@ -372,7 +385,13 @@ class DecisionEngine:
                 "actor": action.actor,
                 "domain": action.domain,
                 "status": str(decision.status),
+                "status_label": PUBLIC_LABELS[decision.status],  # P30Z (G-05)
                 "cited_rules_count": len(decision.cited_rules),
+                "coverage": (
+                    OUT_OF_COVERAGE
+                    if not domain_covered
+                    else COVERED if matched else NO_RULE_COVERAGE
+                ),
                 # P30G — the parsed context that fed the decision (audit trail).
                 "context_autonomy_level": str(context.autonomy_level),
                 "context_human_in_the_loop": context.human_in_the_loop,

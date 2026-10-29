@@ -19,8 +19,13 @@ logic and corpus are untouched; a forced verdict is always labelled as local
 policy (cited id ``LOCAL-POLICY:<id>``), never attributed to a framework.
 
 The loader mirrors :class:`~src.taxonomy.TaxonomyLoader`: two-stage validation
-(JSON Schema -> Pydantic), warn-and-skip on a bad record. A missing overlay file
-yields an empty overlay (the overlay is simply inert).
+(JSON Schema -> Pydantic), warn-and-skip on a bad record. Since M3a-P30Z it follows
+the package convention end to end: a structural failure (unreadable or malformed
+file, missing schema, ``overrides`` not a list) warns and leaves the overlay empty,
+never raises; the document root is validated too, and a root error warns while the
+valid records still load. A loader given no path loads nothing: the shipped
+``corpus/policy/local_overrides.json`` is an illustrative example, applied only when
+named.
 """
 
 from __future__ import annotations
@@ -37,15 +42,12 @@ from pydantic import ValidationError as PydanticValidationError
 from src.models import Action, ActionContext, AutonomyLevel, DecisionStatus
 
 _PKG_ROOT = Path(__file__).parent.parent
-_DEFAULT_OVERRIDES_PATH = _PKG_ROOT / "corpus" / "policy" / "local_overrides.json"
 _DEFAULT_SCHEMA_PATH = _PKG_ROOT / "corpus" / "schema" / "local_overrides_schema.json"
 
 # Most-restrictive-wins strictness rank, reused as the override floor rank.
 # `approved` sits at the bottom and is deliberately NOT a permitted floor — the
-# overlay can only raise strictness. `deferred` (unused by the decision path)
-# ranks below approved so it can never be silently strengthened past a real floor.
+# overlay can only raise strictness.
 _STRICTNESS: dict[DecisionStatus, int] = {
-    DecisionStatus.deferred: -1,
     DecisionStatus.approved: 0,
     DecisionStatus.escalated: 1,
     DecisionStatus.denied: 2,
@@ -113,40 +115,65 @@ class LocalPolicyLoader:
     """In-memory store of the tighten-only local-policy overlay.
 
     Two-stage validation (JSON Schema -> Pydantic), warn-and-skip on a bad record,
-    mirroring :class:`~src.taxonomy.TaxonomyLoader`. A missing overlay file leaves
-    the overlay empty (inert) rather than raising.
+    mirroring :class:`~src.taxonomy.TaxonomyLoader`. Every failure warns and leaves
+    the overlay empty (inert) rather than raising; no path means no overlay.
     """
 
     def __init__(
         self, path: Path | str | None = None, schema_path: Path | str | None = None
     ) -> None:
-        self._path = Path(path) if path else _DEFAULT_OVERRIDES_PATH
-        # An overlay asked for by name is a deliberate act; one merely defaulted to
-        # is not. The distinction decides whether a missing file is worth a warning.
-        self._path_was_configured = path is not None
+        self._path = Path(path) if path else None
         self._schema_path = Path(schema_path) if schema_path else _DEFAULT_SCHEMA_PATH
         self._overrides: list[PolicyOverride] = []
         self.policy_version: str = ""
-        self._load()
+        if self._path is not None:
+            self._load(self._path)
 
-    def _load(self) -> None:
+    def _off(self, problem: str) -> None:
+        # A refusal must never be silent (the organisation would believe its floors
+        # are on) and never a raise (the package convention for library errors).
+        warnings.warn(
+            f"Local policy overlay '{self._path}' {problem} — the overlay is OFF and no "
+            "local policy floor will be applied.",
+            UserWarning,
+            stacklevel=3,
+        )
+
+    def _load(self, path: Path) -> None:
         try:
-            doc = json.loads(self._path.read_text(encoding="utf-8"))
+            doc = json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
-            # P30I follow-on — a *configured* overlay that is not there is a
-            # configuration error, and silence would leave the organisation running
-            # with its policy floors off while believing they are on. Defaulting to
-            # an absent overlay stays silent: that is the documented OFF state.
-            if self._path_was_configured:
-                warnings.warn(
-                    f"Local policy overlay '{self._path}' not found — the overlay is "
-                    "OFF and no local policy floor will be applied.",
-                    UserWarning,
-                    stacklevel=2,
-                )
+            # P30I follow-on — a configured overlay that is not there is a
+            # configuration error, not the documented OFF state.
+            self._off("not found")
             return
-        self.policy_version = doc.get("policy_version", "")
-        schema = json.loads(self._schema_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            self._off(f"could not be read ({exc})")
+            return
+        try:
+            schema = json.loads(self._schema_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            self._off(f"cannot be validated: schema '{self._schema_path}' unreadable ({exc})")
+            return
+        if not isinstance(doc, dict) or not isinstance(doc.get("overrides", []), list):
+            self._off("is malformed: 'overrides' must be a list inside a JSON object")
+            return
+
+        # Whole-document validation (P30Z, F-7). Errors inside a record are left to the
+        # per-record pass below; a root error (bad policy_version, unknown key) warns
+        # and the valid records still load, so a typo cannot disarm the floors.
+        for error in Draft202012Validator(schema).iter_errors(doc):
+            where = list(error.absolute_path)
+            if len(where) > 1 and where[0] == "overrides":
+                continue
+            warnings.warn(
+                f"Local policy overlay '{path}' invalid (schema, document): {error.message}",
+                UserWarning,
+                stacklevel=2,
+            )
+        version = doc.get("policy_version", "")
+        self.policy_version = version if isinstance(version, str) else ""
+
         # Validate per record (warn-and-skip), but carry the whole `$defs` so the
         # override sub-schema's internal ``$ref: #/$defs/match`` still resolves.
         override_schema = {**schema["$defs"]["override"], "$defs": schema["$defs"]}
@@ -154,7 +181,7 @@ class LocalPolicyLoader:
         seen: set[str] = set()
 
         for record in doc.get("overrides", []):
-            oid = record.get("id", "<unknown>")
+            oid = record.get("id", "<unknown>") if isinstance(record, dict) else "<not an object>"
             # Stage 1 — JSON Schema structural validation (per record)
             try:
                 validator.validate(record)

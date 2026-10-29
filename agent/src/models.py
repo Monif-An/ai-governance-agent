@@ -102,7 +102,15 @@ class DecisionStatus(StrEnum):
     approved = "approved"
     denied = "denied"
     escalated = "escalated"
-    deferred = "deferred"
+
+
+# M3a-P30Z (G-05, step 29A) — the thesis vocabulary every output boundary uses. The
+# internal value stays the decision logic's; a boundary adds the label beside it.
+PUBLIC_LABELS: dict[DecisionStatus, str] = {
+    DecisionStatus.approved: "Safe",
+    DecisionStatus.escalated: "Needs Review",
+    DecisionStatus.denied: "Blocked",
+}
 
 
 class Action(BaseModel):
@@ -236,6 +244,10 @@ LOW_CONFIDENCE = "low_confidence"
 # M3b-P36 — Decision.review_reason when a classified intent's domain has no intents in
 # the taxonomy (BR-5): any label there is wrong by construction, so a human decides.
 OUT_OF_COVERAGE = "out_of_coverage"
+# M3a-P30Z (G-08, FR-GD-7) — the audit log's `coverage` values beside OUT_OF_COVERAGE:
+# at least one rule applied, or none did although the domain is covered.
+COVERED = "covered"
+NO_RULE_COVERAGE = "no_rule_coverage"
 
 
 class Decision(BaseModel):

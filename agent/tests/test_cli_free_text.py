@@ -132,10 +132,14 @@ def test_structured_json_has_no_classification(
 def test_threshold_off_is_shown(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    class _Off:
-        confidence_threshold = None
+    # M3a-P30Z: the CLI builds its pipeline config from this name too, so the stand-in
+    # is a real AgentConfig with the threshold off (display and engine agree).
+    real = cli.AgentConfig
 
-    monkeypatch.setattr(cli, "AgentConfig", _Off)
+    def _off(**kwargs: object) -> object:
+        return real(**{**kwargs, "confidence_threshold": None})
+
+    monkeypatch.setattr(cli, "AgentConfig", _off)
     _run(monkeypatch, tmp_path, "--text", "write feedback")
     assert "threshold off" in capsys.readouterr().out
 
