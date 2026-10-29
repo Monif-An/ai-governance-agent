@@ -22,12 +22,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.config import AgentConfig  # noqa: E402
 from src.decision_engine import DecisionEngine  # noqa: E402
-from src.models import Action, Obligation, Severity  # noqa: E402
+from src.models import PUBLIC_LABELS, Action, Obligation, Severity  # noqa: E402
 from src.policy_loader import PolicyLoader  # noqa: E402
 from src.rule_engine import RuleEngine  # noqa: E402
 from src.taxonomy import TaxonomyLoader  # noqa: E402
-
-_STATUS_LABEL = {"approved": "Safe", "escalated": "Needs Review", "denied": "Blocked"}
 
 
 def _domain_of(intent: str, tax: TaxonomyLoader) -> str:
@@ -83,7 +81,7 @@ def main() -> None:
             payload=_payload_for(intent),
         )
         decision = decider.classify(action)
-        label = _STATUS_LABEL.get(decision.status.value, decision.status.value)
+        label = PUBLIC_LABELS[decision.status]
         spread[label] += 1
         print(f"  {domain:11s} {intent:28s} {label:13s} cited={len(decision.cited_rules)}")
 

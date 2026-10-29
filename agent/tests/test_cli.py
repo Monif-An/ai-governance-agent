@@ -259,6 +259,32 @@ class TestJsonOutput:
         assert {"action", "decision", "explanation"} <= payload.keys()
         assert {"intent", "actor", "target", "domain"} <= payload["action"].keys()
 
+    def test_json_carries_the_public_label_beside_the_internal_status(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+    ) -> None:
+        # P30Z (G-05): additive, so `status` keeps the value existing consumers read
+        rules_path = _make_rules_file([_make_rule(rule_id="CRIT", severity="critical")], tmp_path)
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            ["governance_agent"]
+            + _argv(
+                intent="grade_override",
+                actor="provider",
+                target="student",
+                domain="general",
+                output="json",
+                rules_path=rules_path,
+            ),
+        )
+        with pytest.raises(SystemExit):
+            main()
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["decision"]["status"] == "denied"
+        assert payload["decision"]["status_label"] == "Blocked"
+        assert payload["explanation"]["decision_status"] == "denied"
+        assert payload["explanation"]["status_label"] == "Blocked"
+
 
 # ---------------------------------------------------------------------------
 # TestArgParse

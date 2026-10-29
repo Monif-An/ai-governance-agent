@@ -3,6 +3,7 @@ from __future__ import annotations
 from src.config import AgentConfig
 from src.logger import get_logger
 from src.models import (
+    PUBLIC_LABELS,
     CitedRuleExplanation,
     Decision,
     DecisionStatus,
@@ -111,6 +112,7 @@ class ExplainerModule:
             "governance_explanation",
             extra={
                 "decision_status": str(decision.status),
+                "status_label": PUBLIC_LABELS[decision.status],  # P30Z (G-05)
                 "citations_count": len(citations),
                 "total_cited": total,
             },

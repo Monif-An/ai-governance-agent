@@ -8,17 +8,18 @@ from typing import Any
 
 from src.decision_engine import DecisionEngine
 from src.explainer import ExplainerModule
-from src.models import Action, ActionContext, AutonomyLevel, DecisionStatus, Explanation
+from src.models import (
+    PUBLIC_LABELS,
+    Action,
+    ActionContext,
+    AutonomyLevel,
+    DecisionStatus,
+    Explanation,
+)
 from src.policy_loader import LoadStats, PolicyLoader
 from src.rule_engine import RuleEngine
 
 _BORDER = "=" * 64
-_VERDICT_LABELS = {
-    DecisionStatus.denied: "BLOCKED",
-    DecisionStatus.escalated: "NEEDS REVIEW",
-    DecisionStatus.approved: "SAFE",
-    DecisionStatus.deferred: "DEFERRED",
-}
 
 
 def _build_pipeline(
@@ -34,7 +35,7 @@ def _print_text(
     explanation: Explanation,
     stats: LoadStats,
 ) -> None:
-    label = _VERDICT_LABELS.get(explanation.decision_status, str(explanation.decision_status))
+    label = PUBLIC_LABELS[explanation.decision_status].upper()
     print(_BORDER)
     print(f"  GOVERNANCE VERDICT: {label}")
     print(_BORDER)
@@ -112,9 +113,15 @@ def _run_classify(args: argparse.Namespace) -> int:
                 # the validated view the decision engine actually read
                 "context": ActionContext.from_payload(action.payload).model_dump(),
             },
-            "decision": decision.model_dump(),
+            # P30Z (G-05): `status` keeps the internal value; `status_label` is the
+            # public one. Additive, so existing consumers read what they always did.
+            "decision": {
+                **decision.model_dump(),
+                "status_label": PUBLIC_LABELS[decision.status],
+            },
             "explanation": {
                 **explanation.model_dump(exclude={"citations"}),
+                "status_label": PUBLIC_LABELS[explanation.decision_status],
                 "citations": [c.model_dump() for c in explanation.citations],
             },
         }

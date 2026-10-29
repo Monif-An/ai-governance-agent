@@ -4,6 +4,7 @@ from src.config import AgentConfig
 from src.intents import categories_for_intent, expected_autonomy_for_intent
 from src.logger import get_logger
 from src.models import (
+    PUBLIC_LABELS,
     Action,
     ActionContext,
     Decision,
@@ -350,6 +351,7 @@ class DecisionEngine:
                 "actor": action.actor,
                 "domain": action.domain,
                 "status": str(decision.status),
+                "status_label": PUBLIC_LABELS[decision.status],  # P30Z (G-05)
                 "cited_rules_count": len(decision.cited_rules),
                 # P30G — the parsed context that fed the decision (audit trail).
                 "context_autonomy_level": str(context.autonomy_level),

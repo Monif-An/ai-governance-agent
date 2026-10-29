@@ -6,6 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from src.models import (
+    PUBLIC_LABELS,
     Action,
     ActionClass,
     ActionContext,
@@ -89,7 +90,19 @@ class TestCategoryEnum:
 class TestDecisionStatusEnum:
     def test_all_values_present(self):
         values = {m.value for m in DecisionStatus}
-        assert values == {"approved", "denied", "escalated", "deferred"}
+        assert values == {"approved", "denied", "escalated"}
+
+    def test_every_status_has_one_public_label(self):
+        # P30Z (G-05): the thesis vocabulary, owned by the model
+        assert PUBLIC_LABELS == {
+            DecisionStatus.approved: "Safe",
+            DecisionStatus.escalated: "Needs Review",
+            DecisionStatus.denied: "Blocked",
+        }
+
+    def test_deferred_is_gone(self):
+        with pytest.raises(ValueError):
+            DecisionStatus("deferred")
 
 
 class TestAction:
@@ -304,7 +317,7 @@ class TestDecision:
         assert d.recommended_human_action is not None
 
     def test_decision_default_cited_rules(self):
-        d = Decision(status=DecisionStatus.deferred, rationale="Awaiting additional context.")
+        d = Decision(status=DecisionStatus.escalated, rationale="Awaiting additional context.")
         assert d.cited_rules == []
 
     def test_invalid_status_rejected(self):

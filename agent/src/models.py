@@ -102,7 +102,15 @@ class DecisionStatus(StrEnum):
     approved = "approved"
     denied = "denied"
     escalated = "escalated"
-    deferred = "deferred"
+
+
+# M3a-P30Z (G-05, step 29A) — the thesis vocabulary every output boundary uses. The
+# internal value stays the decision logic's; a boundary adds the label beside it.
+PUBLIC_LABELS: dict[DecisionStatus, str] = {
+    DecisionStatus.approved: "Safe",
+    DecisionStatus.escalated: "Needs Review",
+    DecisionStatus.denied: "Blocked",
+}
 
 
 class Action(BaseModel):

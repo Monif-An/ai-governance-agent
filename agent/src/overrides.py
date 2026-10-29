@@ -42,10 +42,8 @@ _DEFAULT_SCHEMA_PATH = _PKG_ROOT / "corpus" / "schema" / "local_overrides_schema
 
 # Most-restrictive-wins strictness rank, reused as the override floor rank.
 # `approved` sits at the bottom and is deliberately NOT a permitted floor — the
-# overlay can only raise strictness. `deferred` (unused by the decision path)
-# ranks below approved so it can never be silently strengthened past a real floor.
+# overlay can only raise strictness.
 _STRICTNESS: dict[DecisionStatus, int] = {
-    DecisionStatus.deferred: -1,
     DecisionStatus.approved: 0,
     DecisionStatus.escalated: 1,
     DecisionStatus.denied: 2,
