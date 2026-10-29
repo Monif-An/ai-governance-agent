@@ -34,6 +34,12 @@ def expected_autonomy_for_intent(intent: str) -> AutonomyLevel | None:
     return _intent_autonomy_map().get(intent)
 
 
+@lru_cache(maxsize=1)
+def covered_domains() -> tuple[str, ...]:
+    """The domains the taxonomy has intents for, sorted (M3b-P36, BR-5)."""
+    return tuple(sorted({spec.domain for spec in TaxonomyLoader().all_intents()}))
+
+
 def __getattr__(name: str) -> dict[str, frozenset[Category]]:
     # Preserve the public name INTENT_CATEGORY_MAP (now lazily derived from the taxonomy).
     if name == "INTENT_CATEGORY_MAP":

@@ -80,3 +80,34 @@ def test_both_records_carry_the_public_label(tmp_path: Path, audit: _Capture) ->
     assert _record(audit, "governance_decision").status == "denied"
     assert _record(audit, "governance_decision").status_label == "Blocked"
     assert _record(audit, "governance_explanation").status_label == "Blocked"
+
+
+# P30Z (G-08, FR-GD-7): the three `coverage` values
+@pytest.mark.parametrize(
+    ("rule_domains", "domain", "expected"),
+    [
+        (["education"], "education", "covered"),
+        (["healthcare"], "education", "no_rule_coverage"),
+        (["general"], "finance", "out_of_coverage"),
+    ],
+)
+def test_coverage_says_why_a_decision_has_or_lacks_rules(
+    tmp_path: Path, audit: _Capture, rule_domains: list[str], domain: str, expected: str
+) -> None:
+    loader = _loader(tmp_path, [{**_RULE, "applicable_domains": rule_domains}])
+    DecisionEngine(RuleEngine(loader)).classify(
+        Action(intent="grade_override", actor="provider", target="student", domain=domain)
+    )
+    assert _record(audit, "governance_decision").coverage == expected
+
+
+def test_an_uncovered_domain_stays_safe_and_says_so(tmp_path: Path) -> None:
+    # FR-GD-7: no rule -> Safe with a note; no verdict change for the structured path
+    loader = _loader(tmp_path, [_RULE])
+    decision = DecisionEngine(RuleEngine(loader)).classify(
+        Action(intent="grade_override", actor="provider", target="x", domain="finance")
+    )
+    assert str(decision.status) == "approved"
+    assert "'finance' is outside the covered domains (education, healthcare)" in (
+        decision.rationale
+    )

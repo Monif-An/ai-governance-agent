@@ -232,6 +232,15 @@ class Rule(BaseModel):
         return cls.model_validate(json.loads(line))
 
 
+# M3b-P36 — Decision.review_reason when a classified intent's domain has no intents in
+# the taxonomy (BR-5): any label there is wrong by construction, so a human decides.
+OUT_OF_COVERAGE = "out_of_coverage"
+# M3a-P30Z (G-08, FR-GD-7) — the audit log's `coverage` values beside OUT_OF_COVERAGE:
+# at least one rule applied, or none did although the domain is covered.
+COVERED = "covered"
+NO_RULE_COVERAGE = "no_rule_coverage"
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(frozen=True)
 
