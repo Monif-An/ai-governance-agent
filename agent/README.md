@@ -109,6 +109,11 @@ the audit log, `status` keeps the internal value (`approved`, `escalated`, `deni
 rule applied (`covered`), none did in a covered domain (`no_rule_coverage`), or the domain
 is outside the taxonomy (`out_of_coverage`).
 
+Worked case studies (the thesis table) are generated, not typed:
+`python scripts/case_studies.py` writes `reproducibility/case_studies.json` and prints the
+table; `--check` fails if the committed artefact no longer matches a fresh run, and
+`tests/test_case_studies.py` pins each case's verdict, dominant citation and hold.
+
 ## Local-policy overlay (organisational floors)
 
 An organisation can add its own policy on top of the regulations with
