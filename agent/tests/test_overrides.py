@@ -15,7 +15,7 @@ from jsonschema import Draft202012Validator
 
 from src.config import AgentConfig
 from src.decision_engine import DecisionEngine
-from src.explainer import _CATEGORY_ACTIONS, ExplainerModule
+from src.explainer import _CATEGORY_ACTIONS, _LOCAL_POLICY_BLOCKED_ACTION, ExplainerModule
 from src.models import Action, DecisionStatus
 from src.overrides import (
     CITATION_PREFIX,
@@ -491,6 +491,12 @@ class TestExplanationProvenance:
         _, e = self._forced(tmp_path, force="denied")
         assert e.summary.startswith("BLOCKED")
         assert "blocked by organisational policy, not by a regulation" in e.summary
+
+    def test_force_block_recommends_recording_the_refusal(self, tmp_path):
+        # P30Z (G-07): the Decision keeps the earlier review's "approve or reject",
+        # which is wrong for a block; the explanation names the policy owner instead
+        _, e = self._forced(tmp_path, force="denied")
+        assert e.recommended_human_action == _LOCAL_POLICY_BLOCKED_ACTION
 
     def test_provenance_survives_an_explainer_without_the_overlay(self, tmp_path):
         # Defence in depth: even an explainer that was never given the overlay must

@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from src.decision_engine import DecisionEngine
-from src.explainer import _CATEGORY_ACTIONS, ExplainerModule
+from src.explainer import _BLOCKED_ACTIONS, _CATEGORY_ACTIONS, ExplainerModule
 from src.models import Action, Decision, DecisionStatus
 from src.policy_loader import PolicyLoader
 from src.rule_engine import RuleEngine
@@ -248,11 +248,26 @@ class TestCitations:
 
 
 class TestRecommendedAction:
-    def test_denied_returns_none(self, tmp_path: Path) -> None:
-        rule = _make_rule(rule_id="CRIT", severity="critical")
+    # P30Z (G-07): a Blocked explanation carries a recommended action (TS §7.4)
+    @pytest.mark.parametrize(
+        "category", ["safety", "oversight", "transparency", "autonomy", "ethics", None]
+    )
+    def test_denied_returns_the_blocked_action_for_its_category(
+        self, tmp_path: Path, category: str | None
+    ) -> None:
+        rule = _make_rule(rule_id="CRIT", severity="critical", category=category)
         exp = _make_explainer([rule], tmp_path)
         decision = _make_decision(status=DecisionStatus.denied, cited_rules=["CRIT"])
-        assert exp.explain(decision).recommended_human_action is None
+        assert exp.explain(decision).recommended_human_action == _BLOCKED_ACTIONS[category]
+
+    def test_denied_without_citations_still_recommends(self, tmp_path: Path) -> None:
+        exp = _make_explainer([], tmp_path)
+        decision = _make_decision(status=DecisionStatus.denied, cited_rules=[])
+        assert exp.explain(decision).recommended_human_action == _BLOCKED_ACTIONS[None]
+
+    def test_every_blocked_action_says_do_not_proceed(self) -> None:
+        assert all(text.startswith("Do not proceed") for text in _BLOCKED_ACTIONS.values())
+        assert set(_BLOCKED_ACTIONS) == set(_CATEGORY_ACTIONS)
 
     def test_approved_returns_none(self, tmp_path: Path) -> None:
         rule = _make_rule(rule_id="R01", severity="medium", oversight_required=False)

@@ -34,6 +34,37 @@ _CATEGORY_ACTIONS: dict[str | None, str] = {
     None: "Review applicable governance policies before proceeding.",
 }
 
+# M3a-P30Z (G-07, TS §7.4, FR-GD-9) — a block is not self-executing: a human still
+# records the refusal, tells the requester and files it against the cited provision.
+_BLOCKED_ACTIONS: dict[str | None, str] = {
+    "safety": (
+        "Do not proceed. Record the refusal against the cited provision and escalate "
+        "to the safety owner."
+    ),
+    "oversight": (
+        "Do not proceed without documented supervisor authorisation; record the refusal "
+        "and the cited obligation."
+    ),
+    "transparency": (
+        "Do not proceed. Record the refusal and tell the affected party the basis for it."
+    ),
+    "autonomy": (
+        "Do not proceed. Record the refusal and preserve the affected person's route to "
+        "contest it."
+    ),
+    "ethics": "Do not proceed. Refer the refusal and its basis to the ethics committee.",
+    None: (
+        "Do not proceed. Record the refusal against the cited rules and escalate to the "
+        "compliance owner."
+    ),
+}
+# A block an organisation's overlay forced: the Decision keeps whatever the earlier
+# verdict recommended (for a review, "approve or reject"), which is wrong for a block.
+_LOCAL_POLICY_BLOCKED_ACTION = (
+    "Do not proceed: organisational policy blocks this action. Record the refusal "
+    "against the cited local policy and refer it to the policy owner."
+)
+
 # M3a-P30I follow-on — a local-policy floor is not a corpus rule, so it has no
 # entry in the rule index and would otherwise be dropped from the explanation,
 # leaving a regulation named as the cause of a verdict the *organisation* forced.
@@ -196,7 +227,7 @@ class ExplainerModule:
     def _recommended_action(
         self, decision: Decision, citations: list[CitedRuleExplanation]
     ) -> str | None:
-        if decision.status != DecisionStatus.escalated:
+        if decision.status == DecisionStatus.approved:
             return None
         # P30I follow-on — when a local floor forced the review, the reason for
         # review is the organisation's policy, so the Decision's own recommendation
@@ -204,9 +235,13 @@ class ExplainerModule:
         # cause this verdict. Regulation-driven escalations keep the historical
         # category-derived text unchanged.
         if citations and citations[0].framework == _LOCAL_POLICY_FRAMEWORK:
+            if decision.status == DecisionStatus.denied:
+                return _LOCAL_POLICY_BLOCKED_ACTION
             if decision.recommended_human_action:
                 return decision.recommended_human_action
+        category = citations[0].category if citations else None
+        if decision.status == DecisionStatus.denied:
+            return _BLOCKED_ACTIONS.get(category, _BLOCKED_ACTIONS[None])
         if not citations:
             return None
-        category = citations[0].category
         return _CATEGORY_ACTIONS.get(category, _CATEGORY_ACTIONS[None])
