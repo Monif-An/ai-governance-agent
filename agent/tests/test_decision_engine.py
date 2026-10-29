@@ -751,6 +751,34 @@ class TestConditionalAndActorScoping:
         d = clf.classify(self._grade_action())
         assert d.status == DecisionStatus.escalated
         assert "PRONOUN" in d.cited_rules
+        assert d.hold_reason == "actor_unresolved"  # P30N
+
+    def test_condition_hold_is_structured_and_its_snippet_one_clean_line(
+        self, tmp_path: Path
+    ) -> None:
+        # P30N (C-1, C-2): the reason is a field, and the quoted condition keeps no
+        # PDF line break and is not cut mid-word
+        condition = (
+            "When such deployers find that the high-risk AI system\nthat they envisage "
+            "using has not been registered in the EU database referred to in Article 71"
+        )
+        rule = _make_rule(
+            rule_id="COND",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            category="oversight",
+            categories=["oversight"],
+            condition=condition,
+        )
+        d = _make_classifier([rule], tmp_path).classify(self._grade_action())
+        assert d.status == DecisionStatus.escalated
+        assert d.hold_reason == "condition"
+        quoted = d.rationale.split("would block only if: '")[1].split("')")[0]
+        assert "\n" not in quoted
+        assert quoted.endswith("...")
+        assert " ".join(condition.split()).startswith(quoted[:-3])
+        assert not quoted[:-3].endswith(" ")
 
     def test_nonpronoun_empty_actors_still_hard_blocks(self, tmp_path: Path) -> None:
         # a genuinely subject-less universal prohibition (actor not a pronoun) blocks
