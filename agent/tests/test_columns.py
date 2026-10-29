@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.columns import consensus_split, header_row_bottom, straddle_free_split
+from src.columns import consensus_split, header_row_bottom, straddle_free_split, table_bottom
 
 _PROCESSED = Path(__file__).parent.parent / "corpus" / "processed"
 
@@ -101,7 +101,50 @@ class TestHeaderRowBottom:
         assert header_row_bottom(words, "Categories Subcategories") is None
 
 
+def _prose(first_top: float, lines: int = 4) -> list[dict]:
+    """Full-width lines that cross the column boundary at x=200."""
+    return [_word(f"prose{r}", 90, 520, first_top + r * 14) for r in range(lines)]
+
+
+class TestTableBottom:
+    def test_a_table_to_the_page_end_has_no_bottom(self):
+        assert table_bottom(_two_columns(), 200, 90) is None
+
+    def test_prose_under_the_table_ends_it(self):
+        # rows end at top 568 (bottom 578); prose starts 10 below, no section gap
+        words = _two_columns() + _prose(588)
+        assert table_bottom(words, 200, 90) == 588
+
+    def test_a_section_heading_above_the_prose_moves_the_cut_up(self):
+        # "5.2 Map" sits in the left column 50 below the last row, then the prose
+        words = _two_columns() + [_word("5.2 Map", 90, 140, 628)] + _prose(653)
+        assert table_bottom(words, 200, 90) == 628
+
+    def test_one_crossing_line_is_not_prose(self):
+        # a single long merged word in a cell must not end the table
+        words = _two_columns() + [_word("merged-cell-word", 150, 260, 300)]
+        assert table_bottom(words, 200, 90) is None
+
+    def test_crossing_lines_above_the_body_are_ignored(self):
+        # the table caption spans the page above the header row
+        words = _two_columns() + _prose(40, lines=3)
+        assert table_bottom(words, 200, 90) is None
+
+
 class TestShippedNistExtract:
+    def test_no_subcategory_runs_into_a_function_introduction(self):
+        # M3a-P30Y: the prose under the GOVERN, MAP, MEASURE and MANAGE tables was cut
+        # in two at the column boundary and glued to the last subcategory
+        text = (_PROCESSED / "nist.txt").read_text(encoding="utf-8")
+        for intro in (
+            "The MAP function establishes the context",
+            "The MEASURE function employs quantitative",
+            "The MANAGE function entails allocating",
+            "AI RMF use-case profiles are implementations",
+        ):
+            assert intro in text
+        assert "\nion employs quantitative" not in text
+
     def test_govern_5_1_is_contiguous(self):
         text = (_PROCESSED / "nist.txt").read_text(encoding="utf-8")
         start = text.index("GOVERN 5.1:")

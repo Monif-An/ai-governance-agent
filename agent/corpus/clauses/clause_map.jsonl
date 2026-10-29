@@ -1238,7 +1238,7 @@
 {"clause_id": "NIST-GOVERN 5.1-0990", "framework": "NIST_AI_RMF", "source_anchor": "NIST-GOVERN5.1", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-GOVERN 5.2-0660", "framework": "NIST_AI_RMF", "source_anchor": "NIST-GOVERN5.2", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-GOVERN 6.1-0991", "framework": "NIST_AI_RMF", "source_anchor": "NIST-GOVERN6.1", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "NIST-GOVERN 6.2-0662", "framework": "NIST_AI_RMF", "source_anchor": "NIST-GOVERN6.2", "rule_count": 4, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NIST-GOVERN 6.2-0662-R01", "NIST-GOVERN 6.2-0662-R02", "NIST-GOVERN 6.2-0662-R03", "NIST-GOVERN 6.2-0662-R04"]}
+{"clause_id": "NIST-GOVERN 6.2-0662", "framework": "NIST_AI_RMF", "source_anchor": "NIST-GOVERN6.2", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-MAP 1-0663", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MAP1", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "NIST-MAP 2-0669", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MAP2", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "NIST-MAP 1.1-1003", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MAP1.1", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
@@ -1261,7 +1261,7 @@
 {"clause_id": "NIST-MAP 4.1-1004", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MAP4.1", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-MAP 4.2-0678", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MAP4.2", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-MAP 5.1-0994", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MAP5.1", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "NIST-MAP 5.2-0680", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MAP5.2", "rule_count": 3, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NIST-MAP 5.2-0680-R01", "NIST-MAP 5.2-0680-R02", "NIST-MAP 5.2-0680-R03"]}
+{"clause_id": "NIST-MAP 5.2-0680", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MAP5.2", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-MEASURE 1-0681", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MEASURE1", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "NIST-MEASURE 2-0684", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MEASURE2", "rule_count": 0, "mapping_status": "structural", "flag_reason": "text_too_short", "rule_ids": []}
 {"clause_id": "NIST-MEASURE 1.1-0995", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MEASURE1.1", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
@@ -1304,7 +1304,7 @@
 {"clause_id": "NIST-MANAGE 4-0710", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MANAGE4", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-MANAGE 4.1-1001", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MANAGE4.1", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NIST-MANAGE 4.2-0711", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MANAGE4.2", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
-{"clause_id": "NIST-MANAGE 4.3-1009", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MANAGE4.3", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NIST-MANAGE 4.3-1009-R01"]}
+{"clause_id": "NIST-MANAGE 4.3-1009", "framework": "NIST_AI_RMF", "source_anchor": "NIST-MANAGE4.3", "rule_count": 0, "mapping_status": "no_obligation", "flag_reason": "no_modal_verbs", "rule_ids": []}
 {"clause_id": "NITI1-1-0712", "framework": "NITI_PART1", "source_anchor": "NITI1-P1", "rule_count": 2, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NITI1-1-0712-R01", "NITI1-1-0712-R02"]}
 {"clause_id": "NITI1-2-0713", "framework": "NITI_PART1", "source_anchor": "NITI1-P2", "rule_count": 1, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NITI1-2-0713-R01"]}
 {"clause_id": "NITI1-3-0714", "framework": "NITI_PART1", "source_anchor": "NITI1-P3", "rule_count": 4, "mapping_status": "mapped", "flag_reason": null, "rule_ids": ["NITI1-3-0714-R01", "NITI1-3-0714-R02", "NITI1-3-0714-R03", "NITI1-3-0714-R04"]}

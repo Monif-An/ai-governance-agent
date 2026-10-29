@@ -28,7 +28,7 @@ def test_retired_exactly_when_the_rule_is_gone() -> None:
 
 def test_every_retired_record_says_why_and_keeps_its_verdict() -> None:
     retired = [r for r in _records() if r.get("status") == "retired"]
-    assert len(retired) == 5
+    assert len(retired) == 6
     assert all(r["retired_reason"] and "spot_check" in r for r in retired)
 
 
@@ -36,5 +36,5 @@ def test_the_spot_check_reports_live_and_step_14_figures() -> None:
     result = subprocess.run(
         [sys.executable, "scripts/eval_rules.py"], capture_output=True, text=True, cwd=_ROOT
     )
-    assert "Precision: 10/15 = 66.7%" in result.stdout
+    assert "Precision: 9/14 = 64.3%" in result.stdout
     assert "Step-14 figure over all 20: 11/20" in result.stdout

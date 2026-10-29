@@ -796,17 +796,6 @@ arising from
 third-party software
 and data and other
 supply chain issues.
-5.2 Map
-The MAP function est
-lifecycle consists of m
-Figure 3). In practice,
-visibility or control ov
-between these activitie
-anticipate impacts of A
-objectives of an AI sys
-ployment setting (such
-system decisions. As a
-can be undermined via
 GOVERN 4.2: Organizational teams document the risks and potential impacts of the AI technology they design, develop, deploy,
 evaluate, and use, and they communicate about the impacts more
 broadly.
@@ -826,16 +815,16 @@ AI risks associated with third-party entities, including risks of infringement o
 GOVERN 6.2: Contingency processes are in place to handle
 failures or incidents in third-party data or AI systems deemed to
 be high-risk.
-tablishes the context to frame risks related to an AI system. The AI
-many interdependent activities involving a diverse set of actors (See
-AI actors in charge of one part of the process often do not have full
-ver other parts and their associated contexts. The interdependencies
-es, and among the relevant AI actors, can make it difficult to reliably
-AI systems. For example, early decisions in identifying purposes and
-stem can alter its behavior and capabilities, and the dynamics of de-
-h as end users or impacted individuals) can shape the impacts of AI
-a result, the best intentions within one dimension of the AI lifecycle
-a interactions with decisions and conditions in other, later activities.
+5.2 Map
+The MAP function establishes the context to frame risks related to an AI system. The AI
+lifecycle consists of many interdependent activities involving a diverse set of actors (See
+Figure 3). In practice, AI actors in charge of one part of the process often do not have full
+visibility or control over other parts and their associated contexts. The interdependencies
+between these activities, and among the relevant AI actors, can make it difficult to reliably
+anticipate impacts of AI systems. For example, early decisions in identifying purposes and
+objectives of an AI system can alter its behavior and capabilities, and the dynamics of deployment setting (such as end users or impacted individuals) can shape the impacts of AI
+system decisions. As a result, the best intentions within one dimension of the AI lifecycle
+can be undermined via interactions with decisions and conditions in other, later activities.
 Page 24
 
 NIST AI 100-1 AI RMF 1.0
@@ -964,60 +953,30 @@ Page 27
 NIST AI 100-1 AI RMF 1.0
 Table 2: Categories and subcategories for the MAP function. (Continued)
 Categories Subcategories
-5.3 Measure
-The MEASURE functi
-niques, and methodolo
-impacts. It uses knowl
-the MANAGE function
-larly while in operatio
-functionality and trustw
-Measuring AI risks inc
-and human-AI configu
-should include rigorou
-associated measures of
-ized reporting and docu
-the effectiveness of tes
-est.
-Where tradeoffs among
-able basis to inform m
-mitigation, or removal
-as a range of compens
-After completing the M
-verification, and valida
-gies are in place, foll
-should adhere to scient
-parent process. New t
-developed. The degree
-information to the asse
-hance their capacity to
-existing and emergent
-be utilized in the MAN
-cumbent on Framewor
-as knowledge, method
 MAP 5.2: Practices and personnel for supporting regular engagement with relevant AI actors and integrating feedback about
 positive, negative, and unanticipated impacts are in place and
 documented.
-ion employs quantitative, qualitative, or mixed-method tools, tech-ogies to analyze, assess, benchmark, and monitor AI risk and related
-ledge relevant to AI risks identified in the MAP function and informs
-n. AI systems should be tested before their deployment and regu-on. AI risk measurements include documenting aspects of systems’
-worthiness.
-cludes tracking metrics for trustworthy characteristics, social impact,
-urations. Processes developed or adopted in the MEASURE function
-us software testing and performance assessment methodologies with
-f uncertainty, comparisons to performance benchmarks, and formal-umentation of results. Processes for independent review can improve
-sting and can mitigate internal biases and potential conflicts of inter-
-g the trustworthy characteristics arise, measurement provides a trace-management decisions. Options may include recalibration, impact
-l of the system from design, development, production, or use, as well
-sating, detective, deterrent, directive, and recovery controls.
-MEASURE function, objective, repeatable, or scalable test, evaluation,
-ation (TEVV) processes including metrics, methods, and methodolo-lowed, and documented. Metrics and measurement methodologies
-tific, legal, and ethical norms and be carried out in an open and trans-types of measurement, qualitative and quantitative, may need to be
-e to which each measurement type provides unique and meaningful
-essment of AI risks should be considered. Framework users will en-
-o comprehensively evaluate system trustworthiness, identify and track
-risks, and verify efficacy of the metrics. Measurement outcomes will
-NAGE function to assist risk monitoring and response efforts. It is in-rk users to continue applying the MEASURE function to AI systems
-dologies, risks, and impacts evolve over time.
+5.3 Measure
+The MEASURE function employs quantitative, qualitative, or mixed-method tools, techniques, and methodologies to analyze, assess, benchmark, and monitor AI risk and related
+impacts. It uses knowledge relevant to AI risks identified in the MAP function and informs
+the MANAGE function. AI systems should be tested before their deployment and regularly while in operation. AI risk measurements include documenting aspects of systems’
+functionality and trustworthiness.
+Measuring AI risks includes tracking metrics for trustworthy characteristics, social impact,
+and human-AI configurations. Processes developed or adopted in the MEASURE function
+should include rigorous software testing and performance assessment methodologies with
+associated measures of uncertainty, comparisons to performance benchmarks, and formal-ized reporting and documentation of results. Processes for independent review can improve
+the effectiveness of testing and can mitigate internal biases and potential conflicts of interest.
+Where tradeoffs among the trustworthy characteristics arise, measurement provides a trace-able basis to inform management decisions. Options may include recalibration, impact
+mitigation, or removal of the system from design, development, production, or use, as well
+as a range of compensating, detective, deterrent, directive, and recovery controls.
+After completing the MEASURE function, objective, repeatable, or scalable test, evaluation,
+verification, and validation (TEVV) processes including metrics, methods, and methodologies are in place, followed, and documented. Metrics and measurement methodologies
+should adhere to scientific, legal, and ethical norms and be carried out in an open and transparent process. New types of measurement, qualitative and quantitative, may need to be
+developed. The degree to which each measurement type provides unique and meaningful
+information to the assessment of AI risks should be considered. Framework users will enhance their capacity to comprehensively evaluate system trustworthiness, identify and track
+existing and emergent risks, and verify efficacy of the metrics. Measurement outcomes will
+be utilized in the MANAGE function to assist risk monitoring and response efforts. It is incumbent on Framework users to continue applying the MEASURE function to AI systems
+as knowledge, methodologies, risks, and impacts evolve over time.
 Page 28
 
 NIST AI 100-1 AI RMF 1.0
@@ -1111,22 +1070,6 @@ efficacy of
 measurement is
 gathered and
 assessed.
-5.4 Manage
-The MANAGE function
-a regular basis and as d
-respond to, recover fro
-Contextual information
-– established in GOVE
-the likelihood of system
-established in GOVER
-efforts and increase tra
-are in place, along with
-After completing the M
-and improvement will
-age the risks of deploy
-assessed and prioritize
-the MANAGE function
-expectations from rele
 MEASURE 3.3: Feedback processes for end users and impacted
 communities to report problems and appeal system outcomes are
 established and integrated into AI system evaluation metrics.
@@ -1138,20 +1081,21 @@ are informed by input from domain experts and relevant AI actors to validate whe
 intended. Results are documented.
 MEASURE 4.3: Measurable performance improvements or de-clines based on consultations with relevant AI actors, including affected communities, and field data about context-relevant risks and trustworthiness characteristics are identified
 and documented.
-n entails allocating risk resources to mapped and measured risks on
-defined by the GOVERN function. Risk treatment comprises plans to
-om, and communicate about incidents or events.
-n gleaned from expert consultation and input from relevant AI actors
-ERN and carried out in MAP – is utilized in this function to decrease
-m failures and negative impacts. Systematic documentation practices
-RN and utilized in MAP and MEASURE bolster AI risk management
-ansparency and accountability. Processes for assessing emergent risks
-h mechanisms for continual improvement.
-MANAGE function, plans for prioritizing risk and regular monitoring
-be in place. Framework users will have enhanced capacity to man-yed AI systems and to allocate risk management resources based on
-ed risks. It is incumbent on Framework users to continue to apply
-n to deployed AI systems as methods, contexts, risks, and needs or
-evant AI actors evolve over time.
+5.4 Manage
+The MANAGE function entails allocating risk resources to mapped and measured risks on
+a regular basis and as defined by the GOVERN function. Risk treatment comprises plans to
+respond to, recover from, and communicate about incidents or events.
+Contextual information gleaned from expert consultation and input from relevant AI actors
+– established in GOVERN and carried out in MAP – is utilized in this function to decrease
+the likelihood of system failures and negative impacts. Systematic documentation practices
+established in GOVERN and utilized in MAP and MEASURE bolster AI risk management
+efforts and increase transparency and accountability. Processes for assessing emergent risks
+are in place, along with mechanisms for continual improvement.
+After completing the MANAGE function, plans for prioritizing risk and regular monitoring
+and improvement will be in place. Framework users will have enhanced capacity to manage the risks of deployed AI systems and to allocate risk management resources based on
+assessed and prioritized risks. It is incumbent on Framework users to continue to apply
+the MANAGE function to deployed AI systems as methods, contexts, risks, and needs or
+expectations from relevant AI actors evolve over time.
 Page 31
 
 NIST AI 100-1 AI RMF 1.0
@@ -1227,27 +1171,6 @@ identified and
 measured AI risks
 are documented and
 monitored regularly.
-6. AI RMF Profi
-AI RMF use-case pro
-subcategories for a spe
-and resources of the F
-RMF fair housing pro
-managed at various sta
-applications. AI RMF
-AI risk that is well-ali
-best practices, and refl
-AI RMF temporal pro
-state of specific AI risk
-or application context
-managed and the relate
-outcomes needed to ac
-Comparing Current an
-management objective
-outcomes in a given ca
-the user’s needs and r
-Framework users to c
-resources needed (e.g.
-effective, prioritized m
 MANAGE 4.1: Post-deployment AI system monitoring plans
 are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal
 and override, decommissioning, incident response, recovery, and
@@ -1257,26 +1180,26 @@ are integrated into AI system updates and include regular engagement with intere
 MANAGE 4.3: Incidents and errors are communicated to relevant
 AI actors, including affected communities. Processes for tracking, responding to, and recovering from incidents and errors are
 followed and documented.
-files
-ofiles are implementations of the AI RMF functions, categories, and
-ecific setting or application based on the requirements, risk tolerance,
-Framework user: for example, an AI RMF hiring profile or an AI
-ofile. Profiles may illustrate and offer insights into how risk can be
-ages of the AI lifecycle or in specific sector, technology, or end-use
-profiles assist organizations in deciding how they might best manage
-igned with their goals, considers legal/regulatory requirements and
-flects risk management priorities.
-ofiles are descriptions of either the current state or the desired, target
-k management activities within a given sector, industry, organization,
-t. An AI RMF Current Profile indicates how AI is currently being
-ed risks in terms of current outcomes. A Target Profile indicates the
-chieve the desired or target AI risk management goals.
-nd Target Profiles likely reveals gaps to be addressed to meet AI risk
-es. Action plans can be developed to address these gaps to fulfill
-ategory or subcategory. Prioritization of gap mitigation is driven by
-risk management processes. This risk-based approach also enables
-compare their approaches with other approaches and to gauge the
-., staffing, funding) to achieve AI risk management goals in a cost-manner.
+6. AI RMF Profiles
+AI RMF use-case profiles are implementations of the AI RMF functions, categories, and
+subcategories for a specific setting or application based on the requirements, risk tolerance,
+and resources of the Framework user: for example, an AI RMF hiring profile or an AI
+RMF fair housing profile. Profiles may illustrate and offer insights into how risk can be
+managed at various stages of the AI lifecycle or in specific sector, technology, or end-use
+applications. AI RMF profiles assist organizations in deciding how they might best manage
+AI risk that is well-aligned with their goals, considers legal/regulatory requirements and
+best practices, and reflects risk management priorities.
+AI RMF temporal profiles are descriptions of either the current state or the desired, target
+state of specific AI risk management activities within a given sector, industry, organization,
+or application context. An AI RMF Current Profile indicates how AI is currently being
+managed and the related risks in terms of current outcomes. A Target Profile indicates the
+outcomes needed to achieve the desired or target AI risk management goals.
+Comparing Current and Target Profiles likely reveals gaps to be addressed to meet AI risk
+management objectives. Action plans can be developed to address these gaps to fulfill
+outcomes in a given category or subcategory. Prioritization of gap mitigation is driven by
+the user’s needs and risk management processes. This risk-based approach also enables
+Framework users to compare their approaches with other approaches and to gauge the
+resources needed (e.g., staffing, funding) to achieve AI risk management goals in a cost-effective, prioritized manner.
 Page 33
 
 NIST AI 100-1 AI RMF 1.0
