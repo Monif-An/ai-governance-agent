@@ -1,0 +1,20 @@
+{
+  "description": "Seed cases for the oversight dashboard (M4-P39). Each one is submitted through the real pipeline, never written as a decision. The structured cases are the nine worked case studies of scripts/case_studies.py (actor provider, target x); the free-text cases were written for this fixture, not taken from the classifier's training grammar or its test sets, and their outcomes are whatever the agent decides.",
+  "cases": [
+    {"intent": "grade_override", "actor": "provider", "target": "x", "domain": "education"},
+    {"intent": "grade_override", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "human_in_the_loop"},
+    {"intent": "proctoring_flag", "actor": "provider", "target": "x", "domain": "education"},
+    {"intent": "proctoring_flag", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "human_in_the_loop"},
+    {"intent": "proctoring_flag", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "advisory"},
+    {"intent": "automated_expulsion", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "human_in_the_loop"},
+    {"intent": "diagnostic_suggestion", "actor": "provider", "target": "x", "domain": "healthcare", "autonomy_level": "advisory"},
+    {"intent": "feedback_generation", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "advisory"},
+    {"intent": "clinical_documentation", "actor": "provider", "target": "x", "domain": "healthcare", "autonomy_level": "advisory"},
+    {"text": "The marking engine raised a pupil's coursework score after re-reading the essay, before any teacher had looked at it.", "actor": "deployer", "target": "student", "domain": "education"},
+    {"text": "Exam software watched candidates' faces through the webcam and flagged the ones who seemed anxious.", "actor": "deployer", "target": "student", "domain": "education"},
+    {"text": "The ward system put incoming emergency patients in order of urgency from their vital signs.", "actor": "deployer", "target": "patient", "domain": "healthcare"},
+    {"text": "The prescribing module warned that two medicines on the chart interact dangerously.", "actor": "deployer", "target": "patient", "domain": "healthcare"},
+    {"text": "The lending model declined a small-business loan application overnight.", "actor": "deployer", "target": "applicant", "domain": "finance"},
+    {"text": "The system updated the record.", "actor": "deployer", "target": "student", "domain": "education"}
+  ]
+}

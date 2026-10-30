@@ -88,7 +88,7 @@ The project is structured into seven milestones spanning the academic year. The 
 | M2b | Unified JSON schema and comparative overlay | Completed |
 | M3a | Governance agent core: rule engine, decision logic, explainer | Completed; corpus frozen as `corpus-freeze-1.0` ([`docs/CORPUS_FREEZE.md`](./docs/CORPUS_FREEZE.md)) |
 | M3b | NLP classification module | Completed (branch `NLPClassification`) |
-| M4 | Oversight dashboard | In progress (scaffold) |
+| M4 | Oversight dashboard | In progress: API and case store (branch `OversightDashboard`) |
 | M5 | Domain simulation (Education and Healthcare) | Planned |
 | M6 | Evaluation, analysis, and write-up | Planned |
 | M7 | Thesis submission and oral defence | Planned |

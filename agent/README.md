@@ -146,6 +146,44 @@ python -m governance_agent classify --local-overrides corpus/policy/local_overri
 `corpus/policy/local_overrides.json` is an **illustrative example**, not a policy in force;
 it is applied only when named. Its schema is `corpus/schema/local_overrides_schema.json`.
 
+## Oversight API (dashboard backend)
+
+`governance_api/` is the REST backend of the oversight dashboard: FastAPI, with a SQLite
+case store (`var/cases.db`, not committed; a PostgreSQL URL in `ApiSettings.database_url`
+switches the backend).
+
+```powershell
+python -m governance_api.seed      # submit the seed cases through the agent (once)
+python -m governance_api           # serve on http://127.0.0.1:8000 (docs at /docs)
+```
+
+The server fits the free-text classifier once at start-up (about 7 s).
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /cases` | submit an action (`intent`, or free `text`, plus `actor`, `target`, `domain`, optional `autonomy_level` / `human_in_the_loop`); the agent decides and the case is stored |
+| `GET /cases` | cases, newest first; filters `decision` (Safe / Needs Review / Blocked), `domain`, `state` (pending / reviewed / not_required), `rule` |
+| `GET /cases/{id}` | one case: the agent's decision, the review, `allowed_verdicts`, and for a Blocked case whether an override is permitted |
+| `GET /cases/{id}/explanation` | the explanation as it was shown when the case was created |
+| `POST /cases/{id}/review` | `reviewer_id`, `verdict`, `notes` |
+| `GET /reviewers`, `GET /health` | the fixed reviewer table; versions and what is loaded |
+
+**Reviews sit beside the agent's decision and never change it.** Safe cases are not
+reviewed. A Needs Review case takes `approve` (proceeds with human sign-off) or `reject`;
+a Blocked case takes `reject` (the block is upheld) or `override`. One review resolves a
+case. `cases`, `reviews` and `audit_events` are append-only: the store has no update or
+delete path, and SQLite triggers refuse one.
+
+**Overrides follow the organisation's override policy** (`config/override_policy.json`,
+schema `config/override_policy_schema.json`). It is separate from the local-policy
+overlay: the overlay makes the agent stricter, while the override policy only says which
+reviewer roles may override which blocks, and never changes the agent's verdict. A
+rule either lifts a block the organisation's own overlay forced (`own_block`, matched by
+`local_policy_id`) or invokes an exception written into the provision itself
+(`legal_exception`, with the `exception` stated). An override needs notes and is
+recorded against the rule that permitted it (`OVERRIDE-POLICY:<id>`). The shipped file
+has no rules, and a missing or invalid file grants nothing.
+
 ---
 
 ## Run the tests

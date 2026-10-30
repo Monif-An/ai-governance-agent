@@ -1,0 +1,126 @@
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from src.models import AutonomyLevel
+
+
+class PublicLabel(StrEnum):
+    safe = "Safe"
+    needs_review = "Needs Review"
+    blocked = "Blocked"
+
+
+class CaseState(StrEnum):
+    not_required = "not_required"
+    pending = "pending"
+    reviewed = "reviewed"
+
+
+class ReviewVerdict(StrEnum):
+    # Needs Review: the action proceeds with human sign-off.
+    approve = "approve"
+    # Needs Review: stopped. Blocked: the block is upheld.
+    reject = "reject"
+    # Blocked only, where the override policy permits: proceeds against the block.
+    override = "override"
+
+
+class ActionRequest(BaseModel):
+    """An action submitted for governance: a structured intent or free text."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    intent: str | None = None
+    text: str | None = None
+    actor: str = Field(min_length=1)
+    target: str = Field(min_length=1)
+    domain: str = Field(min_length=1)
+    autonomy_level: AutonomyLevel | None = None
+    human_in_the_loop: bool = False
+    safeguards: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _one_source(self) -> ActionRequest:
+        if (self.intent is None) == (self.text is None):
+            raise ValueError("give exactly one of 'intent' and 'text'")
+        if self.text is not None and not self.text.strip():
+            raise ValueError("'text' is empty")
+        return self
+
+    def payload(self) -> dict[str, Any]:
+        """The declared context, in the shape ``Action.payload`` carries it (as the CLI)."""
+        payload: dict[str, Any] = {}
+        if self.autonomy_level is not None:
+            payload["autonomy_level"] = str(self.autonomy_level)
+        if self.human_in_the_loop:
+            payload["human_in_the_loop"] = True
+        if self.safeguards:
+            payload["safeguards"] = list(self.safeguards)
+        return payload
+
+
+class ReviewRequest(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    reviewer_id: str = Field(min_length=1)
+    verdict: ReviewVerdict
+    notes: str = ""
+
+
+class DecisionOut(BaseModel):
+    status: str
+    status_label: PublicLabel
+    rationale: str
+    cited_rules: list[str]
+    recommended_human_action: str | None
+    review_reason: str | None
+    hold_reason: str | None
+    coverage: str
+
+
+class ReviewOut(BaseModel):
+    reviewer_id: str
+    verdict: ReviewVerdict
+    notes: str
+    policy_rule_id: str | None
+    timestamp: str
+    # False when the human departed from the agent's verdict (an override).
+    agrees_with_agent: bool
+
+
+class OverrideOut(BaseModel):
+    permitted: bool
+    rule_ids: list[str]
+    reason: str
+
+
+class CaseOut(BaseModel):
+    id: int
+    created_at: str
+    state: CaseState
+    domain: str
+    intent: str
+    actor: str
+    target: str
+    context: dict[str, Any]
+    source_text: str | None
+    intent_confidence: float | None
+    # From the agent's record: the classified intent was below τ. True also when a
+    # rule had already raised the case, so `review_reason` stays the rule's.
+    below_threshold: bool
+    decision: DecisionOut
+    review: ReviewOut | None
+    allowed_verdicts: list[ReviewVerdict]
+    # Blocked cases only: whether any reviewer role may override, and under which rules.
+    override: OverrideOut | None
+    agent_versions: dict[str, Any]
+
+
+class ReviewerOut(BaseModel):
+    id: str
+    name: str
+    role: str

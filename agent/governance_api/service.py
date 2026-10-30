@@ -1,0 +1,344 @@
+"""The agent behind the API (M4-P39): evaluate, persist, review.
+
+One pipeline is built per service, as the CLI builds it: a single ``AgentConfig``
+goes to the rule engine, the decision engine and the explainer, so the local-policy
+overlay reaches all three. Every case is created by running that pipeline on an
+action; no decision is ever written by hand. The coverage marker is the agent's
+own: the service reads it from the ``governance_decision`` audit record the
+decision engine emits, rather than re-deriving it.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import threading
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from governance_api.override_policy import BlockedCase, OverridePolicy, ReviewerRole
+from governance_api.schemas import (
+    ActionRequest,
+    CaseOut,
+    CaseState,
+    DecisionOut,
+    OverrideOut,
+    PublicLabel,
+    ReviewOut,
+    ReviewRequest,
+    ReviewVerdict,
+)
+from governance_api.settings import ApiSettings
+from governance_api.store import CaseStore, now
+from src.config import AgentConfig
+from src.decision_engine import DecisionEngine
+from src.explainer import ExplainerModule
+from src.logger import AUDIT_LOGGER, get_logger
+from src.models import PUBLIC_LABELS, Action, ActionContext, Decision, Explanation
+from src.policy_loader import PolicyLoader
+from src.rule_engine import RuleEngine
+
+if TYPE_CHECKING:
+    from src.action_classifier import ActionClassifier
+
+_PKG_ROOT = Path(__file__).parent.parent
+
+# The fixed reviewer table of the MVP (no authentication; a stated limitation).
+DEFAULT_REVIEWERS: tuple[tuple[str, str, str], ...] = (
+    ("rev-supervisor", "Supervisor", ReviewerRole.supervisor),
+    ("rev-scholar", "Scholar", ReviewerRole.domain_reviewer),
+    ("rev-domain", "Domain reviewer", ReviewerRole.domain_reviewer),
+)
+
+ALLOWED_VERDICTS: dict[PublicLabel, tuple[ReviewVerdict, ...]] = {
+    PublicLabel.safe: (),
+    PublicLabel.needs_review: (ReviewVerdict.approve, ReviewVerdict.reject),
+    PublicLabel.blocked: (ReviewVerdict.reject, ReviewVerdict.override),
+}
+
+_LOG_RECORD_KEYS = frozenset(logging.LogRecord("", 0, "", 0, "", None, None).__dict__) | {
+    "message",
+    "asctime",
+}
+
+
+class NotFoundError(LookupError):
+    """A case or reviewer that does not exist."""
+
+
+class ConflictError(ValueError):
+    """A review the case's state does not allow."""
+
+
+class InvalidReviewError(ValueError):
+    """A review that is incomplete (an override without notes)."""
+
+
+class ForbiddenError(PermissionError):
+    """An override the organisation's policy does not permit."""
+
+
+class UnavailableError(RuntimeError):
+    """Free text submitted while the classifier is switched off."""
+
+
+class _Capture(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(level=logging.INFO)
+        self.records: list[logging.LogRecord] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.records.append(record)
+
+
+def _versions(config: AgentConfig, settings: ApiSettings, classifier: bool) -> dict[str, Any]:
+    def field(rel: str, key: str) -> Any:
+        return json.loads((_PKG_ROOT / "corpus" / rel).read_text(encoding="utf-8"))[key]
+
+    return {
+        "corpus_freeze": field("corpus_freeze.json", "version"),
+        "taxonomy_version": field("taxonomy/action_intents.json", "taxonomy_version"),
+        "matrix_version": field("taxonomy/intent_practices.json", "matrix_version"),
+        "practices_version": field("taxonomy/art5_practices.json", "practices_version"),
+        "precedence_policy": str(config.precedence_policy),
+        "confidence_threshold": config.confidence_threshold,
+        "local_overrides": settings.local_overrides_path,
+        "classifier": classifier,
+    }
+
+
+def _agrees(label: str, verdict: str) -> bool:
+    return not (label == PublicLabel.blocked and verdict == ReviewVerdict.override)
+
+
+class GovernanceService:
+    """Evaluate actions through the real pipeline, store them, record reviews."""
+
+    def __init__(
+        self,
+        settings: ApiSettings,
+        store: CaseStore,
+        classifier: ActionClassifier | None = None,
+    ) -> None:
+        self._settings = settings
+        self._store = store
+        config = AgentConfig(local_overrides_path=settings.local_overrides_path)
+        loader = PolicyLoader()
+        self._decider = DecisionEngine(RuleEngine(loader, config), config)
+        self._explainer = ExplainerModule(loader, config)
+        self._classifier = classifier
+        self.override_policy = OverridePolicy(settings.override_policy_path)
+        self.versions = _versions(config, settings, classifier is not None)
+        # The audit capture swaps logger levels, so decisions run one at a time.
+        self._lock = threading.Lock()
+        store.ensure_reviewers(DEFAULT_REVIEWERS)
+
+    @property
+    def classifier_loaded(self) -> bool:
+        return self._classifier is not None
+
+    def _action(self, request: ActionRequest) -> Action:
+        if request.text is None:
+            assert request.intent is not None
+            return Action(
+                intent=request.intent,
+                actor=request.actor,
+                target=request.target,
+                domain=request.domain,
+                payload=request.payload(),
+            )
+        if self._classifier is None:
+            raise UnavailableError("free text needs the classifier, which is switched off")
+        return self._classifier.to_action(
+            request.text, request.domain, request.actor, request.target, request.payload()
+        )
+
+    def _decide(self, action: Action) -> tuple[Decision, Explanation, dict[str, Any]]:
+        logger = get_logger(AUDIT_LOGGER)
+        capture = _Capture()
+        with self._lock:
+            # As src.logger.audit_log: INFO reaches the capture, stderr stays quiet.
+            streams = [h for h in logger.handlers if h.level == logging.NOTSET]
+            level = logger.level
+            for stream in streams:
+                stream.setLevel(logging.WARNING)
+            logger.addHandler(capture)
+            logger.setLevel(logging.INFO)
+            try:
+                decision = self._decider.classify(action)
+            finally:
+                logger.removeHandler(capture)
+                logger.setLevel(level)
+                for stream in streams:
+                    stream.setLevel(logging.NOTSET)
+        records = [r for r in capture.records if r.getMessage() == "governance_decision"]
+        record = {
+            k: v
+            for k, v in records[-1].__dict__.items()
+            if k not in _LOG_RECORD_KEYS and not k.startswith("_")
+        }
+        return decision, self._explainer.explain(decision), record
+
+    def create_case(self, request: ActionRequest) -> CaseOut:
+        """Run the pipeline on *request* and store the result as a new case."""
+        action = self._action(request)
+        decision, explanation, record = self._decide(action)
+        label = PUBLIC_LABELS[decision.status]
+        case_id = self._store.add_case(
+            {
+                "created_at": now(),
+                "domain": action.domain,
+                "intent": action.intent,
+                "actor": action.actor,
+                "target": action.target,
+                "context": ActionContext.from_payload(action.payload).model_dump(mode="json"),
+                "source_text": action.source_text,
+                "intent_confidence": action.intent_confidence,
+                "status": str(decision.status),
+                "status_label": label,
+                "coverage": record["coverage"],
+                "review_reason": decision.review_reason,
+                "hold_reason": decision.hold_reason,
+                "rationale": decision.rationale,
+                # The explanation's: it carries one for every Needs Review and Blocked.
+                "recommended_human_action": explanation.recommended_human_action,
+                "cited_rules": list(decision.cited_rules),
+                "explanation": {**explanation.model_dump(mode="json"), "status_label": label},
+                "agent_record": json.loads(json.dumps(record, default=str)),
+                "agent_versions": self.versions,
+            }
+        )
+        return self.case(case_id)
+
+    def _blocked_case(self, row: dict[str, Any]) -> BlockedCase:
+        citations = row["explanation"].get("citations") or []
+        lead = citations[0] if citations else {}
+        return BlockedCase(
+            intent=row["intent"],
+            domain=row["domain"],
+            leading_rule_id=lead.get("rule_id"),
+            leading_framework=lead.get("framework"),
+        )
+
+    def _out(self, row: dict[str, Any], review: dict[str, Any] | None) -> CaseOut:
+        label = PublicLabel(row["status_label"])
+        if label == PublicLabel.safe:
+            state = CaseState.not_required
+        else:
+            state = CaseState.reviewed if review else CaseState.pending
+        override = None
+        if label == PublicLabel.blocked:
+            permission = self.override_policy.permission(self._blocked_case(row), None)
+            override = OverrideOut(**permission.model_dump())
+        return CaseOut(
+            id=row["id"],
+            created_at=row["created_at"],
+            state=state,
+            domain=row["domain"],
+            intent=row["intent"],
+            actor=row["actor"],
+            target=row["target"],
+            context=row["context"],
+            source_text=row["source_text"],
+            intent_confidence=row["intent_confidence"],
+            below_threshold=bool(row["agent_record"].get("below_threshold", False)),
+            decision=DecisionOut(
+                status=row["status"],
+                status_label=label,
+                rationale=row["rationale"],
+                cited_rules=row["cited_rules"],
+                recommended_human_action=row["recommended_human_action"],
+                review_reason=row["review_reason"],
+                hold_reason=row["hold_reason"],
+                coverage=row["coverage"],
+            ),
+            review=(
+                ReviewOut(
+                    reviewer_id=review["reviewer_id"],
+                    verdict=ReviewVerdict(review["verdict"]),
+                    notes=review["notes"],
+                    policy_rule_id=review["policy_rule_id"],
+                    timestamp=review["timestamp"],
+                    agrees_with_agent=_agrees(label, review["verdict"]),
+                )
+                if review
+                else None
+            ),
+            allowed_verdicts=list(ALLOWED_VERDICTS[label]) if state == CaseState.pending else [],
+            override=override,
+            agent_versions=row["agent_versions"],
+        )
+
+    def case(self, case_id: int) -> CaseOut:
+        row = self._store.case(case_id)
+        if row is None:
+            raise NotFoundError(f"case {case_id} not found")
+        return self._out(row, self._store.reviews_by_case([case_id]).get(case_id))
+
+    def cases(
+        self,
+        decision: PublicLabel | None = None,
+        domain: str | None = None,
+        state: CaseState | None = None,
+        rule: str | None = None,
+    ) -> list[CaseOut]:
+        """Cases newest first; *rule* keeps the cases citing that rule id."""
+        rows = self._store.cases(str(decision) if decision else None, domain)
+        if rule is not None:
+            rows = [r for r in rows if rule in r["cited_rules"]]
+        found = self._store.reviews_by_case([r["id"] for r in rows])
+        out = [self._out(r, found.get(r["id"])) for r in rows]
+        return [c for c in out if state is None or c.state == state]
+
+    def explanation(self, case_id: int) -> dict[str, Any]:
+        row = self._store.case(case_id)
+        if row is None:
+            raise NotFoundError(f"case {case_id} not found")
+        explanation: dict[str, Any] = row["explanation"]
+        return explanation
+
+    def reviewers(self) -> list[dict[str, Any]]:
+        return self._store.reviewers()
+
+    def review(self, case_id: int, request: ReviewRequest) -> CaseOut:
+        """Record a reviewer's verdict beside the agent's decision; never change it."""
+        row = self._store.case(case_id)
+        if row is None:
+            raise NotFoundError(f"case {case_id} not found")
+        reviewer = self._store.reviewer(request.reviewer_id)
+        if reviewer is None:
+            raise NotFoundError(f"reviewer '{request.reviewer_id}' not found")
+        label = PublicLabel(row["status_label"])
+        if label == PublicLabel.safe:
+            raise ConflictError("a Safe case is not reviewed")
+        if self._store.reviews_by_case([case_id]):
+            raise ConflictError(f"case {case_id} has already been reviewed")
+        if request.verdict not in ALLOWED_VERDICTS[label]:
+            hint = "; use 'override'" if request.verdict == ReviewVerdict.approve else ""
+            raise ConflictError(f"'{request.verdict}' is not a verdict for a {label} case{hint}")
+        policy_rule_id = None
+        if request.verdict == ReviewVerdict.override:
+            if not request.notes.strip():
+                raise InvalidReviewError("an override needs notes giving its justification")
+            permission = self.override_policy.permission(
+                self._blocked_case(row), ReviewerRole(reviewer["role"])
+            )
+            if not permission.permitted:
+                raise ForbiddenError(permission.reason)
+            policy_rule_id = permission.rule_ids[0]
+        self._store.add_review(
+            case_id,
+            reviewer["id"],
+            str(request.verdict),
+            request.notes,
+            policy_rule_id,
+            {
+                "verdict": str(request.verdict),
+                "agent_status_label": label,
+                "agrees_with_agent": _agrees(label, request.verdict),
+                "reviewer_role": reviewer["role"],
+                "override_policy": f"OVERRIDE-POLICY:{policy_rule_id}" if policy_rule_id else None,
+                "override_policy_version": self.override_policy.policy_version or None,
+            },
+        )
+        return self.case(case_id)
