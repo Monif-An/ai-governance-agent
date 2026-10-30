@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Observable, forkJoin, of, shareReplay, tap } from 'rxjs';
+import { Observable, forkJoin, shareReplay, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../api.config';
 import { Case, CaseState, DecisionLabel, Explanation, ReviewRequest } from '../models/case.model';
@@ -93,9 +93,15 @@ export class CaseService {
 
   /** Record a review; the API decides whether it is allowed. On success the lists reload. */
   review(id: number, request: ReviewRequest): Observable<Case> {
-    return this.http
-      .post<Case>(`${this.baseUrl}/cases/${id}/review`, request)
-      .pipe(tap(() => this.load()));
+    return this.http.post<Case>(`${this.baseUrl}/cases/${id}/review`, request).pipe(
+      tap((recorded) => {
+        // Show the API's own answer at once; the reload then brings every list up to date.
+        const swap = (list: Case[]) => list.map((c) => (c.id === recorded.id ? recorded : c));
+        this._allCases.update(swap);
+        this._cases.update(swap);
+        this.load();
+      }),
+    );
   }
 
   private params(): HttpParams {

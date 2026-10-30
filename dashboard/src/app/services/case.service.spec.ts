@@ -113,6 +113,18 @@ describe('CaseService', () => {
     answer([], []);
   });
 
+  it('shows the recorded case at once, before the reload answers', () => {
+    service.load();
+    answer([makeCase(5, 'Needs Review')], [makeCase(5, 'Needs Review'), makeCase(4, 'Safe')]);
+    service.select(5);
+    service.review(5, { reviewer_id: 'rev-scholar', verdict: 'reject', notes: 'n' }).subscribe();
+    http.expectOne(`${BASE}/cases/5/review`).flush(makeCase(5, 'Needs Review', { state: 'reviewed', allowed_verdicts: [] }));
+    expect(service.selected()?.state).toBe('reviewed');
+    expect(service.cases()[0].state).toBe('reviewed');
+    expect(service.allCases().map((c) => c.id)).toEqual([5, 4]);
+    answer([], []);
+  });
+
   it('does not reload when the API refuses a review', () => {
     let failed = false;
     service.review(5, { reviewer_id: 'rev-scholar', verdict: 'override', notes: '' }).subscribe({

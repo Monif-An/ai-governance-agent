@@ -18,6 +18,7 @@ import {
   verdictMeaning,
   verdictText,
 } from '../case-display';
+import { ReviewFormComponent } from '../review-form/review-form.component';
 
 interface ExplanationState {
   caseId: number;
@@ -29,7 +30,7 @@ interface ExplanationState {
 @Component({
   selector: 'app-case-panel',
   standalone: true,
-  imports: [DatePipe, JsonPipe, KeyValuePipe],
+  imports: [DatePipe, JsonPipe, KeyValuePipe, ReviewFormComponent],
   templateUrl: './case-panel.component.html',
   styleUrls: ['./case-panel.component.css'],
 })

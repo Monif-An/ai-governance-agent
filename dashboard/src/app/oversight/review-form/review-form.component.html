@@ -1,0 +1,73 @@
+<form class="review-form" (submit)="$event.preventDefault(); submit()">
+  <label class="field">
+    <span>Reviewer</span>
+    <select
+      class="reviewer"
+      [value]="reviewers.currentId() ?? ''"
+      (change)="reviewers.choose($any($event.target).value)"
+    >
+      <option value="">Choose a reviewer</option>
+      @for (r of reviewers.reviewers(); track r.id) {
+        <option [value]="r.id" [selected]="r.id === reviewers.currentId()">{{ r.name }} ({{ r.role.replace('_', ' ') }})</option>
+      }
+    </select>
+  </label>
+  @if (reviewers.error(); as e) {
+    <p class="message message--error reviewer-error">{{ e }}</p>
+  }
+
+  <fieldset class="verdicts">
+    <legend>Your verdict</legend>
+    @for (v of verdicts(); track v) {
+      <div class="verdict-option">
+        <button
+          type="button"
+          class="verdict verdict--{{ v }}"
+          [class.verdict--chosen]="verdict() === v"
+          [attr.aria-pressed]="verdict() === v"
+          [disabled]="isDisabled(v) || submitting()"
+          (click)="choose(v)"
+        >
+          {{ verdictText(v) }}
+        </button>
+        <span class="meaning">{{ verdictMeaning(v, label()) }}</span>
+        @if (v === 'override' && override(); as o) {
+          <p class="override-reason" [class.override-reason--refused]="!o.permitted">{{ o.reason }}</p>
+        }
+      </div>
+    }
+  </fieldset>
+
+  <label class="field">
+    <span>Notes{{ notesRequired() ? ' (required for an override)' : ' (optional)' }}</span>
+    <textarea
+      class="notes"
+      rows="3"
+      [value]="notes()"
+      (input)="notes.set($any($event.target).value)"
+      [disabled]="submitting()"
+    ></textarea>
+  </label>
+
+  @if (confirming()) {
+    <p class="confirm-warning">
+      An override lets the action proceed against the agent's block. It is recorded under the
+      organisation's override policy and cannot be undone.
+    </p>
+    <div class="actions">
+      <button type="submit" class="submit submit--confirm" [disabled]="!canSubmit()">Confirm override</button>
+      <button type="button" class="cancel" (click)="cancel()">Cancel</button>
+    </div>
+  } @else {
+    <div class="actions">
+      <button type="submit" class="submit" [disabled]="!canSubmit()">
+        {{ submitting() ? 'Recording…' : 'Record review' }}
+      </button>
+    </div>
+  }
+
+  @if (error(); as e) {
+    <p class="message message--error submit-error" role="alert">{{ e }}</p>
+  }
+  <p class="note">A review is recorded beside the agent's decision; it never changes it.</p>
+</form>

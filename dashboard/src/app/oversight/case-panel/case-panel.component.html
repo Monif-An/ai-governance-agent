@@ -107,7 +107,7 @@
       } @else if (c.state === 'not_required') {
         <p class="none">Safe cases are not reviewed.</p>
       } @else {
-        <p class="none">Awaiting review.</p>
+        <app-review-form [case]="c"></app-review-form>
       }
     </section>
 

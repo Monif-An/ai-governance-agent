@@ -245,6 +245,42 @@ describe('the explanation panel', () => {
     expect(text('.recorded-notes')).toEqual(['No notes.']);
   });
 
+  it('offers the form on a pending case, then shows the recorded review and reloads the queue', () => {
+    open(3);
+    explain(3);
+    const el: HTMLElement = panel.nativeElement;
+    expect(el.querySelector('app-review-form')).toBeTruthy();
+    const select = el.querySelector('.reviewer') as HTMLSelectElement;
+    select.value = 'rev-scholar';
+    select.dispatchEvent(new Event('change'));
+    panel.detectChanges();
+    (el.querySelector('.verdict--approve') as HTMLButtonElement).click();
+    panel.detectChanges();
+    (el.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    const pending = cases()[2];
+    http.expectOne(`${BASE}/cases/3/review`).flush({
+      ...pending,
+      state: 'reviewed',
+      allowed_verdicts: [],
+      review: {
+        reviewer_id: 'rev-scholar',
+        verdict: 'approve',
+        notes: '',
+        policy_rule_id: null,
+        timestamp: '2026-10-30T12:00:00+00:00',
+        agrees_with_agent: true,
+      },
+    });
+    panel.detectChanges();
+    expect(el.querySelector('app-review-form')).toBeNull();
+    expect(text('.recorded-verdict')).toEqual(['Approve: The action proceeds with your sign-off.']);
+    expect(text('.recorded-by')[0]).toContain('By Scholar (domain reviewer)');
+    expect(text('h2 .chip')).toEqual(['Needs Review']);
+    const reload = http.match((r) => r.url === `${BASE}/cases`);
+    expect(reload.length).toBe(2);
+    reload.forEach((r) => r.flush(cases()));
+  });
+
   it('says a Safe case is not reviewed', () => {
     open(1);
     explain(1);
