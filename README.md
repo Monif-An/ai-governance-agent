@@ -57,6 +57,21 @@ Then follow the per-sub-project README:
 - Agent (Python preprocessor and governance agent core) — [`agent/README.md`](./agent/README.md)
 - Dashboard (Angular human-oversight UI) — [`dashboard/README.md`](./dashboard/README.md)
 
+### Run the oversight dashboard against the agent
+
+```powershell
+cd agent
+python -m governance_api.seed     # once: submit the seed cases through the agent
+python -m governance_api          # API on http://localhost:8000 (fits the classifier, ~7 s)
+
+cd ..\dashboard
+npm ci
+npx ng serve                      # dashboard on http://localhost:4200
+```
+
+The dashboard reads the API address from `dashboard/src/environments/environment.ts`
+(`http://localhost:8000`); the API accepts requests from `http://localhost:4200`.
+
 The pipeline expects the policy source files to be downloaded into a sibling `policies/core/` folder. See [`policies/README.md`](./policies/README.md) for the URL of each file and the SHA-256 checksum used to verify the download.
 
 ### Clause identifiers are stable across regenerations
