@@ -41,11 +41,11 @@ agent/governance_api  (FastAPI + SQLite case store)  <--HTTP-->  dashboard/ (Ang
 
 | Surface | State |
 |---|---|
-| `/queue` — oversight page (`oversight/`) | **live.** Alert banner (newest case awaiting review), KPI strip (total, Needs Review, Blocked, awaiting review), review queue (filters: state, decision, domain, rule id; sorting; reason, deciding provision, free-text confidence and low-confidence badge), and the panel of the selected case, kept in the URL (`/queue?case=<id>`) |
+| `/queue` — oversight page (`oversight/`) | **live.** Alert banner (newest case awaiting review), KPI strip from `GET /stats` (total, Needs Review and Blocked with their shares, awaiting review, oversight compliance), review queue (filters: state, decision, domain, rule id; sorting; reason, deciding provision, free-text confidence and low-confidence badge), and the panel of the selected case, kept in the URL (`/queue?case=<id>`) |
 | Explanation panel (`case-panel/`) | **live.** The action (free text, confidence, declared context), why (reason, deciding provision, summary, rationale, coverage), each cited provision with framework, category, severity, obligation and its verbatim sentence, "and N more" with every cited rule id on demand, recommended action, agent versions. The explanation is the snapshot stored with the case, read once per case |
 | Review form (`review-form/`) | **live.** Reviewer from `GET /reviewers` (remembered for the tab only); verdict buttons = the case's `allowed_verdicts`; Override disabled with `override.reason` unless permitted, then notes required and a confirming click; `POST /cases/{id}/review`; refusals (403 / 409 / 422) shown in words; on success the recorded review appears beside the unchanged decision and the queue reloads |
-| `/audit` — audit log | **sample data**, labelled on the page; replaced by the live audit trail with export (M4-P42) |
-| KPI compliance figure | **not shown** until the API's statistics endpoint defines one (M4-P42) |
+| `/audit` — audit trail (`audit/audit-trail/`) | **live.** `GET /audit-events`, newest first: time, event, case (linked to `/queue?case=<id>`), domain and intent, agent's decision, deciding provision and framework, reviewer and role, verdict, agreement, override-policy rule, notes; filters event / domain / reviewer sent to the API; **Export JSON / CSV** links carry the same filters. Every column is mapped in `docs/AUDIT_FIELD_MAPPING.md` |
+| Oversight compliance (KPI) | **live.** The share of cases for which every human decision the agent's verdict requires has been taken: (Safe + reviewed Needs Review and Blocked) / all cases. Shown with its parts ("3 of 15 cases") and its definition; computed by the API, never in the browser. Not a measure of correctness against expert labels |
 
 ## Review rules the UI must follow (decided 2026-10-30)
 
