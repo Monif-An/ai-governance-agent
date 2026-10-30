@@ -1,0 +1,5 @@
+{
+  "policy_version": "1.0.0",
+  "description": "Example organisation override policy (M4-P39). It decides which reviewer roles may override which Blocked cases, and never changes the agent's verdict. It ships with no rules: out of the box no block can be overridden. A rule either lifts a block the organisation's own local policy forced (kind own_block, matched by local_policy_id) or invokes an exception written into the provision itself (kind legal_exception, with the exception stated). Every override needs notes and is recorded against the rule that permitted it. Edit under the same review as the local-policy overlay.",
+  "rules": []
+}
