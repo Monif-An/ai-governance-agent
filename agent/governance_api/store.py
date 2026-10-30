@@ -235,9 +235,19 @@ class CaseStore:
         with self.engine.connect() as conn:
             return {r.case_id: dict(r._mapping) for r in conn.execute(query)}
 
-    def audit_events(self, case_id: int | None = None) -> list[dict[str, Any]]:
+    def audit_events(
+        self,
+        case_id: int | None = None,
+        event_name: str | None = None,
+        reviewer_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Audit events in the order they were written, optionally narrowed."""
         query = select(audit_events).order_by(audit_events.c.id)
         if case_id is not None:
             query = query.where(audit_events.c.case_id == case_id)
+        if event_name is not None:
+            query = query.where(audit_events.c.event == event_name)
+        if reviewer_id is not None:
+            query = query.where(audit_events.c.reviewer_id == reviewer_id)
         with self.engine.connect() as conn:
             return [dict(r._mapping) for r in conn.execute(query)]

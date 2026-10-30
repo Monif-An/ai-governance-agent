@@ -135,6 +135,53 @@ class ReviewerOut(BaseModel):
     role: str
 
 
+class AuditEventKind(StrEnum):
+    case_created = "case_created"
+    review_recorded = "review_recorded"
+
+
+class ExportFormat(StrEnum):
+    json = "json"
+    csv = "csv"
+
+
+class AuditEventOut(BaseModel):
+    """One stored audit event, joined at read time with its case and review.
+
+    The field order is the export's column order; docs/AUDIT_FIELD_MAPPING.md maps
+    every field back to where it is stored and where the agent produced it.
+    """
+
+    event_id: int
+    timestamp: str
+    event: AuditEventKind
+    case_id: int
+    domain: str
+    intent: str
+    actor: str
+    agent_status: str
+    agent_status_label: PublicLabel
+    coverage: str
+    review_reason: str | None
+    hold_reason: str | None
+    cited_rules_count: int
+    # The explanation's first citation: the provision that decided the case.
+    deciding_rule_id: str | None
+    deciding_anchor: str | None
+    deciding_framework: str | None
+    reviewer_id: str | None
+    reviewer_role: str | None
+    verdict: ReviewVerdict | None
+    agrees_with_agent: bool | None
+    override_policy: str | None
+    override_policy_version: str | None
+    notes: str | None
+    corpus_freeze: str | None
+
+
+AUDIT_COLUMNS: tuple[str, ...] = tuple(AuditEventOut.model_fields)
+
+
 OVERSIGHT_COMPLIANCE_DEFINITION = (
     "Share of cases for which every human decision the agent's verdict requires has "
     "been taken: Safe cases plus reviewed Needs Review and Blocked cases, over all cases."

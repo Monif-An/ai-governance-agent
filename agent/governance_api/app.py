@@ -6,16 +6,20 @@ Blocked), carried beside the engine's internal value, as at every other boundary
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Annotated, Any
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
+from governance_api.audit_export import export_stamp, to_csv, to_json
 from governance_api.schemas import (
     ActionRequest,
+    AuditEventKind,
+    AuditEventOut,
     CaseOut,
     CaseState,
+    ExportFormat,
     PublicLabel,
     ReviewerOut,
     ReviewRequest,
@@ -30,7 +34,7 @@ from governance_api.service import (
     UnavailableError,
 )
 from governance_api.settings import ApiSettings
-from governance_api.store import CaseStore
+from governance_api.store import CaseStore, now
 
 if TYPE_CHECKING:
     from src.action_classifier import ActionClassifier
@@ -110,6 +114,33 @@ def create_app(
     @app.post("/cases/{case_id}/review")
     def review_case(case_id: int, request: ReviewRequest) -> CaseOut:
         return service.review(case_id, request)
+
+    @app.get("/audit-events")
+    def audit_events(
+        event: AuditEventKind | None = None,
+        case_id: int | None = None,
+        reviewer_id: str | None = None,
+        domain: str | None = None,
+    ) -> list[AuditEventOut]:
+        return service.audit_trail(event, case_id, reviewer_id, domain)
+
+    @app.get("/audit-events/export")
+    def export_audit_events(
+        export_format: Annotated[ExportFormat, Query(alias="format")] = ExportFormat.json,
+        event: AuditEventKind | None = None,
+        case_id: int | None = None,
+        reviewer_id: str | None = None,
+        domain: str | None = None,
+    ) -> Response:
+        rows = service.audit_trail(event, case_id, reviewer_id, domain)
+        stamp = export_stamp()
+        disposition = {
+            "Content-Disposition": f'attachment; filename="audit-events-{stamp}.{export_format}"'
+        }
+        if export_format == ExportFormat.csv:
+            return Response(to_csv(rows), media_type="text/csv; charset=utf-8", headers=disposition)
+        filters = {"event": event, "case_id": case_id, "reviewer_id": reviewer_id, "domain": domain}
+        return JSONResponse(to_json(rows, filters, now()), headers=disposition)
 
     @app.get("/stats")
     def stats(domain: str | None = None) -> StatsOut:

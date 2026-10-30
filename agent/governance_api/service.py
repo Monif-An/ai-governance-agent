@@ -19,6 +19,8 @@ from typing import TYPE_CHECKING, Any
 from governance_api.override_policy import BlockedCase, OverridePolicy, ReviewerRole
 from governance_api.schemas import (
     ActionRequest,
+    AuditEventKind,
+    AuditEventOut,
     CaseOut,
     CaseState,
     CitationOut,
@@ -356,6 +358,63 @@ class GovernanceService:
                 override_policy_rules=policy_rules,
             ),
         )
+
+    def audit_trail(
+        self,
+        event: AuditEventKind | None = None,
+        case_id: int | None = None,
+        reviewer_id: str | None = None,
+        domain: str | None = None,
+    ) -> list[AuditEventOut]:
+        """The audit events newest first, each joined with its case and review.
+
+        Nothing is written: the join adds the case's fields (immutable) and its one
+        review, so the chain verdict -> rule -> article -> framework is in every row.
+        """
+        events = self._store.audit_events(
+            case_id=case_id,
+            event_name=str(event) if event else None,
+            reviewer_id=reviewer_id,
+        )
+        case_rows = {row["id"]: row for row in self._store.cases(domain=domain)}
+        found = self._store.reviews_by_case(list(case_rows))
+        trail: list[AuditEventOut] = []
+        for e in reversed(events):
+            row = case_rows.get(e["case_id"])
+            if row is None:
+                continue
+            payload = e["payload"]
+            lead = self._lead(row)
+            review = found.get(row["id"]) if e["event"] == AuditEventKind.review_recorded else None
+            trail.append(
+                AuditEventOut(
+                    event_id=e["id"],
+                    timestamp=e["timestamp"],
+                    event=AuditEventKind(e["event"]),
+                    case_id=row["id"],
+                    domain=row["domain"],
+                    intent=row["intent"],
+                    actor=row["actor"],
+                    agent_status=row["status"],
+                    agent_status_label=PublicLabel(row["status_label"]),
+                    coverage=row["coverage"],
+                    review_reason=row["review_reason"],
+                    hold_reason=row["hold_reason"],
+                    cited_rules_count=len(row["cited_rules"]),
+                    deciding_rule_id=lead.get("rule_id"),
+                    deciding_anchor=lead.get("source_anchor"),
+                    deciding_framework=lead.get("framework"),
+                    reviewer_id=e["reviewer_id"],
+                    reviewer_role=payload.get("reviewer_role"),
+                    verdict=payload.get("verdict"),
+                    agrees_with_agent=payload.get("agrees_with_agent"),
+                    override_policy=payload.get("override_policy"),
+                    override_policy_version=payload.get("override_policy_version"),
+                    notes=review["notes"] if review else None,
+                    corpus_freeze=row["agent_versions"].get("corpus_freeze"),
+                )
+            )
+        return trail
 
     def explanation(self, case_id: int) -> dict[str, Any]:
         row = self._store.case(case_id)
