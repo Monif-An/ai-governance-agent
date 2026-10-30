@@ -9,9 +9,10 @@ import { API_BASE_URL } from '../api.config';
 import { Case } from '../models/case.model';
 import { CaseService } from '../services/case.service';
 import { makeCase } from '../testing/case.fixture';
+import { makeStats } from '../testing/stats.fixture';
 import { AlertBannerComponent } from './alert-banner/alert-banner.component';
 import { CaseQueueComponent } from './case-queue/case-queue.component';
-import { KpiStripComponent } from './kpi-strip/kpi-strip.component';
+import { KpiStripComponent, percentText } from './kpi-strip/kpi-strip.component';
 import { OversightPageComponent, caseIdFromQuery } from './oversight-page/oversight-page.component';
 
 const BASE = 'http://api.test';
@@ -60,11 +61,13 @@ describe('the oversight page', () => {
     http
       .match((r) => r.url === `${BASE}/reviewers` || r.url.endsWith('/explanation'))
       .forEach((r) => r.flush(r.request.url.endsWith('/reviewers') ? [] : { summary: '', citations: [], total_cited: 0 }));
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
     http.verify();
   });
 
   /** Answer the pair of requests a load makes: the filtered queue and the whole store. */
   function respond(filtered: Case[], all: Case[] = cases()): void {
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
     const requests = http.match((r) => r.url === `${BASE}/cases`);
     expect(requests.length).toBe(2);
     for (const r of requests) {
@@ -139,21 +142,21 @@ describe('the oversight page', () => {
     decision.value = 'Blocked';
     decision.dispatchEvent(new Event('change'));
     http.expectOne((r) => r.params.get('decision') === 'Blocked').flush([]);
-    http.expectOne((r) => r.params.keys().length === 0).flush([]);
+    http.expectOne((r) => r.url === `${BASE}/cases` && r.params.keys().length === 0).flush([]);
 
     queue.detectChanges();
     const domain = el.querySelector('.filter-domain') as HTMLSelectElement;
     domain.value = 'healthcare';
     domain.dispatchEvent(new Event('change'));
     http.expectOne((r) => r.params.get('domain') === 'healthcare').flush([]);
-    http.expectOne((r) => r.params.keys().length === 0).flush([]);
+    http.expectOne((r) => r.url === `${BASE}/cases` && r.params.keys().length === 0).flush([]);
 
     const rule = el.querySelector('.filter-rule') as HTMLInputElement;
     rule.value = 'EU-5(f)-0103-R01';
     rule.dispatchEvent(new Event('input'));
     (el.querySelector('.rule-search') as HTMLFormElement).dispatchEvent(new Event('submit'));
     http.expectOne((r) => r.params.get('rule') === 'EU-5(f)-0103-R01').flush([]);
-    http.expectOne((r) => r.params.keys().length === 0).flush([]);
+    http.expectOne((r) => r.url === `${BASE}/cases` && r.params.keys().length === 0).flush([]);
     expect(service.filters()).toEqual({ state: 'all', decision: 'Blocked', domain: 'healthcare', rule: 'EU-5(f)-0103-R01' });
 
     queue.detectChanges();
@@ -211,16 +214,54 @@ describe('the oversight page', () => {
     expect(text(queue, '.message--empty')).toEqual(['No cases match these filters.']);
   });
 
-  it('counts the whole store on the KPI strip', () => {
+  it("shows the API's figures on the KPI strip, oversight compliance with its parts", () => {
+    const kpis = render(KpiStripComponent);
+    expect(text(kpis, '.kpi-total')).toEqual(['–']);
+    service.load();
+    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush(cases()));
+    http.expectOne(`${BASE}/stats`).flush(makeStats());
+    kpis.detectChanges();
+    expect(text(kpis, '.kpi-total')).toEqual(['15']);
+    expect(text(kpis, '.kpi-review')).toEqual(['8']);
+    expect(text(kpis, '.kpi-review-share')).toEqual(['53 % of cases']);
+    expect(text(kpis, '.kpi-blocked')).toEqual(['4']);
+    expect(text(kpis, '.kpi-blocked-share')).toEqual(['27 % of cases']);
+    expect(text(kpis, '.kpi-pending')).toEqual(['12']);
+    expect(text(kpis, '.kpi-compliance')).toEqual(['20 %']);
+    expect(text(kpis, '.kpi-compliance-parts')).toEqual(['3 of 15 cases']);
+    expect(text(kpis, '.kpi-definition')[0]).toContain('every human decision');
+    expect(kpis.nativeElement.querySelector('.kpi-card--compliance').getAttribute('title')).toContain(
+      'Safe cases plus reviewed',
+    );
+  });
+
+  it('counts nothing itself: the strip follows the API even when the cases say otherwise', () => {
     const kpis = render(KpiStripComponent);
     service.load();
-    respond([], cases());
+    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush(cases()));
+    http.expectOne(`${BASE}/stats`).flush(
+      makeStats({
+        total: 0,
+        by_label: { Safe: 0, 'Needs Review': 0, Blocked: 0 },
+        by_state: { not_required: 0, pending: 0, reviewed: 0 },
+        flagged_share: null,
+        blocked_share: null,
+        oversight_compliance: { value: null, numerator: 0, denominator: 0, definition: 'd' },
+      }),
+    );
     kpis.detectChanges();
-    expect(text(kpis, '.kpi-total')).toEqual(['4']);
-    expect(text(kpis, '.kpi-review')).toEqual(['2']);
-    expect(text(kpis, '.kpi-blocked')).toEqual(['1']);
-    expect(text(kpis, '.kpi-pending')).toEqual(['3']);
-    expect(kpis.nativeElement.textContent).not.toContain('Compliance');
+    expect(text(kpis, '.kpi-total')).toEqual(['0']);
+    expect(text(kpis, '.kpi-compliance')).toEqual(['–']);
+    expect(text(kpis, '.kpi-review-share')).toEqual(['– of cases']);
+  });
+
+  it('says when the figures cannot be read, and keeps the queue', () => {
+    const page = render(OversightPageComponent);
+    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush(cases()));
+    http.expectOne(`${BASE}/stats`).flush({ detail: 'boom' }, { status: 500, statusText: 'Error' });
+    page.detectChanges();
+    expect(text(page, '.kpi-error')).toEqual(["Figures unavailable: The agent's API answered 500: boom"]);
+    expect(text(page, '.case-row .ref').length).toBe(4);
   });
 
   it('raises the newest pending case in the banner, and opens it', () => {
@@ -263,6 +304,11 @@ describe('the oversight page', () => {
     expect(caseIdFromQuery('12')).toBe(12);
     expect([null, '', '0', '-3', '1.5', 'C-12', '12abc'].map(caseIdFromQuery)).toEqual([
       null, null, null, null, null, null, null,
+    ]);
+  });
+  it('writes a share as a whole percentage, and nothing as a dash', () => {
+    expect([0, 0.2, 4 / 15, 0.995, 1, null, undefined].map(percentText)).toEqual([
+      '0 %', '20 %', '27 %', '100 %', '100 %', '–', '–',
     ]);
   });
 });

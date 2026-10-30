@@ -4,6 +4,7 @@ import { Observable, forkJoin, shareReplay, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../api.config';
 import { Case, CaseState, DecisionLabel, Explanation, ReviewRequest } from '../models/case.model';
+import { Stats } from '../models/stats.model';
 import { apiErrorText } from './api-error';
 
 export interface CaseFilters {
@@ -32,6 +33,8 @@ export class CaseService {
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
   private readonly _selectedId = signal<number | null>(null);
+  private readonly _stats = signal<Stats | null>(null);
+  private readonly _statsError = signal<string | null>(null);
   // The snapshot never changes once the case exists, so one request per case is enough.
   private readonly explanations = new Map<number, Observable<Explanation>>();
 
@@ -43,6 +46,9 @@ export class CaseService {
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly selectedId = this._selectedId.asReadonly();
+  /** The API's figures over the whole store (GET /stats); null until they arrive. */
+  readonly stats = this._stats.asReadonly();
+  readonly statsError = this._statsError.asReadonly();
   readonly selected = computed(
     () => this._allCases().find((c) => c.id === this._selectedId()) ?? null,
   );
@@ -57,6 +63,7 @@ export class CaseService {
   }
 
   load(): void {
+    this.loadStats();
     this._loading.set(true);
     this._error.set(null);
     forkJoin({
@@ -74,6 +81,20 @@ export class CaseService {
         this._allCases.set([]);
         this._error.set(this.describe(err));
         this._loading.set(false);
+      },
+    });
+  }
+
+  /** The figures are read on their own, so a failure here never empties the queue. */
+  private loadStats(): void {
+    this.http.get<Stats>(`${this.baseUrl}/stats`).subscribe({
+      next: (stats) => {
+        this._stats.set(stats);
+        this._statsError.set(null);
+      },
+      error: (err: HttpErrorResponse) => {
+        this._stats.set(null);
+        this._statsError.set(this.describe(err));
       },
     });
   }

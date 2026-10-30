@@ -1,0 +1,26 @@
+import { Stats } from '../models/stats.model';
+
+export const COMPLIANCE_DEFINITION =
+  "Share of cases for which every human decision the agent's verdict requires has been taken: " +
+  'Safe cases plus reviewed Needs Review and Blocked cases, over all cases.';
+
+/** Statistics shaped as the API returns them, for specs (15 cases, 3 settled, by default). */
+export function makeStats(overrides: Partial<Stats> = {}): Stats {
+  return {
+    total: 15,
+    by_label: { Safe: 3, 'Needs Review': 8, Blocked: 4 },
+    by_state: { not_required: 3, pending: 12, reviewed: 0 },
+    by_domain: {},
+    flagged_share: 12 / 15,
+    blocked_share: 4 / 15,
+    oversight_compliance: { value: 3 / 15, numerator: 3, denominator: 15, definition: COMPLIANCE_DEFINITION },
+    reviews: {
+      total: 0,
+      by_verdict: { approve: 0, reject: 0, override: 0 },
+      agreement_rate: null,
+      overrides: 0,
+      override_policy_rules: {},
+    },
+    ...overrides,
+  };
+}

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { API_BASE_URL } from '../api.config';
 import { makeCase } from '../testing/case.fixture';
+import { makeStats } from '../testing/stats.fixture';
 import { CaseService } from './case.service';
 
 const BASE = 'http://api.test';
@@ -24,9 +25,13 @@ describe('CaseService', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
+    http.verify();
+  });
 
   function answer(filtered: unknown[], all: unknown[]): void {
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
     const requests = http.match((r) => r.url === `${BASE}/cases`);
     expect(requests.length).toBe(2);
     requests.find((r) => r.request.params.keys().length > 0)?.flush(filtered);
@@ -54,7 +59,7 @@ describe('CaseService', () => {
     expect(request.request.params.get('domain')).toBe('healthcare');
     expect(request.request.params.get('rule')).toBe('EU-5(f)-0103-R01');
     request.flush([]);
-    http.expectOne((r) => r.params.keys().length === 0).flush([]);
+    http.expectOne((r) => r.url === `${BASE}/cases` && r.params.keys().length === 0).flush([]);
   });
 
   it('omits the state for "all" and empty filters', () => {
@@ -133,6 +138,21 @@ describe('CaseService', () => {
     http.expectOne(`${BASE}/cases/5/review`).flush({ detail: 'no' }, { status: 403, statusText: 'Forbidden' });
     expect(failed).toBeTrue();
     http.expectNone((r) => r.url === `${BASE}/cases`);
+  });
+
+  it('reads the figures with every load, beside the case lists', () => {
+    service.load();
+    http.expectOne(`${BASE}/stats`).flush(makeStats());
+    expect(service.stats()?.oversight_compliance.numerator).toBe(3);
+    expect(service.statsError()).toBeNull();
+    answer([], []);
+    service.load();
+    http.expectOne(`${BASE}/stats`).flush({ detail: 'x' }, { status: 503, statusText: 'Unavailable' });
+    expect(service.stats()).toBeNull();
+    expect(service.statsError()).toBe("The agent's API answered 503: x");
+    answer([makeCase(1, 'Safe')], [makeCase(1, 'Safe')]);
+    expect(service.cases().length).toBe(1);
+    expect(service.error()).toBeNull();
   });
 
   it('selects a case from the unfiltered list', () => {

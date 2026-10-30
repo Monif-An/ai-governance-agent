@@ -1,6 +1,6 @@
 .kpi-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 16px;
 }
 
@@ -34,3 +34,27 @@
 .kpi-card--review  { border-left-color: #f39c12; }
 .kpi-card--blocked { border-left-color: #e74c3c; }
 .kpi-card--pending { border-left-color: #8e44ad; }
+.kpi-card--compliance { border-left-color: #27ae60; }
+
+.kpi-sub {
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.kpi-definition {
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: #7f8c8d;
+}
+
+.kpi-error {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: #a93226;
+}
+
+@media (max-width: 900px) {
+  .kpi-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

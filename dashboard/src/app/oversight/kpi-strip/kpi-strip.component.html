@@ -1,19 +1,34 @@
-@let n = counts();
+@let n = figures();
 <div class="kpi-strip">
   <div class="kpi-card kpi-card--total">
     <span class="kpi-label">Total cases</span>
-    <span class="kpi-value kpi-total">{{ n.total }}</span>
+    <span class="kpi-value kpi-total">{{ n ? n.total : '–' }}</span>
   </div>
   <div class="kpi-card kpi-card--review">
     <span class="kpi-label">Needs Review</span>
-    <span class="kpi-value kpi-review">{{ n.needsReview }}</span>
+    <span class="kpi-value kpi-review">{{ n ? n.needsReview : '–' }}</span>
+    <span class="kpi-sub kpi-review-share">{{ percentText(n?.needsReviewShare) }} of cases</span>
   </div>
   <div class="kpi-card kpi-card--blocked">
     <span class="kpi-label">Blocked</span>
-    <span class="kpi-value kpi-blocked">{{ n.blocked }}</span>
+    <span class="kpi-value kpi-blocked">{{ n ? n.blocked : '–' }}</span>
+    <span class="kpi-sub kpi-blocked-share">{{ percentText(n?.blockedShare) }} of cases</span>
   </div>
   <div class="kpi-card kpi-card--pending">
     <span class="kpi-label">Awaiting review</span>
-    <span class="kpi-value kpi-pending">{{ n.pending }}</span>
+    <span class="kpi-value kpi-pending">{{ n ? n.pending : '–' }}</span>
+  </div>
+  <div class="kpi-card kpi-card--compliance" [attr.title]="n?.compliance?.definition ?? null">
+    <span class="kpi-label">Oversight compliance</span>
+    <span class="kpi-value kpi-compliance">{{ percentText(n?.compliance?.value) }}</span>
+    <span class="kpi-sub kpi-compliance-parts">
+      {{ n ? n.compliance.numerator + ' of ' + n.compliance.denominator + ' cases' : '' }}
+    </span>
+    @if (n) {
+      <span class="kpi-definition">{{ n.compliance.definition }}</span>
+    }
   </div>
 </div>
+@if (service.statsError(); as e) {
+  <p class="kpi-error" role="alert">Figures unavailable: {{ e }}</p>
+}

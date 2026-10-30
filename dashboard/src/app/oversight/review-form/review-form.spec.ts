@@ -84,7 +84,7 @@ describe('the review form', () => {
 
   /** Answer the reload a recorded review starts (the queue and the whole store). */
   function answerReload(): void {
-    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush([]));
+    http.match((r) => r.url === `${BASE}/cases` || r.url === `${BASE}/stats`).forEach((r) => r.flush([]));
   }
 
   it('offers the reviewers the API lists', () => {

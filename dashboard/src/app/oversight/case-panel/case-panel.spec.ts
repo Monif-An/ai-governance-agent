@@ -6,6 +6,7 @@ import { API_BASE_URL } from '../../api.config';
 import { Case, Explanation } from '../../models/case.model';
 import { CaseService } from '../../services/case.service';
 import { makeCase } from '../../testing/case.fixture';
+import { makeStats } from '../../testing/stats.fixture';
 import { CasePanelComponent } from './case-panel.component';
 
 const BASE = 'http://api.test';
@@ -117,7 +118,10 @@ describe('the explanation panel', () => {
     http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush(cases()));
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
+    http.verify();
+  });
 
   function open(id: number): void {
     service.select(id);
