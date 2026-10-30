@@ -290,25 +290,22 @@ class DecisionEngine:
                     f"the action could arguably constitute the prohibited practice "
                     f"'{practice}', but this is a judgement call for a human"
                 )
-                point = "P30H"
             elif reason == "condition":
                 detail = (
                     f"its condition is not established by the action context "
                     f"(would block only if: '{_snippet(top_h.condition or '')}')"
                 )
-                point = "P30J"
             else:  # actor_unresolved
                 detail = (
                     f"its subject could not be resolved to a specific actor "
                     f"(subject '{top_h.actor}'), so it is not applied universally"
                 )
-                point = "P30J"
             decision = Decision(
                 status=DecisionStatus.escalated,
                 rationale=(
                     f"Would block under {top_h.framework} {top_h.source_anchor} "
                     f"({top_h.obligation} obligation), but {detail}; escalated for "
-                    f"human review rather than blocked ({point})."
+                    f"human review rather than blocked."
                 ),
                 cited_rules=cited,
                 recommended_human_action=(
@@ -339,8 +336,7 @@ class DecisionEngine:
                             f"Oversight required by {top_o.framework} {top_o.source_anchor} "
                             f"is satisfied by the action's declared human control "
                             f"(autonomy_level='{context.autonomy_level}', at or above the "
-                            f"'{expected}' this intent expects); no blocking rule applies "
-                            "(P30G context-aware downgrade)."
+                            f"'{expected}' this intent expects); no blocking rule applies."
                         ),
                         cited_rules=[r.rule_id for r in oversight_rules],
                     )
@@ -364,7 +360,7 @@ class DecisionEngine:
                         f"Action satisfies {len(matched)} applicable rule(s); none block or "
                         f"require oversight for intent '{action.intent}'. Any critical or "
                         "prohibited rules in the applicable set do not govern this intent's "
-                        "categories (P30E intent-relevant scoping)."
+                        "categories."
                     ),
                     cited_rules=[r.rule_id for r in matched],
                 )
