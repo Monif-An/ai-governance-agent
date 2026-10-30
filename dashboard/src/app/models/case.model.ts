@@ -1,0 +1,60 @@
+// Mirrors governance_api/schemas.py (CaseOut and its parts). The labels are the thesis
+// vocabulary exactly as the API sends them; the internal `status` rides beside them.
+
+export type DecisionLabel = 'Safe' | 'Needs Review' | 'Blocked';
+export type CaseState = 'pending' | 'reviewed' | 'not_required';
+export type ReviewVerdict = 'approve' | 'reject' | 'override';
+
+export const DECISION_LABELS: readonly DecisionLabel[] = ['Safe', 'Needs Review', 'Blocked'];
+
+export interface Decision {
+  status: string;
+  status_label: DecisionLabel;
+  rationale: string;
+  cited_rules: string[];
+  recommended_human_action: string | null;
+  review_reason: string | null;
+  hold_reason: string | null;
+  coverage: string;
+}
+
+export interface Citation {
+  rule_id: string;
+  framework: string;
+  source_anchor: string;
+}
+
+export interface Review {
+  reviewer_id: string;
+  verdict: ReviewVerdict;
+  notes: string;
+  policy_rule_id: string | null;
+  timestamp: string;
+  agrees_with_agent: boolean;
+}
+
+export interface OverrideStatus {
+  permitted: boolean;
+  rule_ids: string[];
+  reason: string;
+}
+
+export interface Case {
+  id: number;
+  created_at: string;
+  state: CaseState;
+  domain: string;
+  intent: string;
+  actor: string;
+  target: string;
+  context: Record<string, unknown>;
+  source_text: string | null;
+  intent_confidence: number | null;
+  below_threshold: boolean;
+  decision: Decision;
+  leading_citation: Citation | null;
+  review: Review | null;
+  allowed_verdicts: ReviewVerdict[];
+  override: OverrideStatus | null;
+  agent_versions: Record<string, unknown>;
+}
