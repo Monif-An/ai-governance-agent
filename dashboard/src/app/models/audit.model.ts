@@ -1,0 +1,33 @@
+// Mirrors governance_api/schemas.py AuditEventOut: one stored audit event, joined with
+// its case and review. docs/AUDIT_FIELD_MAPPING.md maps every field to its source.
+
+import { DecisionLabel, ReviewVerdict } from './case.model';
+
+export type AuditEventKind = 'case_created' | 'review_recorded';
+
+export interface AuditEvent {
+  event_id: number;
+  timestamp: string;
+  event: AuditEventKind;
+  case_id: number;
+  domain: string;
+  intent: string;
+  actor: string;
+  agent_status: string;
+  agent_status_label: DecisionLabel;
+  coverage: string;
+  review_reason: string | null;
+  hold_reason: string | null;
+  cited_rules_count: number;
+  deciding_rule_id: string | null;
+  deciding_anchor: string | null;
+  deciding_framework: string | null;
+  reviewer_id: string | null;
+  reviewer_role: string | null;
+  verdict: ReviewVerdict | null;
+  agrees_with_agent: boolean | null;
+  override_policy: string | null;
+  override_policy_version: string | null;
+  notes: string | null;
+  corpus_freeze: string | null;
+}
