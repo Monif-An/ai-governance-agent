@@ -32,7 +32,8 @@ agent/governance_api  (FastAPI + SQLite case store)  <--HTTP-->  dashboard/ (Ang
 - **API address:** `src/environments/environment.ts` (`http://localhost:8000`), injected
   through `API_BASE_URL` (`src/app/api.config.ts`) so tests can replace it.
 - **Data:** `services/case.service.ts` reads `GET /cases` (the filtered queue and the
-  whole store) into signals. `models/case.model.ts` mirrors the API's case
+  whole store) into signals, `GET /cases/{id}/explanation` once per case, and posts
+  reviews; `services/reviewer.service.ts` reads `GET /reviewers`. `models/case.model.ts` mirrors the API's case
   (`agent/governance_api/schemas.py`). Nothing on the oversight page is invented: every
   case was decided by the agent.
 
@@ -40,8 +41,9 @@ agent/governance_api  (FastAPI + SQLite case store)  <--HTTP-->  dashboard/ (Ang
 
 | Surface | State |
 |---|---|
-| `/queue` — oversight page (`oversight/`) | **live.** Alert banner (newest case awaiting review), KPI strip (total, Needs Review, Blocked, awaiting review), review queue (filters: state, decision, domain, rule id; sorting; reason, deciding provision, free-text confidence and low-confidence badge), selected-case panel |
-| Explanation panel and review form | **next** (M4-P41): citations, recommended action, Approve / Reject (Needs Review), Reject / Override (Blocked, only where the organisation's override policy permits) |
+| `/queue` — oversight page (`oversight/`) | **live.** Alert banner (newest case awaiting review), KPI strip (total, Needs Review, Blocked, awaiting review), review queue (filters: state, decision, domain, rule id; sorting; reason, deciding provision, free-text confidence and low-confidence badge), and the panel of the selected case, kept in the URL (`/queue?case=<id>`) |
+| Explanation panel (`case-panel/`) | **live.** The action (free text, confidence, declared context), why (reason, deciding provision, summary, rationale, coverage), each cited provision with framework, category, severity, obligation and its verbatim sentence, "and N more" with every cited rule id on demand, recommended action, agent versions. The explanation is the snapshot stored with the case, read once per case |
+| Review form (`review-form/`) | **live.** Reviewer from `GET /reviewers` (remembered for the tab only); verdict buttons = the case's `allowed_verdicts`; Override disabled with `override.reason` unless permitted, then notes required and a confirming click; `POST /cases/{id}/review`; refusals (403 / 409 / 422) shown in words; on success the recorded review appears beside the unchanged decision and the queue reloads |
 | `/audit` — audit log | **sample data**, labelled on the page; replaced by the live audit trail with export (M4-P42) |
 | KPI compliance figure | **not shown** until the API's statistics endpoint defines one (M4-P42) |
 
