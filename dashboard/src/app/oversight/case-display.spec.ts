@@ -1,5 +1,16 @@
 import { makeCase } from '../testing/case.fixture';
-import { caseRef, chipClass, reasonText, sortCases, stateText } from './case-display';
+import {
+  caseRef,
+  chipClass,
+  confidenceText,
+  contextLines,
+  coverageText,
+  reasonText,
+  sortCases,
+  stateText,
+  verdictMeaning,
+  verdictText,
+} from './case-display';
 
 describe('case display', () => {
   it('gives each label its own chip class', () => {
@@ -77,5 +88,37 @@ describe('case display', () => {
     expect(ids('domain')).toEqual([4, 3, 2, 1]);
     expect(ids('intent')).toEqual([2, 3, 4, 1]);
     expect(cases.map((c) => c.id)).toEqual([1, 2, 3, 4]);
+  });
+  it('puts coverage into words, and passes an unknown value through', () => {
+    expect(coverageText('covered')).toBe('Covered: rules of the corpus apply to this action');
+    expect(coverageText('no_rule_coverage')).toBe('No rule of the corpus applies to this action');
+    expect(coverageText('out_of_coverage')).toBe('Outside the domains the agent covers');
+    expect(coverageText('new_value')).toBe('new_value');
+  });
+
+  it('writes the declared context one field per line', () => {
+    expect(contextLines({})).toEqual([]);
+    expect(contextLines({ human_in_the_loop: false, safeguards: [], autonomy_level: 'fully_autonomous' })).toEqual([
+      'human in the loop: no',
+      'safeguards: none',
+      'autonomy level: fully autonomous',
+    ]);
+  });
+
+  it('gives the classifier confidence only for free text, and flags it below the threshold', () => {
+    expect(confidenceText(makeCase(1, 'Safe'))).toBeNull();
+    expect(confidenceText(makeCase(2, 'Needs Review', { intent_confidence: 0.912 }))).toBe('Classifier confidence 0.91');
+    expect(confidenceText(makeCase(3, 'Needs Review', { intent_confidence: 0.4, below_threshold: true }))).toBe(
+      'Classifier confidence 0.40, below the threshold',
+    );
+  });
+
+  it("says what each verdict does to the action, by the agent's label", () => {
+    expect(verdictText('approve')).toBe('Approve');
+    expect(verdictText('override')).toBe('Override');
+    expect(verdictMeaning('approve', 'Needs Review')).toBe('The action proceeds with your sign-off.');
+    expect(verdictMeaning('reject', 'Needs Review')).toBe('The action is stopped.');
+    expect(verdictMeaning('reject', 'Blocked')).toBe('The block is upheld.');
+    expect(verdictMeaning('override', 'Blocked')).toBe('The action proceeds against the block.');
   });
 });

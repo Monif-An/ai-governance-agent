@@ -12,33 +12,6 @@
   align-items: start;
 }
 
-.selected h2 {
-  margin: 0 0 8px;
-  font-size: 1.05rem;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.what {
-  margin: 0 0 8px;
-  color: #555;
-}
-
-.source {
-  margin: 0 0 8px;
-  padding: 8px 12px;
-  border-left: 3px solid #ccc;
-  background: #f7f8fa;
-  font-style: italic;
-}
-
-.hint,
-.next {
-  color: #7f8c8d;
-  font-size: 0.85rem;
-}
-
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: 1fr;

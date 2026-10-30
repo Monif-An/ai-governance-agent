@@ -55,7 +55,13 @@ describe('the oversight page', () => {
     service = TestBed.inject(CaseService);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // The panel's own reads (reviewers, explanations) are checked in case-panel.spec.ts.
+    http
+      .match((r) => r.url === `${BASE}/reviewers` || r.url.endsWith('/explanation'))
+      .forEach((r) => r.flush(r.request.url.endsWith('/reviewers') ? [] : { summary: '', citations: [], total_cited: 0 }));
+    http.verify();
+  });
 
   /** Answer the pair of requests a load makes: the filtered queue and the whole store. */
   function respond(filtered: Case[], all: Case[] = cases()): void {
@@ -183,11 +189,11 @@ describe('the oversight page', () => {
     page.detectChanges();
     expect(service.selectedId()).toBe(3);
     expect(rows[1].getAttribute('aria-selected')).toBe('true');
-    expect(text(page, '.selected h2')[0]).toContain('C-3');
-    expect(text(page, '.selected .source')).toEqual(['The ward system put patients in order of urgency.']);
+    expect(text(page, '.panel h2')[0]).toContain('C-3');
+    expect(text(page, '.panel .source')).toEqual(['The ward system put patients in order of urgency.']);
     rows[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     page.detectChanges();
-    expect(text(page, '.selected')[0]).toContain('EU-Art5(1)(f)');
+    expect(text(page, '.panel')[0]).toContain('EU-Art5(1)(f)');
   });
 
   it('says when the agent is unreachable, and when nothing matches', () => {

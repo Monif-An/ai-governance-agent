@@ -3,8 +3,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { CaseService } from '../../services/case.service';
 import { AlertBannerComponent } from '../alert-banner/alert-banner.component';
+import { CasePanelComponent } from '../case-panel/case-panel.component';
 import { CaseQueueComponent } from '../case-queue/case-queue.component';
-import { caseRef, chipClass } from '../case-display';
 import { KpiStripComponent } from '../kpi-strip/kpi-strip.component';
 
 /** The case id in `/queue?case=<id>`, or null when absent or not a positive integer. */
@@ -18,7 +18,7 @@ export function caseIdFromQuery(raw: string | null): number | null {
 @Component({
   selector: 'app-oversight-page',
   standalone: true,
-  imports: [AlertBannerComponent, KpiStripComponent, CaseQueueComponent],
+  imports: [AlertBannerComponent, KpiStripComponent, CaseQueueComponent, CasePanelComponent],
   templateUrl: './oversight-page.component.html',
   styleUrls: ['./oversight-page.component.css'],
 })
@@ -26,8 +26,6 @@ export class OversightPageComponent implements OnInit {
   readonly service = inject(CaseService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  readonly caseRef = caseRef;
-  readonly chipClass = chipClass;
 
   constructor() {
     // The selected case lives in the URL too, so a reload or a shared link reopens it.

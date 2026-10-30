@@ -1,4 +1,4 @@
-import { Case, DecisionLabel } from '../models/case.model';
+import { Case, DecisionLabel, ReviewVerdict } from '../models/case.model';
 
 /** How a case is put into words and ordered on screen; no decision is made here. */
 
@@ -53,6 +53,51 @@ export function stateText(c: Case): string {
   if (c.state === 'not_required') return 'No review needed';
   if (c.state === 'pending') return 'Awaiting review';
   return c.review ? `Reviewed: ${c.review.verdict}` : 'Reviewed';
+}
+
+const COVERAGE: Record<string, string> = {
+  covered: 'Covered: rules of the corpus apply to this action',
+  no_rule_coverage: 'No rule of the corpus applies to this action',
+  out_of_coverage: 'Outside the domains the agent covers',
+};
+
+const VERDICT: Record<ReviewVerdict, string> = {
+  approve: 'Approve',
+  reject: 'Reject',
+  override: 'Override',
+};
+
+export function coverageText(coverage: string): string {
+  return COVERAGE[coverage] ?? coverage;
+}
+
+/** The action's declared context, one line per field, in words. */
+export function contextLines(context: Record<string, unknown>): string[] {
+  return Object.entries(context).map(([key, value]) => {
+    const name = key.replace(/_/g, ' ');
+    if (typeof value === 'boolean') return `${name}: ${value ? 'yes' : 'no'}`;
+    if (Array.isArray(value)) return `${name}: ${value.length ? value.join(', ') : 'none'}`;
+    return `${name}: ${String(value).replace(/_/g, ' ')}`;
+  });
+}
+
+export function confidenceText(c: Case): string | null {
+  if (c.intent_confidence === null) return null;
+  const value = c.intent_confidence.toFixed(2);
+  return c.below_threshold
+    ? `Classifier confidence ${value}, below the threshold`
+    : `Classifier confidence ${value}`;
+}
+
+export function verdictText(verdict: ReviewVerdict): string {
+  return VERDICT[verdict];
+}
+
+/** What a verdict means for this case's action, by the agent's label. */
+export function verdictMeaning(verdict: ReviewVerdict, label: DecisionLabel): string {
+  if (verdict === 'approve') return 'The action proceeds with your sign-off.';
+  if (verdict === 'override') return 'The action proceeds against the block.';
+  return label === 'Blocked' ? 'The block is upheld.' : 'The action is stopped.';
 }
 
 export function sortCases(cases: readonly Case[], key: SortKey): Case[] {

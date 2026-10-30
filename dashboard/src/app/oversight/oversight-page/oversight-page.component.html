@@ -4,27 +4,6 @@
 
   <div class="grid">
     <app-case-queue></app-case-queue>
-
-    <aside class="card selected" aria-live="polite">
-      @if (service.selected(); as c) {
-        <h2>
-          {{ caseRef(c) }}
-          <span class="chip {{ chipClass(c.decision.status_label) }}">{{ c.decision.status_label }}</span>
-        </h2>
-        <p class="what">{{ c.intent }} · {{ c.domain }} · actor {{ c.actor }}</p>
-        @if (c.source_text) {
-          <blockquote class="source">{{ c.source_text }}</blockquote>
-        }
-        @if (c.leading_citation; as lead) {
-          <p><strong>Deciding provision:</strong> {{ lead.source_anchor }} ({{ lead.framework }})</p>
-        }
-        @if (c.decision.recommended_human_action) {
-          <p><strong>Recommended action:</strong> {{ c.decision.recommended_human_action }}</p>
-        }
-        <p class="next">The full explanation and the review form appear in this panel.</p>
-      } @else {
-        <p class="hint">Select a case in the queue to see it here.</p>
-      }
-    </aside>
+    <app-case-panel></app-case-panel>
   </div>
 </div>
