@@ -647,7 +647,7 @@ class TestContextAwareDecisions:
         clf = _make_classifier([self._oversight_rule()], tmp_path)
         d = clf.classify(self._grade_action(payload={"autonomy_level": "human_in_the_loop"}))
         assert "human_in_the_loop" in d.rationale
-        assert "P30G" in d.rationale
+        assert d.rationale.endswith("no blocking rule applies.")  # P30AB: no point id in output
 
     # --- G-1: advisory-expected intent satisfied by human_in_the_loop ---------
     def test_advisory_expected_satisfied_by_hitl_g1(self, tmp_path: Path) -> None:
