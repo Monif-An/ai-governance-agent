@@ -133,3 +133,47 @@ class ReviewerOut(BaseModel):
     id: str
     name: str
     role: str
+
+
+OVERSIGHT_COMPLIANCE_DEFINITION = (
+    "Share of cases for which every human decision the agent's verdict requires has "
+    "been taken: Safe cases plus reviewed Needs Review and Blocked cases, over all cases."
+)
+
+
+class ComplianceOut(BaseModel):
+    # None on an empty store: a share of nothing is not 0 %.
+    value: float | None
+    numerator: int
+    denominator: int
+    definition: str = OVERSIGHT_COMPLIANCE_DEFINITION
+
+
+class ReviewStatsOut(BaseModel):
+    total: int
+    by_verdict: dict[str, int]
+    # Reviews agreeing with the agent over all reviews; None before the first review.
+    agreement_rate: float | None
+    overrides: int
+    # Override count per override-policy rule that permitted it.
+    override_policy_rules: dict[str, int]
+
+
+class DomainStatsOut(BaseModel):
+    total: int
+    by_label: dict[str, int]
+    pending: int
+
+
+class StatsOut(BaseModel):
+    """Figures over the case store, each computable from its rows."""
+
+    total: int
+    by_label: dict[str, int]
+    by_state: dict[str, int]
+    by_domain: dict[str, DomainStatsOut]
+    # Needs Review + Blocked over all cases, and Blocked over all cases.
+    flagged_share: float | None
+    blocked_share: float | None
+    oversight_compliance: ComplianceOut
+    reviews: ReviewStatsOut

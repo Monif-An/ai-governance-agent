@@ -19,6 +19,7 @@ from governance_api.schemas import (
     PublicLabel,
     ReviewerOut,
     ReviewRequest,
+    StatsOut,
 )
 from governance_api.service import (
     ConflictError,
@@ -109,6 +110,10 @@ def create_app(
     @app.post("/cases/{case_id}/review")
     def review_case(case_id: int, request: ReviewRequest) -> CaseOut:
         return service.review(case_id, request)
+
+    @app.get("/stats")
+    def stats(domain: str | None = None) -> StatsOut:
+        return service.stats(domain=domain)
 
     @app.get("/reviewers")
     def list_reviewers() -> list[ReviewerOut]:

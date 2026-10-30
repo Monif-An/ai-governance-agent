@@ -22,12 +22,16 @@ from governance_api.schemas import (
     CaseOut,
     CaseState,
     CitationOut,
+    ComplianceOut,
     DecisionOut,
+    DomainStatsOut,
     OverrideOut,
     PublicLabel,
     ReviewOut,
     ReviewRequest,
+    ReviewStatsOut,
     ReviewVerdict,
+    StatsOut,
 )
 from governance_api.settings import ApiSettings
 from governance_api.store import CaseStore, now
@@ -304,6 +308,54 @@ class GovernanceService:
         found = self._store.reviews_by_case([r["id"] for r in rows])
         out = [self._out(r, found.get(r["id"])) for r in rows]
         return [c for c in out if state is None or c.state == state]
+
+    def stats(self, domain: str | None = None) -> StatsOut:
+        """Counts, shares and oversight compliance over the store (or one domain)."""
+        found = self.cases(domain=domain)
+        total = len(found)
+        labels = [str(label) for label in PublicLabel]
+
+        def share(part: int, whole: int) -> float | None:
+            return part / whole if whole else None
+
+        def count_labels(cs: list[CaseOut]) -> dict[str, int]:
+            return {lab: sum(c.decision.status_label == lab for c in cs) for lab in labels}
+
+        by_label = count_labels(found)
+        by_state = {str(s): sum(c.state == s for c in found) for s in CaseState}
+        by_domain: dict[str, DomainStatsOut] = {}
+        for d in sorted({c.domain for c in found}):
+            in_domain = [c for c in found if c.domain == d]
+            by_domain[d] = DomainStatsOut(
+                total=len(in_domain),
+                by_label=count_labels(in_domain),
+                pending=sum(c.state == CaseState.pending for c in in_domain),
+            )
+        reviews = [c.review for c in found if c.review is not None]
+        policy_rules: dict[str, int] = {}
+        for r in reviews:
+            if r.verdict == ReviewVerdict.override and r.policy_rule_id:
+                policy_rules[r.policy_rule_id] = policy_rules.get(r.policy_rule_id, 0) + 1
+        # Nothing outstanding: Safe (no review required) or already reviewed.
+        settled = by_state[CaseState.not_required] + by_state[CaseState.reviewed]
+        return StatsOut(
+            total=total,
+            by_label=by_label,
+            by_state=by_state,
+            by_domain=by_domain,
+            flagged_share=share(total - by_label[PublicLabel.safe], total),
+            blocked_share=share(by_label[PublicLabel.blocked], total),
+            oversight_compliance=ComplianceOut(
+                value=share(settled, total), numerator=settled, denominator=total
+            ),
+            reviews=ReviewStatsOut(
+                total=len(reviews),
+                by_verdict={str(v): sum(r.verdict == v for r in reviews) for v in ReviewVerdict},
+                agreement_rate=share(sum(r.agrees_with_agent for r in reviews), len(reviews)),
+                overrides=sum(r.verdict == ReviewVerdict.override for r in reviews),
+                override_policy_rules=policy_rules,
+            ),
+        )
 
     def explanation(self, case_id: int) -> dict[str, Any]:
         row = self._store.case(case_id)
