@@ -1,9 +1,10 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { Observable, forkJoin, of, shareReplay, tap } from 'rxjs';
 
 import { API_BASE_URL } from '../api.config';
-import { Case, CaseState, DecisionLabel } from '../models/case.model';
+import { Case, CaseState, DecisionLabel, Explanation, ReviewRequest } from '../models/case.model';
+import { apiErrorText } from './api-error';
 
 export interface CaseFilters {
   state: CaseState | 'all';
@@ -31,6 +32,8 @@ export class CaseService {
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
   private readonly _selectedId = signal<number | null>(null);
+  // The snapshot never changes once the case exists, so one request per case is enough.
+  private readonly explanations = new Map<number, Observable<Explanation>>();
 
   readonly filters = this._filters.asReadonly();
   /** The cases matching the filters (the queue). */
@@ -75,6 +78,26 @@ export class CaseService {
     });
   }
 
+  /** The explanation shown when the case was created; a failed request is not cached. */
+  explanation(id: number): Observable<Explanation> {
+    let cached = this.explanations.get(id);
+    if (!cached) {
+      cached = this.http.get<Explanation>(`${this.baseUrl}/cases/${id}/explanation`).pipe(
+        tap({ error: () => this.explanations.delete(id) }),
+        shareReplay(1),
+      );
+      this.explanations.set(id, cached);
+    }
+    return cached;
+  }
+
+  /** Record a review; the API decides whether it is allowed. On success the lists reload. */
+  review(id: number, request: ReviewRequest): Observable<Case> {
+    return this.http
+      .post<Case>(`${this.baseUrl}/cases/${id}/review`, request)
+      .pipe(tap(() => this.load()));
+  }
+
   private params(): HttpParams {
     const f = this._filters();
     let params = new HttpParams();
@@ -87,10 +110,6 @@ export class CaseService {
   }
 
   private describe(err: HttpErrorResponse): string {
-    if (err.status === 0) {
-      return `Cannot reach the agent at ${this.baseUrl}. Is the API running (python -m governance_api)?`;
-    }
-    const detail = typeof err.error?.detail === 'string' ? `: ${err.error.detail}` : '';
-    return `The agent's API answered ${err.status}${detail}`;
+    return apiErrorText(err, this.baseUrl);
   }
 }

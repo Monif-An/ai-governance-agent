@@ -2,6 +2,8 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { API_BASE_URL } from '../api.config';
 import { Case } from '../models/case.model';
@@ -10,7 +12,7 @@ import { makeCase } from '../testing/case.fixture';
 import { AlertBannerComponent } from './alert-banner/alert-banner.component';
 import { CaseQueueComponent } from './case-queue/case-queue.component';
 import { KpiStripComponent } from './kpi-strip/kpi-strip.component';
-import { OversightPageComponent } from './oversight-page/oversight-page.component';
+import { OversightPageComponent, caseIdFromQuery } from './oversight-page/oversight-page.component';
 
 const BASE = 'http://api.test';
 
@@ -39,7 +41,15 @@ describe('the oversight page', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [OversightPageComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: API_BASE_URL, useValue: BASE }],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([
+          { path: 'queue', component: OversightPageComponent },
+          { path: '', children: [] },
+        ]),
+        { provide: API_BASE_URL, useValue: BASE },
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     service = TestBed.inject(CaseService);
@@ -226,5 +236,27 @@ describe('the oversight page', () => {
     respond([], [makeCase(1, 'Safe')]);
     banner.detectChanges();
     expect(banner.nativeElement.querySelector('.alert')).toBeNull();
+  });
+  it('opens the case named in the URL, and writes the selection back to it', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/queue?case=3', OversightPageComponent);
+    respond(cases());
+    harness.detectChanges();
+    expect(service.selectedId()).toBe(3);
+    service.select(4);
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/queue?case=4');
+    service.select(null);
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/queue');
+  });
+
+  it('accepts only a positive whole number as the case in the URL', () => {
+    expect(caseIdFromQuery('12')).toBe(12);
+    expect([null, '', '0', '-3', '1.5', 'C-12', '12abc'].map(caseIdFromQuery)).toEqual([
+      null, null, null, null, null, null, null,
+    ]);
   });
 });

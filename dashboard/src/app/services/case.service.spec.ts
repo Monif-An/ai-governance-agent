@@ -85,6 +85,44 @@ describe('CaseService', () => {
     expect(service.error()).toBe("The agent's API answered 422: bad filter");
   });
 
+  it('reads an explanation once per case and reuses it', () => {
+    const seen: string[] = [];
+    service.explanation(3).subscribe((e) => seen.push(e.summary));
+    http.expectOne(`${BASE}/cases/3/explanation`).flush({ summary: 'held', citations: [], total_cited: 0 });
+    service.explanation(3).subscribe((e) => seen.push(e.summary));
+    http.expectNone(`${BASE}/cases/3/explanation`);
+    expect(seen).toEqual(['held', 'held']);
+  });
+
+  it('asks again for an explanation whose first request failed', () => {
+    service.explanation(3).subscribe({ error: () => undefined });
+    http.expectOne(`${BASE}/cases/3/explanation`).flush({ detail: 'x' }, { status: 500, statusText: 'Error' });
+    service.explanation(3).subscribe();
+    http.expectOne(`${BASE}/cases/3/explanation`).flush({ summary: 's', citations: [], total_cited: 0 });
+  });
+
+  it('posts a review as given and reloads the lists after it is recorded', () => {
+    let recorded: number | undefined;
+    service.review(5, { reviewer_id: 'rev-scholar', verdict: 'approve', notes: '' }).subscribe((c) => (recorded = c.id));
+    const post = http.expectOne(`${BASE}/cases/5/review`);
+    expect(post.request.method).toBe('POST');
+    expect(post.request.body).toEqual({ reviewer_id: 'rev-scholar', verdict: 'approve', notes: '' });
+    http.expectNone((r) => r.url === `${BASE}/cases`);
+    post.flush(makeCase(5, 'Needs Review', { state: 'reviewed', allowed_verdicts: [] }));
+    expect(recorded).toBe(5);
+    answer([], []);
+  });
+
+  it('does not reload when the API refuses a review', () => {
+    let failed = false;
+    service.review(5, { reviewer_id: 'rev-scholar', verdict: 'override', notes: '' }).subscribe({
+      error: () => (failed = true),
+    });
+    http.expectOne(`${BASE}/cases/5/review`).flush({ detail: 'no' }, { status: 403, statusText: 'Forbidden' });
+    expect(failed).toBeTrue();
+    http.expectNone((r) => r.url === `${BASE}/cases`);
+  });
+
   it('selects a case from the unfiltered list', () => {
     service.load();
     answer([], [makeCase(7, 'Needs Review')]);

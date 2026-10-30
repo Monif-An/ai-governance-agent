@@ -39,6 +39,36 @@ export interface OverrideStatus {
   reason: string;
 }
 
+export interface ExplanationCitation extends Citation {
+  category: string | null;
+  severity: string;
+  obligation: string;
+  raw_sentence: string;
+}
+
+/** The explanation as it was shown when the case was created (GET /cases/{id}/explanation). */
+export interface Explanation {
+  decision_status: string;
+  status_label: DecisionLabel;
+  summary: string;
+  citations: ExplanationCitation[];
+  total_cited: number;
+  recommended_human_action: string | null;
+  hold_reason: string | null;
+}
+
+export interface Reviewer {
+  id: string;
+  name: string;
+  role: string;
+}
+
+export interface ReviewRequest {
+  reviewer_id: string;
+  verdict: ReviewVerdict;
+  notes: string;
+}
+
 export interface Case {
   id: number;
   created_at: string;
