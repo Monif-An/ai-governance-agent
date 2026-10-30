@@ -1,7 +1,7 @@
 # Point 21 v2 — Supervisor Re-Audit: Parsing Accuracy Before the Corpus Freeze
 
 **Project:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
-**Scholar:** Monif ANWAR
+**Scholar:** Monif
 **Institution:** Indian Institute of Technology Patna
 **Point:** M3a-P30Y (gap Phase B, gap G-16) — the last check before the corpus freeze
 **Audit returned:** 2026-10-29

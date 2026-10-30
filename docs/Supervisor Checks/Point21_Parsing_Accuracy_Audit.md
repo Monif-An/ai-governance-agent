@@ -1,7 +1,7 @@
 # Point 21 — Supervisor Audit: Parsing-Accuracy Baseline
 
 **Project:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
-**Scholar:** Monif ANWAR
+**Scholar:** Monif
 **Institution:** Indian Institute of Technology Patna
 **Milestone:** M2b — Schema Design & Comparative Overlay
 **Audit Date:** 2026-05-18
