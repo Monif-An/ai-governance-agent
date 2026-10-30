@@ -438,8 +438,7 @@ md_lines = [
     "# Cross-Framework Governance Gaps",
     "",
     "**Project:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems",
-    "**Scholar:** Monif ANWAR | **Institution:** IIT Patna | **Milestones:** M2b, re-read in "
-    "M3a-P30Y",
+    "**Scholar:** Monif | **Institution:** IIT Patna | **Milestones:** M2b, re-read in " "M3a-P30Y",
     "",
     f"{len(gap_records)} gaps across 6 frameworks (EU AI Act, NIST AI RMF, NITI Aayog Part 1 & 2, "
     "CAC Algorithmic Recommendations, CAC Deep Synthesis), re-verified against the "

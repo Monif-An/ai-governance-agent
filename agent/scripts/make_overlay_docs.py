@@ -203,7 +203,7 @@ def build_pptx():
 
     _add_text(
         slide,
-        "Scholar: Monif ANWAR  |  IIT Patna  |  M.Tech AI — Milestone M2b  |  2026-05-18",
+        "Scholar: Monif  |  IIT Patna  |  M.Tech AI — Milestone M2b  |  2026-05-18",
         0.75,
         4.9,
         8.5,

@@ -1,7 +1,7 @@
 # `command.md` — Governance Agent Command Reference
 
 **Project:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
-**Scholar:** Monif ANWAR · **Institution:** IIT Patna
+**Scholar:** Monif · **Institution:** IIT Patna
 **Purpose:** a runnable, functionality-by-functionality command sheet. Every command carries a comment (what it does / why) and the **expected output** captured from a real run. Test each piece in isolation.
 
 > **Run location:** all commands below assume the project root **`agent/`**
