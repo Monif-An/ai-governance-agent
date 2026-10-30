@@ -55,6 +55,7 @@ export class CaseService {
 
   load(): void {
     this._loading.set(true);
+    this._error.set(null);
     forkJoin({
       filtered: this.http.get<Case[]>(`${this.baseUrl}/cases`, { params: this.params() }),
       all: this.http.get<Case[]>(`${this.baseUrl}/cases`),

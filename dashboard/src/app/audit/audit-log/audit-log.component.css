@@ -73,3 +73,11 @@
   font-size: 0.875rem;
   margin: 0;
 }
+
+.sample-notice {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fff3cd;
+  color: #856404;
+  font-size: 0.85rem;
+}

@@ -32,6 +32,11 @@ describe('AuditLogComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should say its data is a sample, not the agent', () => {
+    const notice: HTMLElement = fixture.nativeElement.querySelector('.sample-notice');
+    expect(notice.textContent).toContain('Sample data, not yet connected to the agent');
+  });
+
   it('should split logs into 2 healthcare and 1 education entries', () => {
     expect(component.healthcareLogs().length).toBe(2);
     expect(component.educationLogs().length).toBe(1);

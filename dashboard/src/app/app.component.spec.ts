@@ -22,9 +22,9 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     const nav: HTMLElement = fixture.nativeElement.querySelector('nav.app-nav');
     expect(nav).toBeTruthy();
-    expect(nav.textContent).toContain('Healthcare');
-    expect(nav.textContent).toContain('Education');
-    expect(nav.textContent).toContain('Audit Log');
+    expect(nav.textContent).toContain('Review queue');
+    expect(nav.textContent).toContain('Audit log');
+    expect(nav.textContent).not.toContain('Healthcare');
   });
 
   it('should render a router-outlet', () => {

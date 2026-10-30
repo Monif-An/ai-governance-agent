@@ -1,0 +1,19 @@
+@let n = counts();
+<div class="kpi-strip">
+  <div class="kpi-card kpi-card--total">
+    <span class="kpi-label">Total cases</span>
+    <span class="kpi-value kpi-total">{{ n.total }}</span>
+  </div>
+  <div class="kpi-card kpi-card--review">
+    <span class="kpi-label">Needs Review</span>
+    <span class="kpi-value kpi-review">{{ n.needsReview }}</span>
+  </div>
+  <div class="kpi-card kpi-card--blocked">
+    <span class="kpi-label">Blocked</span>
+    <span class="kpi-value kpi-blocked">{{ n.blocked }}</span>
+  </div>
+  <div class="kpi-card kpi-card--pending">
+    <span class="kpi-label">Awaiting review</span>
+    <span class="kpi-value kpi-pending">{{ n.pending }}</span>
+  </div>
+</div>

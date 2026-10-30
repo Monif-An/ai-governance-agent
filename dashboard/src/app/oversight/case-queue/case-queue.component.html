@@ -1,0 +1,129 @@
+@let filters = service.filters();
+<section class="card queue" aria-labelledby="queue-title">
+  <header class="queue-header">
+    <h2 id="queue-title">Review queue</h2>
+    <button type="button" class="refresh" (click)="service.load()" [disabled]="service.loading()">
+      Refresh
+    </button>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Review state">
+    @for (s of states; track s.value) {
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.tab--active]="filters.state === s.value"
+        [attr.aria-selected]="filters.state === s.value"
+        (click)="setState(s.value)"
+      >
+        {{ s.text }}
+      </button>
+    }
+  </div>
+
+  <div class="filters">
+    <label>
+      Decision
+      <select class="filter-decision" (change)="setDecision($any($event.target).value)">
+        <option value="" [selected]="!filters.decision">All</option>
+        @for (label of labels; track label) {
+          <option [value]="label" [selected]="filters.decision === label">{{ label }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Domain
+      <select class="filter-domain" (change)="setDomain($any($event.target).value)">
+        <option value="" [selected]="!filters.domain">All</option>
+        @for (d of domains(); track d) {
+          <option [value]="d" [selected]="filters.domain === d">{{ d }}</option>
+        }
+      </select>
+    </label>
+    <form class="rule-search" (submit)="$event.preventDefault(); searchRule()">
+      <label>
+        Rule id
+        <input
+          class="filter-rule"
+          type="search"
+          placeholder="e.g. EU-5(f)-0103-R01"
+          [value]="ruleQuery()"
+          (input)="ruleQuery.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit">Search</button>
+      @if (filters.rule) {
+        <button type="button" class="clear-rule" (click)="clearRule()">Clear</button>
+      }
+    </form>
+    <label>
+      Sort
+      <select class="sort" (change)="setSort($any($event.target).value)">
+        @for (k of sortKeys; track k.value) {
+          <option [value]="k.value" [selected]="sortKey() === k.value">{{ k.text }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (service.error(); as error) {
+    <p class="message message--error" role="alert">{{ error }}</p>
+  } @else if (service.loading() && rows().length === 0) {
+    <p class="message">Loading cases…</p>
+  } @else if (rows().length === 0) {
+    <p class="message message--empty">No cases match these filters.</p>
+  } @else {
+    <p class="count">{{ rows().length }} case{{ rows().length === 1 ? '' : 's' }}</p>
+    <table class="cases">
+      <thead>
+        <tr>
+          <th scope="col">Case</th>
+          <th scope="col">Domain · intent</th>
+          <th scope="col">Decision</th>
+          <th scope="col">Why</th>
+          <th scope="col">Deciding provision</th>
+          <th scope="col">State</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of rows(); track c.id) {
+          <tr
+            class="case-row"
+            tabindex="0"
+            [class.case-row--selected]="service.selectedId() === c.id"
+            [attr.aria-selected]="service.selectedId() === c.id"
+            (click)="service.select(c.id)"
+            (keydown.enter)="service.select(c.id)"
+          >
+            <td class="ref">{{ caseRef(c) }}</td>
+            <td>
+              <span class="domain">{{ c.domain }}</span> · <span class="intent">{{ c.intent }}</span>
+              @if (c.source_text !== null) {
+                <span class="badge badge--text" [title]="c.source_text">
+                  free text{{ c.intent_confidence !== null ? ' ' + (c.intent_confidence | number: '1.2-2') : '' }}
+                </span>
+              }
+              @if (c.below_threshold) {
+                <span class="badge badge--low">low confidence</span>
+              }
+            </td>
+            <td>
+              <span class="chip {{ chipClass(c.decision.status_label) }}">{{ c.decision.status_label }}</span>
+            </td>
+            <td class="reason">{{ reasonText(c) }}</td>
+            <td class="provision">
+              @if (c.leading_citation; as lead) {
+                <span class="anchor">{{ lead.source_anchor }}</span>
+                <span class="framework">{{ lead.framework }}</span>
+              } @else {
+                <span class="none">none cited</span>
+              }
+            </td>
+            <td class="state">{{ stateText(c) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

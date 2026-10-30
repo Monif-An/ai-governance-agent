@@ -1,0 +1,12 @@
+@if (newest(); as c) {
+  <div class="alert" role="status" [class.alert--blocked]="c.decision.status_label === 'Blocked'">
+    <span class="chip {{ chipClass(c.decision.status_label) }}">{{ c.decision.status_label }}</span>
+    <span class="text">
+      Newest case awaiting review: <strong>{{ caseRef(c) }}</strong>, {{ c.intent }} ({{ c.domain }})
+      @if (c.leading_citation; as lead) {
+        under {{ lead.source_anchor }}
+      }
+    </span>
+    <button type="button" class="open" (click)="service.select(c.id)">Open</button>
+  </div>
+}
