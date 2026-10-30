@@ -10,7 +10,7 @@ contributors at the start of a working session.
 ## Project
 
 **Title:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
-**Scholar:** Monif ANWAR
+**Scholar:** Monif
 **Supervisor:** Md. Khalid Pervez
 **Institution:** Indian Institute of Technology Patna, Department of AI & Data Science
 **Academic Year:** 2025–26

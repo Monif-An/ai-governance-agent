@@ -10,7 +10,7 @@ in this folder.
 ## Project
 
 **Title:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
-**Scholar:** Monif ANWAR
+**Scholar:** Monif
 **Supervisor:** Md. Khalid Pervez
 **Institution:** Indian Institute of Technology Patna
 **Academic Year:** 2025–26 (M.Tech thesis)
@@ -146,7 +146,7 @@ Order roughly matches priority.
 The following two documents in the monorepo `docs/` tree are the source of
 truth for project scope and milestones:
 
-- `../docs/presentation/AI_Governance_Agent_Presentation_MonifKhan_2026_revised.pptx`
+- `../docs/presentation/AI_Governance_Agent_Presentation.pptx`
   — current deck with the corrected Slide 11 Evaluation Plan and the new
   Research Questions, Literature Review, and Expected Impact slides.
 - `../docs/implementation-plan/AI_Governance_Agent_Implementation_Plan.docx`

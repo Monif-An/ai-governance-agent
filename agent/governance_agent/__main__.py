@@ -222,7 +222,7 @@ def main() -> None:
         default=None,
         dest="autonomy_level",
         help=(
-            "Declared human-control level the action carries (P30G context). "
+            "Declared human-control level the action carries. "
             "A level at or above what the intent expects satisfies an oversight "
             "obligation, downgrading Needs Review to Safe; it can never clear a block."
         ),
@@ -231,7 +231,7 @@ def main() -> None:
         "--human-in-the-loop",
         action="store_true",
         dest="human_in_the_loop",
-        help="Declare a human approves the action before it takes effect (P30G context).",
+        help="Declare a human approves the action before it takes effect.",
     )
     p_classify.add_argument(
         "--output",
@@ -257,7 +257,7 @@ def main() -> None:
         dest="local_overrides",
         metavar="PATH",
         help=(
-            "Apply an organisation's tighten-only policy overlay (P30I). It can only "
+            "Apply an organisation's tighten-only policy overlay. It can only "
             "raise strictness (Safe -> Needs Review -> Blocked), never lower it. "
             "Omitted: the overlay is OFF."
         ),
