@@ -82,6 +82,12 @@ class DecisionOut(BaseModel):
     coverage: str
 
 
+class CitationOut(BaseModel):
+    rule_id: str
+    framework: str
+    source_anchor: str
+
+
 class ReviewOut(BaseModel):
     reviewer_id: str
     verdict: ReviewVerdict
@@ -113,6 +119,9 @@ class CaseOut(BaseModel):
     # rule had already raised the case, so `review_reason` stays the rule's.
     below_threshold: bool
     decision: DecisionOut
+    # The explanation's first citation, the most restrictive (or LOCAL-POLICY:<id>):
+    # the provision the queue shows as deciding the case. None when nothing was cited.
+    leading_citation: CitationOut | None
     review: ReviewOut | None
     allowed_verdicts: list[ReviewVerdict]
     # Blocked cases only: whether any reviewer role may override, and under which rules.

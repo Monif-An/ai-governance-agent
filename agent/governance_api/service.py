@@ -21,6 +21,7 @@ from governance_api.schemas import (
     ActionRequest,
     CaseOut,
     CaseState,
+    CitationOut,
     DecisionOut,
     OverrideOut,
     PublicLabel,
@@ -210,9 +211,13 @@ class GovernanceService:
         )
         return self.case(case_id)
 
-    def _blocked_case(self, row: dict[str, Any]) -> BlockedCase:
+    @staticmethod
+    def _lead(row: dict[str, Any]) -> dict[str, Any]:
         citations = row["explanation"].get("citations") or []
-        lead = citations[0] if citations else {}
+        return citations[0] if citations else {}
+
+    def _blocked_case(self, row: dict[str, Any]) -> BlockedCase:
+        lead = self._lead(row)
         return BlockedCase(
             intent=row["intent"],
             domain=row["domain"],
@@ -230,6 +235,7 @@ class GovernanceService:
         if label == PublicLabel.blocked:
             permission = self.override_policy.permission(self._blocked_case(row), None)
             override = OverrideOut(**permission.model_dump())
+        lead = self._lead(row)
         return CaseOut(
             id=row["id"],
             created_at=row["created_at"],
@@ -251,6 +257,15 @@ class GovernanceService:
                 review_reason=row["review_reason"],
                 hold_reason=row["hold_reason"],
                 coverage=row["coverage"],
+            ),
+            leading_citation=(
+                CitationOut(
+                    rule_id=lead["rule_id"],
+                    framework=lead["framework"],
+                    source_anchor=lead["source_anchor"],
+                )
+                if lead
+                else None
             ),
             review=(
                 ReviewOut(

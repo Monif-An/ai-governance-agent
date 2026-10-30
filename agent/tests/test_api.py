@@ -93,6 +93,9 @@ def test_api_verdicts_equal_the_case_studies(client: TestClient, index: int) -> 
     assert case["decision"]["rationale"] == study["rationale"]
     assert case["decision"]["recommended_human_action"] == study["recommended_human_action"]
     assert explanation["citations"][0]["source_anchor"] == study["dominant_anchor"]
+    assert case["leading_citation"]["rule_id"] == study["dominant_rule"]
+    assert case["leading_citation"]["source_anchor"] == study["dominant_anchor"]
+    assert case["leading_citation"]["framework"] == "EU_AI_ACT"
     assert explanation["total_cited"] == study["total_cited"]
     assert len(case["decision"]["cited_rules"]) == study["total_cited"]
 
@@ -118,6 +121,7 @@ def test_coverage_is_the_agents_own_marker(client: TestClient) -> None:
     assert outside["decision"]["status_label"] == "Safe"
     assert outside["decision"]["coverage"] == "out_of_coverage"
     assert outside["state"] == "not_required" and outside["allowed_verdicts"] == []
+    assert outside["leading_citation"] is None
 
 
 def test_the_agent_record_and_versions_are_kept(client: TestClient) -> None:
@@ -284,6 +288,11 @@ def test_an_organisation_may_lift_its_own_block(tmp_path: Path) -> None:
     lead = client.get(f"/cases/{case['id']}/explanation").json()["citations"][0]
     assert case["decision"]["status_label"] == "Blocked"
     assert lead["rule_id"] == "LOCAL-POLICY:no-automated-expulsion"
+    assert case["leading_citation"] == {
+        "rule_id": "LOCAL-POLICY:no-automated-expulsion",
+        "framework": "LOCAL_POLICY",
+        "source_anchor": lead["source_anchor"],
+    }
     assert case["override"]["permitted"] is True
     assert case["override"]["rule_ids"] == ["lift-expulsion-floor"]
 
