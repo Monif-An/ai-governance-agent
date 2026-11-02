@@ -47,6 +47,10 @@ Authoritative citations, version metadata, and download URLs are listed in [`pol
 
 ## Quick start
 
+**New to the project, or not a programmer?** [`commandToExecute.md`](./commandToExecute.md)
+walks through everything step by step: installing Python and Node.js, building the rules
+from the regulations, starting the agent's API and the dashboard, and using them.
+
 ```powershell
 git clone https://github.com/<your-username>/ai-governance-agent.git
 cd ai-governance-agent
