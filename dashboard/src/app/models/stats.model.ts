@@ -16,6 +16,7 @@ export interface ReviewStats {
   override_policy_rules: Record<string, number>;
   needs_review_decisions: Record<string, number>;
   blocked_decisions: Record<string, number>;
+  safe_decisions: Record<string, number>;
 }
 
 export interface DomainStats {

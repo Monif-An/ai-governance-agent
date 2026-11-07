@@ -20,6 +20,11 @@ def _record(**overrides: Any) -> dict[str, Any]:
         "actor": "provider",
         "target": "x",
         "context": {"autonomy_level": "unspecified", "human_in_the_loop": False, "safeguards": []},
+        "submitted_context": {
+            "autonomy_level": None,
+            "human_in_the_loop": None,
+            "safeguards": None,
+        },
         "source_text": None,
         "intent_confidence": None,
         "status": "escalated",

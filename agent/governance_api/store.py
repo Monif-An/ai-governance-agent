@@ -47,6 +47,8 @@ cases = Table(
     Column("actor", String, nullable=False),
     Column("target", String, nullable=False),
     Column("context", JSON, nullable=False),
+    # The context as submitted (None for what was not stated), beside the one read.
+    Column("submitted_context", JSON, nullable=False),
     Column("source_text", Text),
     # The submitter's own words about a structured action; never read by the agent.
     Column("description", Text),

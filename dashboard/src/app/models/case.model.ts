@@ -80,6 +80,15 @@ export interface ReviewRequest {
   notes: string;
 }
 
+/** Where the context the agent read differs from the one submitted. */
+export interface ContextNote {
+  field: string;
+  submitted: unknown;
+  read: unknown;
+  kind: 'inferred' | 'contradicted';
+  reason: string;
+}
+
 export interface Case {
   id: number;
   created_at: string;
@@ -88,7 +97,12 @@ export interface Case {
   intent: string;
   actor: string;
   target: string;
+  // The context as the agent read it, and as it was submitted (null = not stated).
   context: Record<string, unknown>;
+  submitted_context: Record<string, unknown>;
+  context_notes: ContextNote[];
+  // Why a human must decide although the agent's verdict alone would not ask for one.
+  case_review_reason: string | null;
   // The submitter's own words about a structured action; the agent does not read it.
   description: string | null;
   source_text: string | null;

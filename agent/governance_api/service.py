@@ -25,6 +25,7 @@ from governance_api.schemas import (
     CaseState,
     CitationOut,
     ComplianceOut,
+    ContextNoteOut,
     DecisionOut,
     DomainStatsOut,
     OverrideGroundOut,
@@ -80,6 +81,10 @@ _NOTES_NEEDED: dict[tuple[PublicLabel, ReviewVerdict], str] = {
     ): "an override needs notes giving its justification",
 }
 
+_CONTRADICTION_NOTES = (
+    "the declared context contradicts itself; the notes must say how it was resolved"
+)
+
 _LOG_RECORD_KEYS = frozenset(logging.LogRecord("", 0, "", 0, "", None, None).__dict__) | {
     "message",
     "asctime",
@@ -131,18 +136,62 @@ def _versions(config: AgentConfig, settings: ApiSettings, classifier: bool) -> d
     }
 
 
-def _notes_required(verdict: ReviewVerdict, below_threshold: bool) -> bool:
-    """A decision that stops, overrides or approves on an uncertain intent says why."""
-    if verdict == ReviewVerdict.approve:
-        return below_threshold
-    return True
+CONTRADICTORY_CONTEXT = "contradictory_declared_context"
+
+# The verdicts on a Safe case that a contradictory declared context sends to a human.
+_SAFE_UNDER_REVIEW: tuple[ReviewVerdict, ...] = (ReviewVerdict.approve, ReviewVerdict.reject)
+
+
+def _context_notes(submitted: dict[str, Any], read: dict[str, Any]) -> list[ContextNoteOut]:
+    """Each field the agent read differently from the submission, and why."""
+    notes: list[ContextNoteOut] = []
+    level, hitl = read.get("autonomy_level"), read.get("human_in_the_loop")
+    if submitted.get("autonomy_level") is None and level != "unspecified":
+        notes.append(
+            ContextNoteOut(
+                field="autonomy_level",
+                submitted=None,
+                read=level,
+                kind="inferred",
+                reason="a human in the loop implies the autonomy level human_in_the_loop",
+            )
+        )
+    stated = submitted.get("human_in_the_loop")
+    if stated != hitl and not (stated is None and hitl is False):
+        notes.append(
+            ContextNoteOut(
+                field="human_in_the_loop",
+                submitted=stated,
+                read=hitl,
+                kind="inferred" if stated is None else "contradicted",
+                reason=f"the autonomy level {level} implies a human in the loop",
+            )
+        )
+    return notes
+
+
+def _allowed(label: PublicLabel, contradicted: bool) -> tuple[ReviewVerdict, ...]:
+    """The verdicts a human may give; a contradicted Safe case takes approve / reject."""
+    if label == PublicLabel.safe and contradicted:
+        return _SAFE_UNDER_REVIEW
+    return ALLOWED_VERDICTS[label]
+
+
+def _notes_required(verdict: ReviewVerdict, below_threshold: bool, contradicted: bool) -> bool:
+    """A decision that stops, overrides, resolves a contradiction or approves on an
+    uncertain intent says why."""
+    if contradicted or verdict != ReviewVerdict.approve:
+        return True
+    return below_threshold
 
 
 def _agrees(label: str, verdict: str) -> bool | None:
     """Whether the human kept the agent's decision; None where the agent made none."""
-    if label != PublicLabel.blocked:
-        return None
-    return verdict != ReviewVerdict.override
+    if label == PublicLabel.blocked:
+        return verdict != ReviewVerdict.override
+    if label == PublicLabel.safe:
+        return verdict == ReviewVerdict.approve
+    return None
 
 
 class GovernanceService:
@@ -226,6 +275,7 @@ class GovernanceService:
                 "actor": action.actor,
                 "target": action.target,
                 "context": ActionContext.from_payload(action.payload).model_dump(mode="json"),
+                "submitted_context": request.submitted_context(),
                 "description": request.description,
                 "source_text": action.source_text,
                 "intent_confidence": action.intent_confidence,
@@ -261,7 +311,10 @@ class GovernanceService:
 
     def _out(self, row: dict[str, Any], review: dict[str, Any] | None) -> CaseOut:
         label = PublicLabel(row["status_label"])
-        if label == PublicLabel.safe:
+        notes = _context_notes(row["submitted_context"], row["context"])
+        contradicted = any(n.kind == "contradicted" for n in notes)
+        # A contradicted Safe case goes to a human; its decision stays the agent's.
+        if label == PublicLabel.safe and not contradicted:
             state = CaseState.not_required
         else:
             state = CaseState.reviewed if review else CaseState.pending
@@ -281,7 +334,7 @@ class GovernanceService:
             ]
             override = OverrideOut(**permission.model_dump(), grounds=grounds)
         below = bool(row["agent_record"].get("below_threshold", False))
-        allowed = list(ALLOWED_VERDICTS[label]) if state == CaseState.pending else []
+        allowed = list(_allowed(label, contradicted)) if state == CaseState.pending else []
         lead = self._lead(row)
         return CaseOut(
             id=row["id"],
@@ -292,6 +345,9 @@ class GovernanceService:
             actor=row["actor"],
             target=row["target"],
             context=row["context"],
+            submitted_context=row["submitted_context"],
+            context_notes=notes,
+            case_review_reason=CONTRADICTORY_CONTEXT if contradicted else None,
             description=row["description"],
             source_text=row["source_text"],
             intent_confidence=row["intent_confidence"],
@@ -328,7 +384,7 @@ class GovernanceService:
                 else None
             ),
             allowed_verdicts=allowed,
-            notes_required_for=[v for v in allowed if _notes_required(v, below)],
+            notes_required_for=[v for v in allowed if _notes_required(v, below, contradicted)],
             override=override,
             agent_versions=row["agent_versions"],
         )
@@ -385,7 +441,8 @@ class GovernanceService:
                 for c in reviewed
                 if c.review and c.decision.status_label == label
             ]
-            return {str(v): verdicts.count(str(v)) for v in ALLOWED_VERDICTS[label]}
+            kinds = _SAFE_UNDER_REVIEW if label == PublicLabel.safe else ALLOWED_VERDICTS[label]
+            return {str(v): verdicts.count(str(v)) for v in kinds}
 
         blocked_reviews = [r for r in reviews if r.agrees_with_agent is not None]
         policy_rules: dict[str, int] = {}
@@ -412,6 +469,7 @@ class GovernanceService:
                 ),
                 needs_review_decisions=decisions(PublicLabel.needs_review),
                 blocked_decisions=decisions(PublicLabel.blocked),
+                safe_decisions=decisions(PublicLabel.safe),
                 overrides=sum(r.verdict == ReviewVerdict.override for r in reviews),
                 override_policy_rules=policy_rules,
             ),
@@ -444,6 +502,10 @@ class GovernanceService:
             payload = e["payload"]
             lead = self._lead(row)
             review = found.get(row["id"]) if e["event"] == AuditEventKind.review_recorded else None
+            contradicted = any(
+                n.kind == "contradicted"
+                for n in _context_notes(row["submitted_context"], row["context"])
+            )
             trail.append(
                 AuditEventOut(
                     event_id=e["id"],
@@ -457,6 +519,12 @@ class GovernanceService:
                     agent_status=row["status"],
                     agent_status_label=PublicLabel(row["status_label"]),
                     coverage=row["coverage"],
+                    submitted_autonomy_level=row["submitted_context"].get("autonomy_level"),
+                    submitted_human_in_the_loop=row["submitted_context"].get("human_in_the_loop"),
+                    read_autonomy_level=row["context"].get("autonomy_level"),
+                    read_human_in_the_loop=row["context"].get("human_in_the_loop"),
+                    context_contradiction=contradicted,
+                    case_review_reason=CONTRADICTORY_CONTEXT if contradicted else None,
                     review_reason=row["review_reason"],
                     hold_reason=row["hold_reason"],
                     cited_rules_count=len(row["cited_rules"]),
@@ -498,16 +566,23 @@ class GovernanceService:
         if reviewer is None:
             raise NotFoundError(f"reviewer '{request.reviewer_id}' not found")
         label = PublicLabel(row["status_label"])
-        if label == PublicLabel.safe:
+        contradicted = any(
+            n.kind == "contradicted"
+            for n in _context_notes(row["submitted_context"], row["context"])
+        )
+        allowed = _allowed(label, contradicted)
+        if not allowed:
             raise ConflictError("a Safe case is not reviewed")
         if self._store.reviews_by_case([case_id]):
             raise ConflictError(f"case {case_id} has already been reviewed")
-        if request.verdict not in ALLOWED_VERDICTS[label]:
+        if request.verdict not in allowed:
             hint = "; use 'override'" if request.verdict == ReviewVerdict.approve else ""
             raise ConflictError(f"'{request.verdict}' is not a verdict for a {label} case{hint}")
         below = bool(row["agent_record"].get("below_threshold", False))
-        if _notes_required(request.verdict, below) and not request.notes.strip():
-            raise InvalidReviewError(_NOTES_NEEDED[(label, request.verdict)])
+        if _notes_required(request.verdict, below, contradicted) and not request.notes.strip():
+            raise InvalidReviewError(
+                _CONTRADICTION_NOTES if contradicted else _NOTES_NEEDED[(label, request.verdict)]
+            )
         policy_rule_id = None
         if request.verdict == ReviewVerdict.override:
             permission = self.override_policy.permission(

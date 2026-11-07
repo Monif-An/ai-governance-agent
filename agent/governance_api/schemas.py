@@ -40,7 +40,9 @@ class ActionRequest(BaseModel):
     target: str = Field(min_length=1)
     domain: str = Field(min_length=1)
     autonomy_level: AutonomyLevel | None = None
-    human_in_the_loop: bool = False
+    # None = not stated. Only true reaches the agent (as before); false is kept so a
+    # contradiction with the autonomy level can be seen.
+    human_in_the_loop: bool | None = None
     safeguards: list[str] = Field(default_factory=list)
     # What the action is, in the submitter's words, for the reviewer. The agent does
     # not read it: a structured action is decided on its intent and context alone.
@@ -55,6 +57,14 @@ class ActionRequest(BaseModel):
         if self.description is not None and not self.description.strip():
             return self.model_copy(update={"description": None})
         return self
+
+    def submitted_context(self) -> dict[str, Any]:
+        """The context exactly as stated; None for what was not stated."""
+        return {
+            "autonomy_level": str(self.autonomy_level) if self.autonomy_level is not None else None,
+            "human_in_the_loop": self.human_in_the_loop,
+            "safeguards": list(self.safeguards) or None,
+        }
 
     def payload(self) -> dict[str, Any]:
         """The declared context, in the shape ``Action.payload`` carries it (as the CLI)."""
@@ -99,10 +109,21 @@ class ReviewOut(BaseModel):
     notes: str
     policy_rule_id: str | None
     timestamp: str
-    # Only defined where the agent decided (Blocked): true when the block is upheld,
-    # false for an override. None for Needs Review: the agent asked for a human
-    # decision and made none to agree with.
+    # Only defined where the agent decided: Blocked (true when the block is upheld,
+    # false for an override) and a Safe case under review (true for approve, false
+    # for stop). None for Needs Review: the agent asked for a human decision.
     agrees_with_agent: bool | None
+
+
+class ContextNoteOut(BaseModel):
+    """Where the context the agent read differs from the one submitted."""
+
+    field: str
+    submitted: Any
+    read: Any
+    # inferred: not stated, the agent filled it in; contradicted: stated, read otherwise.
+    kind: str
+    reason: str
 
 
 class OverrideGroundOut(BaseModel):
@@ -131,7 +152,13 @@ class CaseOut(BaseModel):
     intent: str
     actor: str
     target: str
+    # The context as the agent read it, and as it was submitted.
     context: dict[str, Any]
+    submitted_context: dict[str, Any]
+    context_notes: list[ContextNoteOut]
+    # Why the case needs a human although the agent's verdict alone would not ask for
+    # one; the decision itself is unchanged. "contradictory_declared_context" or None.
+    case_review_reason: str | None
     description: str | None
     source_text: str | None
     intent_confidence: float | None
@@ -187,6 +214,12 @@ class AuditEventOut(BaseModel):
     agent_status: str
     agent_status_label: PublicLabel
     coverage: str
+    submitted_autonomy_level: str | None
+    submitted_human_in_the_loop: bool | None
+    read_autonomy_level: str | None
+    read_human_in_the_loop: bool | None
+    context_contradiction: bool
+    case_review_reason: str | None
     review_reason: str | None
     hold_reason: str | None
     cited_rules_count: int
@@ -224,12 +257,15 @@ class ComplianceOut(BaseModel):
 class ReviewStatsOut(BaseModel):
     total: int
     by_verdict: dict[str, int]
-    # Blocked reviews that uphold the block over all Blocked reviews; None before one.
+    # Reviews keeping the agent's decision over reviews where the agent decided
+    # (Blocked, and Safe cases under review); None before one.
     agreement_rate: float | None
     # What humans decided where the agent asked them to (Needs Review): approve / reject.
     needs_review_decisions: dict[str, int]
     # What humans did with the agent's blocks: reject (uphold) / override.
     blocked_decisions: dict[str, int]
+    # Safe cases sent to a human (a contradictory declared context): approve / reject.
+    safe_decisions: dict[str, int]
     overrides: int
     # Override count per override-policy rule that permitted it.
     override_policy_rules: dict[str, int]

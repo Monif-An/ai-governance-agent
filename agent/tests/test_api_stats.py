@@ -66,35 +66,57 @@ def _store_figures(db: Path, domain: str | None = None) -> dict[str, Any]:
     con = sqlite3.connect(db)
     where, args = ("WHERE c.domain = ?", (domain,)) if domain else ("", ())
     rows = con.execute(
-        f"SELECT c.status_label, r.verdict, r.policy_rule_id FROM cases c "
+        f"SELECT c.status_label, r.verdict, r.policy_rule_id, "
+        f"json_extract(c.submitted_context, '$.human_in_the_loop'), "
+        f"json_extract(c.context, '$.human_in_the_loop') FROM cases c "
         f"LEFT JOIN reviews r ON r.case_id = c.id {where}",
         args,
     ).fetchall()
     con.close()
+    # A stated human_in_the_loop the agent read otherwise is a contradiction; it sends
+    # a Safe case to a human (the label stays Safe).
+    queued = [
+        (label, verdict, rule)
+        for label, verdict, rule, stated, read in rows
+        if label != "Safe" or (stated is not None and stated != read)
+    ]
+    rows = [(label, verdict, rule) for label, verdict, rule, _, _ in rows]
     total = len(rows)
     by_label = {lab: sum(1 for label, _, _ in rows if label == lab) for lab in _LABELS}
-    reviewed = sum(1 for label, verdict, _ in rows if label != "Safe" and verdict is not None)
-    pending = sum(1 for label, verdict, _ in rows if label != "Safe" and verdict is None)
+    reviewed = sum(1 for _, verdict, _ in queued if verdict is not None)
+    pending = sum(1 for _, verdict, _ in queued if verdict is None)
+    not_required = total - len(queued)
     verdicts = [verdict for _, verdict, _ in rows if verdict is not None]
     overrides = [rule for _, verdict, rule in rows if verdict == "override"]
-    settled = by_label["Safe"] + reviewed
-    blocked_reviews = sum(1 for label, verdict, _ in rows if label == "Blocked" and verdict)
+    settled = not_required + reviewed
+    decided = [
+        (label, verdict) for label, verdict, _ in rows if label != "Needs Review" and verdict
+    ]
     return {
         "total": total,
         "by_label": by_label,
-        "by_state": {"not_required": by_label["Safe"], "pending": pending, "reviewed": reviewed},
+        "by_state": {"not_required": not_required, "pending": pending, "reviewed": reviewed},
         "flagged_share": (total - by_label["Safe"]) / total if total else None,
         "blocked_share": by_label["Blocked"] / total if total else None,
         "compliance": (settled / total if total else None, settled, total),
         "reviews": len(verdicts),
         "overrides": len(overrides),
-        # Agreement is defined only where the agent decided: Blocked reviews.
+        # Agreement is defined only where the agent decided: Blocked (uphold) and Safe
+        # under review (approve).
         "agreement_rate": (
-            sum(1 for label, verdict, _ in rows if label == "Blocked" and verdict == "reject")
-            / blocked_reviews
-            if blocked_reviews
+            sum(
+                1
+                for label, verdict in decided
+                if (label, verdict) in {("Blocked", "reject"), ("Safe", "approve")}
+            )
+            / len(decided)
+            if decided
             else None
         ),
+        "safe_decisions": {
+            v: sum(1 for label, verdict, _ in rows if label == "Safe" and verdict == v)
+            for v in ("approve", "reject")
+        },
         "needs_review_decisions": {
             v: sum(1 for label, verdict, _ in rows if label == "Needs Review" and verdict == v)
             for v in ("approve", "reject")
@@ -127,6 +149,7 @@ def _assert_matches_store(
     assert stats["reviews"]["agreement_rate"] == expected["agreement_rate"]
     assert stats["reviews"]["needs_review_decisions"] == expected["needs_review_decisions"]
     assert stats["reviews"]["blocked_decisions"] == expected["blocked_decisions"]
+    assert stats["reviews"]["safe_decisions"] == expected["safe_decisions"]
     assert stats["reviews"]["override_policy_rules"] == expected["override_policy_rules"]
     return stats
 
@@ -152,6 +175,7 @@ def test_an_empty_store_has_no_shares(tmp_path: Path) -> None:
         "override_policy_rules": {},
         "needs_review_decisions": {"approve": 0, "reject": 0},
         "blocked_decisions": {"reject": 0, "override": 0},
+        "safe_decisions": {"approve": 0, "reject": 0},
     }
 
 
@@ -185,6 +209,22 @@ def test_oversight_compliance_counts_the_human_decisions_taken(tmp_path: Path) -
     assert stats["reviews"]["agreement_rate"] == 0.0
     assert stats["reviews"]["blocked_decisions"] == {"reject": 0, "override": 1}
     assert stats["reviews"]["override_policy_rules"] == {"emotion-recognition-medical": 1}
+
+
+def test_a_contradicted_safe_case_is_open_until_a_human_decides(tmp_path: Path) -> None:
+    client, db = _client(tmp_path)
+    contradicted = _create(
+        client, "feedback_generation", autonomy_level="advisory", human_in_the_loop=False
+    )
+    _create(client, "feedback_generation", autonomy_level="advisory")
+    stats = _assert_matches_store(client, db)
+    assert stats["by_label"]["Safe"] == 2
+    assert stats["by_state"] == {"not_required": 1, "pending": 1, "reviewed": 0}
+    assert stats["oversight_compliance"]["numerator"] == 1
+    _review(client, contradicted, "approve")
+    stats = _assert_matches_store(client, db)
+    assert stats["oversight_compliance"]["numerator"] == 2
+    assert stats["reviews"]["safe_decisions"] == {"approve": 1, "reject": 0}
 
 
 def test_figures_by_domain_and_for_one_domain(tmp_path: Path) -> None:

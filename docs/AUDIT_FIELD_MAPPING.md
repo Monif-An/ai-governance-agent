@@ -77,6 +77,12 @@ with a byte-order mark, so Excel opens it with the notes intact.
 | `agent_status` | `cases.status` (= `case_created` payload `status`) | `Decision.status` | the engine's internal value: `approved`, `escalated`, `denied` |
 | `agent_status_label` | `cases.status_label` (= `case_created` payload `status_label`) | `PUBLIC_LABELS[Decision.status]` | the verdict in the thesis vocabulary: Safe, Needs Review, Blocked |
 | `coverage` | `cases.coverage` (= `case_created` payload `coverage`) | the decision engine's `governance_decision` audit record | `covered`, `no_rule_coverage`, `out_of_coverage` |
+| `submitted_autonomy_level` | `cases.submitted_context.autonomy_level` | the submitter (`ActionRequest.autonomy_level`) | the autonomy level as stated; empty when not stated |
+| `submitted_human_in_the_loop` | `cases.submitted_context.human_in_the_loop` | the submitter (`ActionRequest.human_in_the_loop`, `true` / `false` / not stated) | whether a human approves before the action takes effect, as stated; empty when not stated. Only `true` is passed to the agent |
+| `read_autonomy_level` | `cases.context.autonomy_level` | `ActionContext.from_payload` (the agent) | the autonomy level the agent decided on (`unspecified` when none) |
+| `read_human_in_the_loop` | `cases.context.human_in_the_loop` | `ActionContext.from_payload` (the agent) | what the agent read; `advisory` and `human_in_the_loop` levels imply `true` |
+| `context_contradiction` | computed when read: a stated value the agent read otherwise | the API | `true` when the declared context contradicts itself (e.g. `advisory` with `human_in_the_loop = false`) |
+| `case_review_reason` | computed when read | the API | `contradictory_declared_context` when the contradiction sends the case to a human; the agent's decision is unchanged (a Safe case stays Safe, but waits for a review) |
 | `review_reason` | `cases.review_reason` | `Decision.review_reason` | why a case was raised by something other than a rule: `low_confidence`, `out_of_coverage` |
 | `hold_reason` | `cases.hold_reason` | `Decision.hold_reason` | why a would-be block was held for review: `practice_review`, `condition`, `actor_unresolved` |
 | `cited_rules_count` | length of `cases.cited_rules` (= `case_created` payload `cited_rules_count`) | `Decision.cited_rules` | how many rules the decision cites |
@@ -137,9 +143,9 @@ and the supervisor's `notes`. The agent's Blocked verdict stays in both rows.
 | Figure | From the store |
 |---|---|
 | total; by label; by domain | count of `cases`, grouped by `status_label`, `domain` |
-| by state | `not_required` = Safe cases; `reviewed` = Needs Review / Blocked cases with a `reviews` row; `pending` = those without |
+| by state | `not_required` = Safe cases whose declared context does not contradict itself; every other case needs a human: `reviewed` with a `reviews` row, `pending` without |
 | flagged share; blocked share | (Needs Review + Blocked) / total; Blocked / total |
-| **oversight compliance** | (Safe cases + reviewed Needs Review and Blocked cases) / all cases: the share of cases for which every human decision the agent's verdict requires has been taken. A pending case counts as open, not as a breach: its action has not proceeded |
+| **oversight compliance** | (cases that need no human decision + cases reviewed) / all cases, i.e. (Safe cases without a contradictory context + reviewed cases) / all cases: the share of cases for which every human decision the agent's verdict requires has been taken. A pending case counts as open, not as a breach: its action has not proceeded |
 | reviews by verdict; agreement rate; decisions by label | `reviews.verdict`; Blocked reviews that uphold the block / all Blocked reviews (Needs Review reviews have no agreement); `needs_review_decisions` = approve / reject on Needs Review cases, `blocked_decisions` = reject (uphold) / override on Blocked cases |
 | overrides; per override-policy rule | `reviews` with verdict `override`, grouped by `policy_rule_id` |
 

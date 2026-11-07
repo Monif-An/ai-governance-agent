@@ -17,6 +17,12 @@ export interface AuditEvent {
   agent_status: string;
   agent_status_label: DecisionLabel;
   coverage: string;
+  submitted_autonomy_level: string | null;
+  submitted_human_in_the_loop: boolean | null;
+  read_autonomy_level: string | null;
+  read_human_in_the_loop: boolean | null;
+  context_contradiction: boolean;
+  case_review_reason: string | null;
   review_reason: string | null;
   hold_reason: string | null;
   cited_rules_count: number;
