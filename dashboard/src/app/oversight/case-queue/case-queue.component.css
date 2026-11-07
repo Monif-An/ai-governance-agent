@@ -144,3 +144,10 @@ button:disabled {
   opacity: 0.6;
   cursor: default;
 }
+
+.updated {
+  margin-left: auto;
+  margin-right: 8px;
+  font-size: 0.8rem;
+  color: #7f8c8d;
+}

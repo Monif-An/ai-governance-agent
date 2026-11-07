@@ -35,6 +35,8 @@ export class CaseService {
   private readonly _selectedId = signal<number | null>(null);
   private readonly _stats = signal<Stats | null>(null);
   private readonly _statsError = signal<string | null>(null);
+  private readonly _lastUpdated = signal<Date | null>(null);
+  private readonly _editing = signal(false);
   // The snapshot never changes once the case exists, so one request per case is enough.
   private readonly explanations = new Map<number, Observable<Explanation>>();
 
@@ -49,6 +51,10 @@ export class CaseService {
   /** The API's figures over the whole store (GET /stats); null until they arrive. */
   readonly stats = this._stats.asReadonly();
   readonly statsError = this._statsError.asReadonly();
+  /** When the case lists last arrived from the API. */
+  readonly lastUpdated = this._lastUpdated.asReadonly();
+  /** True while a reviewer has an unsent review in hand; automatic reloads wait. */
+  readonly editing = this._editing.asReadonly();
   readonly selected = computed(
     () => this._allCases().find((c) => c.id === this._selectedId()) ?? null,
   );
@@ -56,6 +62,17 @@ export class CaseService {
   setFilters(change: Partial<CaseFilters>): void {
     this._filters.update((f) => ({ ...f, ...change }));
     this.load();
+  }
+
+  setEditing(editing: boolean): void {
+    this._editing.set(editing);
+  }
+
+  /** An automatic reload: skipped while a load runs or a reviewer is mid-review. */
+  refreshIfIdle(): boolean {
+    if (this._loading() || this._editing()) return false;
+    this.load();
+    return true;
   }
 
   select(id: number | null): void {
@@ -75,6 +92,7 @@ export class CaseService {
         this._allCases.set(all);
         this._error.set(null);
         this._loading.set(false);
+        this._lastUpdated.set(new Date());
       },
       error: (err: HttpErrorResponse) => {
         this._cases.set([]);

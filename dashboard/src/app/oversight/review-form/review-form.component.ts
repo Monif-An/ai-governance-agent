@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, OnDestroy, computed, effect, inject, input, signal, untracked } from '@angular/core';
 
 import { API_BASE_URL } from '../../api.config';
 import { Case, ReviewVerdict } from '../../models/case.model';
@@ -18,7 +18,7 @@ import { rolesText, verdictMeaning, verdictText } from '../case-display';
   templateUrl: './review-form.component.html',
   styleUrls: ['./review-form.component.css'],
 })
-export class ReviewFormComponent {
+export class ReviewFormComponent implements OnDestroy {
   readonly item = input.required<Case>({ alias: 'case' });
 
   private readonly service = inject(CaseService);
@@ -63,6 +63,11 @@ export class ReviewFormComponent {
   readonly verdictMeaning = verdictMeaning;
 
   constructor() {
+    // A chosen verdict, typed notes or a review on its way: automatic reloads wait.
+    effect(() => {
+      const inHand = this.verdict() !== null || this.notes().trim() !== '' || this.submitting();
+      untracked(() => this.service.setEditing(inHand));
+    });
     // A different case starts a fresh form; the reviewer stays chosen.
     const caseId = computed(() => this.item().id);
     effect(() => {
@@ -74,6 +79,10 @@ export class ReviewFormComponent {
         this.error.set(null);
       });
     });
+  }
+
+  ngOnDestroy(): void {
+    this.service.setEditing(false);
   }
 
   /** An override the policy does not permit, or not for the chosen reviewer's role. */

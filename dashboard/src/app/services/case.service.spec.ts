@@ -155,6 +155,20 @@ describe('CaseService', () => {
     expect(service.error()).toBeNull();
   });
 
+  it('reloads on its own only when idle, and remembers when the lists arrived', () => {
+    expect(service.lastUpdated()).toBeNull();
+    expect(service.refreshIfIdle()).toBeTrue();
+    expect(service.refreshIfIdle()).toBeFalse();
+    answer([], []);
+    expect(service.lastUpdated()).toEqual(jasmine.any(Date));
+    service.setEditing(true);
+    expect(service.refreshIfIdle()).toBeFalse();
+    http.expectNone((r) => r.url === `${BASE}/cases`);
+    service.setEditing(false);
+    expect(service.refreshIfIdle()).toBeTrue();
+    answer([], []);
+  });
+
   it('selects a case from the unfiltered list', () => {
     service.load();
     answer([], [makeCase(7, 'Needs Review')]);

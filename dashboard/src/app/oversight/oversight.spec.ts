@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
@@ -13,7 +13,7 @@ import { makeStats } from '../testing/stats.fixture';
 import { AlertBannerComponent } from './alert-banner/alert-banner.component';
 import { CaseQueueComponent } from './case-queue/case-queue.component';
 import { KpiStripComponent, percentText } from './kpi-strip/kpi-strip.component';
-import { OversightPageComponent, caseIdFromQuery } from './oversight-page/oversight-page.component';
+import { OversightPageComponent, REFRESH_INTERVAL_MS, caseIdFromQuery } from './oversight-page/oversight-page.component';
 
 const BASE = 'http://api.test';
 
@@ -320,6 +320,43 @@ describe('the oversight page', () => {
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/queue');
   });
+
+  it('reloads the cases and figures every 30 s while visible, keeping selection and filters', fakeAsync(() => {
+    const page = render(OversightPageComponent);
+    respond(cases());
+    service.select(3);
+    service.setFilters({ domain: 'healthcare' });
+    respond(cases());
+    page.detectChanges();
+    expect(text(page, '.updated')[0]).toMatch(/^Updated \d{2}:\d{2}:\d{2} · refreshes every 30 s$/);
+    tick(REFRESH_INTERVAL_MS - 1);
+    http.expectNone((r) => r.url === `${BASE}/cases`);
+    tick(1);
+    const reload = http.match((r) => r.url === `${BASE}/cases`);
+    expect(reload.length).toBe(2);
+    expect(reload.some((r) => r.request.params.get('domain') === 'healthcare')).toBeTrue();
+    reload.forEach((r) => r.flush(cases()));
+    expect(service.selectedId()).toBe(3);
+    page.destroy();
+    discardPeriodicTasks();
+  }));
+
+  it('does not reload while a review is in hand, nor while the tab is hidden', fakeAsync(() => {
+    const page = render(OversightPageComponent);
+    respond(cases());
+    service.setEditing(true);
+    tick(REFRESH_INTERVAL_MS);
+    http.expectNone((r) => r.url === `${BASE}/cases`);
+    service.setEditing(false);
+    const hidden = spyOnProperty(document, 'visibilityState', 'get').and.returnValue('hidden');
+    tick(REFRESH_INTERVAL_MS);
+    http.expectNone((r) => r.url === `${BASE}/cases`);
+    hidden.and.returnValue('visible');
+    tick(REFRESH_INTERVAL_MS);
+    respond(cases());
+    page.destroy();
+    discardPeriodicTasks();
+  }));
 
   it('accepts only a positive whole number as the case in the URL', () => {
     expect(caseIdFromQuery('12')).toBe(12);

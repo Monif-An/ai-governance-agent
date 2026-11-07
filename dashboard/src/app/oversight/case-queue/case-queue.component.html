@@ -2,6 +2,11 @@
 <section class="card queue" aria-labelledby="queue-title">
   <header class="queue-header">
     <h2 id="queue-title">Review queue</h2>
+    <span class="updated">
+      @if (service.lastUpdated(); as t) {
+        Updated {{ t | date: 'HH:mm:ss' }} · refreshes every 30 s
+      }
+    </span>
     <button type="button" class="refresh" (click)="service.load()" [disabled]="service.loading()">
       Refresh
     </button>

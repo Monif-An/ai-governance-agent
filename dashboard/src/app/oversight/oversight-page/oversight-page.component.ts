@@ -1,4 +1,5 @@
-import { Component, OnInit, effect, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Component, NgZone, OnDestroy, OnInit, effect, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { CaseService } from '../../services/case.service';
@@ -14,6 +15,9 @@ export function caseIdFromQuery(raw: string | null): number | null {
   return id > 0 ? id : null;
 }
 
+/** How often the page reloads the cases and figures on its own, while it is visible. */
+export const REFRESH_INTERVAL_MS = 30_000;
+
 /** The oversight page (thesis Fig. 6.2): banner, KPIs, queue, selected case. */
 @Component({
   selector: 'app-oversight-page',
@@ -22,8 +26,11 @@ export function caseIdFromQuery(raw: string | null): number | null {
   templateUrl: './oversight-page.component.html',
   styleUrls: ['./oversight-page.component.css'],
 })
-export class OversightPageComponent implements OnInit {
+export class OversightPageComponent implements OnInit, OnDestroy {
   readonly service = inject(CaseService);
+  private readonly document = inject(DOCUMENT);
+  private readonly zone = inject(NgZone);
+  private timer: ReturnType<typeof setInterval> | null = null;
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -44,5 +51,20 @@ export class OversightPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.service.load();
+    // New cases and figures without a click; never while the tab is hidden or a
+    // reviewer is mid-review (the selection and filters are kept either way).
+    // The timer runs outside Angular's zone, so the page still counts as stable between
+    // reloads; each reload steps back in.
+    this.zone.runOutsideAngular(() => {
+      this.timer = setInterval(() => {
+        if (this.document.visibilityState === 'visible') {
+          this.zone.run(() => this.service.refreshIfIdle());
+        }
+      }, REFRESH_INTERVAL_MS);
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.timer !== null) clearInterval(this.timer);
   }
 }

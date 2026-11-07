@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { API_BASE_URL } from '../../api.config';
 import { Case } from '../../models/case.model';
+import { CaseService } from '../../services/case.service';
 import { ReviewerService } from '../../services/reviewer.service';
 import { makeCase } from '../../testing/case.fixture';
 import { ReviewFormComponent } from './review-form.component';
@@ -260,6 +261,20 @@ describe('the review form', () => {
     expect(el().querySelector('.verdict--chosen')).toBeNull();
     expect((el().querySelector('.notes') as HTMLTextAreaElement).value).toBe('');
     expect((el().querySelector('.reviewer') as HTMLSelectElement).value).toBe('rev-scholar');
+  });
+
+  it('holds automatic reloads while a review is in hand, and releases them when done', () => {
+    const service = TestBed.inject(CaseService);
+    show(makeCase(3, 'Needs Review'));
+    expect(service.editing()).toBeFalse();
+    click('.verdict--reject');
+    expect(service.editing()).toBeTrue();
+    show(makeCase(5, 'Needs Review'));
+    expect(service.editing()).toBeFalse();
+    writeNotes('Thinking about it.');
+    expect(service.editing()).toBeTrue();
+    form.destroy();
+    expect(service.editing()).toBeFalse();
   });
 
   it('says that a review never changes the decision', () => {
