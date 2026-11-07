@@ -187,10 +187,49 @@ describe('the audit trail page', () => {
     expect(text('.message--error')[0]).toContain('Cannot reach the agent');
   });
 
+  it('shows a refused attempt with its status, reason and attempted notes', () => {
+    answer([
+      event(5, {
+        event: 'review_refused',
+        reviewer_id: 'rev-scholar',
+        reviewer_role: 'domain_reviewer',
+        verdict: 'override',
+        notes: 'Seizure study.',
+        refusal_status: 403,
+        refusal_reason: "The override policy does not let the role 'domain_reviewer' override this block.",
+      }),
+    ]);
+    expect(text('.event')).toEqual(['Review refused']);
+    expect(page.nativeElement.querySelector('.event-row--review_refused')).toBeTruthy();
+    expect(text('.refusal')).toEqual(["403: The override policy does not let the role 'domain_reviewer' override this block."]);
+    expect(text('.notes')).toEqual(['Seizure study.']);
+    expect(text('.verdict')).toEqual(['Override']);
+    expect(text('.agreement')).toEqual(['']);
+  });
+
+  it('offers refused attempts in the event filter', () => {
+    answer(trail());
+    expect(text('.filter-event option')).toEqual(['All events', 'Agent decided', 'Review recorded', 'Review refused']);
+    const select = page.nativeElement.querySelector('.filter-event') as HTMLSelectElement;
+    select.value = 'review_refused';
+    select.dispatchEvent(new Event('change'));
+    answer([], (p) => p.get('event') === 'review_refused');
+  });
+
+  it('explains every column in plain words, without pointing at a file', () => {
+    answer(trail());
+    const shown = text('th').map((t) => t.replace(' (your local time)', ''));
+    const explained = text('.column-help dt');
+    expect(explained).toEqual(shown);
+    expect(page.nativeElement.textContent).not.toContain('docs/');
+    expect(page.nativeElement.querySelector('.column-help')?.hasAttribute('open')).toBeFalse();
+  });
+
   it('puts events and agreement into words', () => {
     answer([]);
     expect(eventText('case_created')).toBe('Agent decided');
     expect(eventText('review_recorded')).toBe('Review recorded');
+    expect(eventText('review_refused')).toBe('Review refused');
     expect(agreementText(event(1))).toBe('');
     expect(agreementText(event(2, { agrees_with_agent: true }))).toBe('Agrees');
     expect(agreementText(event(3, { agrees_with_agent: false }))).toBe('Departs');

@@ -23,7 +23,7 @@ describe('AppComponent', () => {
     const nav: HTMLElement = fixture.nativeElement.querySelector('nav.app-nav');
     expect(nav).toBeTruthy();
     expect(nav.textContent).toContain('Review queue');
-    expect(nav.textContent).toContain('Audit log');
+    expect(nav.textContent).toContain('Audit trail');
     expect(nav.textContent).not.toContain('Healthcare');
   });
 

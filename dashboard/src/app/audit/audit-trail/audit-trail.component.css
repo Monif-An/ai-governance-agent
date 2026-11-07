@@ -115,3 +115,39 @@
 .message {
   color: #7f8c8d;
 }
+
+.event-row--review_refused {
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+.refusal {
+  max-width: 240px;
+}
+
+.column-help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.column-help dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+
+.column-help dt {
+  font-weight: 600;
+}
+
+.column-help dd {
+  margin: 0;
+}
+
+.column-help-export {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: #7f8c8d;
+}

@@ -40,6 +40,7 @@ export class AuditTrailComponent implements OnInit {
   readonly kinds: { value: AuditEventKind; text: string }[] = [
     { value: 'case_created', text: EVENT_TEXT.case_created },
     { value: 'review_recorded', text: EVENT_TEXT.review_recorded },
+    { value: 'review_refused', text: EVENT_TEXT.review_refused },
   ];
   readonly domains = computed(() => {
     const seen = this.trail.events().map((e) => e.domain);
@@ -50,6 +51,22 @@ export class AuditTrailComponent implements OnInit {
     const names = new Map(this.reviewers.reviewers().map((r) => [r.id, r.name]));
     return (id: string | null) => (id ? (names.get(id) ?? id) : '');
   });
+
+  /** One plain sentence per column shown on this page. */
+  readonly columnHelp: { column: string; meaning: string }[] = [
+    { column: 'Time', meaning: 'When it happened, in your local time (the export gives the same moment in UTC).' },
+    { column: 'Event', meaning: 'Agent decided: a case was submitted and decided. Review recorded: a person decided. Review refused: a person tried and the system refused.' },
+    { column: 'Case', meaning: 'The case number; click it to open the case on the review queue.' },
+    { column: 'Domain · intent', meaning: 'The area (education, healthcare …) and what the AI wanted to do.' },
+    { column: "Agent's decision", meaning: 'Safe, Needs Review or Blocked. A review never changes it.' },
+    { column: 'Deciding provision', meaning: 'The article, and the framework it belongs to, that decided the case.' },
+    { column: 'Reviewer', meaning: 'Who reviewed (or tried to), and their role.' },
+    { column: 'Verdict', meaning: 'What the reviewer decided, or tried to decide.' },
+    { column: 'Agreement', meaning: "Whether the reviewer kept the agent's decision (only where the agent decided: Safe or Blocked)." },
+    { column: 'Override policy', meaning: "The organisation's rule that allowed an override." },
+    { column: 'Refused', meaning: 'Why the system refused an attempt, with its status.' },
+    { column: 'Notes', meaning: "The reviewer's own words, also for a refused attempt." },
+  ];
 
   readonly chipClass = chipClass;
   readonly eventText = eventText;

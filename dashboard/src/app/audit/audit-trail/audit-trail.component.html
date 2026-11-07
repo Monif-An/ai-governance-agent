@@ -64,6 +64,7 @@
             <th>Verdict</th>
             <th>Agreement</th>
             <th>Override policy</th>
+            <th>Refused</th>
             <th>Notes</th>
           </tr>
         </thead>
@@ -94,6 +95,7 @@
               <td class="verdict">{{ e.verdict ? verdictText(e.verdict, e.agent_status_label) : '' }}</td>
               <td class="agreement" [class.agreement--departs]="e.agrees_with_agent === false">{{ agreementText(e) }}</td>
               <td class="policy">{{ e.override_policy ?? '' }}</td>
+              <td class="refusal">{{ e.refusal_status ? e.refusal_status + ': ' + e.refusal_reason : '' }}</td>
               <td class="notes">{{ e.notes ?? '' }}</td>
             </tr>
           }
@@ -101,8 +103,18 @@
       </table>
     }
   </div>
-  <p class="mapping">
-    Each column, and how it leads from the verdict to the rule, the article and the framework, is
-    described in <code>docs/AUDIT_FIELD_MAPPING.md</code>.
-  </p>
+  <details class="card column-help">
+    <summary>What the columns mean</summary>
+    <dl>
+      @for (h of columnHelp; track h.column) {
+        <dt>{{ h.column }}</dt>
+        <dd>{{ h.meaning }}</dd>
+      }
+    </dl>
+    <p class="column-help-export">
+      The exports carry more columns than this page shows (the full list of cited rules, the
+      context as submitted and as read, the corpus version); each is explained, with where it
+      comes from, in the project's audit field mapping.
+    </p>
+  </details>
 </div>
