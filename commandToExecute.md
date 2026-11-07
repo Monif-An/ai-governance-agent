@@ -246,9 +246,16 @@ dashboard at `localhost`, so the page would stay empty.
   been taken. On a fresh store it reads **3 of 15** (20 %): the 3 Safe cases need nobody,
   and the other 12 are waiting. Waiting cases are open, not breaches: their actions have not
   gone ahead. Each review raises it. **Show in the queue** on the Safe card lists the Safe
-  cases, which never appear among the pending ones.
+  cases, which normally never appear among the pending ones.
+- **The page updates itself** every 30 seconds while it is open ("Updated 20:41:05" above the
+  queue), but never while you have a verdict chosen or notes typed. **Refresh** reloads at once.
 - **The queue:** the cases waiting for a human. The tabs and drop-downs filter by state,
-  decision, domain or rule.
+  decision, domain or rule. A **Safe** case can be in it too: when its declared context
+  contradicts itself (for example *advisory* while saying no human is in the loop), the
+  agent's verdict stays Safe, but the case waits for a person ("Review required:
+  contradictory declared context"); the panel shows the context as submitted and as the
+  agent read it. A consistent claim (advisory *with* a human in the loop) is still accepted as
+  stated: that is a known limitation of the decision rules, to be addressed separately.
 - **Click a case** to open its explanation on the right: what the AI wanted to do (its
   description, or a warning when none was supplied), why the agent decided as it did
   (starting with "Intent uncertain" when the classifier was not sure what the action is),
@@ -270,12 +277,14 @@ dashboard at `localhost`, so the page would stay empty.
 
   The review is recorded **beside** the agent's decision. It never changes the decision.
 
-### The audit log (the "Audit log" link at the top)
+### The audit trail (the "Audit trail" link at the top)
 
-Every decision the agent made and every review a person recorded, newest first, with the
+Every decision the agent made, every review a person recorded, and every review attempt the
+system **refused** (with the reason and the notes that were typed), newest first, with the
 regulation article and framework behind each. Filter by event, domain or reviewer.
-**Export as JSON** or **CSV** downloads the trail as shown (CSV opens in Excel).
-What every column means is explained in `docs\AUDIT_FIELD_MAPPING.md`.
+**Export as JSON** or **CSV** downloads the trail as shown (CSV opens in Excel, notes intact).
+**What the columns mean**, at the bottom of the page, explains each column in a sentence; the
+full field-by-field mapping is in `docs\AUDIT_FIELD_MAPPING.md`.
 
 ### The agent's own test page (optional)
 

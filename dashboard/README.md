@@ -25,7 +25,7 @@ oversight page is invented: every case was decided by the agent.
 | `/queue` | alert banner (newest case awaiting review), KPI strip from `GET /stats` (Safe, Needs Review, Blocked, waiting for a human, human decisions complete), review queue with filters (state, decision, domain, rule id) and sorting, and the panel for the selected case (`/queue?case=<id>` opens one directly) |
 | Explanation panel | the action (free text and classifier confidence when it came as text), why the agent decided (reason, deciding provision, summary, rationale, coverage), each cited provision with its verbatim sentence, the recommended action, the agent's versions |
 | Review form | the verdicts the API allows for the case: Approve / Stop the action for Needs Review, Uphold block / Override for Blocked; notes where the API requires them. Override only where the organisation's override policy permits it for the reviewer's role, with the ground shown first, notes and a confirming click. The review is recorded beside the decision and never changes it |
-| `/audit` | the append-only audit trail (`GET /audit-events`): every agent decision and human review, filtered by event, domain and reviewer, exportable as JSON or CSV. Each column is mapped back to its source in [`../docs/AUDIT_FIELD_MAPPING.md`](../docs/AUDIT_FIELD_MAPPING.md) |
+| `/audit` | the append-only audit trail (`GET /audit-events`): every agent decision, human review and refused review attempt, filtered by event, domain and reviewer, exportable as JSON or CSV. Each column is mapped back to its source in [`../docs/AUDIT_FIELD_MAPPING.md`](../docs/AUDIT_FIELD_MAPPING.md) |
 
 ---
 

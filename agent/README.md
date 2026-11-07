@@ -174,7 +174,24 @@ reviewed. A Needs Review case takes `approve` (proceeds with human sign-off) or 
 Notes are required for `reject`, for `override`, and for `approve` when the classified
 intent was below the confidence threshold; each case lists them in `notes_required_for`.
 One review resolves a case. A structured action may carry a `description` for the
-reviewer, which the agent does not read. `cases`, `reviews` and `audit_events` are append-only: the store has no update or
+reviewer, which the agent does not read.
+
+**The context as submitted is kept beside the context the agent read.** `human_in_the_loop`
+is `true` / `false` / not stated, and only `true` reaches the agent, so decisions are
+unchanged. Each case lists in `context_notes` what the agent *inferred* (not stated, filled
+in) or read *contradicting* the submission (for example `advisory` with
+`human_in_the_loop = false`, which the agent reads as `true`). A contradiction sends the case
+to a human without changing its decision: a Safe case stays Safe but is pending, with
+`case_review_reason = contradictory_declared_context`, takes `approve` or `reject` with
+notes, and records agreement against the agent's Safe. **Limit:** this catches inconsistent
+declarations only; a consistent claim of `advisory` with a human in the loop still clears
+oversight by itself, a decision-rule question that remains open.
+
+**Refused review attempts are recorded** as `review_refused` audit events (verdict and notes
+attempted, reviewer, status, reason), never counted as reviews. The refusal always holds; if
+its event cannot be written, the reviewer is told, the failure is logged at error level and
+`/health` counts it (`audit_write_failures`). An accepted review that cannot be written does
+not take effect (500). `cases`, `reviews` and `audit_events` are append-only: the store has no update or
 delete path, and SQLite triggers refuse one.
 
 **Overrides follow the organisation's override policy** (`config/override_policy.json`,
