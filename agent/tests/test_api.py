@@ -224,7 +224,7 @@ def test_a_review_is_recorded_beside_the_decision(client: TestClient) -> None:
 def test_upholding_a_block_agrees_with_the_agent(client: TestClient) -> None:
     case = _create(client, _structured("proctoring_flag"))
     assert case["allowed_verdicts"] == ["reject", "override"]
-    after = _review(client, case["id"], "reject").json()
+    after = _review(client, case["id"], "reject", notes="No exception applies.").json()
     assert after["decision"]["status_label"] == "Blocked"
     assert after["review"]["agrees_with_agent"] is True
 
@@ -236,6 +236,8 @@ def test_upholding_a_block_agrees_with_the_agent(client: TestClient) -> None:
         ("grade_override", {}, "override", 409, "not a verdict"),
         ("proctoring_flag", {}, "approve", 409, "use 'override'"),
         ("proctoring_flag", {}, "override", 422, "notes"),
+        ("proctoring_flag", {}, "reject", 422, "upholding a block needs notes"),
+        ("grade_override", {}, "reject", 422, "stopping an action needs notes"),
     ],
 )
 def test_refused_reviews(
@@ -257,7 +259,7 @@ def test_a_case_takes_one_review_from_a_known_reviewer(client: TestClient) -> No
     case = _create(client, _structured("grade_override"))
     assert _review(client, 99, "approve").status_code == 404
     assert _review(client, case["id"], "approve", reviewer_id="nobody").status_code == 404
-    assert _review(client, case["id"], "reject").status_code == 200
+    assert _review(client, case["id"], "reject", notes="No details.").status_code == 200
     second = _review(client, case["id"], "approve")
     assert second.status_code == 409 and "already" in second.json()["detail"]
 
@@ -268,6 +270,7 @@ def test_without_a_policy_no_block_can_be_overridden(client: TestClient) -> None
         "permitted": False,
         "rule_ids": [],
         "reason": "No rule of the organisation's override policy permits overriding this block.",
+        "grounds": [],
     }
     response = _review(client, case["id"], "override", notes="Please.")
     assert response.status_code == 403
@@ -328,6 +331,40 @@ def test_a_stated_legal_exception_permits_an_override(tmp_path: Path) -> None:
     assert other["override"] is None
     response = _review(client, blocked["id"], "override", notes="Medical exception invoked.")
     assert response.status_code == 200
+
+
+def test_the_override_ground_is_shown_before_anyone_acts(tmp_path: Path) -> None:
+    rule = {
+        "id": "emotion-recognition-medical",
+        "kind": "legal_exception",
+        "match": {"rule_id": "EU-5(f)-0103-R01"},
+        "roles": ["supervisor"],
+        "exception": "Art. 5(1)(f): where intended for medical or safety reasons",
+        "reason": "State the medical purpose in the notes.",
+    }
+    client = TestClient(create_app(_settings(override_policy_path=_policy_file(tmp_path, [rule]))))
+    blocked = _create(client, _structured("proctoring_flag"))
+    assert blocked["override"]["grounds"] == [
+        {
+            "rule_id": "emotion-recognition-medical",
+            "kind": "legal_exception",
+            "roles": ["supervisor"],
+            "exception": "Art. 5(1)(f): where intended for medical or safety reasons",
+            "reason": "State the medical purpose in the notes.",
+        }
+    ]
+    assert _create(client, _structured("grade_override"))["override"] is None
+
+
+def test_which_verdicts_need_notes(client: TestClient) -> None:
+    review = _create(client, _structured("grade_override"))
+    assert review["notes_required_for"] == ["reject"]
+    blocked = _create(client, _structured("proctoring_flag"))
+    assert blocked["notes_required_for"] == ["reject", "override"]
+    safe = _create(client, _structured("feedback_generation", autonomy_level="advisory"))
+    assert safe["notes_required_for"] == []
+    assert _review(client, review["id"], "approve").status_code == 200
+    assert client.get(f"/cases/{review['id']}").json()["notes_required_for"] == []
 
 
 # --- free text, seeding, entry points -------------------------------------------
@@ -395,6 +432,19 @@ def test_a_low_confidence_classification_is_flagged(
     assert case["decision"]["status_label"] == label
     assert case["decision"]["review_reason"] == reason
     assert "below the threshold 0.60" in case["decision"]["rationale"]
+
+
+def test_approving_an_uncertain_intent_needs_notes() -> None:
+    classifier = _FixedClassifier("grade_override", 0.42)
+    client = TestClient(create_app(_settings(), classifier=classifier))  # type: ignore[arg-type]
+    body = {"text": "The system updated the record.", "actor": "deployer", "target": "s"}
+    case = _create(client, {**body, "domain": "education"})
+    assert case["notes_required_for"] == ["approve", "reject"]
+    refused = _review(client, case["id"], "approve")
+    assert refused.status_code == 422
+    assert "below the confidence threshold" in refused.json()["detail"]
+    accepted = _review(client, case["id"], "approve", notes="Checked: a re-marking request.")
+    assert accepted.status_code == 200
 
 
 def test_seeding_runs_every_case_through_the_pipeline(small_classifier: ActionClassifier) -> None:

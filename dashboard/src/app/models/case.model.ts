@@ -34,10 +34,20 @@ export interface Review {
   agrees_with_agent: boolean | null;
 }
 
+/** One override-policy rule that fits the case: who may use it, and on what ground. */
+export interface OverrideGround {
+  rule_id: string;
+  kind: string;
+  roles: string[];
+  exception: string | null;
+  reason: string;
+}
+
 export interface OverrideStatus {
   permitted: boolean;
   rule_ids: string[];
   reason: string;
+  grounds: OverrideGround[];
 }
 
 export interface ExplanationCitation extends Citation {
@@ -88,6 +98,8 @@ export interface Case {
   leading_citation: Citation | null;
   review: Review | null;
   allowed_verdicts: ReviewVerdict[];
+  // The allowed verdicts that need notes, as the API decides.
+  notes_required_for: ReviewVerdict[];
   override: OverrideStatus | null;
   agent_versions: Record<string, unknown>;
 }

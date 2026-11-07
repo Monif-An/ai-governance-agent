@@ -105,10 +105,22 @@ class ReviewOut(BaseModel):
     agrees_with_agent: bool | None
 
 
+class OverrideGroundOut(BaseModel):
+    """One rule of the override policy that fits the case: who may use it, and on what ground."""
+
+    rule_id: str
+    kind: str
+    roles: list[str]
+    exception: str | None
+    reason: str
+
+
 class OverrideOut(BaseModel):
     permitted: bool
     rule_ids: list[str]
     reason: str
+    # Shown before the reviewer acts; the API still checks the reviewer's role.
+    grounds: list[OverrideGroundOut] = Field(default_factory=list)
 
 
 class CaseOut(BaseModel):
@@ -132,6 +144,9 @@ class CaseOut(BaseModel):
     leading_citation: CitationOut | None
     review: ReviewOut | None
     allowed_verdicts: list[ReviewVerdict]
+    # The allowed verdicts that need notes: stopping an action, upholding or overriding
+    # a block, and approving an action whose intent was classified below the threshold.
+    notes_required_for: list[ReviewVerdict]
     # Blocked cases only: whether any reviewer role may override, and under which rules.
     override: OverrideOut | None
     agent_versions: dict[str, Any]

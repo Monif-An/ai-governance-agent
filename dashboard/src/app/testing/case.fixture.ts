@@ -43,6 +43,7 @@ export function makeCase(
     },
     review: null,
     allowed_verdicts: label === 'Needs Review' ? ['approve', 'reject'] : label === 'Blocked' ? ['reject', 'override'] : [],
+    notes_required_for: label === 'Needs Review' ? ['reject'] : label === 'Blocked' ? ['reject', 'override'] : [],
     override: null,
     agent_versions: {},
     ...overrides,

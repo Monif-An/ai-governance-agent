@@ -18,8 +18,22 @@ const REFUSED = {
   permitted: false,
   rule_ids: [],
   reason: "No rule of the organisation's override policy permits overriding this block.",
+  grounds: [],
 };
-const PERMITTED = { permitted: true, rule_ids: ['exam-board'], reason: 'Overridable by: supervisor' };
+const PERMITTED = {
+  permitted: true,
+  rule_ids: ['exam-board'],
+  reason: 'Overridable by: supervisor',
+  grounds: [
+    {
+      rule_id: 'exam-board',
+      kind: 'legal_exception',
+      roles: ['supervisor'],
+      exception: 'Art. 5(1)(f): medical or safety reasons',
+      reason: 'State the purpose in the notes.',
+    },
+  ],
+};
 
 describe('the review form', () => {
   let http: HttpTestingController;
@@ -157,7 +171,7 @@ describe('the review form', () => {
     expect(text('.override-reason')).toEqual(['Overridable by: supervisor']);
     chooseReviewer('rev-supervisor');
     click('.verdict--override');
-    expect(text('.field span')[1]).toBe('Notes (required for an override)');
+    expect(text('.field span')[1]).toBe('Notes (required)');
     expect(button('.submit').disabled).toBeTrue();
     writeNotes('   ');
     expect(button('.submit').disabled).toBeTrue();
@@ -204,6 +218,8 @@ describe('the review form', () => {
     show(makeCase(3, 'Needs Review'));
     chooseReviewer('rev-scholar');
     click('.verdict--reject');
+    expect(button('.submit').disabled).toBeTrue();
+    writeNotes('Stopped: no details given.');
     submit();
     http.expectOne(`${BASE}/cases/3/review`).error(new ProgressEvent('error'), { status: 0 });
     form.detectChanges();

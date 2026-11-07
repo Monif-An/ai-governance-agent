@@ -27,6 +27,7 @@ from governance_api.schemas import (
     ComplianceOut,
     DecisionOut,
     DomainStatsOut,
+    OverrideGroundOut,
     OverrideOut,
     PublicLabel,
     ReviewOut,
@@ -61,6 +62,22 @@ ALLOWED_VERDICTS: dict[PublicLabel, tuple[ReviewVerdict, ...]] = {
     PublicLabel.safe: (),
     PublicLabel.needs_review: (ReviewVerdict.approve, ReviewVerdict.reject),
     PublicLabel.blocked: (ReviewVerdict.reject, ReviewVerdict.override),
+}
+
+_NOTES_NEEDED: dict[tuple[PublicLabel, ReviewVerdict], str] = {
+    (PublicLabel.needs_review, ReviewVerdict.approve): (
+        "approving an action whose intent was classified below the confidence threshold "
+        "needs notes saying what was checked"
+    ),
+    (
+        PublicLabel.needs_review,
+        ReviewVerdict.reject,
+    ): "stopping an action needs notes giving the reason",
+    (PublicLabel.blocked, ReviewVerdict.reject): "upholding a block needs notes giving the reason",
+    (
+        PublicLabel.blocked,
+        ReviewVerdict.override,
+    ): "an override needs notes giving its justification",
 }
 
 _LOG_RECORD_KEYS = frozenset(logging.LogRecord("", 0, "", 0, "", None, None).__dict__) | {
@@ -112,6 +129,13 @@ def _versions(config: AgentConfig, settings: ApiSettings, classifier: bool) -> d
         "local_overrides": settings.local_overrides_path,
         "classifier": classifier,
     }
+
+
+def _notes_required(verdict: ReviewVerdict, below_threshold: bool) -> bool:
+    """A decision that stops, overrides or approves on an uncertain intent says why."""
+    if verdict == ReviewVerdict.approve:
+        return below_threshold
+    return True
 
 
 def _agrees(label: str, verdict: str) -> bool | None:
@@ -243,8 +267,21 @@ class GovernanceService:
             state = CaseState.reviewed if review else CaseState.pending
         override = None
         if label == PublicLabel.blocked:
-            permission = self.override_policy.permission(self._blocked_case(row), None)
-            override = OverrideOut(**permission.model_dump())
+            blocked = self._blocked_case(row)
+            permission = self.override_policy.permission(blocked, None)
+            grounds = [
+                OverrideGroundOut(
+                    rule_id=r.id,
+                    kind=str(r.kind),
+                    roles=[str(role) for role in r.roles],
+                    exception=r.exception,
+                    reason=r.reason,
+                )
+                for r in self.override_policy.matching(blocked)
+            ]
+            override = OverrideOut(**permission.model_dump(), grounds=grounds)
+        below = bool(row["agent_record"].get("below_threshold", False))
+        allowed = list(ALLOWED_VERDICTS[label]) if state == CaseState.pending else []
         lead = self._lead(row)
         return CaseOut(
             id=row["id"],
@@ -290,7 +327,8 @@ class GovernanceService:
                 if review
                 else None
             ),
-            allowed_verdicts=list(ALLOWED_VERDICTS[label]) if state == CaseState.pending else [],
+            allowed_verdicts=allowed,
+            notes_required_for=[v for v in allowed if _notes_required(v, below)],
             override=override,
             agent_versions=row["agent_versions"],
         )
@@ -467,10 +505,11 @@ class GovernanceService:
         if request.verdict not in ALLOWED_VERDICTS[label]:
             hint = "; use 'override'" if request.verdict == ReviewVerdict.approve else ""
             raise ConflictError(f"'{request.verdict}' is not a verdict for a {label} case{hint}")
+        below = bool(row["agent_record"].get("below_threshold", False))
+        if _notes_required(request.verdict, below) and not request.notes.strip():
+            raise InvalidReviewError(_NOTES_NEEDED[(label, request.verdict)])
         policy_rule_id = None
         if request.verdict == ReviewVerdict.override:
-            if not request.notes.strip():
-                raise InvalidReviewError("an override needs notes giving its justification")
             permission = self.override_policy.permission(
                 self._blocked_case(row), ReviewerRole(reviewer["role"])
             )

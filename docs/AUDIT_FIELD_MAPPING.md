@@ -88,7 +88,7 @@ The JSON export carries these fields per event (with `exported_at`, `filters`, `
 | `agrees_with_agent` | computed when read from `verdict` and `agent_status_label` (the `review_recorded` payload keeps the value written at the time) | the API | defined only where the agent decided: for a **Blocked** case `true` when the block is upheld (`reject`), `false` for an `override`; **empty for a Needs Review case**, where the agent asked for a human decision and made none to agree with |
 | `override_policy` | `review_recorded` payload `override_policy` (= `reviews.policy_rule_id` with the `OVERRIDE-POLICY:` prefix) | the override policy rule that permitted the override | the organisation rule behind an override; empty otherwise |
 | `override_policy_version` | `review_recorded` payload `override_policy_version` | `config/override_policy.json` `policy_version` | which version of the override policy was in force |
-| `notes` | `reviews.notes` | `ReviewRequest.notes` (mandatory for an override) | the reviewer's justification; in CSV a note starting with `= + - @` or a tab is prefixed with `'` so a spreadsheet shows it as text |
+| `notes` | `reviews.notes` | `ReviewRequest.notes` (mandatory to stop an action, to uphold or override a block, and to approve an action whose intent was classified below the confidence threshold; the case says which in `notes_required_for`) | the reviewer's justification; in CSV a note starting with `= + - @` or a tab is prefixed with `'` so a spreadsheet shows it as text |
 | `corpus_freeze` | `cases.agent_versions.corpus_freeze` | `agent/corpus/corpus_freeze.json` `version` | the frozen corpus the decision was made on |
 
 Further case fields not in the trail, available from `GET /cases/{id}`:

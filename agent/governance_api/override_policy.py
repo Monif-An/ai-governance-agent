@@ -157,9 +157,13 @@ class OverridePolicy:
         """The enabled rules, in file order."""
         return [r for r in self._rules if r.enabled]
 
+    def matching(self, case: BlockedCase) -> list[OverrideRule]:
+        """The enabled rules whose match fits *case*, whatever the reviewer's role."""
+        return [r for r in self.rules() if r.match.matches(case)]
+
     def permission(self, case: BlockedCase, role: ReviewerRole | None) -> OverridePermission:
         """May *role* override *case*? With no role: may anyone, and under which rules."""
-        matching = [r for r in self.rules() if r.match.matches(case)]
+        matching = self.matching(case)
         if not matching:
             return OverridePermission(
                 permitted=False,

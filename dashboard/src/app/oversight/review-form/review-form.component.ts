@@ -34,7 +34,10 @@ export class ReviewFormComponent {
   readonly label = computed(() => this.item().decision.status_label);
   readonly verdicts = computed(() => this.item().allowed_verdicts);
   readonly override = computed(() => this.item().override);
-  readonly notesRequired = computed(() => this.verdict() === 'override');
+  readonly notesRequired = computed(() => {
+    const v = this.verdict();
+    return v !== null && this.item().notes_required_for.includes(v);
+  });
   readonly canSubmit = computed(
     () =>
       this.reviewers.currentId() !== null &&
