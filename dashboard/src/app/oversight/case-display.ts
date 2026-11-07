@@ -52,7 +52,7 @@ export function reasonText(c: Case): string {
 export function stateText(c: Case): string {
   if (c.state === 'not_required') return 'No review needed';
   if (c.state === 'pending') return 'Awaiting review';
-  return c.review ? `Reviewed: ${c.review.verdict}` : 'Reviewed';
+  return c.review ? `Reviewed: ${verdictText(c.review.verdict, c.decision.status_label)}` : 'Reviewed';
 }
 
 const COVERAGE: Record<string, string> = {
@@ -61,10 +61,9 @@ const COVERAGE: Record<string, string> = {
   out_of_coverage: 'Outside the domains the agent covers',
 };
 
-const VERDICT: Record<ReviewVerdict, string> = {
-  approve: 'Approve',
-  reject: 'Reject',
-  override: 'Override',
+const ROLE: Record<string, string> = {
+  supervisor: 'a supervisor',
+  domain_reviewer: 'a domain reviewer',
 };
 
 export function coverageText(coverage: string): string {
@@ -106,8 +105,16 @@ export function uncertainIntentText(c: Case): string | null {
   return `Intent uncertain: classifier confidence ${c.intent_confidence.toFixed(2)}${threshold}`;
 }
 
-export function verdictText(verdict: ReviewVerdict): string {
-  return VERDICT[verdict];
+/** The verdict as the reviewer reads it; the API's `reject` reads by what it does. */
+export function verdictText(verdict: ReviewVerdict, label: DecisionLabel): string {
+  if (verdict === 'approve') return 'Approve';
+  if (verdict === 'override') return 'Override';
+  return label === 'Blocked' ? 'Uphold block' : 'Stop the action';
+}
+
+/** "a supervisor", "a supervisor or a domain reviewer" … */
+export function rolesText(roles: readonly string[]): string {
+  return roles.map((r) => ROLE[r] ?? r.replace(/_/g, ' ')).join(' or ');
 }
 
 /** What a verdict means for this case's action, by the agent's label. */

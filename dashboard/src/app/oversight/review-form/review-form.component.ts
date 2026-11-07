@@ -3,10 +3,10 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 
 import { API_BASE_URL } from '../../api.config';
 import { Case, ReviewVerdict } from '../../models/case.model';
-import { apiErrorText } from '../../services/api-error';
+import { reviewRefusalText } from '../../services/api-error';
 import { CaseService } from '../../services/case.service';
 import { ReviewerService } from '../../services/reviewer.service';
-import { verdictMeaning, verdictText } from '../case-display';
+import { rolesText, verdictMeaning, verdictText } from '../case-display';
 
 /**
  * The reviewer's verdict on a pending case. Every choice it offers comes from the API
@@ -34,6 +34,17 @@ export class ReviewFormComponent {
   readonly label = computed(() => this.item().decision.status_label);
   readonly verdicts = computed(() => this.item().allowed_verdicts);
   readonly override = computed(() => this.item().override);
+  /** Every role some fitting override rule names (the API checks the role again). */
+  readonly overrideRoles = computed(() => [
+    ...new Set((this.override()?.grounds ?? []).flatMap((g) => g.roles)),
+  ]);
+  /** Why the chosen reviewer cannot override, when the policy would let someone else. */
+  readonly roleRefusal = computed(() => {
+    const role = this.reviewers.current()?.role;
+    const roles = this.overrideRoles();
+    if (!this.override()?.permitted || !role || roles.includes(role)) return null;
+    return `Only ${rolesText(roles)} may override this block (the chosen reviewer is ${rolesText([role])}).`;
+  });
   readonly notesRequired = computed(() => {
     const v = this.verdict();
     return v !== null && this.item().notes_required_for.includes(v);
@@ -42,10 +53,12 @@ export class ReviewFormComponent {
     () =>
       this.reviewers.currentId() !== null &&
       this.verdict() !== null &&
+      !this.isDisabled(this.verdict() as ReviewVerdict) &&
       !this.submitting() &&
       (!this.notesRequired() || this.notes().trim().length > 0),
   );
 
+  readonly rolesText = rolesText;
   readonly verdictText = verdictText;
   readonly verdictMeaning = verdictMeaning;
 
@@ -63,9 +76,9 @@ export class ReviewFormComponent {
     });
   }
 
-  /** An override the case's policy check does not permit cannot be chosen. */
+  /** An override the policy does not permit, or not for the chosen reviewer's role. */
   isDisabled(verdict: ReviewVerdict): boolean {
-    return verdict === 'override' && !this.override()?.permitted;
+    return verdict === 'override' && (!this.override()?.permitted || this.roleRefusal() !== null);
   }
 
   choose(verdict: ReviewVerdict): void {
@@ -104,7 +117,7 @@ export class ReviewFormComponent {
         error: (err: HttpErrorResponse) => {
           this.submitting.set(false);
           this.confirming.set(false);
-          this.error.set(apiErrorText(err, this.baseUrl));
+          this.error.set(reviewRefusalText(err, this.baseUrl));
         },
       });
   }

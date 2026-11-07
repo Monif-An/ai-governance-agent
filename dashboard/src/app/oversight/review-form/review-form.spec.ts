@@ -106,29 +106,54 @@ describe('the review form', () => {
     expect(text('.reviewer option')).toEqual(['Choose a reviewer', 'Supervisor (supervisor)', 'Scholar (domain reviewer)']);
   });
 
-  it('offers Approve and Reject for Needs Review, each with what it does', () => {
+  it('offers Approve and Stop the action for Needs Review, each with what it does', () => {
     show(makeCase(3, 'Needs Review'));
-    expect(text('.verdict')).toEqual(['Approve', 'Reject']);
+    expect(text('.verdict')).toEqual(['Approve', 'Stop the action']);
     expect(text('.meaning')).toEqual(['The action proceeds with your sign-off.', 'The action is stopped.']);
     expect(text('.override-reason')).toEqual([]);
   });
 
   it("offers exactly the API's verdicts, even where they differ from the label's usual pair", () => {
     show(makeCase(3, 'Needs Review', { allowed_verdicts: ['reject'] }));
-    expect(text('.verdict')).toEqual(['Reject']);
+    expect(text('.verdict')).toEqual(['Stop the action']);
     show(makeCase(4, 'Blocked', { allowed_verdicts: [], override: PERMITTED }));
     expect(text('.verdict')).toEqual([]);
   });
 
   it("disables Override with the policy's reason when it is not permitted", () => {
     show(makeCase(4, 'Blocked', { override: REFUSED }));
-    expect(text('.verdict')).toEqual(['Reject', 'Override']);
+    expect(text('.verdict')).toEqual(['Uphold block', 'Override']);
     expect(text('.meaning')).toEqual(['The block is upheld.', 'The action proceeds against the block.']);
     expect(button('.verdict--override').disabled).toBeTrue();
     expect(button('.verdict--reject').disabled).toBeFalse();
     expect(text('.override-reason--refused')).toEqual([REFUSED.reason]);
     click('.verdict--override');
     expect(el().querySelector('.verdict--chosen')).toBeNull();
+  });
+
+  it('shows on what ground an override would rest, before anyone clicks', () => {
+    show(makeCase(4, 'Blocked', { override: PERMITTED }));
+    expect(text('.ground-who')).toEqual(['Permitted for a supervisor, under policy rule exam-board']);
+    expect(text('.ground-exception')).toEqual(['Ground: Art. 5(1)(f): medical or safety reasons']);
+    expect(text('.ground-reason')).toEqual(['Conditions: State the purpose in the notes.']);
+    http.expectNone(`${BASE}/cases/4/review`);
+  });
+
+  it('disables Override, with the reason, for a reviewer whose role the policy does not name', () => {
+    show(makeCase(4, 'Blocked', { override: PERMITTED }));
+    chooseReviewer('rev-supervisor');
+    expect(button('.verdict--override').disabled).toBeFalse();
+    click('.verdict--override');
+    writeNotes('Medical purpose documented.');
+    expect(button('.submit').disabled).toBeFalse();
+    chooseReviewer('rev-scholar');
+    expect(button('.verdict--override').disabled).toBeTrue();
+    expect(text('.override-role')).toEqual([
+      'Only a supervisor may override this block (the chosen reviewer is a domain reviewer).',
+    ]);
+    expect(button('.submit').disabled).toBeTrue();
+    submit();
+    http.expectNone(`${BASE}/cases/4/review`);
   });
 
   it('treats a Blocked case with no override status as not overridable', () => {
@@ -168,7 +193,7 @@ describe('the review form', () => {
 
   it('requires notes for an override and asks for confirmation before sending it', () => {
     show(makeCase(4, 'Blocked', { override: PERMITTED }));
-    expect(text('.override-reason')).toEqual(['Overridable by: supervisor']);
+    expect(text('.ground-who')).toEqual(['Permitted for a supervisor, under policy rule exam-board']);
     chooseReviewer('rev-supervisor');
     click('.verdict--override');
     expect(text('.field span')[1]).toBe('Notes (required)');
@@ -192,14 +217,14 @@ describe('the review form', () => {
   });
 
   for (const [status, detail, shown] of [
-    [403, "The override policy does not let the role 'domain_reviewer' override this block.", "The agent's API answered 403: The override policy does not let the role 'domain_reviewer' override this block."],
-    [409, 'case 4 has already been reviewed', "The agent's API answered 409: case 4 has already been reviewed"],
-    [422, 'an override needs notes giving its justification', "The agent's API answered 422: an override needs notes giving its justification"],
-    [422, [{ loc: ['body', 'notes'], msg: 'Input should be a valid string' }], "The agent's API answered 422: Input should be a valid string"],
+    [403, "The override policy does not let the role 'domain_reviewer' override this block.", "Not permitted: The override policy does not let the role 'domain_reviewer' override this block."],
+    [409, 'case 4 has already been reviewed', 'Not possible: case 4 has already been reviewed.'],
+    [422, 'an override needs notes giving its justification', 'Missing or invalid: an override needs notes giving its justification.'],
+    [422, [{ loc: ['body', 'notes'], msg: 'Input should be a valid string' }], 'Missing or invalid: Input should be a valid string.'],
   ] as const) {
     it(`shows a ${status} refusal in words and keeps what was entered (${typeof detail})`, () => {
       show(makeCase(4, 'Blocked', { override: PERMITTED }));
-      chooseReviewer('rev-scholar');
+      chooseReviewer('rev-supervisor');
       click('.verdict--override');
       writeNotes('Because.');
       submit();

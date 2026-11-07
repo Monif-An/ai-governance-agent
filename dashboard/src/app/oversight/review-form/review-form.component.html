@@ -28,11 +28,26 @@
           [disabled]="isDisabled(v) || submitting()"
           (click)="choose(v)"
         >
-          {{ verdictText(v) }}
+          {{ verdictText(v, label()) }}
         </button>
         <span class="meaning">{{ verdictMeaning(v, label()) }}</span>
         @if (v === 'override' && override(); as o) {
-          <p class="override-reason" [class.override-reason--refused]="!o.permitted">{{ o.reason }}</p>
+          @if (!o.permitted) {
+            <p class="override-reason override-reason--refused">{{ o.reason }}</p>
+          } @else {
+            @if (roleRefusal(); as refusal) {
+              <p class="override-reason override-reason--refused override-role">{{ refusal }}</p>
+            }
+            @for (g of o.grounds; track g.rule_id) {
+              <div class="override-ground">
+                <p class="ground-who">Permitted for {{ rolesText(g.roles) }}, under policy rule <code>{{ g.rule_id }}</code></p>
+                @if (g.exception) {
+                  <p class="ground-exception"><strong>Ground:</strong> {{ g.exception }}</p>
+                }
+                <p class="ground-reason"><strong>Conditions:</strong> {{ g.reason }}</p>
+              </div>
+            }
+          }
         }
       </div>
     }

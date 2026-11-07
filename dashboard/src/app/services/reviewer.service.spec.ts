@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { API_BASE_URL } from '../api.config';
-import { apiErrorText } from './api-error';
+import { apiErrorText, reviewRefusalText } from './api-error';
 import { ReviewerService } from './reviewer.service';
 
 const BASE = 'http://api.test';
@@ -60,6 +60,16 @@ describe('apiErrorText', () => {
     expect(apiErrorText(err(422, { detail }), BASE)).toBe(
       'The agent\'s API answered 422: Input should be \'approve\', \'reject\' or \'override\'; {"x":1}',
     );
+  });
+
+  it('words a refused review by its kind, keeping the reason', () => {
+    expect(reviewRefusalText(err(403, { detail: 'Only a supervisor may.' }), BASE)).toBe('Not permitted: Only a supervisor may.');
+    expect(reviewRefusalText(err(409, { detail: 'case 4 has already been reviewed' }), BASE)).toBe(
+      'Not possible: case 4 has already been reviewed.',
+    );
+    expect(reviewRefusalText(err(422, {}), BASE)).toBe('Missing or invalid.');
+    expect(reviewRefusalText(err(500, { detail: 'boom' }), BASE)).toBe("The agent's API answered 500: boom");
+    expect(reviewRefusalText(err(0, null), BASE)).toContain('Cannot reach the agent');
   });
 
   it('gives the status alone when there is no detail', () => {

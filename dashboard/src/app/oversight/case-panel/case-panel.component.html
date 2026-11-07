@@ -63,8 +63,8 @@
           <p class="message message--error">{{ s.error }}</p>
         }
         @if (s.explanation; as e) {
-          @for (cite of e.citations; track cite.rule_id) {
-            <article class="citation">
+          @for (cite of e.citations; track cite.rule_id; let first = $first) {
+            <article class="citation" [class.citation--deciding]="first">
               <p class="citation-head">
                 <span class="anchor">{{ cite.source_anchor }}</span>
                 <span class="framework">{{ cite.framework }}</span>
@@ -73,7 +73,14 @@
               <p class="citation-meta">
                 {{ cite.category ?? 'no category' }} · severity {{ cite.severity }} · obligation {{ cite.obligation }}
               </p>
-              <blockquote class="sentence">{{ cite.raw_sentence }}</blockquote>
+              @if (first) {
+                <blockquote class="sentence">{{ cite.raw_sentence }}</blockquote>
+              } @else {
+                <details class="sentence-toggle">
+                  <summary>Show the provision's text</summary>
+                  <blockquote class="sentence">{{ cite.raw_sentence }}</blockquote>
+                </details>
+              }
             </article>
           } @empty {
             <p class="none">No provision was cited.</p>
@@ -109,7 +116,7 @@
       @if (c.review; as r) {
         <div class="recorded" [class.recorded--departs]="r.agrees_with_agent === false">
           <p class="recorded-verdict">
-            <strong>{{ verdictText(r.verdict) }}</strong>: {{ verdictMeaning(r.verdict, c.decision.status_label) }}
+            <strong>{{ verdictText(r.verdict, c.decision.status_label) }}</strong>: {{ verdictMeaning(r.verdict, c.decision.status_label) }}
           </p>
           <p class="recorded-agreement">{{ agreementLine(r.agrees_with_agent, c.decision.status_label) }}</p>
           <p class="recorded-by">By {{ reviewerName() }}, {{ r.timestamp | date: 'yyyy-MM-dd HH:mm' }}</p>

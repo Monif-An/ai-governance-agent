@@ -70,6 +70,18 @@
   font-style: italic;
 }
 
+.override-ground {
+  margin: 4px 0 0;
+  padding: 4px 8px;
+  border-left: 3px solid #27ae60;
+  background: #f2faf5;
+  font-size: 0.8rem;
+}
+
+.override-ground p {
+  margin: 2px 0;
+}
+
 .confirm-warning {
   margin: 0;
   padding: 6px 10px;

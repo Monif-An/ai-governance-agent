@@ -203,6 +203,19 @@ describe('the explanation panel', () => {
     expect(text('.recommended p')).toEqual(['Have a clinician confirm the order.']);
   });
 
+  it('opens only the deciding provision\'s text and folds the others', () => {
+    open(3);
+    explain(3);
+    const citations = Array.from(panel.nativeElement.querySelectorAll('.citation')) as HTMLElement[];
+    expect(citations[0].classList).toContain('citation--deciding');
+    expect(citations[0].querySelector('details')).toBeNull();
+    expect(citations[0].querySelector('.sentence')).toBeTruthy();
+    const folded = citations[1].querySelector('details') as HTMLDetailsElement;
+    expect(folded.open).toBeFalse();
+    expect(folded.querySelector('summary')?.textContent?.trim()).toBe("Show the provision's text");
+    expect(folded.querySelector('.sentence')).toBeTruthy();
+  });
+
   it('shows each citation with its provision, labels and verbatim sentence, then how many more', () => {
     open(3);
     explain(3);

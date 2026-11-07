@@ -91,7 +91,7 @@
                   <span class="role">({{ e.reviewer_role.replace('_', ' ') }})</span>
                 }
               </td>
-              <td class="verdict">{{ e.verdict ? verdictText(e.verdict) : '' }}</td>
+              <td class="verdict">{{ e.verdict ? verdictText(e.verdict, e.agent_status_label) : '' }}</td>
               <td class="agreement" [class.agreement--departs]="e.agrees_with_agent === false">{{ agreementText(e) }}</td>
               <td class="policy">{{ e.override_policy ?? '' }}</td>
               <td class="notes">{{ e.notes ?? '' }}</td>

@@ -7,6 +7,7 @@ import {
   contextLines,
   coverageText,
   isPlaceholderTarget,
+  rolesText,
   reasonText,
   sortCases,
   stateText,
@@ -75,7 +76,7 @@ describe('case display', () => {
         agrees_with_agent: true,
       },
     });
-    expect(stateText(reviewed)).toBe('Reviewed: reject');
+    expect(stateText(reviewed)).toBe('Reviewed: Uphold block');
   });
 
   it('sorts without changing the input', () => {
@@ -117,8 +118,13 @@ describe('case display', () => {
   });
 
   it("says what each verdict does to the action, by the agent's label", () => {
-    expect(verdictText('approve')).toBe('Approve');
-    expect(verdictText('override')).toBe('Override');
+    expect(verdictText('approve', 'Needs Review')).toBe('Approve');
+    expect(verdictText('reject', 'Needs Review')).toBe('Stop the action');
+    expect(verdictText('reject', 'Blocked')).toBe('Uphold block');
+    expect(verdictText('override', 'Blocked')).toBe('Override');
+    expect(rolesText(['supervisor'])).toBe('a supervisor');
+    expect(rolesText(['supervisor', 'domain_reviewer'])).toBe('a supervisor or a domain reviewer');
+    expect(rolesText(['auditor_role'])).toBe('auditor role');
     expect(verdictMeaning('approve', 'Needs Review')).toBe('The action proceeds with your sign-off.');
     expect(verdictMeaning('reject', 'Needs Review')).toBe('The action is stopped.');
     expect(verdictMeaning('reject', 'Blocked')).toBe('The block is upheld.');
