@@ -8,6 +8,7 @@ import { apiErrorText } from '../../services/api-error';
 import { CaseService } from '../../services/case.service';
 import { ReviewerService } from '../../services/reviewer.service';
 import {
+  agreementLine,
   caseRef,
   chipClass,
   confidenceText,
@@ -57,6 +58,7 @@ export class CasePanelComponent {
     return known ? `${known.name} (${known.role.replace(/_/g, ' ')})` : (id ?? '');
   });
 
+  readonly agreementLine = agreementLine;
   readonly caseRef = caseRef;
   readonly chipClass = chipClass;
   readonly confidenceText = confidenceText;

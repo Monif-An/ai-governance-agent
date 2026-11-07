@@ -14,6 +14,8 @@ export interface ReviewStats {
   agreement_rate: number | null;
   overrides: number;
   override_policy_rules: Record<string, number>;
+  needs_review_decisions: Record<string, number>;
+  blocked_decisions: Record<string, number>;
 }
 
 export interface DomainStats {

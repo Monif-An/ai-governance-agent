@@ -100,6 +100,17 @@ export function verdictMeaning(verdict: ReviewVerdict, label: DecisionLabel): st
   return label === 'Blocked' ? 'The block is upheld.' : 'The action is stopped.';
 }
 
+/**
+ * How the human's decision relates to the agent's, as the API records it: null where the
+ * agent asked for a human decision (Needs Review) and so made none to agree with.
+ */
+export function agreementLine(agrees: boolean | null, label: DecisionLabel): string {
+  if (agrees === null) return `The agent asked for this human decision (${label}, unchanged)`;
+  return agrees
+    ? `Upholds the agent's decision (${label}, unchanged)`
+    : `Departs from the agent's decision (${label}, unchanged)`;
+}
+
 export function sortCases(cases: readonly Case[], key: SortKey): Case[] {
   const byNewest = (a: Case, b: Case) => b.id - a.id;
   const compare: Record<SortKey, (a: Case, b: Case) => number> = {

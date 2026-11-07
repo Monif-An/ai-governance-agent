@@ -78,6 +78,7 @@ def _store_figures(db: Path, domain: str | None = None) -> dict[str, Any]:
     verdicts = [verdict for _, verdict, _ in rows if verdict is not None]
     overrides = [rule for _, verdict, rule in rows if verdict == "override"]
     settled = by_label["Safe"] + reviewed
+    blocked_reviews = sum(1 for label, verdict, _ in rows if label == "Blocked" and verdict)
     return {
         "total": total,
         "by_label": by_label,
@@ -87,7 +88,21 @@ def _store_figures(db: Path, domain: str | None = None) -> dict[str, Any]:
         "compliance": (settled / total if total else None, settled, total),
         "reviews": len(verdicts),
         "overrides": len(overrides),
-        "agreement_rate": (len(verdicts) - len(overrides)) / len(verdicts) if verdicts else None,
+        # Agreement is defined only where the agent decided: Blocked reviews.
+        "agreement_rate": (
+            sum(1 for label, verdict, _ in rows if label == "Blocked" and verdict == "reject")
+            / blocked_reviews
+            if blocked_reviews
+            else None
+        ),
+        "needs_review_decisions": {
+            v: sum(1 for label, verdict, _ in rows if label == "Needs Review" and verdict == v)
+            for v in ("approve", "reject")
+        },
+        "blocked_decisions": {
+            v: sum(1 for label, verdict, _ in rows if label == "Blocked" and verdict == v)
+            for v in ("reject", "override")
+        },
         "override_policy_rules": {r: overrides.count(r) for r in set(overrides)},
     }
 
@@ -110,6 +125,8 @@ def _assert_matches_store(
     assert stats["reviews"]["total"] == expected["reviews"]
     assert stats["reviews"]["overrides"] == expected["overrides"]
     assert stats["reviews"]["agreement_rate"] == expected["agreement_rate"]
+    assert stats["reviews"]["needs_review_decisions"] == expected["needs_review_decisions"]
+    assert stats["reviews"]["blocked_decisions"] == expected["blocked_decisions"]
     assert stats["reviews"]["override_policy_rules"] == expected["override_policy_rules"]
     return stats
 
@@ -133,6 +150,8 @@ def test_an_empty_store_has_no_shares(tmp_path: Path) -> None:
         "agreement_rate": None,
         "overrides": 0,
         "override_policy_rules": {},
+        "needs_review_decisions": {"approve": 0, "reject": 0},
+        "blocked_decisions": {"reject": 0, "override": 0},
     }
 
 
@@ -153,7 +172,9 @@ def test_oversight_compliance_counts_the_human_decisions_taken(tmp_path: Path) -
     _review(client, review, "approve", reviewer="rev-scholar")
     stats = _assert_matches_store(client, db)
     assert stats["oversight_compliance"]["value"] == 0.5
-    assert stats["reviews"]["agreement_rate"] == 1.0
+    # The agent decided nothing to agree with on a Needs Review case.
+    assert stats["reviews"]["agreement_rate"] is None
+    assert stats["reviews"]["needs_review_decisions"] == {"approve": 1, "reject": 0}
 
     # An authorised override settles the case (the decision was taken) and is counted apart.
     _review(client, blocked, "override")
@@ -161,7 +182,8 @@ def test_oversight_compliance_counts_the_human_decisions_taken(tmp_path: Path) -
     assert stats["oversight_compliance"]["value"] == 0.75
     assert stats["reviews"]["by_verdict"] == {"approve": 1, "reject": 0, "override": 1}
     assert stats["reviews"]["overrides"] == 1
-    assert stats["reviews"]["agreement_rate"] == 0.5
+    assert stats["reviews"]["agreement_rate"] == 0.0
+    assert stats["reviews"]["blocked_decisions"] == {"reject": 0, "override": 1}
     assert stats["reviews"]["override_policy_rules"] == {"emotion-recognition-medical": 1}
 
 

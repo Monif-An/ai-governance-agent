@@ -84,7 +84,7 @@ The JSON export carries these fields per event (with `exported_at`, `filters`, `
 | `reviewer_id` | `audit_events.reviewer_id` (= `reviews.reviewer_id`) | `ReviewRequest.reviewer_id` | who reviewed; empty on `case_created` |
 | `reviewer_role` | `review_recorded` payload `reviewer_role` | `reviewers.role` at the time of the review | `supervisor` or `domain_reviewer` |
 | `verdict` | `review_recorded` payload `verdict` (= `reviews.verdict`) | `ReviewRequest.verdict`, accepted by the API's review rules | `approve`, `reject` or `override` |
-| `agrees_with_agent` | `review_recorded` payload `agrees_with_agent` | the API: false only for an override of a Blocked case | whether the human departed from the agent |
+| `agrees_with_agent` | computed when read from `verdict` and `agent_status_label` (the `review_recorded` payload keeps the value written at the time) | the API | defined only where the agent decided: for a **Blocked** case `true` when the block is upheld (`reject`), `false` for an `override`; **empty for a Needs Review case**, where the agent asked for a human decision and made none to agree with |
 | `override_policy` | `review_recorded` payload `override_policy` (= `reviews.policy_rule_id` with the `OVERRIDE-POLICY:` prefix) | the override policy rule that permitted the override | the organisation rule behind an override; empty otherwise |
 | `override_policy_version` | `review_recorded` payload `override_policy_version` | `config/override_policy.json` `policy_version` | which version of the override policy was in force |
 | `notes` | `reviews.notes` | `ReviewRequest.notes` (mandatory for an override) | the reviewer's justification; in CSV a note starting with `= + - @` or a tab is prefixed with `'` so a spreadsheet shows it as text |
@@ -138,7 +138,7 @@ and the supervisor's `notes`. The agent's Blocked verdict stays in both rows.
 | by state | `not_required` = Safe cases; `reviewed` = Needs Review / Blocked cases with a `reviews` row; `pending` = those without |
 | flagged share; blocked share | (Needs Review + Blocked) / total; Blocked / total |
 | **oversight compliance** | (Safe cases + reviewed Needs Review and Blocked cases) / all cases: the share of cases for which every human decision the agent's verdict requires has been taken. A pending case counts as open, not as a breach: its action has not proceeded |
-| reviews by verdict; agreement rate | `reviews.verdict`; reviews that agree with the agent / all reviews |
+| reviews by verdict; agreement rate; decisions by label | `reviews.verdict`; Blocked reviews that uphold the block / all Blocked reviews (Needs Review reviews have no agreement); `needs_review_decisions` = approve / reject on Needs Review cases, `blocked_decisions` = reject (uphold) / override on Blocked cases |
 | overrides; per override-policy rule | `reviews` with verdict `override`, grouped by `policy_rule_id` |
 
 Every figure is recomputed from the raw tables with SQL in

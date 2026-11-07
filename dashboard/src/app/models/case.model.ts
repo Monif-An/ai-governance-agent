@@ -30,7 +30,8 @@ export interface Review {
   notes: string;
   policy_rule_id: string | null;
   timestamp: string;
-  agrees_with_agent: boolean;
+  // Defined only where the agent decided (Blocked); null for Needs Review.
+  agrees_with_agent: boolean | null;
 }
 
 export interface OverrideStatus {

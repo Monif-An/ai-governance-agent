@@ -211,7 +211,8 @@ def test_a_review_is_recorded_beside_the_decision(client: TestClient) -> None:
     assert after["decision"] == case["decision"]
     assert after["state"] == "reviewed" and after["allowed_verdicts"] == []
     assert after["review"]["verdict"] == "approve"
-    assert after["review"]["agrees_with_agent"] is True
+    # Needs Review: the agent made no decision for the human to agree with.
+    assert after["review"]["agrees_with_agent"] is None
     service = client.app.state.service  # type: ignore[attr-defined]
     events = service._store.audit_events(case["id"])
     assert [e["event"] for e in events] == ["case_created", "review_recorded"]

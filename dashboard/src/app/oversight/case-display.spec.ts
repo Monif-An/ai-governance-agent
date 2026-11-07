@@ -1,5 +1,6 @@
 import { makeCase } from '../testing/case.fixture';
 import {
+  agreementLine,
   caseRef,
   chipClass,
   confidenceText,
@@ -120,5 +121,10 @@ describe('case display', () => {
     expect(verdictMeaning('reject', 'Needs Review')).toBe('The action is stopped.');
     expect(verdictMeaning('reject', 'Blocked')).toBe('The block is upheld.');
     expect(verdictMeaning('override', 'Blocked')).toBe('The action proceeds against the block.');
+  });
+  it('says how the human decision relates to the agent, and nothing to agree with on Needs Review', () => {
+    expect(agreementLine(null, 'Needs Review')).toBe('The agent asked for this human decision (Needs Review, unchanged)');
+    expect(agreementLine(true, 'Blocked')).toBe("Upholds the agent's decision (Blocked, unchanged)");
+    expect(agreementLine(false, 'Blocked')).toBe("Departs from the agent's decision (Blocked, unchanged)");
   });
 });

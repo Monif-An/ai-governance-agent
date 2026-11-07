@@ -94,8 +94,10 @@ class ReviewOut(BaseModel):
     notes: str
     policy_rule_id: str | None
     timestamp: str
-    # False when the human departed from the agent's verdict (an override).
-    agrees_with_agent: bool
+    # Only defined where the agent decided (Blocked): true when the block is upheld,
+    # false for an override. None for Needs Review: the agent asked for a human
+    # decision and made none to agree with.
+    agrees_with_agent: bool | None
 
 
 class OverrideOut(BaseModel):
@@ -199,8 +201,12 @@ class ComplianceOut(BaseModel):
 class ReviewStatsOut(BaseModel):
     total: int
     by_verdict: dict[str, int]
-    # Reviews agreeing with the agent over all reviews; None before the first review.
+    # Blocked reviews that uphold the block over all Blocked reviews; None before one.
     agreement_rate: float | None
+    # What humans decided where the agent asked them to (Needs Review): approve / reject.
+    needs_review_decisions: dict[str, int]
+    # What humans did with the agent's blocks: reject (uphold) / override.
+    blocked_decisions: dict[str, int]
     overrides: int
     # Override count per override-policy rule that permitted it.
     override_policy_rules: dict[str, int]

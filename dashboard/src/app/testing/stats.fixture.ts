@@ -20,6 +20,8 @@ export function makeStats(overrides: Partial<Stats> = {}): Stats {
       agreement_rate: null,
       overrides: 0,
       override_policy_rules: {},
+      needs_review_decisions: { approve: 0, reject: 0 },
+      blocked_decisions: { reject: 0, override: 0 },
     },
     ...overrides,
   };

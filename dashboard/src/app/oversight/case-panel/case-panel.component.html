@@ -90,14 +90,11 @@
     <section class="review">
       <h3>Human review</h3>
       @if (c.review; as r) {
-        <div class="recorded" [class.recorded--departs]="!r.agrees_with_agent">
+        <div class="recorded" [class.recorded--departs]="r.agrees_with_agent === false">
           <p class="recorded-verdict">
             <strong>{{ verdictText(r.verdict) }}</strong>: {{ verdictMeaning(r.verdict, c.decision.status_label) }}
           </p>
-          <p class="recorded-agreement">
-            {{ r.agrees_with_agent ? "Agrees with the agent's decision" : "Departs from the agent's decision" }}
-            ({{ c.decision.status_label }}, unchanged)
-          </p>
+          <p class="recorded-agreement">{{ agreementLine(r.agrees_with_agent, c.decision.status_label) }}</p>
           <p class="recorded-by">By {{ reviewerName() }}, {{ r.timestamp | date: 'yyyy-MM-dd HH:mm' }}</p>
           @if (r.policy_rule_id) {
             <p class="recorded-policy">Under OVERRIDE-POLICY:{{ r.policy_rule_id }}</p>

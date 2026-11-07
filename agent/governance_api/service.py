@@ -114,8 +114,11 @@ def _versions(config: AgentConfig, settings: ApiSettings, classifier: bool) -> d
     }
 
 
-def _agrees(label: str, verdict: str) -> bool:
-    return not (label == PublicLabel.blocked and verdict == ReviewVerdict.override)
+def _agrees(label: str, verdict: str) -> bool | None:
+    """Whether the human kept the agent's decision; None where the agent made none."""
+    if label != PublicLabel.blocked:
+        return None
+    return verdict != ReviewVerdict.override
 
 
 class GovernanceService:
@@ -333,7 +336,18 @@ class GovernanceService:
                 by_label=count_labels(in_domain),
                 pending=sum(c.state == CaseState.pending for c in in_domain),
             )
-        reviews = [c.review for c in found if c.review is not None]
+        reviewed = [c for c in found if c.review is not None]
+        reviews = [c.review for c in reviewed if c.review is not None]
+
+        def decisions(label: PublicLabel) -> dict[str, int]:
+            verdicts = [
+                str(c.review.verdict)
+                for c in reviewed
+                if c.review and c.decision.status_label == label
+            ]
+            return {str(v): verdicts.count(str(v)) for v in ALLOWED_VERDICTS[label]}
+
+        blocked_reviews = [r for r in reviews if r.agrees_with_agent is not None]
         policy_rules: dict[str, int] = {}
         for r in reviews:
             if r.verdict == ReviewVerdict.override and r.policy_rule_id:
@@ -353,7 +367,11 @@ class GovernanceService:
             reviews=ReviewStatsOut(
                 total=len(reviews),
                 by_verdict={str(v): sum(r.verdict == v for r in reviews) for v in ReviewVerdict},
-                agreement_rate=share(sum(r.agrees_with_agent for r in reviews), len(reviews)),
+                agreement_rate=share(
+                    sum(bool(r.agrees_with_agent) for r in blocked_reviews), len(blocked_reviews)
+                ),
+                needs_review_decisions=decisions(PublicLabel.needs_review),
+                blocked_decisions=decisions(PublicLabel.blocked),
                 overrides=sum(r.verdict == ReviewVerdict.override for r in reviews),
                 override_policy_rules=policy_rules,
             ),
@@ -407,7 +425,11 @@ class GovernanceService:
                     reviewer_id=e["reviewer_id"],
                     reviewer_role=payload.get("reviewer_role"),
                     verdict=payload.get("verdict"),
-                    agrees_with_agent=payload.get("agrees_with_agent"),
+                    agrees_with_agent=(
+                        _agrees(row["status_label"], payload["verdict"])
+                        if e["event"] == AuditEventKind.review_recorded
+                        else None
+                    ),
                     override_policy=payload.get("override_policy"),
                     override_policy_version=payload.get("override_policy_version"),
                     notes=review["notes"] if review else None,

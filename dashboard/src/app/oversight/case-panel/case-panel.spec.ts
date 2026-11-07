@@ -71,7 +71,7 @@ function cases(): Case[] {
         notes: '',
         policy_rule_id: null,
         timestamp: '2026-10-30T11:05:00+00:00',
-        agrees_with_agent: true,
+        agrees_with_agent: null,
       },
     }),
     makeCase(3, 'Needs Review', {
@@ -244,7 +244,8 @@ describe('the explanation panel', () => {
     open(5);
     explain(5);
     expect(text('.recorded-verdict')).toEqual(['Approve: The action proceeds with your sign-off.']);
-    expect(text('.recorded-agreement')).toEqual(["Agrees with the agent's decision (Needs Review, unchanged)"]);
+    expect(text('.recorded-agreement')).toEqual(['The agent asked for this human decision (Needs Review, unchanged)']);
+    expect(panel.nativeElement.querySelector('.recorded--departs')).toBeNull();
     expect(text('.recorded-policy')).toEqual([]);
     expect(text('.recorded-notes')).toEqual(['No notes.']);
   });
@@ -272,7 +273,7 @@ describe('the explanation panel', () => {
         notes: '',
         policy_rule_id: null,
         timestamp: '2026-10-30T12:00:00+00:00',
-        agrees_with_agent: true,
+        agrees_with_agent: null,
       },
     });
     panel.detectChanges();

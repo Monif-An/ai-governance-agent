@@ -146,6 +146,40 @@ def test_a_review_row_names_the_reviewer_the_verdict_and_the_notes(trail: Any) -
     assert row["notes"] == "Upheld: no exception applies."
 
 
+def test_agreement_is_undefined_for_needs_review_even_in_rows_written_before(
+    trail: Any,
+) -> None:
+    client, ids = trail
+    _review(client, ids["grade"], "reject", "Stopped: no details given.", "rev-supervisor")
+    store = client.app.state.service._store  # type: ignore[attr-defined]
+    # A row as the first definition wrote it: "agrees" stored true for a Needs Review case.
+    diagnosis = ids["diagnosis"]
+    store.add_review(
+        diagnosis,
+        "rev-scholar",
+        "approve",
+        "Old-style row.",
+        None,
+        {
+            "verdict": "approve",
+            "agent_status_label": "Needs Review",
+            "agrees_with_agent": True,
+            "reviewer_role": "domain_reviewer",
+            "override_policy": None,
+            "override_policy_version": "1.0.0",
+        },
+    )
+    by_case = {r["case_id"]: r for r in _rows(client, event="review_recorded")}
+    assert by_case[ids["grade"]]["agrees_with_agent"] is None
+    assert by_case[diagnosis]["agrees_with_agent"] is None
+    assert by_case[ids["proctor"]]["agrees_with_agent"] is True
+    assert client.get(f"/cases/{diagnosis}").json()["review"]["agrees_with_agent"] is None
+    stats = client.get("/stats").json()["reviews"]
+    assert stats["agreement_rate"] == 1.0
+    assert stats["needs_review_decisions"] == {"approve": 1, "reject": 1}
+    assert stats["blocked_decisions"] == {"reject": 1, "override": 0}
+
+
 def test_an_override_row_names_the_policy_rule_that_permitted_it(tmp_path: Path) -> None:
     client = _client(tmp_path)
     case_id = _create(client, "proctoring_flag")
