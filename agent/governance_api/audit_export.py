@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 from governance_api.schemas import AUDIT_COLUMNS, AuditEventOut
+from src.models import PUBLIC_LABELS
 
 # A spreadsheet runs a cell that starts with one of these as a formula.
 _FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
@@ -27,7 +28,7 @@ def _cell(value: Any) -> str:
         return ""
     if isinstance(value, bool):
         return "true" if value else "false"
-    text = str(value)
+    text = "; ".join(str(v) for v in value) if isinstance(value, list) else str(value)
     # Free text (reviewer notes) must reach the auditor as text, never as a formula.
     return f"'{text}" if text.startswith(_FORMULA_START) else text
 
@@ -55,5 +56,7 @@ def to_json(rows: list[AuditEventOut], filters: dict[str, Any], exported_at: str
         "filters": {k: v for k, v in filters.items() if v is not None},
         "count": len(rows),
         "columns": list(AUDIT_COLUMNS),
+        # The export speaks the thesis labels; how the engine's values map to them.
+        "labels": {str(status): str(label) for status, label in PUBLIC_LABELS.items()},
         "events": [row.model_dump(mode="json") for row in rows],
     }

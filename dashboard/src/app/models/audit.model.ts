@@ -13,8 +13,8 @@ export interface AuditEvent {
   domain: string;
   intent: string;
   actor: string;
+  target: string;
   description: string | null;
-  agent_status: string;
   agent_status_label: DecisionLabel;
   coverage: string;
   submitted_autonomy_level: string | null;
@@ -26,6 +26,7 @@ export interface AuditEvent {
   review_reason: string | null;
   hold_reason: string | null;
   cited_rules_count: number;
+  cited_rule_ids: string[];
   deciding_rule_id: string | null;
   deciding_anchor: string | null;
   deciding_framework: string | null;

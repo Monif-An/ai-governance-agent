@@ -200,6 +200,11 @@ def _notes_required(verdict: ReviewVerdict, below_threshold: bool, contradicted:
     return below_threshold
 
 
+def _freeze_tag(version: str | None) -> str | None:
+    """The corpus freeze as its git tag (corpus-freeze-1.0)."""
+    return f"corpus-freeze-{version}" if version else None
+
+
 def _agrees(label: str, verdict: str) -> bool | None:
     """Whether the human kept the agent's decision; None where the agent made none."""
     if label == PublicLabel.blocked:
@@ -543,8 +548,8 @@ class GovernanceService:
                     domain=row["domain"],
                     intent=row["intent"],
                     actor=row["actor"],
+                    target=row["target"],
                     description=row["description"],
-                    agent_status=row["status"],
                     agent_status_label=PublicLabel(row["status_label"]),
                     coverage=row["coverage"],
                     submitted_autonomy_level=row["submitted_context"].get("autonomy_level"),
@@ -556,6 +561,7 @@ class GovernanceService:
                     review_reason=row["review_reason"],
                     hold_reason=row["hold_reason"],
                     cited_rules_count=len(row["cited_rules"]),
+                    cited_rule_ids=list(row["cited_rules"]),
                     deciding_rule_id=lead.get("rule_id"),
                     deciding_anchor=lead.get("source_anchor"),
                     deciding_framework=lead.get("framework"),
@@ -574,7 +580,7 @@ class GovernanceService:
                     notes=(
                         review["notes"] if review else (payload.get("notes") if refused else None)
                     ),
-                    corpus_freeze=row["agent_versions"].get("corpus_freeze"),
+                    corpus_freeze=_freeze_tag(row["agent_versions"].get("corpus_freeze")),
                 )
             )
         return trail

@@ -117,7 +117,7 @@ def test_every_row_carries_the_chain_from_verdict_to_framework(trail: Any) -> No
         assert row["deciding_framework"] == "EU_AI_ACT"
         assert row["cited_rules_count"] == study["total_cited"]
         assert row["hold_reason"] == study["hold_reason"]
-        assert row["corpus_freeze"] == "1.0"
+        assert row["corpus_freeze"] == "corpus-freeze-1.0"
         assert row["reviewer_id"] is None and row["verdict"] is None and row["notes"] is None
 
 
@@ -126,10 +126,26 @@ def test_the_agent_fields_agree_with_what_case_created_recorded(trail: Any) -> N
     stored = {e["id"]: e for e in _store_events(client) if e["event"] == "case_created"}
     for row in _rows(client, event="case_created"):
         payload = stored[row["event_id"]]["payload"]
-        assert row["agent_status"] == payload["status"]
         assert row["agent_status_label"] == payload["status_label"]
         assert row["coverage"] == payload["coverage"]
         assert row["cited_rules_count"] == payload["cited_rules_count"]
+
+
+def test_every_row_names_the_affected_party_and_every_cited_rule(trail: Any) -> None:
+    client, ids = trail
+    for row in _rows(client):
+        case = client.get(f"/cases/{row['case_id']}").json()
+        assert row["target"] == case["target"] == "x"
+        assert row["cited_rule_ids"] == case["decision"]["cited_rules"]
+        assert len(row["cited_rule_ids"]) == row["cited_rules_count"]
+    raw = client.get("/audit-events/export", params={"format": "csv"}).content
+    table = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
+    grade = next(r for r in table if r["case_id"] == str(ids["grade"]))
+    assert (
+        grade["cited_rule_ids"].split("; ")
+        == client.get(f"/cases/{ids['grade']}").json()["decision"]["cited_rules"]
+    )
+    assert grade["corpus_freeze"] == "corpus-freeze-1.0"
 
 
 def test_a_review_row_names_the_reviewer_the_verdict_and_the_notes(trail: Any) -> None:
@@ -212,7 +228,9 @@ def test_the_json_export_is_the_listed_rows_with_an_envelope(trail: Any) -> None
         response.headers["content-disposition"],
     )
     doc = response.json()
-    assert list(doc) == ["exported_at", "filters", "count", "columns", "events"]
+    assert list(doc) == ["exported_at", "filters", "count", "columns", "labels", "events"]
+    assert doc["labels"] == {"approved": "Safe", "escalated": "Needs Review", "denied": "Blocked"}
+    assert "agent_status" not in doc["columns"]
     assert doc["filters"] == {"domain": "education"}
     assert doc["columns"] == list(AUDIT_COLUMNS)
     assert doc["events"] == _rows(client, domain="education")
@@ -237,6 +255,8 @@ def test_the_csv_export_has_the_same_rows_and_columns(trail: Any) -> None:
             return ""
         if isinstance(value, bool):
             return "true" if value else "false"
+        if isinstance(value, list):
+            return "; ".join(value)
         return str(value)
 
     assert table[1:] == [[cell(r[c]) for c in AUDIT_COLUMNS] for r in listed]

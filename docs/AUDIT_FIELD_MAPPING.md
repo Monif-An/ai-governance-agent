@@ -61,8 +61,8 @@ that permitted it (`override_policy` = `OVERRIDE-POLICY:<id>`, a rule of
 
 ## 3. Export columns
 
-The JSON export carries these fields per event (with `exported_at`, `filters`, `count` and
-`columns` around them); the CSV export has these columns, in this order. The CSV is UTF-8
+The JSON export carries these fields per event (with `exported_at`, `filters`, `count`,
+`columns` and `labels` around them); the CSV export has these columns, in this order. The CSV is UTF-8
 with a byte-order mark, so Excel opens it with the notes intact.
 
 | Column | Stored at | Produced by | Meaning |
@@ -74,9 +74,9 @@ with a byte-order mark, so Excel opens it with the notes intact.
 | `domain` | `cases.domain` | the submitted action (`Action.domain`) | education, healthcare, or a domain outside coverage |
 | `intent` | `cases.intent` | the submitted action, or the intent classifier for free text (`Action.intent`) | which of the 20 action intents |
 | `actor` | `cases.actor` | the submitted action (`Action.actor`) | provider, deployer, … |
+| `target` | `cases.target` | the submitted action (`Action.target`) | the affected party (student, patient …) as given; the dashboard flags a placeholder such as `x` |
 | `description` | `cases.description` | the submitter (`ActionRequest.description`, optional, at most 2,000 characters); **never read by the agent** | what the action is, in the submitter's words, so the reviewer has the facts; empty when none was supplied (for free text, the text itself is `cases.source_text`) |
-| `agent_status` | `cases.status` (= `case_created` payload `status`) | `Decision.status` | the engine's internal value: `approved`, `escalated`, `denied` |
-| `agent_status_label` | `cases.status_label` (= `case_created` payload `status_label`) | `PUBLIC_LABELS[Decision.status]` | the verdict in the thesis vocabulary: Safe, Needs Review, Blocked |
+| `agent_status_label` | `cases.status_label` (= `case_created` payload `status_label`) | `PUBLIC_LABELS[Decision.status]` | the verdict in the thesis vocabulary: Safe, Needs Review, Blocked. The export carries this label only; the engine's internal value (`approved` / `escalated` / `denied`) is in `GET /cases`, and the JSON export's `labels` gives the mapping |
 | `coverage` | `cases.coverage` (= `case_created` payload `coverage`) | the decision engine's `governance_decision` audit record | `covered`, `no_rule_coverage`, `out_of_coverage` |
 | `submitted_autonomy_level` | `cases.submitted_context.autonomy_level` | the submitter (`ActionRequest.autonomy_level`) | the autonomy level as stated; empty when not stated |
 | `submitted_human_in_the_loop` | `cases.submitted_context.human_in_the_loop` | the submitter (`ActionRequest.human_in_the_loop`, `true` / `false` / not stated) | whether a human approves before the action takes effect, as stated; empty when not stated. Only `true` is passed to the agent |
@@ -87,6 +87,7 @@ with a byte-order mark, so Excel opens it with the notes intact.
 | `review_reason` | `cases.review_reason` | `Decision.review_reason` | why a case was raised by something other than a rule: `low_confidence`, `out_of_coverage` |
 | `hold_reason` | `cases.hold_reason` | `Decision.hold_reason` | why a would-be block was held for review: `practice_review`, `condition`, `actor_unresolved` |
 | `cited_rules_count` | length of `cases.cited_rules` (= `case_created` payload `cited_rules_count`) | `Decision.cited_rules` | how many rules the decision cites |
+| `cited_rule_ids` | `cases.cited_rules` | `Decision.cited_rules` | every rule the decision cites, in the engine's order; CSV joins them with `; ` |
 | `deciding_rule_id` | `cases.explanation.citations[0].rule_id` | `Explanation.citations[0]` (`CitedRuleExplanation.rule_id`), from the rule schema's `rule_id` | the matched rule that decided the case |
 | `deciding_anchor` | `cases.explanation.citations[0].source_anchor` | rule schema `source_anchor` | the article (provision) the rule comes from |
 | `deciding_framework` | `cases.explanation.citations[0].framework` | rule schema `framework` | the framework of that article |
@@ -99,7 +100,7 @@ with a byte-order mark, so Excel opens it with the notes intact.
 | `notes` | `reviews.notes` | `ReviewRequest.notes` (mandatory to stop an action, to uphold or override a block, and to approve an action whose intent was classified below the confidence threshold; the case says which in `notes_required_for`) | the reviewer's justification; in CSV a note starting with `= + - @` or a tab is prefixed with `'` so a spreadsheet shows it as text |
 | `refusal_status` | `review_refused` payload `status` | the API | for a refused review attempt: the status it was answered with (403 not permitted, 404 unknown reviewer, 409 not possible, 422 missing or invalid); empty for other events |
 | `refusal_reason` | `review_refused` payload `reason` | the API | the API's reason for the refusal, in words; the attempted verdict is in `verdict` and the attempted notes in `notes` |
-| `corpus_freeze` | `cases.agent_versions.corpus_freeze` | `agent/corpus/corpus_freeze.json` `version` | the frozen corpus the decision was made on |
+| `corpus_freeze` | `cases.agent_versions.corpus_freeze` | `agent/corpus/corpus_freeze.json` `version` | the frozen corpus the decision was made on, as its git tag (`corpus-freeze-1.0`), so a spreadsheet keeps it as text |
 
 Further case fields not in the trail, available from `GET /cases/{id}`:
 `cases.explanation` (the explanation exactly as shown to the reviewer: summary, up to five
@@ -118,12 +119,12 @@ state), as exported:
 | Column | Value |
 |---|---|
 | `event` | `case_created` |
-| `agent_status` / `agent_status_label` | `denied` / **Blocked** |
+| `agent_status_label` | **Blocked** (the engine's `denied`) |
 | `deciding_rule_id` | `EU-5(f)-0103-R01` |
 | `deciding_anchor` | `EU-Art5(1)(f)` |
 | `deciding_framework` | `EU_AI_ACT` |
 | `cited_rules_count` | 1 |
-| `corpus_freeze` | 1.0 |
+| `corpus_freeze` | `corpus-freeze-1.0` |
 
 Following the chain: `EU-5(f)-0103-R01` in `rules_enriched.jsonl` has `obligation`
 `prohibited`, `severity` `critical`, `clause_id` `EU-5(f)-0103`; that clause in

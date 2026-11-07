@@ -212,8 +212,9 @@ class AuditEventOut(BaseModel):
     domain: str
     intent: str
     actor: str
+    target: str
     description: str | None
-    agent_status: str
+    # The thesis label only; the engine's internal value is in GET /cases.
     agent_status_label: PublicLabel
     coverage: str
     submitted_autonomy_level: str | None
@@ -225,6 +226,8 @@ class AuditEventOut(BaseModel):
     review_reason: str | None
     hold_reason: str | None
     cited_rules_count: int
+    # Every rule the decision cites (CSV: joined with "; ").
+    cited_rule_ids: list[str]
     # The explanation's first citation: the provision that decided the case.
     deciding_rule_id: str | None
     deciding_anchor: str | None
@@ -239,6 +242,7 @@ class AuditEventOut(BaseModel):
     # review_refused only: the status the API answered and its reason.
     refusal_status: int | None
     refusal_reason: str | None
+    # The frozen corpus as its tag (corpus-freeze-1.0), so spreadsheets keep it as text.
     corpus_freeze: str | None
 
 

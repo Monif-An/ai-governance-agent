@@ -23,8 +23,8 @@ function event(id: number, overrides: Partial<AuditEvent> = {}): AuditEvent {
     domain: 'education',
     intent: 'proctoring_flag',
     actor: 'deployer',
+    target: 'student',
     description: null,
-    agent_status: 'denied',
     agent_status_label: 'Blocked',
     coverage: 'covered',
     submitted_autonomy_level: null,
@@ -36,6 +36,7 @@ function event(id: number, overrides: Partial<AuditEvent> = {}): AuditEvent {
     review_reason: null,
     hold_reason: null,
     cited_rules_count: 1,
+    cited_rule_ids: ['EU-5(f)-0103-R01'],
     deciding_rule_id: 'EU-5(f)-0103-R01',
     deciding_anchor: 'EU-Art5(1)(f)',
     deciding_framework: 'EU_AI_ACT',
@@ -65,7 +66,7 @@ function trail(): AuditEvent[] {
       override_policy_version: '1.0.0',
       notes: 'Medical exception invoked.',
     }),
-    event(2, { case_id: 2, domain: 'healthcare', intent: 'clinical_documentation', agent_status: 'approved', agent_status_label: 'Safe', deciding_anchor: null, deciding_framework: null, deciding_rule_id: null }),
+    event(2, { case_id: 2, domain: 'healthcare', intent: 'clinical_documentation', agent_status_label: 'Safe', deciding_anchor: null, deciding_framework: null, deciding_rule_id: null }),
     event(1),
   ];
 }
