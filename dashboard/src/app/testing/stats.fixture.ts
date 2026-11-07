@@ -1,8 +1,8 @@
 import { Stats } from '../models/stats.model';
 
 export const COMPLIANCE_DEFINITION =
-  "Share of cases for which every human decision the agent's verdict requires has been taken: " +
-  'Safe cases plus reviewed Needs Review and Blocked cases, over all cases.';
+  'Share of cases for which every human decision the case requires has been taken: ' +
+  'Safe cases whose declared context does not contradict itself, plus reviewed cases, over all cases.';
 
 /** Statistics shaped as the API returns them, for specs (15 cases, 3 settled, by default). */
 export function makeStats(overrides: Partial<Stats> = {}): Stats {

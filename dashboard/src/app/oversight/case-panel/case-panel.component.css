@@ -144,3 +144,8 @@ p {
   font-weight: 700;
   color: #7e5109;
 }
+
+.context-inferred {
+  font-size: 0.82rem;
+  color: #7f8c8d;
+}

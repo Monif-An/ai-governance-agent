@@ -23,7 +23,7 @@
   <div class="kpi-card kpi-card--pending">
     <span class="kpi-label">Waiting for a human</span>
     <span class="kpi-value kpi-pending">{{ n ? n.waiting : '–' }}</span>
-    <span class="kpi-sub kpi-pending-parts">Needs Review and Blocked cases not yet reviewed</span>
+    <span class="kpi-sub kpi-pending-parts">Cases that need a human decision and have none yet</span>
   </div>
   <div class="kpi-card kpi-card--compliance" [attr.title]="n?.complete?.definition ?? null">
     <span class="kpi-label">Human decisions complete</span>
@@ -32,7 +32,8 @@
     </span>
     <span class="kpi-sub kpi-compliance-share">{{ percentText(n?.complete?.value) }} of cases</span>
     <span class="kpi-definition">
-      Safe cases need no human decision; every Needs Review and Blocked case needs one.
+      Safe cases need no human decision, unless their declared context contradicts itself;
+      every Needs Review and Blocked case needs one.
       Cases waiting are open, not breaches: their actions have not gone ahead.
     </span>
   </div>

@@ -150,7 +150,7 @@ describe('the explanation panel', () => {
     expect(text('.what')).toEqual(['triage_decision · healthcare · deployer → patient']);
     expect(text('.source')).toEqual(['The ward system put patients in order of urgency.']);
     expect(text('.confidence--low')).toEqual(['Classifier confidence 0.54, below the threshold']);
-    expect(text('.context-item')).toEqual([
+    expect(text('.context--read .context-item')).toEqual([
       'autonomy level: human on the loop',
       'human in the loop: yes',
       'safeguards: audit_log',
@@ -177,6 +177,61 @@ describe('the explanation panel', () => {
     explain(5);
     expect(text('.warning--no-description')[0]).toContain('No description of the action was supplied.');
     expect(text('.warning--target')).toEqual(['The affected party is not named ("x").']);
+  });
+
+  it('shows the context as submitted beside the one read, and flags a contradiction', () => {
+    service.select(null);
+    service.load();
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
+    const contradicted = makeCase(9, 'Safe', {
+      state: 'pending',
+      allowed_verdicts: ['approve', 'reject'],
+      notes_required_for: ['approve', 'reject'],
+      context: { autonomy_level: 'advisory', human_in_the_loop: true, safeguards: [] },
+      submitted_context: { autonomy_level: 'advisory', human_in_the_loop: false, safeguards: null },
+      context_notes: [
+        { field: 'human_in_the_loop', submitted: false, read: true, kind: 'contradicted', reason: 'the autonomy level advisory implies a human in the loop' },
+      ],
+      case_review_reason: 'contradictory_declared_context',
+    });
+    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush([contradicted]));
+    open(9);
+    explain(9, explanation({ status_label: 'Safe' }));
+    expect(text('.context--submitted .context-item')).toEqual([
+      'autonomy level: advisory',
+      'human in the loop: no',
+      'safeguards: not stated',
+    ]);
+    expect(text('.context--read .context-item')).toEqual([
+      'autonomy level: advisory',
+      'human in the loop: yes',
+      'safeguards: none',
+    ]);
+    expect(text('.warning--contradiction')[0]).toBe(
+      "Contradictory declared context. The submission said human in the loop: no; the agent read yes, because the autonomy level advisory implies a human in the loop. The agent's verdict stays Safe, but the case waits for a human decision.",
+    );
+    expect(text('.reason')).toEqual(['Review required: contradictory declared context']);
+    expect(text('h2 .chip')).toEqual(['Safe']);
+    expect(panel.nativeElement.querySelector('app-review-form')).toBeTruthy();
+  });
+
+  it('shows an inferred value as a note, without a warning', () => {
+    service.select(null);
+    service.load();
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
+    const inferred = makeCase(9, 'Safe', {
+      context_notes: [
+        { field: 'human_in_the_loop', submitted: null, read: true, kind: 'inferred', reason: 'the autonomy level advisory implies a human in the loop' },
+      ],
+    });
+    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush([inferred]));
+    open(9);
+    explain(9, explanation({ status_label: 'Safe' }));
+    expect(text('.context-inferred')).toEqual([
+      'human in the loop was not stated; the agent read yes, because the autonomy level advisory implies a human in the loop.',
+    ]);
+    expect(text('.warning--contradiction')).toEqual([]);
+    expect(text('.review .none')).toEqual(['Safe cases are not reviewed.']);
   });
 
   it('shows a supplied description at the top of the action', () => {

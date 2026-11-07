@@ -29,7 +29,13 @@
       @if (confidenceText(c); as confidence) {
         <p class="confidence" [class.confidence--low]="c.below_threshold">{{ confidence }}</p>
       }
-      <p class="context">
+      <p class="context context--submitted">
+        <strong>Context, as submitted:</strong>
+        @for (line of contextLines(c.submitted_context); track line) {
+          <span class="context-item">{{ line }}</span>
+        }
+      </p>
+      <p class="context context--read">
         <strong>Context, as the agent read it:</strong>
         @for (line of contextLines(c.context); track line) {
           <span class="context-item">{{ line }}</span>
@@ -37,6 +43,18 @@
           <span class="context-item">none declared</span>
         }
       </p>
+      @for (n of c.context_notes; track n.field) {
+        @if (n.kind === 'contradicted') {
+          <p class="warning warning--contradiction" role="note">
+            <strong>Contradictory declared context.</strong> {{ contextNoteText(n) }}
+            @if (c.decision.status_label === 'Safe') {
+              The agent's verdict stays Safe, but the case waits for a human decision.
+            }
+          </p>
+        } @else {
+          <p class="context-inferred">{{ contextNoteText(n) }}</p>
+        }
+      }
       <p class="created">Decided {{ c.created_at | date: 'yyyy-MM-dd HH:mm' }}</p>
     </section>
 

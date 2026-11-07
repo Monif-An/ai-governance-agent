@@ -1,4 +1,4 @@
-import { Case, DecisionLabel, ReviewVerdict } from '../models/case.model';
+import { Case, ContextNote, DecisionLabel, ReviewVerdict } from '../models/case.model';
 
 /** How a case is put into words and ordered on screen; no decision is made here. */
 
@@ -34,6 +34,10 @@ export function caseRef(c: Case): string {
 /** Why the agent decided as it did, from the fields the agent itself set. */
 export function reasonText(c: Case): string {
   const d = c.decision;
+  // A Safe case the API sent to a human: the reason is the case's, not the rules'.
+  if (c.case_review_reason === 'contradictory_declared_context' && d.status_label === 'Safe') {
+    return 'Review required: contradictory declared context';
+  }
   if (d.hold_reason) return HOLD[d.hold_reason] ?? `Held: ${d.hold_reason}`;
   if (d.review_reason) return REVIEW[d.review_reason] ?? d.review_reason;
   const local = c.leading_citation?.framework === 'LOCAL_POLICY';
@@ -74,10 +78,26 @@ export function coverageText(coverage: string): string {
 export function contextLines(context: Record<string, unknown>): string[] {
   return Object.entries(context).map(([key, value]) => {
     const name = key.replace(/_/g, ' ');
+    if (value === null || value === undefined) return `${name}: not stated`;
     if (typeof value === 'boolean') return `${name}: ${value ? 'yes' : 'no'}`;
     if (Array.isArray(value)) return `${name}: ${value.length ? value.join(', ') : 'none'}`;
     return `${name}: ${String(value).replace(/_/g, ' ')}`;
   });
+}
+
+function yesNo(value: unknown): string {
+  if (value === true) return 'yes';
+  if (value === false) return 'no';
+  return value === null || value === undefined ? 'not stated' : String(value).replace(/_/g, ' ');
+}
+
+/** One context difference in words: what was submitted, what the agent read, and why. */
+export function contextNoteText(n: ContextNote): string {
+  const field = n.field.replace(/_/g, ' ');
+  if (n.kind === 'contradicted') {
+    return `The submission said ${field}: ${yesNo(n.submitted)}; the agent read ${yesNo(n.read)}, because ${n.reason}.`;
+  }
+  return `${field} was not stated; the agent read ${yesNo(n.read)}, because ${n.reason}.`;
 }
 
 export function confidenceText(c: Case): string | null {

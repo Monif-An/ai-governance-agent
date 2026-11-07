@@ -237,7 +237,7 @@ describe('the oversight page', () => {
     expect(kpis.nativeElement.textContent).not.toContain('Awaiting review');
     expect(kpis.nativeElement.textContent).not.toContain('Oversight compliance');
     expect(kpis.nativeElement.querySelector('.kpi-card--compliance').getAttribute('title')).toContain(
-      'Safe cases plus reviewed',
+      'plus reviewed cases',
     );
   });
 

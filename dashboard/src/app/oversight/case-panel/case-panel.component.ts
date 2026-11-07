@@ -13,6 +13,7 @@ import {
   chipClass,
   confidenceText,
   contextLines,
+  contextNoteText,
   coverageText,
   isPlaceholderTarget,
   reasonText,
@@ -65,6 +66,7 @@ export class CasePanelComponent {
   readonly chipClass = chipClass;
   readonly confidenceText = confidenceText;
   readonly contextLines = contextLines;
+  readonly contextNoteText = contextNoteText;
   readonly coverageText = coverageText;
   readonly isPlaceholderTarget = isPlaceholderTarget;
   readonly uncertainIntentText = uncertainIntentText;

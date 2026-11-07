@@ -5,6 +5,7 @@ import {
   chipClass,
   confidenceText,
   contextLines,
+  contextNoteText,
   coverageText,
   isPlaceholderTarget,
   rolesText,
@@ -152,5 +153,18 @@ describe('case display', () => {
     );
     expect(uncertainIntentText(makeCase(2, 'Needs Review', { intent_confidence: 0.9 }))).toBeNull();
     expect(uncertainIntentText(makeCase(3, 'Needs Review'))).toBeNull();
+  });
+  it('says that a contradicted Safe case needs a human, and writes context notes in words', () => {
+    const c = makeCase(1, 'Safe', { case_review_reason: 'contradictory_declared_context' });
+    expect(reasonText(c)).toBe('Review required: contradictory declared context');
+    const blocked = makeCase(2, 'Blocked', { case_review_reason: 'contradictory_declared_context' });
+    expect(reasonText(blocked)).toBe('Prohibited by the cited rule');
+    expect(contextLines({ human_in_the_loop: null, autonomy_level: null })).toEqual([
+      'human in the loop: not stated',
+      'autonomy level: not stated',
+    ]);
+    expect(
+      contextNoteText({ field: 'autonomy_level', submitted: null, read: 'human_in_the_loop', kind: 'inferred', reason: 'a human in the loop implies the autonomy level human_in_the_loop' }),
+    ).toBe('autonomy level was not stated; the agent read human in the loop, because a human in the loop implies the autonomy level human_in_the_loop.');
   });
 });
