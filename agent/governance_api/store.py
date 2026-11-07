@@ -27,6 +27,7 @@ from sqlalchemy import (
     Text,
     create_engine,
     event,
+    inspect,
     select,
 )
 from sqlalchemy.engine import Engine
@@ -47,6 +48,8 @@ cases = Table(
     Column("target", String, nullable=False),
     Column("context", JSON, nullable=False),
     Column("source_text", Text),
+    # The submitter's own words about a structured action; never read by the agent.
+    Column("description", Text),
     Column("intent_confidence", Float),
     Column("status", String, nullable=False),
     Column("status_label", String, nullable=False),
@@ -139,6 +142,15 @@ class CaseStore:
     def __init__(self, database_url: str) -> None:
         self.engine = _engine(database_url)
         metadata.create_all(self.engine)
+        # create_all never adds a column to an existing table: refuse a store from before.
+        present = {c["name"] for c in inspect(self.engine).get_columns("cases")}
+        missing = sorted({c.name for c in cases.columns} - present)
+        if missing:
+            raise RuntimeError(
+                f"The case store at {database_url} was created by an earlier version and "
+                f"lacks the column(s) {', '.join(missing)}. Delete it and seed it again "
+                "(python -m governance_api.seed)."
+            )
 
     def ensure_reviewers(self, rows: Iterable[tuple[str, str, str]]) -> None:
         """Add each (id, name, role) reviewer that is not there yet."""

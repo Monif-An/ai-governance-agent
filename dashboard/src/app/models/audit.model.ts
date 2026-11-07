@@ -13,6 +13,7 @@ export interface AuditEvent {
   domain: string;
   intent: string;
   actor: string;
+  description: string | null;
   agent_status: string;
   agent_status_label: DecisionLabel;
   coverage: string;

@@ -22,6 +22,7 @@ export function makeCase(
     actor: 'provider',
     target: 'x',
     context: {},
+    description: null,
     source_text: null,
     intent_confidence: null,
     below_threshold: false,

@@ -23,6 +23,7 @@ function event(id: number, overrides: Partial<AuditEvent> = {}): AuditEvent {
     domain: 'education',
     intent: 'proctoring_flag',
     actor: 'deployer',
+    description: null,
     agent_status: 'denied',
     agent_status_label: 'Blocked',
     coverage: 'covered',

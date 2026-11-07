@@ -79,6 +79,8 @@ export interface Case {
   actor: string;
   target: string;
   context: Record<string, unknown>;
+  // The submitter's own words about a structured action; the agent does not read it.
+  description: string | null;
   source_text: string | null;
   intent_confidence: number | null;
   below_threshold: boolean;

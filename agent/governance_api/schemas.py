@@ -42,6 +42,9 @@ class ActionRequest(BaseModel):
     autonomy_level: AutonomyLevel | None = None
     human_in_the_loop: bool = False
     safeguards: list[str] = Field(default_factory=list)
+    # What the action is, in the submitter's words, for the reviewer. The agent does
+    # not read it: a structured action is decided on its intent and context alone.
+    description: str | None = Field(default=None, max_length=2000)
 
     @model_validator(mode="after")
     def _one_source(self) -> ActionRequest:
@@ -49,6 +52,8 @@ class ActionRequest(BaseModel):
             raise ValueError("give exactly one of 'intent' and 'text'")
         if self.text is not None and not self.text.strip():
             raise ValueError("'text' is empty")
+        if self.description is not None and not self.description.strip():
+            return self.model_copy(update={"description": None})
         return self
 
     def payload(self) -> dict[str, Any]:
@@ -115,6 +120,7 @@ class CaseOut(BaseModel):
     actor: str
     target: str
     context: dict[str, Any]
+    description: str | None
     source_text: str | None
     intent_confidence: float | None
     # From the agent's record: the classified intent was below τ. True also when a
@@ -161,6 +167,7 @@ class AuditEventOut(BaseModel):
     domain: str
     intent: str
     actor: str
+    description: str | None
     agent_status: str
     agent_status_label: PublicLabel
     coverage: str

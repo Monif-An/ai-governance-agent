@@ -72,6 +72,7 @@ The JSON export carries these fields per event (with `exported_at`, `filters`, `
 | `domain` | `cases.domain` | the submitted action (`Action.domain`) | education, healthcare, or a domain outside coverage |
 | `intent` | `cases.intent` | the submitted action, or the intent classifier for free text (`Action.intent`) | which of the 20 action intents |
 | `actor` | `cases.actor` | the submitted action (`Action.actor`) | provider, deployer, … |
+| `description` | `cases.description` | the submitter (`ActionRequest.description`, optional, at most 2,000 characters); **never read by the agent** | what the action is, in the submitter's words, so the reviewer has the facts; empty when none was supplied (for free text, the text itself is `cases.source_text`) |
 | `agent_status` | `cases.status` (= `case_created` payload `status`) | `Decision.status` | the engine's internal value: `approved`, `escalated`, `denied` |
 | `agent_status_label` | `cases.status_label` (= `case_created` payload `status_label`) | `PUBLIC_LABELS[Decision.status]` | the verdict in the thesis vocabulary: Safe, Needs Review, Blocked |
 | `coverage` | `cases.coverage` (= `case_created` payload `coverage`) | the decision engine's `governance_decision` audit record | `covered`, `no_rule_coverage`, `out_of_coverage` |
