@@ -33,6 +33,7 @@ An `audit_events` row holds `id`, `timestamp`, `event`, `case_id`, `reviewer_id`
 `payload`:
 
 - `case_created`: `status`, `status_label`, `coverage`, `cited_rules_count`;
+- `review_refused`: `verdict` and `notes` as attempted, `reviewer_role` (empty for an unknown reviewer, whose given id is kept as `reviewer_id_given`), `status`, `reason`. Written for every refused attempt on an existing case; not for a case that does not exist, nor for a request refused by validation before the service runs (a malformed body). If writing it fails, the refusal still holds, the reviewer is told, the failure is logged at error level and counted in `/health` as `audit_write_failures`. An *accepted* review whose record cannot be written does not take effect;
 - `review_recorded`: `verdict`, `agent_status_label`, `agrees_with_agent`, `reviewer_role`,
   `override_policy` (`OVERRIDE-POLICY:<id>` or null), `override_policy_version`.
 
@@ -96,6 +97,8 @@ with a byte-order mark, so Excel opens it with the notes intact.
 | `override_policy` | `review_recorded` payload `override_policy` (= `reviews.policy_rule_id` with the `OVERRIDE-POLICY:` prefix) | the override policy rule that permitted the override | the organisation rule behind an override; empty otherwise |
 | `override_policy_version` | `review_recorded` payload `override_policy_version` | `config/override_policy.json` `policy_version` | which version of the override policy was in force |
 | `notes` | `reviews.notes` | `ReviewRequest.notes` (mandatory to stop an action, to uphold or override a block, and to approve an action whose intent was classified below the confidence threshold; the case says which in `notes_required_for`) | the reviewer's justification; in CSV a note starting with `= + - @` or a tab is prefixed with `'` so a spreadsheet shows it as text |
+| `refusal_status` | `review_refused` payload `status` | the API | for a refused review attempt: the status it was answered with (403 not permitted, 404 unknown reviewer, 409 not possible, 422 missing or invalid); empty for other events |
+| `refusal_reason` | `review_refused` payload `reason` | the API | the API's reason for the refusal, in words; the attempted verdict is in `verdict` and the attempted notes in `notes` |
 | `corpus_freeze` | `cases.agent_versions.corpus_freeze` | `agent/corpus/corpus_freeze.json` `version` | the frozen corpus the decision was made on |
 
 Further case fields not in the trail, available from `GET /cases/{id}`:

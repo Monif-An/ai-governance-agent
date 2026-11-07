@@ -3,7 +3,7 @@
 
 import { DecisionLabel, ReviewVerdict } from './case.model';
 
-export type AuditEventKind = 'case_created' | 'review_recorded';
+export type AuditEventKind = 'case_created' | 'review_recorded' | 'review_refused';
 
 export interface AuditEvent {
   event_id: number;
@@ -36,5 +36,8 @@ export interface AuditEvent {
   override_policy: string | null;
   override_policy_version: string | null;
   notes: string | null;
+  // review_refused only: the status the API answered and its reason.
+  refusal_status: number | null;
+  refusal_reason: string | null;
   corpus_freeze: string | null;
 }

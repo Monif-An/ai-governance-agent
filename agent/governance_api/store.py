@@ -226,6 +226,21 @@ class CaseStore:
                 )
             )
 
+    def add_event(
+        self, case_id: int, event_name: str, reviewer_id: str | None, payload: dict[str, Any]
+    ) -> None:
+        """Append one audit event on its own (a refused review attempt)."""
+        with self.engine.begin() as conn:
+            conn.execute(
+                audit_events.insert().values(
+                    timestamp=now(),
+                    event=event_name,
+                    case_id=case_id,
+                    reviewer_id=reviewer_id,
+                    payload=payload,
+                )
+            )
+
     def case(self, case_id: int) -> dict[str, Any] | None:
         with self.engine.connect() as conn:
             row = conn.execute(select(cases).where(cases.c.id == case_id)).first()

@@ -52,6 +52,16 @@ if TYPE_CHECKING:
 
 _PKG_ROOT = Path(__file__).parent.parent
 
+logger = logging.getLogger(__name__)
+
+# The status each refusal is answered with (the app maps the same classes).
+_REFUSAL_STATUS: dict[type[Exception], int] = {}
+
+_AUDIT_GAP = (
+    "Your attempt was refused. Recording it in the audit trail failed; "
+    "please inform the administrator."
+)
+
 # The fixed reviewer table of the MVP (no authentication; a stated limitation).
 DEFAULT_REVIEWERS: tuple[tuple[str, str, str], ...] = (
     ("rev-supervisor", "Supervisor", ReviewerRole.supervisor),
@@ -109,6 +119,11 @@ class ForbiddenError(PermissionError):
 
 class UnavailableError(RuntimeError):
     """Free text submitted while the classifier is switched off."""
+
+
+_REFUSAL_STATUS.update(
+    {NotFoundError: 404, ConflictError: 409, InvalidReviewError: 422, ForbiddenError: 403}
+)
 
 
 class _Capture(logging.Handler):
@@ -212,6 +227,8 @@ class GovernanceService:
         self._classifier = classifier
         self.override_policy = OverridePolicy(settings.override_policy_path)
         self.versions = _versions(config, settings, classifier is not None)
+        # Refused attempts whose audit event could not be written, since start-up.
+        self.audit_write_failures = 0
         # The audit capture swaps logger levels, so decisions run one at a time.
         self._lock = threading.Lock()
         store.ensure_reviewers(DEFAULT_REVIEWERS)
@@ -445,6 +462,15 @@ class GovernanceService:
             return {str(v): verdicts.count(str(v)) for v in kinds}
 
         blocked_reviews = [r for r in reviews if r.agrees_with_agent is not None]
+        ids = {c.id for c in found}
+        attempts = [
+            e["payload"].get("status")
+            for e in self._store.audit_events(event_name=AuditEventKind.review_refused)
+            if e["case_id"] in ids
+        ]
+        refused = {"total": len(attempts)} | {
+            str(code): attempts.count(code) for code in sorted({a for a in attempts if a})
+        }
         policy_rules: dict[str, int] = {}
         for r in reviews:
             if r.verdict == ReviewVerdict.override and r.policy_rule_id:
@@ -470,6 +496,7 @@ class GovernanceService:
                 needs_review_decisions=decisions(PublicLabel.needs_review),
                 blocked_decisions=decisions(PublicLabel.blocked),
                 safe_decisions=decisions(PublicLabel.safe),
+                refused=refused,
                 overrides=sum(r.verdict == ReviewVerdict.override for r in reviews),
                 override_policy_rules=policy_rules,
             ),
@@ -502,6 +529,7 @@ class GovernanceService:
             payload = e["payload"]
             lead = self._lead(row)
             review = found.get(row["id"]) if e["event"] == AuditEventKind.review_recorded else None
+            refused = e["event"] == AuditEventKind.review_refused
             contradicted = any(
                 n.kind == "contradicted"
                 for n in _context_notes(row["submitted_context"], row["context"])
@@ -539,9 +567,13 @@ class GovernanceService:
                         if e["event"] == AuditEventKind.review_recorded
                         else None
                     ),
+                    refusal_status=payload.get("status") if refused else None,
+                    refusal_reason=payload.get("reason") if refused else None,
                     override_policy=payload.get("override_policy"),
                     override_policy_version=payload.get("override_policy_version"),
-                    notes=review["notes"] if review else None,
+                    notes=(
+                        review["notes"] if review else (payload.get("notes") if refused else None)
+                    ),
                     corpus_freeze=row["agent_versions"].get("corpus_freeze"),
                 )
             )
@@ -558,11 +590,61 @@ class GovernanceService:
         return self._store.reviewers()
 
     def review(self, case_id: int, request: ReviewRequest) -> CaseOut:
-        """Record a reviewer's verdict beside the agent's decision; never change it."""
+        """Record a reviewer's verdict beside the agent's decision; never change it.
+
+        A refused attempt on an existing case is itself recorded (review_refused). The
+        refusal holds whatever happens to that record; an accepted review that cannot
+        be written does not take effect and fails loudly.
+        """
         row = self._store.case(case_id)
         if row is None:
             raise NotFoundError(f"case {case_id} not found")
         reviewer = self._store.reviewer(request.reviewer_id)
+        try:
+            return self._review(case_id, row, reviewer, request)
+        except tuple(_REFUSAL_STATUS) as refusal:
+            raise self._refused(case_id, reviewer, request, refusal) from None
+
+    def _refused(
+        self,
+        case_id: int,
+        reviewer: dict[str, Any] | None,
+        request: ReviewRequest,
+        refusal: Exception,
+    ) -> Exception:
+        """Record the refused attempt; return the refusal to raise (unchanged if recorded)."""
+        payload = {
+            "verdict": str(request.verdict),
+            "notes": request.notes,
+            "reviewer_role": reviewer["role"] if reviewer else None,
+            "reviewer_id_given": request.reviewer_id,
+            "status": _REFUSAL_STATUS[type(refusal)],
+            "reason": str(refusal),
+        }
+        try:
+            self._store.add_event(
+                case_id,
+                AuditEventKind.review_refused,
+                reviewer["id"] if reviewer else None,
+                payload,
+            )
+        except Exception:
+            # The refusal still holds; the gap is logged, counted and told to the reviewer.
+            self.audit_write_failures += 1
+            logger.error(
+                "audit write failed for a refused review of case %s", case_id, exc_info=True
+            )
+            reason = str(refusal).rstrip(".")
+            return type(refusal)(f"{reason}. {_AUDIT_GAP}")
+        return refusal
+
+    def _review(
+        self,
+        case_id: int,
+        row: dict[str, Any],
+        reviewer: dict[str, Any] | None,
+        request: ReviewRequest,
+    ) -> CaseOut:
         if reviewer is None:
             raise NotFoundError(f"reviewer '{request.reviewer_id}' not found")
         label = PublicLabel(row["status_label"])

@@ -87,6 +87,8 @@ def create_app(
             "classifier_loaded": service.classifier_loaded,
             "override_policy_version": service.override_policy.policy_version or None,
             "override_rules": len(service.override_policy.rules()),
+            # Refused attempts whose audit event could not be written, since start-up.
+            "audit_write_failures": service.audit_write_failures,
             "agent_versions": service.versions,
         }
 

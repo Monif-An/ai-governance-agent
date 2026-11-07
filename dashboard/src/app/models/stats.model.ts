@@ -17,6 +17,8 @@ export interface ReviewStats {
   needs_review_decisions: Record<string, number>;
   blocked_decisions: Record<string, number>;
   safe_decisions: Record<string, number>;
+  // Review attempts the API refused, by status; never counted as reviews.
+  refused: Record<string, number>;
 }
 
 export interface DomainStats {

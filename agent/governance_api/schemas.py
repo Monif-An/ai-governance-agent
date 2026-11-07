@@ -188,6 +188,8 @@ class ReviewerOut(BaseModel):
 class AuditEventKind(StrEnum):
     case_created = "case_created"
     review_recorded = "review_recorded"
+    # A review the API refused (wrong role, missing notes, already reviewed ...).
+    review_refused = "review_refused"
 
 
 class ExportFormat(StrEnum):
@@ -234,6 +236,9 @@ class AuditEventOut(BaseModel):
     override_policy: str | None
     override_policy_version: str | None
     notes: str | None
+    # review_refused only: the status the API answered and its reason.
+    refusal_status: int | None
+    refusal_reason: str | None
     corpus_freeze: str | None
 
 
@@ -266,6 +271,8 @@ class ReviewStatsOut(BaseModel):
     blocked_decisions: dict[str, int]
     # Safe cases sent to a human (a contradictory declared context): approve / reject.
     safe_decisions: dict[str, int]
+    # Review attempts the API refused; never counted as reviews.
+    refused: dict[str, int]
     overrides: int
     # Override count per override-policy rule that permitted it.
     override_policy_rules: dict[str, int]

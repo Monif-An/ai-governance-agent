@@ -176,6 +176,7 @@ def test_an_empty_store_has_no_shares(tmp_path: Path) -> None:
         "needs_review_decisions": {"approve": 0, "reject": 0},
         "blocked_decisions": {"reject": 0, "override": 0},
         "safe_decisions": {"approve": 0, "reject": 0},
+        "refused": {"total": 0},
     }
 
 

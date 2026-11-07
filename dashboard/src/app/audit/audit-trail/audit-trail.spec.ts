@@ -46,6 +46,8 @@ function event(id: number, overrides: Partial<AuditEvent> = {}): AuditEvent {
     override_policy: null,
     override_policy_version: null,
     notes: null,
+    refusal_status: null,
+    refusal_reason: null,
     corpus_freeze: '1.0',
     ...overrides,
   };

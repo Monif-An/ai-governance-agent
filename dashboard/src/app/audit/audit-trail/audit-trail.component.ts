@@ -12,6 +12,7 @@ const MVP_DOMAINS = ['education', 'healthcare'];
 const EVENT_TEXT: Record<AuditEventKind, string> = {
   case_created: 'Agent decided',
   review_recorded: 'Review recorded',
+  review_refused: 'Review refused',
 };
 
 export function eventText(kind: AuditEventKind): string {

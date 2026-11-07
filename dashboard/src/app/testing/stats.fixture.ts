@@ -23,6 +23,7 @@ export function makeStats(overrides: Partial<Stats> = {}): Stats {
       needs_review_decisions: { approve: 0, reject: 0 },
       blocked_decisions: { reject: 0, override: 0 },
       safe_decisions: { approve: 0, reject: 0 },
+      refused: { total: 0 },
     },
     ...overrides,
   };
