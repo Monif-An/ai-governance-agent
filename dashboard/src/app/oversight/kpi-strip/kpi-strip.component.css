@@ -1,6 +1,6 @@
 .kpi-strip {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 16px;
 }
 
@@ -31,6 +31,7 @@
 }
 
 .kpi-card--total   { border-left-color: #3498db; }
+.kpi-card--safe    { border-left-color: #2e8b57; }
 .kpi-card--review  { border-left-color: #f39c12; }
 .kpi-card--blocked { border-left-color: #e74c3c; }
 .kpi-card--pending { border-left-color: #8e44ad; }
@@ -53,8 +54,25 @@
   color: #a93226;
 }
 
+@media (max-width: 1200px) {
+  .kpi-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media (max-width: 900px) {
   .kpi-strip {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+.kpi-link {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #2e86c1;
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
 }

@@ -8,10 +8,10 @@ export function percentText(share: number | null | undefined): string {
 }
 
 /**
- * The API's figures over every case in the store (GET /stats). Nothing is counted
- * here, so the strip shows exactly what the store records. The three
- * problem-statement metrics are evaluation results (they need ground truth), so
- * they are not here.
+ * The API's figures over every case in the store (GET /stats), in the reviewer's words.
+ * Nothing is counted here, so the strip shows exactly what the store records. The three
+ * problem-statement metrics are evaluation results (they need ground truth), so they are
+ * not here.
  */
 @Component({
   selector: 'app-kpi-strip',
@@ -25,16 +25,27 @@ export class KpiStripComponent {
   readonly figures = computed(() => {
     const s = this.service.stats();
     if (s === null) return null;
+    const share = (n: number) => (s.total ? n / s.total : null);
+    const safe = s.by_label['Safe'] ?? 0;
+    const needsReview = s.by_label['Needs Review'] ?? 0;
     return {
       total: s.total,
-      needsReview: s.by_label['Needs Review'] ?? 0,
-      needsReviewShare: s.total ? (s.by_label['Needs Review'] ?? 0) / s.total : null,
+      safe,
+      safeShare: share(safe),
+      needsReview,
+      needsReviewShare: share(needsReview),
       blocked: s.by_label['Blocked'] ?? 0,
       blockedShare: s.blocked_share,
-      pending: s.by_state['pending'] ?? 0,
-      compliance: s.oversight_compliance,
+      waiting: s.by_state['pending'] ?? 0,
+      // Shown as "Human decisions complete": the API's oversight compliance, unchanged.
+      complete: s.oversight_compliance,
     };
   });
 
   readonly percentText = percentText;
+
+  /** Open the Safe cases in the queue: they are never pending, so not in the default view. */
+  showSafe(): void {
+    this.service.setFilters({ state: 'all', decision: 'Safe' });
+  }
 }

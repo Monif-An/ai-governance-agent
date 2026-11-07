@@ -226,10 +226,16 @@ describe('the oversight page', () => {
     expect(text(kpis, '.kpi-review-share')).toEqual(['53 % of cases']);
     expect(text(kpis, '.kpi-blocked')).toEqual(['4']);
     expect(text(kpis, '.kpi-blocked-share')).toEqual(['27 % of cases']);
+    expect(text(kpis, '.kpi-safe')).toEqual(['3']);
+    expect(text(kpis, '.kpi-safe-share')).toEqual(['20 % of cases']);
     expect(text(kpis, '.kpi-pending')).toEqual(['12']);
-    expect(text(kpis, '.kpi-compliance')).toEqual(['20 %']);
-    expect(text(kpis, '.kpi-compliance-parts')).toEqual(['3 of 15 cases']);
-    expect(text(kpis, '.kpi-definition')[0]).toContain('every human decision');
+    expect(text(kpis, '.kpi-card--pending .kpi-label')).toEqual(['Waiting for a human']);
+    expect(text(kpis, '.kpi-card--compliance .kpi-label')).toEqual(['Human decisions complete']);
+    expect(text(kpis, '.kpi-compliance')).toEqual(['3 of 15']);
+    expect(text(kpis, '.kpi-compliance-share')).toEqual(['20 % of cases']);
+    expect(text(kpis, '.kpi-definition')[0]).toContain('not breaches');
+    expect(kpis.nativeElement.textContent).not.toContain('Awaiting review');
+    expect(kpis.nativeElement.textContent).not.toContain('Oversight compliance');
     expect(kpis.nativeElement.querySelector('.kpi-card--compliance').getAttribute('title')).toContain(
       'Safe cases plus reviewed',
     );
@@ -251,8 +257,23 @@ describe('the oversight page', () => {
     );
     kpis.detectChanges();
     expect(text(kpis, '.kpi-total')).toEqual(['0']);
-    expect(text(kpis, '.kpi-compliance')).toEqual(['–']);
+    expect(text(kpis, '.kpi-compliance')).toEqual(['0 of 0']);
+    expect(text(kpis, '.kpi-compliance-share')).toEqual(['– of cases']);
     expect(text(kpis, '.kpi-review-share')).toEqual(['– of cases']);
+  });
+
+  it('opens the Safe cases in the queue from their card', () => {
+    const kpis = render(KpiStripComponent);
+    service.load();
+    respond([], cases());
+    kpis.detectChanges();
+    (kpis.nativeElement.querySelector('.show-safe') as HTMLButtonElement).click();
+    expect(service.filters()).toEqual({ state: 'all', decision: 'Safe', domain: null, rule: null });
+    const filtered = http.match((r) => r.url === `${BASE}/cases` && r.params.get('decision') === 'Safe');
+    expect(filtered.length).toBe(1);
+    expect(filtered[0].request.params.has('state')).toBeFalse();
+    filtered[0].flush([cases()[3]]);
+    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush(cases()));
   });
 
   it('says when the figures cannot be read, and keeps the queue', () => {
