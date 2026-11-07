@@ -125,3 +125,22 @@ p {
 .message--error {
   color: #a93226;
 }
+
+.description {
+  padding: 6px 10px;
+  border-left: 3px solid #2e86c1;
+  background: #f4f8fc;
+}
+
+.warning {
+  padding: 6px 10px;
+  border-left: 3px solid #b9770e;
+  background: #fef5e7;
+  color: #7e5109;
+  font-size: 0.88rem;
+}
+
+.uncertain {
+  font-weight: 700;
+  color: #7e5109;
+}

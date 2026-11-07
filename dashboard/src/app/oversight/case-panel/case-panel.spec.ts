@@ -93,7 +93,7 @@ function cases(): Case[] {
         hold_reason: null,
         coverage: 'covered',
       },
-      agent_versions: { corpus_freeze: '1.0', tau: 0.6 },
+      agent_versions: { corpus_freeze: '1.0', confidence_threshold: 0.6 },
     }),
     makeCase(1, 'Safe', { leading_citation: null }),
   ];
@@ -156,6 +156,39 @@ describe('the explanation panel', () => {
       'safeguards: audit_log',
     ]);
     explain(3);
+  });
+
+  it('leads with an uncertain intent, before the reason the rules give', () => {
+    open(3);
+    explain(3);
+    expect(text('.uncertain')).toEqual(['Intent uncertain: classifier confidence 0.54, below the threshold 0.60']);
+    const why = panel.nativeElement.querySelector('.why') as HTMLElement;
+    expect(why.querySelector('p')?.className).toBe('uncertain');
+    open(5);
+    explain(5);
+    expect(text('.uncertain')).toEqual([]);
+  });
+
+  it('shows the description, or warns that none was supplied', () => {
+    open(3);
+    explain(3);
+    expect(text('.warning--no-description')).toEqual([]);
+    open(5);
+    explain(5);
+    expect(text('.warning--no-description')[0]).toContain('No description of the action was supplied.');
+    expect(text('.warning--target')).toEqual(['The affected party is not named ("x").']);
+  });
+
+  it('shows a supplied description at the top of the action', () => {
+    service.select(null);
+    service.load();
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
+    const described = makeCase(9, 'Needs Review', { description: 'Example: a mark raised from 58 to 64.', target: 'student' });
+    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush([described]));
+    open(9);
+    explain(9);
+    expect(text('.description')).toEqual(['Example: a mark raised from 58 to 64.']);
+    expect(text('.warning')).toEqual([]);
   });
 
   it("shows why: the reason, the explanation's summary, the rationale and coverage", () => {
@@ -295,7 +328,7 @@ describe('the explanation panel', () => {
   it("lists the agent's versions", () => {
     open(3);
     explain(3);
-    expect(text('.versions dt')).toEqual(['corpus_freeze', 'tau']);
-    expect(text('.versions dd')).toEqual(['"1.0"', '0.6']);
+    expect(text('.versions dt')).toEqual(['confidence_threshold', 'corpus_freeze']);
+    expect(text('.versions dd')).toEqual(['0.6', '"1.0"']);
   });
 });

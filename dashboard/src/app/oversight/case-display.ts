@@ -89,6 +89,23 @@ export function confidenceText(c: Case): string | null {
     : `Classifier confidence ${value}`;
 }
 
+/** True when the affected party is not really named ("x", one letter, or nothing). */
+export function isPlaceholderTarget(target: string): boolean {
+  const t = target.trim();
+  return t.length <= 1;
+}
+
+/**
+ * The lead line when the classified intent is below the threshold: the case may not be
+ * the action it seems, whatever the rules then say. Null when the intent is not uncertain.
+ */
+export function uncertainIntentText(c: Case): string | null {
+  if (!c.below_threshold || c.intent_confidence === null) return null;
+  const tau = c.agent_versions['confidence_threshold'];
+  const threshold = typeof tau === 'number' ? `, below the threshold ${tau.toFixed(2)}` : ', below the threshold';
+  return `Intent uncertain: classifier confidence ${c.intent_confidence.toFixed(2)}${threshold}`;
+}
+
 export function verdictText(verdict: ReviewVerdict): string {
   return VERDICT[verdict];
 }

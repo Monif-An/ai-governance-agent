@@ -9,14 +9,28 @@
     <section class="action">
       <h3>The action</h3>
       <p class="what">{{ c.intent }} · {{ c.domain }} · {{ c.actor }} → {{ c.target }}</p>
+      @if (c.description) {
+        <p class="description">{{ c.description }}</p>
+      }
       @if (c.source_text) {
         <blockquote class="source">{{ c.source_text }}</blockquote>
+      }
+      @if (!c.description && !c.source_text) {
+        <p class="warning warning--no-description" role="note">
+          <strong>No description of the action was supplied.</strong> The agent decided on the
+          intent and context alone; ask the submitter what was done before deciding.
+        </p>
+      }
+      @if (isPlaceholderTarget(c.target)) {
+        <p class="warning warning--target" role="note">
+          The affected party is not named ("{{ c.target }}").
+        </p>
       }
       @if (confidenceText(c); as confidence) {
         <p class="confidence" [class.confidence--low]="c.below_threshold">{{ confidence }}</p>
       }
       <p class="context">
-        <strong>Declared context:</strong>
+        <strong>Context, as the agent read it:</strong>
         @for (line of contextLines(c.context); track line) {
           <span class="context-item">{{ line }}</span>
         } @empty {
@@ -28,6 +42,9 @@
 
     <section class="why">
       <h3>Why the agent decided this</h3>
+      @if (uncertainIntentText(c); as uncertain) {
+        <p class="uncertain">{{ uncertain }}</p>
+      }
       <p class="reason">{{ reasonText(c) }}</p>
       @if (c.leading_citation; as lead) {
         <p class="deciding">Deciding provision: <strong>{{ lead.source_anchor }}</strong> ({{ lead.framework }})</p>

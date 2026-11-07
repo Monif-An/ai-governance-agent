@@ -14,8 +14,10 @@ import {
   confidenceText,
   contextLines,
   coverageText,
+  isPlaceholderTarget,
   reasonText,
   stateText,
+  uncertainIntentText,
   verdictMeaning,
   verdictText,
 } from '../case-display';
@@ -64,6 +66,8 @@ export class CasePanelComponent {
   readonly confidenceText = confidenceText;
   readonly contextLines = contextLines;
   readonly coverageText = coverageText;
+  readonly isPlaceholderTarget = isPlaceholderTarget;
+  readonly uncertainIntentText = uncertainIntentText;
   readonly reasonText = reasonText;
   readonly stateText = stateText;
   readonly verdictMeaning = verdictMeaning;

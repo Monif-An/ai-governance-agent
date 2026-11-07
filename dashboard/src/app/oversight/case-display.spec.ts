@@ -6,9 +6,11 @@ import {
   confidenceText,
   contextLines,
   coverageText,
+  isPlaceholderTarget,
   reasonText,
   sortCases,
   stateText,
+  uncertainIntentText,
   verdictMeaning,
   verdictText,
 } from './case-display';
@@ -126,5 +128,23 @@ describe('case display', () => {
     expect(agreementLine(null, 'Needs Review')).toBe('The agent asked for this human decision (Needs Review, unchanged)');
     expect(agreementLine(true, 'Blocked')).toBe("Upholds the agent's decision (Blocked, unchanged)");
     expect(agreementLine(false, 'Blocked')).toBe("Departs from the agent's decision (Blocked, unchanged)");
+  });
+  it('flags a target that does not name the affected party', () => {
+    expect(['x', 'X', '', ' ', 'p'].map(isPlaceholderTarget)).toEqual([true, true, true, true, true]);
+    expect(['student', 'patient', 'ab'].map(isPlaceholderTarget)).toEqual([false, false, false]);
+  });
+
+  it('writes the uncertain-intent line only below the threshold', () => {
+    const below = makeCase(1, 'Needs Review', {
+      intent_confidence: 0.42,
+      below_threshold: true,
+      agent_versions: { confidence_threshold: 0.6 },
+    });
+    expect(uncertainIntentText(below)).toBe('Intent uncertain: classifier confidence 0.42, below the threshold 0.60');
+    expect(uncertainIntentText({ ...below, agent_versions: {} })).toBe(
+      'Intent uncertain: classifier confidence 0.42, below the threshold',
+    );
+    expect(uncertainIntentText(makeCase(2, 'Needs Review', { intent_confidence: 0.9 }))).toBeNull();
+    expect(uncertainIntentText(makeCase(3, 'Needs Review'))).toBeNull();
   });
 });
