@@ -59,10 +59,30 @@ def test_no_path_means_no_overrides() -> None:
     assert not refusal.permitted and "No rule" in refusal.reason
 
 
-def test_the_shipped_example_grants_nothing() -> None:
+def test_the_shipped_policy_grants_only_the_art5_1_f_exception_to_supervisors() -> None:
+    # The supervisor's policy (2026-11-07): one permission, the provision's own exception.
     policy = OverridePolicy(DEFAULT_OVERRIDE_POLICY)
-    assert policy.policy_version == "1.0.0"
-    assert policy.rules() == []
+    assert policy.policy_version == "1.1.0"
+    assert [(r.id, r.kind, r.roles) for r in policy.rules()] == [
+        ("emotion-recognition-medical-safety", "legal_exception", [ReviewerRole.supervisor])
+    ]
+    rules = Path(__file__).parent.parent / "corpus" / "rules" / "rules_enriched.jsonl"
+    prohibited = [
+        json.loads(line)
+        for line in rules.read_text(encoding="utf-8").splitlines()
+        if json.loads(line)["obligation"] == "prohibited"
+    ]
+    assert len(prohibited) > 1
+    for rule in prohibited:
+        case = BlockedCase(
+            intent="proctoring_flag",
+            domain="education",
+            leading_rule_id=rule["rule_id"],
+            leading_framework=rule["framework"],
+        )
+        overridable = rule["rule_id"] == "EU-5(f)-0103-R01"
+        assert policy.permission(case, ReviewerRole.supervisor).permitted is overridable
+        assert not policy.permission(case, ReviewerRole.domain_reviewer).permitted
 
 
 def test_a_legal_exception_permits_only_its_rule_and_roles(tmp_path: Path) -> None:

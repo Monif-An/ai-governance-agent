@@ -1,5 +1,18 @@
 {
-  "policy_version": "1.0.0",
-  "description": "Example organisation override policy (M4-P39). It decides which reviewer roles may override which Blocked cases, and never changes the agent's verdict. It ships with no rules: out of the box no block can be overridden. A rule either lifts a block the organisation's own local policy forced (kind own_block, matched by local_policy_id) or invokes an exception written into the provision itself (kind legal_exception, with the exception stated). Every override needs notes and is recorded against the rule that permitted it. Edit under the same review as the local-policy overlay.",
-  "rules": []
+  "policy_version": "1.1.0",
+  "description": "Organisation override policy proposed by the supervisor (2026-11-07) after the P43 pilot walkthrough. It decides only which reviewer roles may record an override on a Blocked case; it never changes the agent's verdict, every override needs written notes, and each is recorded against the rule that permitted it. It grants one permission: a supervisor may invoke the exception written into Art. 5(1)(f) itself (emotion recognition intended for medical or safety reasons). Deliberately not overridable: Art. 5(1)(a), (b), (c) and (e), which have no exception; Art. 5(1)(h), whose exceptions need prior judicial or independent authorisation (Art. 5(3)) that a reviewer cannot give; Art. 5(1)(d) and (g), law-enforcement carve-outs outside the organisation's domains (education, healthcare); and every other rule the corpus stores as prohibited (e.g. Art. 78(3), Art. 26(8), CAC articles), because those blocks come from corpus readings to be corrected in the corpus, not lifted by a reviewer. Domain reviewers may never override. Review this file under the same process as the local-policy overlay; changing it requires a new policy_version.",
+  "rules": [
+    {
+      "id": "emotion-recognition-medical-safety",
+      "kind": "legal_exception",
+      "match": {
+        "rule_id": "EU-5(f)-0103-R01",
+        "framework": "EU_AI_ACT"
+      },
+      "roles": ["supervisor"],
+      "exception": "Art. 5(1)(f) EU AI Act: the prohibition does not apply where the use of the AI system is intended to be put in place or into the market for medical or safety reasons.",
+      "reason": "Only the provision's own exception may lift this block. The supervisor must state in the notes the specific medical or safety purpose, the evidence that the system is used for that purpose and not for monitoring or assessing people (e.g. exam proctoring or performance evaluation does not qualify), and who is accountable for the use. If the case record does not show this, uphold the block.",
+      "enabled": true
+    }
+  ]
 }
