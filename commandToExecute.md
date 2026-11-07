@@ -240,22 +240,33 @@ dashboard at `localhost`, so the page would stay empty.
 
 ### The review queue (the page that opens first)
 
-- **The figures at the top:** total cases, how many need review, how many are blocked, how
-  many are waiting for a reviewer, and **oversight compliance**. Oversight compliance is
-  the share of cases for which every human decision the agent asked for has been taken.
-  On a fresh store it is **20 %** (3 of 15 cases): the 3 Safe cases need nobody, and the
-  other 12 are waiting. Each review raises it.
+- **The figures at the top:** total cases; how many are Safe, Need Review and are Blocked;
+  how many are **waiting for a human**; and **human decisions complete** (the project's
+  *oversight compliance*): the cases for which every human decision the agent asked for has
+  been taken. On a fresh store it reads **3 of 15** (20 %): the 3 Safe cases need nobody,
+  and the other 12 are waiting. Waiting cases are open, not breaches: their actions have not
+  gone ahead. Each review raises it. **Show in the queue** on the Safe card lists the Safe
+  cases, which never appear among the pending ones.
 - **The queue:** the cases waiting for a human. The tabs and drop-downs filter by state,
   decision, domain or rule.
-- **Click a case** to open its explanation on the right: what the AI wanted to do, why the
-  agent decided as it did, the regulation articles it relied on with their exact wording,
-  and what the agent recommends.
+- **Click a case** to open its explanation on the right: what the AI wanted to do (its
+  description, or a warning when none was supplied), why the agent decided as it did
+  (starting with "Intent uncertain" when the classifier was not sure what the action is),
+  the regulation article that decided it with its exact wording (the other articles are
+  folded; click "Show the provision's text"), and what the agent recommends.
 - **Review a case:** choose yourself as reviewer, choose a verdict, add a note, and click
   **Record review**.
-  - **Needs Review** cases offer **Approve** (the action goes ahead with your sign-off) and **Reject**.
-  - **Blocked** cases offer **Reject** (the block stands) and **Override**. Override is greyed
-    out with the reason when the organisation's override policy does not allow it. In the
-    project as delivered, no override is allowed.
+  - **Needs Review** cases offer **Approve** (the action goes ahead with your sign-off) and
+    **Stop the action**.
+  - **Blocked** cases offer **Uphold block** (the block stands) and **Override**.
+  - A note is **required** to stop an action, to uphold or override a block, and to approve
+    an action the classifier was unsure about; the form says "(required)" when it is.
+  - **Override** follows the organisation's override policy. As delivered, the policy allows
+    one override: a **supervisor** may override the Article 5(1)(f) emotion-recognition block
+    when the article's own exception (medical or safety reasons) applies, stating the purpose,
+    the evidence and who is accountable. The ground and its conditions are shown under the
+    button before you click. For any other block, or for a reviewer who is not a supervisor,
+    Override is greyed out with the reason. An override asks for a second, confirming click.
 
   The review is recorded **beside** the agent's decision. It never changes the decision.
 
@@ -335,6 +346,10 @@ Then open **http://localhost:4200**.
 1. Stop window 1 (Ctrl + C).
 2. Delete the file `C:\ai-governance-agent\agent\var\cases.db`.
 3. Run C2 (put the example cases in) and C3 (start the agent) again.
+
+**After updating the code**, if the agent stops at start-up with *"The case store … was
+created by an earlier version and lacks the column(s) …"*: the store comes from before the
+update. Start again with a clean store (above).
 
 ---
 

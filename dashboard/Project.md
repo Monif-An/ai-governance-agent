@@ -41,18 +41,20 @@ agent/governance_api  (FastAPI + SQLite case store)  <--HTTP-->  dashboard/ (Ang
 
 | Surface | State |
 |---|---|
-| `/queue` — oversight page (`oversight/`) | **live.** Alert banner (newest case awaiting review), KPI strip from `GET /stats` (total, Needs Review and Blocked with their shares, awaiting review, oversight compliance), review queue (filters: state, decision, domain, rule id; sorting; reason, deciding provision, free-text confidence and low-confidence badge), and the panel of the selected case, kept in the URL (`/queue?case=<id>`) |
-| Explanation panel (`case-panel/`) | **live.** The action (free text, confidence, declared context), why (reason, deciding provision, summary, rationale, coverage), each cited provision with framework, category, severity, obligation and its verbatim sentence, "and N more" with every cited rule id on demand, recommended action, agent versions. The explanation is the snapshot stored with the case, read once per case |
-| Review form (`review-form/`) | **live.** Reviewer from `GET /reviewers` (remembered for the tab only); verdict buttons = the case's `allowed_verdicts`; Override disabled with `override.reason` unless permitted, then notes required and a confirming click; `POST /cases/{id}/review`; refusals (403 / 409 / 422) shown in words; on success the recorded review appears beside the unchanged decision and the queue reloads |
+| `/queue` — oversight page (`oversight/`) | **live.** Alert banner (newest case awaiting review), KPI strip from `GET /stats` (total; Safe, Needs Review and Blocked with their shares; waiting for a human; human decisions complete), Safe card opens the Safe cases, review queue (filters: state, decision, domain, rule id; sorting; reason, deciding provision, free-text confidence and low-confidence badge), and the panel of the selected case, kept in the URL (`/queue?case=<id>`) |
+| Explanation panel (`case-panel/`) | **live.** The action (description, or a warning when none was supplied; a placeholder affected party flagged; free text, confidence, context as the agent read it), why ("Intent uncertain" first when below the threshold, reason, deciding provision, summary, rationale, coverage), the deciding provision's verbatim sentence open and the others folded, "and N more" with every cited rule id on demand, recommended action, agent versions. The explanation is the snapshot stored with the case, read once per case |
+| Review form (`review-form/`) | **live.** Reviewer from `GET /reviewers` (remembered for the tab only); verdict buttons = the case's `allowed_verdicts`, labelled Approve / Stop the action (Needs Review) and Uphold block / Override (Blocked); notes required for the verdicts in `notes_required_for`; Override shows the policy ground before the click, and is disabled with the reason unless permitted for the chosen reviewer's role; a confirming click; refusals in words ("Not permitted: …"); on success the recorded review appears beside the unchanged decision and the queue reloads |
 | `/audit` — audit trail (`audit/audit-trail/`) | **live.** `GET /audit-events`, newest first: time, event, case (linked to `/queue?case=<id>`), domain and intent, agent's decision, deciding provision and framework, reviewer and role, verdict, agreement, override-policy rule, notes; filters event / domain / reviewer sent to the API; **Export JSON / CSV** links carry the same filters. Every column is mapped in `docs/AUDIT_FIELD_MAPPING.md` |
-| Oversight compliance (KPI) | **live.** The share of cases for which every human decision the agent's verdict requires has been taken: (Safe + reviewed Needs Review and Blocked) / all cases. Shown with its parts ("3 of 15 cases") and its definition; computed by the API, never in the browser. Not a measure of correctness against expert labels |
+| Oversight compliance (KPI "Human decisions complete") | **live.** The share of cases for which every human decision the agent's verdict requires has been taken: (Safe + reviewed Needs Review and Blocked) / all cases. Shown as "3 of 15" with its share and a plain explanation; computed by the API, never in the browser. Not a measure of correctness against expert labels |
 
-## Review rules the UI must follow (decided 2026-10-30)
+## Review rules the UI must follow (decided 2026-10-30, extended after the walkthrough 2026-11-07)
 
 - Safe cases are not reviewed.
-- Needs Review → `approve` (proceeds with human sign-off) or `reject`.
-- Blocked → `reject` (block upheld) or `override`. An override is offered only when the
-  case's `override.permitted` is true; notes are mandatory.
+- Needs Review → `approve` (proceeds with human sign-off) or `reject` (shown "Stop the action").
+- Blocked → `reject` (shown "Uphold block") or `override`. An override is offered only when
+  the case's `override.permitted` is true and a ground names the reviewer's role.
+- Notes are required for the verdicts in the case's `notes_required_for`.
+- Agreement with the agent is defined only for Blocked cases (`agrees_with_agent` is null for Needs Review).
 - Use the case's `allowed_verdicts` and `override` from the API; never re-derive them.
 - A review never changes the agent's decision: show both.
 

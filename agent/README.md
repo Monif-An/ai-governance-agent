@@ -169,9 +169,12 @@ The server fits the free-text classifier once at start-up (about 7 s).
 | `GET /reviewers`, `GET /health` | the fixed reviewer table; versions and what is loaded |
 
 **Reviews sit beside the agent's decision and never change it.** Safe cases are not
-reviewed. A Needs Review case takes `approve` (proceeds with human sign-off) or `reject`;
-a Blocked case takes `reject` (the block is upheld) or `override`. One review resolves a
-case. `cases`, `reviews` and `audit_events` are append-only: the store has no update or
+reviewed. A Needs Review case takes `approve` (proceeds with human sign-off) or `reject`
+(the action is stopped); a Blocked case takes `reject` (the block is upheld) or `override`.
+Notes are required for `reject`, for `override`, and for `approve` when the classified
+intent was below the confidence threshold; each case lists them in `notes_required_for`.
+One review resolves a case. A structured action may carry a `description` for the
+reviewer, which the agent does not read. `cases`, `reviews` and `audit_events` are append-only: the store has no update or
 delete path, and SQLite triggers refuse one.
 
 **Overrides follow the organisation's override policy** (`config/override_policy.json`,
@@ -181,8 +184,12 @@ reviewer roles may override which blocks, and never changes the agent's verdict.
 rule either lifts a block the organisation's own overlay forced (`own_block`, matched by
 `local_policy_id`) or invokes an exception written into the provision itself
 (`legal_exception`, with the `exception` stated). An override needs notes and is
-recorded against the rule that permitted it (`OVERRIDE-POLICY:<id>`). The shipped file
-has no rules, and a missing or invalid file grants nothing.
+recorded against the rule that permitted it (`OVERRIDE-POLICY:<id>`). A Blocked case's
+`override.grounds` lists the rules that fit it, with their roles, exception and reason,
+so the reviewer sees the ground before acting. The shipped policy (v1.1.0, proposed by
+the supervisor) grants one permission: a supervisor may invoke the Art. 5(1)(f) exception
+(emotion recognition for medical or safety reasons); its description lists what is
+deliberately not overridable. A missing or invalid file grants nothing.
 
 ---
 
