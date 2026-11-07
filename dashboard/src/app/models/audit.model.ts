@@ -7,7 +7,7 @@ export type AuditEventKind = 'case_created' | 'review_recorded';
 
 export interface AuditEvent {
   event_id: number;
-  timestamp: string;
+  timestamp_utc: string;
   event: AuditEventKind;
   case_id: number;
   domain: string;

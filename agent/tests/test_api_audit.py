@@ -225,8 +225,9 @@ def test_the_csv_export_has_the_same_rows_and_columns(trail: Any) -> None:
     assert response.status_code == 200
     assert response.headers["content-type"] == "text/csv; charset=utf-8"
     assert response.headers["content-disposition"].endswith('.csv"')
+    assert response.content.startswith(b"\xef\xbb\xbf")
     assert "\r" not in response.text
-    table = list(csv.reader(io.StringIO(response.text)))
+    table = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig"))))
     assert table[0] == list(AUDIT_COLUMNS)
     listed = _rows(client)
     assert len(table) == len(listed) + 1
@@ -252,7 +253,7 @@ def test_a_note_cannot_become_a_spreadsheet_formula(notes: str) -> None:
     response = client.get(
         "/audit-events/export", params={"format": "csv", "event": "review_recorded"}
     )
-    (header, row) = list(csv.reader(io.StringIO(response.text)))
+    (header, row) = list(csv.reader(io.StringIO(response.content.decode("utf-8-sig"))))
     assert row[header.index("notes")] == f"'{notes}"
     exported = client.get("/audit-events/export", params={"event": "review_recorded"}).json()
     assert exported["events"][0]["notes"] == notes
@@ -276,7 +277,8 @@ def test_an_empty_store_exports_only_the_header() -> None:
     client = _client()
     assert _rows(client) == []
     response = client.get("/audit-events/export", params={"format": "csv"})
-    assert response.text == ",".join(AUDIT_COLUMNS) + "\n"
+    assert response.content.decode("utf-8-sig") == ",".join(AUDIT_COLUMNS) + "\n"
+    assert AUDIT_COLUMNS[1] == "timestamp_utc"
     assert client.get("/audit-events/export").json()["count"] == 0
 
 

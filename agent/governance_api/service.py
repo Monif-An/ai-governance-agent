@@ -447,7 +447,7 @@ class GovernanceService:
             trail.append(
                 AuditEventOut(
                     event_id=e["id"],
-                    timestamp=e["timestamp"],
+                    timestamp_utc=e["timestamp"],
                     event=AuditEventKind(e["event"]),
                     case_id=row["id"],
                     domain=row["domain"],

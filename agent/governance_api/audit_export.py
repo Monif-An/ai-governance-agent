@@ -33,8 +33,13 @@ def _cell(value: Any) -> str:
 
 
 def to_csv(rows: list[AuditEventOut]) -> str:
-    """Header row, then one line per event; LF line ends."""
+    """Header row, then one line per event; LF line ends.
+
+    Starts with a UTF-8 byte-order mark: without it Excel reads the file as
+    Windows-1252 and garbles every non-ASCII character in the reviewers' notes.
+    """
     out = io.StringIO()
+    out.write("\ufeff")
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(AUDIT_COLUMNS)
     for row in rows:

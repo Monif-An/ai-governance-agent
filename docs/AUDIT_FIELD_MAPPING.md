@@ -61,12 +61,13 @@ that permitted it (`override_policy` = `OVERRIDE-POLICY:<id>`, a rule of
 ## 3. Export columns
 
 The JSON export carries these fields per event (with `exported_at`, `filters`, `count` and
-`columns` around them); the CSV export has these columns, in this order.
+`columns` around them); the CSV export has these columns, in this order. The CSV is UTF-8
+with a byte-order mark, so Excel opens it with the notes intact.
 
 | Column | Stored at | Produced by | Meaning |
 |---|---|---|---|
 | `event_id` | `audit_events.id` | the store | position of the event in the append-only trail |
-| `timestamp` | `audit_events.timestamp` | the store, UTC ISO 8601 | when the state changed |
+| `timestamp_utc` | `audit_events.timestamp` | the store, UTC ISO 8601 (`+00:00`) | when the state changed; the dashboard shows the same moment in the viewer's local time, with its offset |
 | `event` | `audit_events.event` | the store | `case_created` or `review_recorded` |
 | `case_id` | `audit_events.case_id` | the store | the case (`C-<id>` on the dashboard) |
 | `domain` | `cases.domain` | the submitted action (`Action.domain`) | education, healthcare, or a domain outside coverage |

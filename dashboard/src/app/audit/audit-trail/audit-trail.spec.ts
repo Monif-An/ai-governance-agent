@@ -17,7 +17,7 @@ const REVIEWERS = [
 function event(id: number, overrides: Partial<AuditEvent> = {}): AuditEvent {
   return {
     event_id: id,
-    timestamp: '2026-10-30T14:46:40+00:00',
+    timestamp_utc: '2026-10-30T14:46:40+00:00',
     event: 'case_created',
     case_id: 4,
     domain: 'education',
@@ -106,6 +106,9 @@ describe('the audit trail page', () => {
     answer(trail(), (p) => p.toString() === '');
     expect(text('.count')).toEqual(['3 events']);
     expect(text('.event')).toEqual(['Review recorded', 'Agent decided', 'Agent decided']);
+    // Local time, with its offset shown, so it can be matched with the export's UTC times.
+    expect(text('.time').every((t) => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} GMT/.test(t))).toBeTrue();
+    expect(text('th')[0]).toBe('Time (your local time)');
     expect(text('.case a')).toEqual(['C-4', 'C-2', 'C-4']);
     expect(text('td .chip')).toEqual(['Blocked', 'Safe', 'Blocked']);
     expect(text('.provision .anchor')).toEqual(['EU-Art5(1)(f)', 'EU-Art5(1)(f)']);

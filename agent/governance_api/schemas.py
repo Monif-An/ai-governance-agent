@@ -176,7 +176,8 @@ class AuditEventOut(BaseModel):
     """
 
     event_id: int
-    timestamp: str
+    # UTC, ISO 8601; the column name says so because spreadsheets show no offset.
+    timestamp_utc: str
     event: AuditEventKind
     case_id: int
     domain: str

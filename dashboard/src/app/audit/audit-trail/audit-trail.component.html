@@ -54,7 +54,7 @@
       <table class="trail">
         <thead>
           <tr>
-            <th>Time</th>
+            <th>Time (your local time)</th>
             <th>Event</th>
             <th>Case</th>
             <th>Domain · intent</th>
@@ -70,7 +70,7 @@
         <tbody>
           @for (e of trail.events(); track e.event_id) {
             <tr class="event-row event-row--{{ e.event }}">
-              <td class="time">{{ e.timestamp | date: 'yyyy-MM-dd HH:mm:ss' }}</td>
+              <td class="time">{{ e.timestamp_utc | date: 'yyyy-MM-dd HH:mm:ss ZZZZ' }}</td>
               <td class="event">{{ eventText(e.event) }}</td>
               <td class="case">
                 <a [routerLink]="['/queue']" [queryParams]="{ case: e.case_id }">C-{{ e.case_id }}</a>
