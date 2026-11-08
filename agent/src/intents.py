@@ -3,7 +3,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 from src.models import AutonomyLevel, Category
-from src.taxonomy import TaxonomyLoader
+from src.taxonomy import IntentSpec, TaxonomyLoader
 
 # Intent -> governance-category bridge for the MVP domains (Education, Healthcare).
 # Since M3b-P31 the mapping is DERIVED from the action-intent taxonomy
@@ -32,6 +32,16 @@ def _intent_autonomy_map() -> dict[str, AutonomyLevel]:
 def expected_autonomy_for_intent(intent: str) -> AutonomyLevel | None:
     """Return the human-control level an intent expects, or None if the intent is unmapped."""
     return _intent_autonomy_map().get(intent)
+
+
+@lru_cache(maxsize=1)
+def _intent_specs() -> dict[str, IntentSpec]:
+    return {spec.intent: spec for spec in TaxonomyLoader().all_intents()}
+
+
+def intent_spec(intent: str) -> IntentSpec | None:
+    """The intent's taxonomy entry (ordered categories, description), or None (P30AE)."""
+    return _intent_specs().get(intent)
 
 
 @lru_cache(maxsize=1)
