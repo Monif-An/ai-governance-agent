@@ -119,6 +119,16 @@ declaration is recorded and the case stays **Needs Review**: the reviewer confir
 declared control. JSON output and the audit log carry `declared_control` (`accepted`,
 `not_accepted` or null).
 
+**What an explanation says it considered.** A review held on a rule's condition quotes the
+condition in full, read from the rule's verbatim sentence (the stored `condition` field is
+often cut short), and asks the reviewer to verify exactly that. A block whose provision
+makes an exception (for example Art. 5(1)(f), "except where … for medical or safety
+reasons") says the action record does not establish it, so the block stands; JSON output
+carries it as `exception`. A recommendation is chosen for the action's intent and names it
+("For this grade override, in which the system alters a recorded grade: …"), and refers to
+roles ("the person your organisation has made accountable for this system's safety"), not
+to titles the agent cannot know.
+
 Worked case studies (the thesis table) are generated, not typed:
 `python scripts/case_studies.py` writes `reproducibility/case_studies.json` and prints the
 table; `--check` fails if the committed artefact no longer matches a fresh run, and

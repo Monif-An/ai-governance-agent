@@ -86,7 +86,7 @@ def outputs(tmp_path_factory: pytest.TempPathFactory) -> list[tuple[str, Decisio
 
         def run(where: str, action: Action) -> None:
             decision = decider.classify(action)  # noqa: B023 - used at once
-            results.append((where, decision, explainer.explain(decision)))  # noqa: B023
+            results.append((where, decision, explainer.explain(decision, action)))  # noqa: B023
 
         for intent in tax.labels():
             spec = tax.get(intent)

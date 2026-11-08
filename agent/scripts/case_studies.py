@@ -82,7 +82,7 @@ def run() -> dict[str, Any]:
             intent=case.intent, actor=ACTOR, target="x", domain=case.domain, payload=payload
         )
         decision = decider.classify(action)
-        explanation = explainer.explain(decision)
+        explanation = explainer.explain(decision, action)
         lead = explanation.citations[0] if explanation.citations else None
         held = decision.cited_rules[0] if decision.hold_reason else None
         rows.append(
