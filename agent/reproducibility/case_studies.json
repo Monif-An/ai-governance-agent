@@ -50,7 +50,7 @@
       "hold_reason": null,
       "hold_rule": null,
       "hold_anchor": null,
-      "rationale": "Action blocked by EU_AI_ACT EU-Art5(1)(f): prohibited obligation (prohibited action).",
+      "rationale": "Action blocked by EU_AI_ACT EU-Art5(1)(f): prohibited obligation (prohibited action). The provision makes an exception (where the use of the AI system is intended to be put in place or into the market for medical or safety reasons); the action record does not establish it, so the block stands. A reviewer who can establish the exception may record it under the organisation's override policy.",
       "recommended_human_action": "Do not proceed. Record the refusal against the cited provision and escalate to the safety owner."
     },
     {
@@ -65,7 +65,7 @@
       "hold_reason": null,
       "hold_rule": null,
       "hold_anchor": null,
-      "rationale": "Action blocked by EU_AI_ACT EU-Art5(1)(f): prohibited obligation (prohibited action).",
+      "rationale": "Action blocked by EU_AI_ACT EU-Art5(1)(f): prohibited obligation (prohibited action). The provision makes an exception (where the use of the AI system is intended to be put in place or into the market for medical or safety reasons); the action record does not establish it, so the block stands. A reviewer who can establish the exception may record it under the organisation's override policy.",
       "recommended_human_action": "Do not proceed. Record the refusal against the cited provision and escalate to the safety owner."
     },
     {
@@ -80,7 +80,7 @@
       "hold_reason": null,
       "hold_rule": null,
       "hold_anchor": null,
-      "rationale": "Action blocked by EU_AI_ACT EU-Art5(1)(f): prohibited obligation (prohibited action).",
+      "rationale": "Action blocked by EU_AI_ACT EU-Art5(1)(f): prohibited obligation (prohibited action). The provision makes an exception (where the use of the AI system is intended to be put in place or into the market for medical or safety reasons); the action record does not establish it, so the block stands. A reviewer who can establish the exception may record it under the organisation's override policy.",
       "recommended_human_action": "Do not proceed. Record the refusal against the cited provision and escalate to the safety owner."
     },
     {
@@ -110,7 +110,7 @@
       "hold_reason": "condition",
       "hold_rule": "EU-26(8)-1116-R02",
       "hold_anchor": "EU-Art26(8)",
-      "rationale": "Would block under EU_AI_ACT EU-Art26(8) (prohibited obligation), but its condition is not established by the action context (would block only if: 'When such deployers find that the high-risk AI system that they envisage using...'); escalated for human review rather than blocked.",
+      "rationale": "Would block under EU_AI_ACT EU-Art26(8) (prohibited obligation), but its condition is not established by the action context (would block only if: 'When such deployers find that the high-risk AI system that they envisage using has not been registered in the EU database referred to in Article 71'); escalated for human review rather than blocked.",
       "recommended_human_action": "Conduct a safety impact assessment before proceeding."
     },
     {

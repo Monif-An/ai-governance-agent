@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from src.conditions import exception_of, full_condition
 from src.config import AgentConfig
 from src.intents import categories_for_intent, covered_domains, expected_autonomy_for_intent
 from src.logger import get_logger
@@ -78,22 +79,6 @@ def _is_inert_blocker(rule: Rule) -> bool:
     return (
         _block_worthy(rule) and practice_for_clause(rule.clause_id) is None and not rule.categories
     )
-
-
-_SNIPPET_CHARS = 80
-
-
-def _snippet(text: str, limit: int = _SNIPPET_CHARS) -> str:
-    """One line of at most ``limit`` characters, cut on a word boundary (M3a-P30N).
-
-    Clause text keeps its PDF line breaks, and a hard cut left "...envisage using h"
-    with a raw newline in the user-facing rationale.
-    """
-    flat = " ".join(text.split())
-    if len(flat) <= limit:
-        return flat
-    cut = flat[:limit].rsplit(" ", 1)[0]
-    return f"{cut}..."  # ASCII: the CLI prints to consoles that may not encode "…"
 
 
 def _held_review_reason(rule: Rule) -> str | None:
@@ -276,13 +261,26 @@ class DecisionEngine:
                 if top.obligation == Obligation.prohibited
                 else f"{top.severity} severity"
             )
+            # M3a-P30AE (#15) — a provision with an exception says so: the case
+            # record does not establish it, so the block stands, and a reviewer who
+            # can establish it records it. The verdict is unchanged.
+            exception = exception_of(top)
+            exception_note = (
+                f" The provision makes an exception ({exception}); the action record "
+                f"does not establish it, so the block stands. A reviewer who can "
+                f"establish the exception may record it under the organisation's "
+                f"override policy."
+                if exception
+                else ""
+            )
             decision = Decision(
                 status=DecisionStatus.denied,
                 rationale=(
                     f"Action blocked by {top.framework} {top.source_anchor}: "
-                    f"{top.obligation} obligation ({trigger})."
+                    f"{top.obligation} obligation ({trigger}).{exception_note}"
                 ),
                 cited_rules=[r.rule_id for r in hard_blocks],
+                exception=exception,
             )
         elif held_reviews:
             # M3a-P30J — a would-be block held for review. A held reason is a
@@ -291,6 +289,9 @@ class DecisionEngine:
             # unverified conditional prohibition (or an unresolved actor) is not
             # cleared by a declared autonomy safeguard.
             reason, top_h = held_reviews[0]
+            # M3a-P30AE (#22) — the condition in full, from the verbatim sentence; the
+            # stored one is often cut mid-phrase.
+            condition = full_condition(top_h) or ""
             oversight_rules = [r for r in matched if r.oversight_required and _relevant(r)]
             cited = [r.rule_id for _, r in held_reviews]
             cited += [r.rule_id for r in oversight_rules if r.rule_id not in cited]
@@ -303,7 +304,7 @@ class DecisionEngine:
             elif reason == "condition":
                 detail = (
                     f"its condition is not established by the action context "
-                    f"(would block only if: '{_snippet(top_h.condition or '')}')"
+                    f"(would block only if: '{condition}')"
                 )
             else:  # actor_unresolved
                 detail = (
@@ -319,7 +320,10 @@ class DecisionEngine:
                 ),
                 cited_rules=cited,
                 recommended_human_action=(
-                    "Verify whether this prohibition applies to the specific action "
+                    f"Verify whether this condition is met for this action: "
+                    f"'{condition}'; then approve or reject before it proceeds."
+                    if reason == "condition"
+                    else "Verify whether this prohibition applies to the specific action "
                     "and context, then approve or reject before it proceeds."
                 ),
                 hold_reason=reason,
@@ -426,6 +430,8 @@ class DecisionEngine:
                 # P30AC — whether a declared context was accepted (advisory intent)
                 # or recorded but not accepted (an intent that acts on a person).
                 "declared_control": decision.declared_control,
+                # P30AE — the exception the deciding provision makes, if any.
+                "exception": decision.exception,
             },
         )
         return decision

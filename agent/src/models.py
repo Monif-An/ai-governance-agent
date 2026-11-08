@@ -259,6 +259,9 @@ class Decision(BaseModel):
     # M3a-P30AC — "accepted" / "not_accepted" when a declared context met the
     # intent's expected human control; None when no such declaration was in play.
     declared_control: str | None = None
+    # M3a-P30AE — on a block: the exception the deciding provision makes (full text,
+    # e.g. "where ... for medical or safety reasons"), not established by the record.
+    exception: str | None = None
 
 
 class CitedRuleExplanation(BaseModel):
@@ -289,3 +292,5 @@ class Explanation(BaseModel):
     hold_reason: str | None = None
     # M3a-P30AC — the Decision's declared_control, carried likewise.
     declared_control: str | None = None
+    # M3a-P30AE — the Decision's exception, carried likewise.
+    exception: str | None = None
