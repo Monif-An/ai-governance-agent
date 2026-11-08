@@ -45,14 +45,16 @@ CURATED_GAPS = [
     {
         "gap_id": "GAP-02",
         "status": "holds",
-        "status_note": "Still EU-only, but 5 safety prohibitions, not 36: the M2b count "
+        "status_note": "Still EU-only, but 4 safety prohibitions, not 36: the M2b count "
         "included mandates the parser later read as obligations (P30E/P30F) and rules P30Q-T "
-        "re-segmented. The shape of the gap (EU alone prohibits) is unchanged.",
+        "re-segmented; freeze 1.1 (P30AD) relabelled Art. 78(3) (authorities' "
+        "confidentiality) as a mandatory duty, 5 -> 4. The shape of the gap (EU alone "
+        "prohibits) is unchanged.",
         "m2b": {
             "title": "Safety prohibitions: EU AI Act = 36 rules, all other frameworks = 0",
             "stronger_count": 36,
         },
-        "title": "Safety prohibitions: EU AI Act = 5 rules, all other frameworks = 0",
+        "title": "Safety prohibitions: EU AI Act = 4 rules, all other frameworks = 0",
         "category": "safety",
         "gap_type": "prohibited_vs_absent",
         "stronger_framework": "EU_AI_ACT",
@@ -66,7 +68,7 @@ CURATED_GAPS = [
         ],
         "thesis_implication": (
             "The EU AI Act is the only framework among the six studied to contain explicit "
-            "safety-category prohibitions (5 rules). No other framework (NIST AI RMF, NITI "
+            "safety-category prohibitions (4 rules). No other framework (NIST AI RMF, NITI "
             "Aayog, CAC Algorithmic Recommendations, or CAC Deep Synthesis) contains a "
             "safety-specific prohibition. The EU treats certain AI safety risks as categorically "
             "impermissible, while the other frameworks treat similar risks as hazards to be "
@@ -76,21 +78,21 @@ CURATED_GAPS = [
     {
         "gap_id": "GAP-03",
         "status": "moved",
-        "status_note": "EU mandatory safety rules fall from 523 to 218 (the M2b count included "
+        "status_note": "EU mandatory safety rules fall from 523 to 219 (the M2b count included "
         "rules re-categorised by P30H and re-segmented by P30Q-T); NIST still mandates none and "
         "now carries 1 recommended safety rule, not 10.",
         "m2b": {
             "title": "Safety obligations: EU mandates 523 rules, NIST AI RMF only recommends",
             "stronger_count": 523,
         },
-        "title": "Safety obligations: EU mandates 218 rules, NIST AI RMF only recommends",
+        "title": "Safety obligations: EU mandates 219 rules, NIST AI RMF only recommends",
         "category": "safety",
         "gap_type": "mandatory_vs_recommended",
         "stronger_framework": "EU_AI_ACT",
         "stronger_obligation": "mandatory",
         "weaker_pairs": [("NIST_AI_RMF", "mandatory")],
         "thesis_implication": (
-            "The EU AI Act's 218 mandatory safety rules create binding legal obligations for AI "
+            "The EU AI Act's 219 mandatory safety rules create binding legal obligations for AI "
             "providers. NIST AI RMF, by contrast, produces no mandatory safety rule; its safety "
             "content is voluntary guidance. The EU employs command-and-control regulation while "
             "NIST employs a voluntary framework, so AI systems that follow NIST guidance alone "
@@ -223,20 +225,20 @@ CURATED_GAPS = [
     {
         "gap_id": "GAP-09",
         "status": "moved",
-        "status_note": "Scale differential still holds: EU 218 mandatory safety rules (M2b: "
+        "status_note": "Scale differential still holds: EU 219 mandatory safety rules (M2b: "
         "523) against CAC Algorithmic Recommendations 1 and CAC Deep Synthesis 2.",
         "m2b": {
             "title": "Safety mandate scale: EU AI Act = 523 rules, CAC_ALGO = 1, CAC_DEEP = 2",
             "stronger_count": 523,
         },
-        "title": "Safety mandate scale: EU AI Act = 218 rules, CAC_ALGO = 1, CAC_DEEP = 2",
+        "title": "Safety mandate scale: EU AI Act = 219 rules, CAC_ALGO = 1, CAC_DEEP = 2",
         "category": "safety",
         "gap_type": "mandatory_vs_sparse",
         "stronger_framework": "EU_AI_ACT",
         "stronger_obligation": "mandatory",
         "weaker_pairs": [("CAC_ALGO", "mandatory"), ("CAC_DEEP", "mandatory")],
         "thesis_implication": (
-            "The EU AI Act generates 218 mandatory safety rules, against 1 in CAC Algorithmic "
+            "The EU AI Act generates 219 mandatory safety rules, against 1 in CAC Algorithmic "
             "Recommendations and 2 in CAC Deep Synthesis. Even accounting for document length, "
             "comprehensive safety regulation is not a shared priority: the EU treats safety as an "
             "extensive obligation spanning risk management, conformity assessment and post-market "
@@ -317,9 +319,10 @@ CURATED_GAPS = [
         "status": "new",
         "status_note": "New in the P30Y re-reading. It carries GAP-04's CAC prohibitions, now "
         "counted under transparency: information-integrity bans that only the Chinese "
-        "regulations contain.",
+        "regulations contain. Freeze 1.1 (P30AD): 9 -> 8, CAC-ALGO-29 (inspectors' "
+        "confidentiality) is a mandatory duty of an authority, not a prohibited practice.",
         "m2b": None,
-        "title": "Information-integrity prohibitions: CAC_ALGO = 9, CAC_DEEP = 4, EU AI Act = 1, "
+        "title": "Information-integrity prohibitions: CAC_ALGO = 8, CAC_DEEP = 4, EU AI Act = 1, "
         "NIST and NITI = 0",
         "category": "transparency",
         "gap_type": "prohibited_vs_absent",
@@ -336,7 +339,7 @@ CURATED_GAPS = [
             "Only the Chinese regulations prohibit specific information-integrity practices: "
             "CAC Algorithmic Recommendations bans fake accounts and fabricated engagement, "
             "pushing harmful content to minors and unfair algorithmic treatment of consumers "
-            "(9 rules), and CAC Deep Synthesis bans producing fake news and removing synthetic-"
+            "(8 rules), and CAC Deep Synthesis bans producing fake news and removing synthetic-"
             "content labels (4 rules). The EU AI Act has a single transparency-category "
             "prohibition and NIST AI RMF and NITI Aayog none. China legislates the integrity of "
             "the information AI produces as a ban; the other frameworks address it, if at all, "

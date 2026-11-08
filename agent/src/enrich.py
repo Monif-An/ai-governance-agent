@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from src.parse import ACTOR_PATTERNS
+from src.parties import canonical_party
 from src.tag import load_glossary, phrase_pattern, tag_clause
 
 ACTION_CLASS_MAP: dict[str, str] = {
@@ -287,9 +288,32 @@ def _actor_resolution() -> dict[str, str]:
     return {e["rule_id"]: e["resolved_actor"] for e in doc.get("resolutions", [])}
 
 
+@lru_cache(maxsize=1)
+def _rule_corrections() -> dict[str, dict]:
+    """M3a-P30AD — the supervisor's curated corrections, keyed by rule id.
+
+    Built from the pre-freeze memo by ``scripts/build_rule_corrections.py``: the party a
+    rule binds, carve-outs marked as exceptions, corrected obligations, and sentences
+    that are not rules (``retire``).
+    """
+    path = _PKG_ROOT / "corpus" / "taxonomy" / "rule_corrections.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return {e["rule_id"]: e for e in doc.get("corrections", [])}
+
+
+def is_retired(rule_id: str) -> bool:
+    """True when the curated corrections say the sentence is not a rule (P30AD)."""
+    return bool(_rule_corrections().get(rule_id, {}).get("retire"))
+
+
 def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
-    obligation = rule.get("obligation", "")
+    correction = _rule_corrections().get(rule.get("rule_id", ""), {})
     enriched = dict(rule)
+    # M3a-P30AD — a corrected obligation is applied before anything derived from it
+    # (severity, action class), so e.g. Art. 78(3) is no longer critical.
+    if "obligation" in correction:
+        enriched["obligation"] = correction["obligation"]
+    obligation = enriched.get("obligation", "")
     # M3a-P30F Part 1 — categories are derived from the rule's OWN sentence, not the
     # whole clause's term bag, so a rule no longer inherits categories from sibling
     # sentences it does not mention. Severity/oversight/ethical_principle stay
@@ -306,6 +330,11 @@ def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
     enriched["oversight_required"] = derive_oversight_required(
         clause_terms, rule.get("actor"), rule.get("raw_sentence", "")
     )
+    # P30AD — a carve-out imposes no oversight on its own (set before autonomy, which
+    # is derived from oversight).
+    rule_kind = correction.get("rule_kind", "duty")
+    if rule_kind == "exception":
+        enriched["oversight_required"] = False
     enriched["autonomy_level"] = derive_autonomy_level(
         obligation, enriched["oversight_required"], clause_terms, rule.get("raw_sentence", "")
     )
@@ -321,6 +350,13 @@ def enrich_rule(rule: dict, clause_terms: list[str]) -> dict:
         rule.get("framework", ""), rule.get("raw_sentence", "")
     )
     enriched["ethical_principle"], enriched["principle_source"] = derive_principles(clause_terms)
+    # M3a-P30AD — who the rule binds: the supervisor's reading where the memo gives one,
+    # else the extracted actor in canonical form. A carve-out is an exception: context
+    # of another rule, never a duty and never an oversight requirement on its own.
+    enriched["obligated_party"] = correction.get(
+        "obligated_party", canonical_party(resolved_actor or rule.get("actor"))
+    )
+    enriched["rule_kind"] = rule_kind
     return enriched
 
 
@@ -341,6 +377,8 @@ def enrich_all(rules_file: Path, clauses_file: Path, out_file: Path) -> int:
     ):
         for line in fin:
             rule = json.loads(line)
+            if is_retired(rule.get("rule_id", "")):
+                continue  # P30AD — not a rule; its id is retired, never reissued
             terms = clause_terms.get(rule.get("clause_id", ""), [])
             enriched = enrich_rule(rule, terms)
             fout.write(json.dumps(enriched, ensure_ascii=False) + "\n")

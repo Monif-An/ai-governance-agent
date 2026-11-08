@@ -1213,9 +1213,9 @@ class TestInertBlockerGuard:
     #                       involves altering the AI system …"; a narrow post-incident
     #                       conduct rule no MVP action constitutes (inert for mapped
     #                       intents; still applies to an unmapped intent via fail-safe).
-    #   NITI2-2.6-0730-R02 — descriptive prose ("There is extensive literature …")
-    #                       misparsed as `prohibited`; being inert is accidentally
-    #                       correct. Out of MVP scope.
+    #   (NITI2-2.6-0730-R02, descriptive prose misparsed as `prohibited`, was the second
+    #   inert blocker; M3a-P30AD retired it on the supervisor's pre-freeze memo, row 130:
+    #   not a rule.)
     #
     # COUPLING (P30H_finding.md F-3): EU-73(6)-1335-R03b is BOTH the rule allowlisted
     # here as inert AND the rule that denies an unrecognised intent in
@@ -1229,7 +1229,7 @@ class TestInertBlockerGuard:
     #     branch, where an unmapped intent has no cell, so it drops out and the
     #     provider verdict falls from denied to escalated;
     #   * "allowlist it deliberately" changes neither, only this test.
-    _KNOWN_INERT = {"EU-73(6)-1335-R03b", "NITI2-2.6-0730-R02"}
+    _KNOWN_INERT = {"EU-73(6)-1335-R03b"}
 
     def test_inert_blocker_set_is_the_known_allowlist(self) -> None:
         # F-4: reuse the engine's own predicate rather than re-implementing it, so a
