@@ -239,6 +239,11 @@ OUT_OF_COVERAGE = "out_of_coverage"
 # at least one rule applied, or none did although the domain is covered.
 COVERED = "covered"
 NO_RULE_COVERAGE = "no_rule_coverage"
+# M3a-P30AC — Decision.declared_control: a declared context that met the intent's
+# expectation was accepted (an advisory intent: Safe) or recorded but not accepted
+# (an intent that acts on a person: Needs Review, a human confirms the control).
+DECLARED_CONTROL_ACCEPTED = "accepted"
+DECLARED_CONTROL_NOT_ACCEPTED = "not_accepted"
 
 
 class Decision(BaseModel):
@@ -251,6 +256,9 @@ class Decision(BaseModel):
     # M3a-P30N — why a would-be block was held for review (P30H/P30J):
     # "practice_review", "condition" or "actor_unresolved"; None otherwise.
     hold_reason: str | None = None
+    # M3a-P30AC — "accepted" / "not_accepted" when a declared context met the
+    # intent's expected human control; None when no such declaration was in play.
+    declared_control: str | None = None
 
 
 class CitedRuleExplanation(BaseModel):
@@ -279,3 +287,5 @@ class Explanation(BaseModel):
     recommended_human_action: str | None = None
     # M3a-P30N — the Decision's hold_reason, carried to the object the user reads.
     hold_reason: str | None = None
+    # M3a-P30AC — the Decision's declared_control, carried likewise.
+    declared_control: str | None = None

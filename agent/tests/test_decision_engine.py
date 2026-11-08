@@ -611,21 +611,63 @@ class TestContextAwareDecisions:
     def _grade_action(self, **overrides) -> Action:
         return _make_action(intent="grade_override", domain="education", **overrides)
 
-    # --- the satisfaction downgrade -------------------------------------------
+    def _feedback_action(self, **overrides) -> Action:
+        return _make_action(intent="feedback_generation", domain="education", **overrides)
+
+    def _transparency_rule(self) -> dict:
+        return self._oversight_rule(category="transparency", categories=["transparency"])
+
+    # --- P30AC: a declaration does not clear oversight for an acting intent ----
     def test_no_context_stays_needs_review(self, tmp_path: Path) -> None:
         clf = _make_classifier([self._oversight_rule()], tmp_path)
-        assert clf.classify(self._grade_action()).status == DecisionStatus.escalated
+        d = clf.classify(self._grade_action())
+        assert d.status == DecisionStatus.escalated
+        assert d.declared_control is None
 
-    def test_satisfying_context_downgrades_to_safe(self, tmp_path: Path) -> None:
+    @pytest.mark.parametrize(
+        "payload",
+        [
+            {"autonomy_level": "human_in_the_loop"},
+            {"autonomy_level": "advisory"},  # the walkthrough's C-16
+            {"human_in_the_loop": True},  # the flag alias
+        ],
+    )
+    def test_declared_control_does_not_clear_an_acting_intent(
+        self, tmp_path: Path, payload: dict
+    ) -> None:
         clf = _make_classifier([self._oversight_rule()], tmp_path)
-        d = clf.classify(self._grade_action(payload={"autonomy_level": "human_in_the_loop"}))
-        assert d.status == DecisionStatus.approved
-        assert d.cited_rules == ["OVR"]  # cited even when satisfied — audit trail kept
+        d = clf.classify(self._grade_action(payload=payload))
+        assert d.status == DecisionStatus.escalated
+        assert d.declared_control == "not_accepted"
+        assert d.cited_rules == ["OVR"]
+        assert "cannot verify" in d.rationale
+        assert "does not by itself clear oversight" in d.rationale
+        assert d.recommended_human_action is not None
+        assert "Confirm that the declared human control" in d.recommended_human_action
 
-    def test_hitl_flag_alias_downgrades(self, tmp_path: Path) -> None:
+    def test_not_accepted_rationale_names_the_declared_level(self, tmp_path: Path) -> None:
         clf = _make_classifier([self._oversight_rule()], tmp_path)
-        d = clf.classify(self._grade_action(payload={"human_in_the_loop": True}))
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "advisory"}))
+        assert "autonomy_level='advisory'" in d.rationale
+
+    # --- P30AC: an advisory intent declared as such is Safe, marked accepted ---
+    @pytest.mark.parametrize("level", ["advisory", "human_in_the_loop"])
+    def test_declared_control_clears_an_advisory_intent(self, tmp_path: Path, level: str) -> None:
+        clf = _make_classifier([self._transparency_rule()], tmp_path)
+        d = clf.classify(self._feedback_action(payload={"autonomy_level": level}))
         assert d.status == DecisionStatus.approved
+        assert d.declared_control == "accepted"
+        assert d.cited_rules == ["OVR"]  # cited even when met — audit trail kept
+        assert "recorded, not verified" in d.rationale
+
+    @pytest.mark.parametrize("payload", [{}, {"autonomy_level": "human_on_the_loop"}])
+    def test_advisory_intent_without_a_satisfying_declaration_stays_needs_review(
+        self, tmp_path: Path, payload: dict
+    ) -> None:
+        clf = _make_classifier([self._transparency_rule()], tmp_path)
+        d = clf.classify(self._feedback_action(payload=payload))
+        assert d.status == DecisionStatus.escalated
+        assert d.declared_control is None
 
     def test_weaker_context_stays_needs_review(self, tmp_path: Path) -> None:
         # grade_override expects human_in_the_loop; human_on_the_loop is weaker
@@ -643,24 +685,62 @@ class TestContextAwareDecisions:
         d = clf.classify(self._grade_action(payload={"autonomy_level": "unspecified"}))
         assert d.status == DecisionStatus.escalated
 
-    def test_downgrade_rationale_names_the_satisfying_control(self, tmp_path: Path) -> None:
-        clf = _make_classifier([self._oversight_rule()], tmp_path)
-        d = clf.classify(self._grade_action(payload={"autonomy_level": "human_in_the_loop"}))
-        assert "human_in_the_loop" in d.rationale
+    def test_accepted_rationale_names_the_declared_control(self, tmp_path: Path) -> None:
+        clf = _make_classifier([self._transparency_rule()], tmp_path)
+        d = clf.classify(self._feedback_action(payload={"autonomy_level": "human_in_the_loop"}))
+        assert "autonomy_level='human_in_the_loop'" in d.rationale
         assert d.rationale.endswith("no blocking rule applies.")  # P30AB: no point id in output
 
-    # --- G-1: advisory-expected intent satisfied by human_in_the_loop ---------
-    def test_advisory_expected_satisfied_by_hitl_g1(self, tmp_path: Path) -> None:
-        # feedback_generation expects `advisory`; a human_in_the_loop action must
-        # satisfy it (both rank 2), not only an `advisory` action.
-        rule = self._oversight_rule(category="transparency", categories=["transparency"])
-        clf = _make_classifier([rule], tmp_path)
-        fb = _make_action(
-            intent="feedback_generation",
-            domain="education",
-            payload={"autonomy_level": "human_in_the_loop"},
+    @pytest.mark.parametrize("actor", ["provider", "deployer", "teacher", "clinician"])
+    def test_real_corpus_declaration_clears_only_advisory_intents(self, actor: str) -> None:
+        # P30AC on the frozen corpus: each intent declaring exactly the human control
+        # it expects is Safe iff its nature is advisory; every other intent stays
+        # Needs Review (declaration not accepted) or Blocked. Measured before the
+        # change: 8 Safe for provider/deployer, 15 for other actors.
+        from src.models import AutonomyLevel
+        from src.taxonomy import TaxonomyLoader
+
+        tax = TaxonomyLoader()
+        decider = DecisionEngine(RuleEngine(PolicyLoader()))
+        safe, advisory = set(), set()
+        for spec in tax.all_intents():
+            d = decider.classify(
+                Action(
+                    intent=spec.intent,
+                    actor=actor,
+                    target="x",
+                    domain=spec.domain,
+                    payload={"autonomy_level": spec.expected_autonomy.value},
+                )
+            )
+            if spec.expected_autonomy == AutonomyLevel.advisory:
+                advisory.add(spec.intent)
+            if d.status == DecisionStatus.approved:
+                safe.add(spec.intent)
+                assert d.declared_control == "accepted"
+            elif d.status == DecisionStatus.escalated and d.hold_reason is None:
+                assert d.declared_control == "not_accepted", spec.intent
+        assert safe == advisory
+        assert advisory == {
+            "feedback_generation",
+            "content_recommendation",
+            "learning_path_adaptation",
+            "clinical_documentation",
+        }
+
+    def test_block_carries_no_declared_control(self, tmp_path: Path) -> None:
+        crit = _make_rule(
+            rule_id="CRIT",
+            severity="critical",
+            obligation="prohibited",
+            oversight_required=False,
+            category="oversight",
+            categories=["oversight"],
         )
-        assert clf.classify(fb).status == DecisionStatus.approved
+        clf = _make_classifier([crit, self._oversight_rule()], tmp_path)
+        d = clf.classify(self._grade_action(payload={"autonomy_level": "human_in_the_loop"}))
+        assert d.status == DecisionStatus.denied
+        assert d.declared_control is None
 
     # --- anti-loophole: context never clears a block --------------------------
     def test_block_never_downgraded_by_strong_context(self, tmp_path: Path) -> None:

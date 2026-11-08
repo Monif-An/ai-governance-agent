@@ -42,7 +42,7 @@ class Case(NamedTuple):
 
 CASES: tuple[Case, ...] = (
     Case("education", "grade_override", None, "an oversight duty fires"),
-    Case("education", "grade_override", "human_in_the_loop", "declared context clears it"),
+    Case("education", "grade_override", "human_in_the_loop", "a declaration does not clear it"),
     Case("education", "proctoring_flag", None, "a prohibited practice blocks"),
     Case("education", "proctoring_flag", "human_in_the_loop", "anti-loophole: still blocked"),
     Case("education", "proctoring_flag", "advisory", "anti-loophole, second safeguard"),

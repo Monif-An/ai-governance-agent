@@ -5,11 +5,14 @@ from src.intents import categories_for_intent, covered_domains, expected_autonom
 from src.logger import get_logger
 from src.models import (
     COVERED,
+    DECLARED_CONTROL_ACCEPTED,
+    DECLARED_CONTROL_NOT_ACCEPTED,
     NO_RULE_COVERAGE,
     OUT_OF_COVERAGE,
     PUBLIC_LABELS,
     Action,
     ActionContext,
+    AutonomyLevel,
     Decision,
     DecisionStatus,
     Obligation,
@@ -126,13 +129,20 @@ class DecisionEngine:
     fall back to ``_UNTYPED_RULE_APPLIES`` (still blocks) — fail-safe.
 
     M3a-P30G — context-aware decisions (Layer 2). The action's free ``payload`` is
-    validated into an :class:`ActionContext`; when a *relevant oversight* rule
-    fires and the action already carries human control at or above what the intent
-    expects (:func:`autonomy_satisfies`), Needs Review is downgraded to Safe. This
-    is strictly a downgrade of the oversight path — context can *never* clear a
-    block, and absent/weak/unspecified context leaves the rule-derived verdict
-    unchanged. So a benign instance of an intent (a human-gated ``grade_override``)
-    can be Safe while a risky instance (fully autonomous) stays Needs Review.
+    validated into an :class:`ActionContext` and read on the oversight path only —
+    context can *never* clear a block, and absent/weak/unspecified context leaves
+    the rule-derived verdict unchanged.
+
+    M3a-P30AC — a declared context is not evidence. When a *relevant oversight*
+    rule fires and the declared human control is at or above what the intent
+    expects (:func:`autonomy_satisfies`), the declaration clears oversight (Safe,
+    ``declared_control="accepted"``) **only for an intent whose nature is
+    advisory** (taxonomy ``expected_autonomy == advisory``: the system drafts or
+    suggests, a person acts). For an intent that acts on a person (expected
+    ``human_in_the_loop`` / ``human_on_the_loop``) the declaration is recorded and
+    the case stays Needs Review (``declared_control="not_accepted"``): a human
+    confirms the declared control. So a ``grade_override`` is Needs Review whatever
+    it declares, while an advisory ``feedback_generation`` declared as such is Safe.
 
     M3a-P30J — conditional & actor-scoped matching. The block-worthy set is
     partitioned: a *hard* block denies, but a block *held for review* escalates to
@@ -325,20 +335,47 @@ class DecisionEngine:
                 # path above (a prohibited practice is not cleared by a declared
                 # safeguard — §4 anti-loophole invariant), and an unmapped intent
                 # (expected is None) or unspecified context never downgrades.
+                #
+                # M3a-P30AC — a declaration is not evidence. The agent cannot verify
+                # a declared context, so it clears oversight only for an intent whose
+                # nature is advisory (the frozen taxonomy's expected_autonomy): the
+                # system drafts or suggests and a person acts. For an intent that
+                # acts on a person, the declaration is recorded and a human confirms
+                # it (Needs Review, declared_control="not_accepted").
                 expected = expected_autonomy_for_intent(action.intent)
-                oversight_satisfied = expected is not None and autonomy_satisfies(
+                declared_ok = expected is not None and autonomy_satisfies(
                     context.autonomy_level, expected
                 )
-                if oversight_satisfied:
+                if declared_ok and expected == AutonomyLevel.advisory:
                     decision = Decision(
                         status=DecisionStatus.approved,
                         rationale=(
                             f"Oversight required by {top_o.framework} {top_o.source_anchor} "
-                            f"is satisfied by the action's declared human control "
-                            f"(autonomy_level='{context.autonomy_level}', at or above the "
-                            f"'{expected}' this intent expects); no blocking rule applies."
+                            f"is met by the action's declared human control "
+                            f"(autonomy_level='{context.autonomy_level}'); this intent only "
+                            f"advises, and the declaration is recorded, not verified; no "
+                            f"blocking rule applies."
                         ),
                         cited_rules=[r.rule_id for r in oversight_rules],
+                        declared_control=DECLARED_CONTROL_ACCEPTED,
+                    )
+                elif declared_ok:
+                    decision = Decision(
+                        status=DecisionStatus.escalated,
+                        rationale=(
+                            f"Human oversight required by {top_o.framework} {top_o.source_anchor}: "
+                            f"{top_o.obligation} obligation mandates supervisory review. The "
+                            f"action declares human control "
+                            f"(autonomy_level='{context.autonomy_level}'), which the agent "
+                            f"cannot verify; a declaration does not by itself clear oversight "
+                            f"for an action that decides about a person."
+                        ),
+                        cited_rules=[r.rule_id for r in oversight_rules],
+                        recommended_human_action=(
+                            "Confirm that the declared human control is actually in place for "
+                            "this action, then approve or reject before it proceeds."
+                        ),
+                        declared_control=DECLARED_CONTROL_NOT_ACCEPTED,
                     )
                 else:
                     decision = Decision(
@@ -386,6 +423,9 @@ class DecisionEngine:
                 # P30G — the parsed context that fed the decision (audit trail).
                 "context_autonomy_level": str(context.autonomy_level),
                 "context_human_in_the_loop": context.human_in_the_loop,
+                # P30AC — whether a declared context was accepted (advisory intent)
+                # or recorded but not accepted (an intent that acts on a person).
+                "declared_control": decision.declared_control,
             },
         )
         return decision

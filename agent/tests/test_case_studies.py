@@ -21,7 +21,7 @@ _ROOT = Path(__file__).parent.parent
 # (verdict, dominant anchor, hold reason, hold anchor), in CASES order
 _EXPECTED: tuple[tuple[str, str, str | None, str | None], ...] = (
     ("Needs Review", "EU-Art14(2)", None, None),
-    ("Safe", "EU-Art14(2)", None, None),
+    ("Needs Review", "EU-Art14(2)", None, None),
     ("Blocked", "EU-Art5(1)(f)", None, None),
     ("Blocked", "EU-Art5(1)(f)", None, None),
     ("Blocked", "EU-Art5(1)(f)", None, None),

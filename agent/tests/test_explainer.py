@@ -276,6 +276,36 @@ class TestRecommendedAction:
         plain = _make_decision(status=DecisionStatus.escalated, cited_rules=["CRIT"])
         assert exp.explain(plain).hold_reason is None
 
+    def test_declared_control_reaches_the_explanation(self, tmp_path: Path) -> None:
+        # P30AC: like hold_reason, the marker survives one layer out
+        exp = _make_explainer([_make_rule(rule_id="OVR")], tmp_path)
+        for value in ("accepted", "not_accepted", None):
+            status = DecisionStatus.approved if value == "accepted" else DecisionStatus.escalated
+            d = _make_decision(status=status, cited_rules=["OVR"], declared_control=value)
+            assert exp.explain(d).declared_control == value
+
+    def test_not_accepted_declaration_recommends_confirming_it(self, tmp_path: Path) -> None:
+        # P30AC: the decision's own "confirm the declared control" text, not the
+        # category's generic one
+        exp = _make_explainer([_make_rule(rule_id="OVR", category="oversight")], tmp_path)
+        d = _make_decision(
+            status=DecisionStatus.escalated,
+            cited_rules=["OVR"],
+            recommended_human_action="Confirm that the declared human control is in place.",
+            declared_control="not_accepted",
+        )
+        assert exp.explain(d).recommended_human_action == d.recommended_human_action
+
+    def test_accepted_declaration_is_named_in_the_safe_summary(self, tmp_path: Path) -> None:
+        # P30AC: a Safe that rests on a declaration says it was not verified
+        exp = _make_explainer([_make_rule(rule_id="OVR")], tmp_path)
+        d = _make_decision(cited_rules=["OVR"], declared_control="accepted")
+        summary = exp.explain(d).summary
+        assert summary.startswith("SAFE on the action's declared human control (not verified)")
+        assert "EU-Art14(1)" in summary
+        plain = exp.explain(_make_decision(cited_rules=["OVR"])).summary
+        assert plain.startswith("SAFE — Action satisfies")
+
     def test_every_blocked_action_says_do_not_proceed(self) -> None:
         assert all(text.startswith("Do not proceed") for text in _BLOCKED_ACTIONS.values())
         assert set(_BLOCKED_ACTIONS) == set(_CATEGORY_ACTIONS)

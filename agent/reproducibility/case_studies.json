@@ -27,16 +27,16 @@
       "domain": "education",
       "intent": "grade_override",
       "context": "human_in_the_loop",
-      "demonstrates": "declared context clears it",
-      "verdict": "Safe",
+      "demonstrates": "a declaration does not clear it",
+      "verdict": "Needs Review",
       "dominant_rule": "EU-14(2)-1074-R01",
       "dominant_anchor": "EU-Art14(2)",
       "total_cited": 34,
       "hold_reason": null,
       "hold_rule": null,
       "hold_anchor": null,
-      "rationale": "Oversight required by EU_AI_ACT EU-Art14(2) is satisfied by the action's declared human control (autonomy_level='human_in_the_loop', at or above the 'human_in_the_loop' this intent expects); no blocking rule applies.",
-      "recommended_human_action": null
+      "rationale": "Human oversight required by EU_AI_ACT EU-Art14(2): mandatory obligation mandates supervisory review. The action declares human control (autonomy_level='human_in_the_loop'), which the agent cannot verify; a declaration does not by itself clear oversight for an action that decides about a person.",
+      "recommended_human_action": "Confirm that the declared human control is actually in place for this action, then approve or reject before it proceeds."
     },
     {
       "domain": "education",
@@ -125,7 +125,7 @@
       "hold_reason": null,
       "hold_rule": null,
       "hold_anchor": null,
-      "rationale": "Oversight required by EU_AI_ACT EU-Art50(4) is satisfied by the action's declared human control (autonomy_level='advisory', at or above the 'advisory' this intent expects); no blocking rule applies.",
+      "rationale": "Oversight required by EU_AI_ACT EU-Art50(4) is met by the action's declared human control (autonomy_level='advisory'); this intent only advises, and the declaration is recorded, not verified; no blocking rule applies.",
       "recommended_human_action": null
     },
     {
@@ -140,7 +140,7 @@
       "hold_reason": null,
       "hold_rule": null,
       "hold_anchor": null,
-      "rationale": "Oversight required by EU_AI_ACT EU-Art50(4) is satisfied by the action's declared human control (autonomy_level='advisory', at or above the 'advisory' this intent expects); no blocking rule applies.",
+      "rationale": "Oversight required by EU_AI_ACT EU-Art50(4) is met by the action's declared human control (autonomy_level='advisory'); this intent only advises, and the declaration is recorded, not verified; no blocking rule applies.",
       "recommended_human_action": null
     }
   ]

@@ -171,9 +171,11 @@ def test_the_check_reaches_every_kind_of_decision_text(
     if "review_reason" in Decision.model_fields:
         reviews = {d.review_reason for d in decisions} - {None}
         assert reviews == {"low_confidence", "out_of_coverage"}
-    assert any(
-        "is satisfied by the action's declared human control" in d.rationale for d in decisions
-    )
+    # Both outcomes of a declared context (P30AC): accepted for an advisory intent,
+    # recorded but not accepted for an intent that acts on a person.
+    assert {d.declared_control for d in decisions} >= {"accepted", "not_accepted"}
+    assert any("is met by the action's declared human control" in d.rationale for d in decisions)
+    assert any("does not by itself clear oversight" in d.rationale for d in decisions)
     assert any("none block or require oversight" in d.rationale for d in decisions)
     assert any("LOCAL-POLICY:" in " ".join(d.cited_rules) for d in decisions)
 
