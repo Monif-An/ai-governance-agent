@@ -282,7 +282,7 @@ class GovernanceService:
             for k, v in records[-1].__dict__.items()
             if k not in _LOG_RECORD_KEYS and not k.startswith("_")
         }
-        return decision, self._explainer.explain(decision), record
+        return decision, self._explainer.explain(decision, action), record
 
     def create_case(self, request: ActionRequest) -> CaseOut:
         """Run the pipeline on *request* and store the result as a new case."""
