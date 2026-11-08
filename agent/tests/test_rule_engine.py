@@ -126,14 +126,68 @@ class TestActorMatching:
         assert len(engine.evaluate(_make_action(actor="deployer"))) == 1
         assert len(engine.evaluate(_make_action(actor="importer"))) == 1
 
-    def test_actor_not_in_any_rule_returns_empty(self, tmp_path: Path) -> None:
+    def test_an_actor_that_names_no_role_is_matched_as_the_deployer(self, tmp_path: Path) -> None:
+        # P30AD D-8: a teacher or clinician uses the system under a deployer's authority
         rules = [
             _make_rule(rule_id="R01", affected_actors=["provider"]),
             _make_rule(rule_id="R02", affected_actors=["deployer"]),
         ]
         engine = _make_engine(rules, tmp_path)
-        result = engine.evaluate(_make_action(actor="unknown_actor"))
-        assert result == []
+        for actor in ("teacher", "clinician", "unknown_actor"):
+            assert [r.rule_id for r in engine.evaluate(_make_action(actor=actor))] == ["R02"]
+
+
+# ---------------------------------------------------------------------------
+# TestObligatedParty (M3a-P30AD) — a rule binds only the party it obligates
+# ---------------------------------------------------------------------------
+
+
+class TestObligatedParty:
+    def _ids(self, rules: list[dict], tmp_path: Path, actor: str) -> list[str]:
+        engine = _make_engine(rules, tmp_path)
+        return sorted(r.rule_id for r in engine.evaluate(_make_action(actor=actor)))
+
+    def test_a_known_party_binds_only_itself_not_the_parties_mentioned(
+        self, tmp_path: Path
+    ) -> None:
+        # "the provider shall inform the notified body": both mentioned, provider bound
+        rule = _make_rule(
+            rule_id="INFORM",
+            affected_actors=["notified body", "provider"],
+            obligated_party="provider",
+        )
+        assert self._ids([rule], tmp_path, "provider") == ["INFORM"]
+        assert self._ids([rule], tmp_path, "deployer") == []
+
+    def test_an_authoritys_duty_never_decides_an_operators_action(self, tmp_path: Path) -> None:
+        rule = _make_rule(
+            rule_id="NB",
+            affected_actors=["notified bodies", "provider"],
+            obligated_party="authority",
+        )
+        for actor in ("provider", "deployer", "teacher"):
+            assert self._ids([rule], tmp_path, actor) == []
+
+    def test_an_operator_duty_binds_every_operator(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="OP", affected_actors=["operators"], obligated_party="operator")
+        for actor in ("provider", "deployer", "importer", "teacher"):
+            assert self._ids([rule], tmp_path, actor) == ["OP"]
+
+    def test_plurals_and_case_are_folded(self, tmp_path: Path) -> None:
+        bound = _make_rule(rule_id="DEP", affected_actors=["deployers"], obligated_party="deployer")
+        mentioned = _make_rule(rule_id="MEN", affected_actors=["deployers"])
+        for actor in ("deployer", "Deployers"):
+            assert self._ids([bound, mentioned], tmp_path, actor) == ["DEP", "MEN"]
+
+    def test_a_carve_out_is_never_matched(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="EXC", affected_actors=[], rule_kind="exception")
+        assert self._ids([rule], tmp_path, "provider") == []
+
+    def test_an_unknown_party_keeps_the_earlier_test(self, tmp_path: Path) -> None:
+        universal = _make_rule(rule_id="ALL", affected_actors=[])
+        provider_only = _make_rule(rule_id="PRO", affected_actors=["provider"])
+        assert self._ids([universal, provider_only], tmp_path, "provider") == ["ALL", "PRO"]
+        assert self._ids([universal, provider_only], tmp_path, "deployer") == ["ALL"]
 
 
 # ---------------------------------------------------------------------------

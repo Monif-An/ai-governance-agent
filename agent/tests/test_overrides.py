@@ -587,8 +587,9 @@ class TestExplanationProvenance:
 
     def test_regulation_driven_escalation_is_unchanged(self, tmp_path):
         # The overlay must not alter how a regulation-driven verdict is explained:
-        # no local citation, and the historical category-derived recommendation.
+        # no local citation, and the same explanation as with the overlay off.
         a = _action("triage_decision", domain="healthcare", actor="clinician")
         e = _explainer(_SHIPPED).explain(_engine(_SHIPPED).classify(a))
+        plain = _explainer(None).explain(_engine(None).classify(a))
         assert not any(c.framework == "LOCAL_POLICY" for c in e.citations)
-        assert e.recommended_human_action in _CATEGORY_ACTIONS.values()
+        assert e == plain

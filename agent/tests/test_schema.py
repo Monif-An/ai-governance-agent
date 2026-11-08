@@ -112,10 +112,20 @@ def test_v12_categories_bad_enum_rejected():
 # --- v1.3.0 (M3a-P30U): residue, manual review, principle source ---
 SCHEMA_V13 = json.loads((Path("corpus/schema/v1.3.0.json")).read_text(encoding="utf-8"))
 VALIDATOR_V13 = Draft202012Validator(SCHEMA_V13)
+# --- v1.4.0 (M3a-P30AD): obligated party, rule kind ---
+SCHEMA_V14 = json.loads((Path("corpus/schema/v1.4.0.json")).read_text(encoding="utf-8"))
+VALIDATOR_V14 = Draft202012Validator(SCHEMA_V14)
 
 
-def test_v13_snapshot_is_the_current_schema():
-    assert SCHEMA_V13 == json.loads((Path("corpus/schema/rule_schema.json")).read_text("utf-8"))
+def test_v13_snapshot_is_locked_and_v14_is_the_current_schema():
+    # P30AD: v1.3.0 is a locked baseline; v1.4.0 adds two optional fields to it
+    current = json.loads((Path("corpus/schema/rule_schema.json")).read_text("utf-8"))
+    assert SCHEMA_V14 == current
+    assert set(current["properties"]) - set(SCHEMA_V13["properties"]) == {
+        "obligated_party",
+        "rule_kind",
+    }
+    assert current["required"] == SCHEMA_V13["required"]
 
 
 def test_v13_new_fields_accepted():
@@ -140,3 +150,13 @@ def test_v13_fields_are_optional_so_v12_records_stay_valid():
 def test_v13_bad_principle_source_rejected():
     rule = copy.deepcopy(VALID_RULE) | {"principle_source": "guessed"}
     assert not VALIDATOR_V13.is_valid(rule)
+
+
+def test_v14_new_fields_accepted_and_bounded():
+    rule = copy.deepcopy(VALID_RULE)
+    for party in ("provider", "deployer", "authority", "operator", None):
+        assert VALIDATOR_V14.is_valid(rule | {"obligated_party": party, "rule_kind": "duty"})
+    assert VALIDATOR_V14.is_valid(rule | {"rule_kind": "exception"})
+    assert not VALIDATOR_V14.is_valid(rule | {"obligated_party": "teacher"})
+    assert not VALIDATOR_V14.is_valid(rule | {"rule_kind": "carve-out"})
+    assert VALIDATOR_V14.is_valid(rule)  # a v1.3.0 record stays valid

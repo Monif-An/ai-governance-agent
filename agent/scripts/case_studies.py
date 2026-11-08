@@ -38,6 +38,8 @@ class Case(NamedTuple):
     intent: str
     context: str | None  # declared autonomy level; None = nothing declared
     demonstrates: str
+    # M3a-P30AD: the acting party; a deployer's own duty is shown on a deployer's case.
+    actor: str = ACTOR
 
 
 CASES: tuple[Case, ...] = (
@@ -47,7 +49,13 @@ CASES: tuple[Case, ...] = (
     Case("education", "proctoring_flag", "human_in_the_loop", "anti-loophole: still blocked"),
     Case("education", "proctoring_flag", "advisory", "anti-loophole, second safeguard"),
     Case("education", "automated_expulsion", "human_in_the_loop", "held: practice arguable"),
-    Case("healthcare", "diagnostic_suggestion", "advisory", "held: condition unestablished"),
+    Case(
+        "healthcare",
+        "diagnostic_suggestion",
+        "advisory",
+        "held: condition unestablished",
+        "deployer",
+    ),
     Case("education", "feedback_generation", "advisory", "oversight satisfied"),
     Case("healthcare", "clinical_documentation", "advisory", "oversight satisfied"),
 )
@@ -79,7 +87,7 @@ def run() -> dict[str, Any]:
     for case in CASES:
         payload = {"autonomy_level": case.context} if case.context else {}
         action = Action(
-            intent=case.intent, actor=ACTOR, target="x", domain=case.domain, payload=payload
+            intent=case.intent, actor=case.actor, target="x", domain=case.domain, payload=payload
         )
         decision = decider.classify(action)
         explanation = explainer.explain(decision, action)
@@ -89,6 +97,7 @@ def run() -> dict[str, Any]:
             {
                 "domain": case.domain,
                 "intent": case.intent,
+                "actor": case.actor,
                 "context": case.context,
                 "demonstrates": case.demonstrates,
                 "verdict": PUBLIC_LABELS[decision.status],

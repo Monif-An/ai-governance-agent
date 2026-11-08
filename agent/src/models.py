@@ -212,6 +212,11 @@ class Rule(BaseModel):
     principle_source: PrincipleSource = PrincipleSource.none
     residue: str | None = None
     manual_review_required: bool = False
+    # v1.4.0 (M3a-P30AD): the party the rule binds (src.parties canonical form, or None
+    # when the actor names no party), and whether the rule is a duty or a carve-out
+    # ("exception") that is context of another rule and never matched on its own.
+    obligated_party: str | None = None
+    rule_kind: str = "duty"
 
     @model_validator(mode="before")
     @classmethod
