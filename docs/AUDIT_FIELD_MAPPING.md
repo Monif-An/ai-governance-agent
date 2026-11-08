@@ -102,7 +102,7 @@ with a byte-order mark, so Excel opens it with the notes intact.
 | `notes` | `reviews.notes` | `ReviewRequest.notes` (mandatory to stop an action, to uphold or override a block, and to approve an action whose intent was classified below the confidence threshold; the case says which in `notes_required_for`) | the reviewer's justification; in CSV a note starting with `= + - @` or a tab is prefixed with `'` so a spreadsheet shows it as text |
 | `refusal_status` | `review_refused` payload `status` | the API | for a refused review attempt: the status it was answered with (403 not permitted, 404 unknown reviewer, 409 not possible, 422 missing or invalid); empty for other events |
 | `refusal_reason` | `review_refused` payload `reason` | the API | the API's reason for the refusal, in words; the attempted verdict is in `verdict` and the attempted notes in `notes` |
-| `corpus_freeze` | `cases.agent_versions.corpus_freeze` | `agent/corpus/corpus_freeze.json` `version` | the frozen corpus the decision was made on, as its git tag (`corpus-freeze-1.0`), so a spreadsheet keeps it as text |
+| `corpus_freeze` | `cases.agent_versions.corpus_freeze` | `agent/corpus/corpus_freeze.json` `version` | the frozen corpus the decision was made on, as its git tag (`corpus-freeze-1.1`), so a spreadsheet keeps it as text |
 
 Further case fields not in the trail, available from `GET /cases/{id}`:
 `cases.explanation` (the explanation exactly as shown to the reviewer: summary, up to five
@@ -126,7 +126,7 @@ state), as exported:
 | `deciding_anchor` | `EU-Art5(1)(f)` |
 | `deciding_framework` | `EU_AI_ACT` |
 | `cited_rules_count` | 1 |
-| `corpus_freeze` | `corpus-freeze-1.0` |
+| `corpus_freeze` | `corpus-freeze-1.1` |
 
 Following the chain: `EU-5(f)-0103-R01` in `rules_enriched.jsonl` has `obligation`
 `prohibited`, `severity` `critical`, `clause_id` `EU-5(f)-0103`; that clause in

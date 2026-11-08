@@ -86,7 +86,9 @@ def test_the_seed_fixture_starts_with_the_worked_case_studies() -> None:
 def test_api_verdicts_equal_the_case_studies(client: TestClient, index: int) -> None:
     study = _CASE_STUDIES[index]
     context = {"autonomy_level": study["context"]} if study["context"] else {}
-    case = _create(client, _structured(study["intent"], study["domain"], **context))
+    # Since freeze 1.1 a case study names its actor (case 7 is a deployer's case).
+    body = _structured(study["intent"], study["domain"], **context) | {"actor": study["actor"]}
+    case = _create(client, body)
     explanation = client.get(f"/cases/{case['id']}/explanation").json()
     assert case["decision"]["status_label"] == study["verdict"]
     assert case["decision"]["hold_reason"] == study["hold_reason"]
@@ -131,7 +133,7 @@ def test_the_agent_record_and_versions_are_kept(client: TestClient) -> None:
     assert row["agent_record"]["status_label"] == "Needs Review"
     assert row["agent_record"]["coverage"] == "covered"
     versions = case["agent_versions"]
-    assert versions["corpus_freeze"] == "1.0"
+    assert versions["corpus_freeze"] == "1.1"
     assert versions["confidence_threshold"] == 0.6
     assert versions["local_overrides"] is None and versions["classifier"] is False
 

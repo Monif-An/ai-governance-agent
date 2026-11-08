@@ -201,7 +201,7 @@ def _notes_required(verdict: ReviewVerdict, below_threshold: bool, contradicted:
 
 
 def _freeze_tag(version: str | None) -> str | None:
-    """The corpus freeze as its git tag (corpus-freeze-1.0)."""
+    """The corpus freeze as its git tag (e.g. corpus-freeze-1.1)."""
     return f"corpus-freeze-{version}" if version else None
 
 

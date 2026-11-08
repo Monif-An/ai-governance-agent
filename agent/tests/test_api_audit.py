@@ -54,8 +54,14 @@ def _client(tmp_path: Path | None = None) -> TestClient:
     return TestClient(create_app(settings))
 
 
-def _create(client: TestClient, intent: str, domain: str = "education", **context: Any) -> int:
-    body = {"intent": intent, "actor": "provider", "target": "x", "domain": domain, **context}
+def _create(
+    client: TestClient,
+    intent: str,
+    domain: str = "education",
+    actor: str = "provider",
+    **context: Any,
+) -> int:
+    body = {"intent": intent, "actor": actor, "target": "x", "domain": domain, **context}
     response = client.post("/cases", json=body)
     assert response.status_code == 201, response.text
     case_id: int = response.json()["id"]
@@ -75,7 +81,12 @@ def trail() -> tuple[TestClient, dict[str, int]]:
         "grade": _create(client, "grade_override"),
         "proctor": _create(client, "proctoring_flag"),
         "diagnosis": _create(
-            client, "diagnostic_suggestion", "healthcare", autonomy_level="advisory"
+            # since freeze 1.1 the diagnosis study is a deployer's case (Art. 26(8))
+            client,
+            "diagnostic_suggestion",
+            "healthcare",
+            "deployer",
+            autonomy_level="advisory",
         ),
     }
     _review(client, ids["proctor"], "reject", "Upheld: no exception applies.", "rev-scholar")
@@ -117,7 +128,7 @@ def test_every_row_carries_the_chain_from_verdict_to_framework(trail: Any) -> No
         assert row["deciding_framework"] == "EU_AI_ACT"
         assert row["cited_rules_count"] == study["total_cited"]
         assert row["hold_reason"] == study["hold_reason"]
-        assert row["corpus_freeze"] == "corpus-freeze-1.0"
+        assert row["corpus_freeze"] == "corpus-freeze-1.1"
         assert row["reviewer_id"] is None and row["verdict"] is None and row["notes"] is None
 
 
@@ -145,7 +156,7 @@ def test_every_row_names_the_affected_party_and_every_cited_rule(trail: Any) -> 
         grade["cited_rule_ids"].split("; ")
         == client.get(f"/cases/{ids['grade']}").json()["decision"]["cited_rules"]
     )
-    assert grade["corpus_freeze"] == "corpus-freeze-1.0"
+    assert grade["corpus_freeze"] == "corpus-freeze-1.1"
 
 
 def test_a_review_row_names_the_reviewer_the_verdict_and_the_notes(trail: Any) -> None:

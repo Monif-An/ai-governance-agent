@@ -250,7 +250,7 @@ class AuditEventOut(BaseModel):
     # review_refused only: the status the API answered and its reason.
     refusal_status: int | None
     refusal_reason: str | None
-    # The frozen corpus as its tag (corpus-freeze-1.0), so spreadsheets keep it as text.
+    # The frozen corpus as its tag (e.g. corpus-freeze-1.1), so spreadsheets keep it as text.
     corpus_freeze: str | None
 
 
