@@ -230,9 +230,35 @@ def test_an_older_case_reads_declared_control_as_null(
         assert row is not None
         row["agent_record"].pop("declared_control")
         row["explanation"].pop("declared_control")
+        row["explanation"].pop("exception")
         return row
 
     monkeypatch.setattr(store, "case", older)
     assert client.get(f"/cases/{case['id']}").json()["decision"]["declared_control"] is None
     snapshot = client.get(f"/cases/{case['id']}/explanation").json()
     assert snapshot["declared_control"] is None
+
+
+def test_a_blocks_exception_reaches_the_case_the_snapshot_and_the_export(
+    client: TestClient,
+) -> None:
+    # Art. 5(1)(f): emotion recognition in education is blocked, except for medical or
+    # safety reasons, which the record does not establish.
+    exception = (
+        "where the use of the AI system is intended to be put in place or into the market "
+        "for medical or safety reasons"
+    )
+    blocked = _case(client, "proctoring_flag")
+    assert blocked["decision"]["status_label"] == "Blocked"
+    assert blocked["decision"]["exception"] == exception
+    assert "the block stands" in blocked["decision"]["rationale"]
+    assert client.get(f"/cases/{blocked['id']}/explanation").json()["exception"] == exception
+    (row,) = client.get("/audit-events", params={"case_id": blocked["id"]}).json()
+    assert row["exception"] == exception
+    csv_text = client.get(
+        "/audit-events/export", params={"format": "csv", "case_id": blocked["id"]}
+    ).text
+    assert exception in csv_text
+    plain = _case(client)
+    assert plain["decision"]["exception"] is None
+    assert client.get(f"/cases/{plain['id']}/explanation").json()["exception"] is None

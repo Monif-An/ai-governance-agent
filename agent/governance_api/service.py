@@ -383,6 +383,7 @@ class GovernanceService:
                 review_reason=row["review_reason"],
                 hold_reason=row["hold_reason"],
                 declared_control=row["agent_record"].get("declared_control"),
+                exception=row["agent_record"].get("exception"),
                 coverage=row["coverage"],
             ),
             leading_citation=(
@@ -562,6 +563,7 @@ class GovernanceService:
                     review_reason=row["review_reason"],
                     hold_reason=row["hold_reason"],
                     declared_control=row["agent_record"].get("declared_control"),
+                    exception=row["agent_record"].get("exception"),
                     cited_rules_count=len(row["cited_rules"]),
                     cited_rule_ids=list(row["cited_rules"]),
                     deciding_rule_id=lead.get("rule_id"),
@@ -592,9 +594,9 @@ class GovernanceService:
         if row is None:
             raise NotFoundError(f"case {case_id} not found")
         explanation: dict[str, Any] = row["explanation"]
-        # A snapshot stored before the agent named declared control lacks the key;
-        # report it as null rather than rewrite the stored record.
-        return {"declared_control": None, **explanation}
+        # A snapshot stored before the agent named declared control or an exception
+        # lacks the key; report it as null rather than rewrite the stored record.
+        return {"declared_control": None, "exception": None, **explanation}
 
     def reviewers(self) -> list[dict[str, Any]]:
         return self._store.reviewers()
