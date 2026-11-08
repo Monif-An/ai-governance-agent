@@ -109,6 +109,16 @@ the audit log, `status` keeps the internal value (`approved`, `escalated`, `deni
 rule applied (`covered`), none did in a covered domain (`no_rule_coverage`), or the domain
 is outside the taxonomy (`out_of_coverage`).
 
+**Declared context.** `--autonomy-level` and `--human-in-the-loop` record the human control
+the submitter declares. The agent cannot verify a declaration, so it never clears a block,
+and it clears an oversight duty (Safe) **only for an intent whose nature is advisory**
+(`expected_autonomy` `advisory` in `corpus/taxonomy/action_intents.json`: feedback
+generation, content recommendation, learning-path adaptation, clinical documentation). For
+an intent that acts on a person, such as `grade_override` or `triage_decision`, the
+declaration is recorded and the case stays **Needs Review**: the reviewer confirms the
+declared control. JSON output and the audit log carry `declared_control` (`accepted`,
+`not_accepted` or null).
+
 Worked case studies (the thesis table) are generated, not typed:
 `python scripts/case_studies.py` writes `reproducibility/case_studies.json` and prints the
 table; `--check` fails if the committed artefact no longer matches a fresh run, and
@@ -132,16 +142,20 @@ regulation's alone.
   overlay is OFF and never stops the agent; a document-level error (for example a bad
   `policy_version`) warns while the valid floors still load.
 
-Worked case: `grade_override` with a teacher in the loop is **Safe** under the regulation
-alone. With the example overlay it becomes **Needs Review**, cited
-`LOCAL-POLICY:grade-change-explainability`, because "a human confirms the basis for an AI
-grade change so it is defensible at a parent-teacher meeting":
+Worked case: `automated_expulsion` with a human in the loop is **Needs Review** under the
+regulation alone (it could arguably be social scoring). With the example overlay it becomes
+**Blocked**, cited `LOCAL-POLICY:no-automated-expulsion`, because the "institution never
+permits automated expulsion":
 
 ```powershell
 python -m governance_agent classify --local-overrides corpus/policy/local_overrides.json `
-    --intent grade_override --actor provider --target student --domain education `
+    --intent automated_expulsion --actor provider --target student --domain education `
     --autonomy-level human_in_the_loop
 ```
+
+The example's `grade-change-explainability` floor no longer changes any verdict: a
+`grade_override` is Needs Review under the regulation whatever context it declares (see
+"Declared context" above), and a floor never lowers or repeats a verdict.
 
 `corpus/policy/local_overrides.json` is an **illustrative example**, not a policy in force;
 it is applied only when named. Its schema is `corpus/schema/local_overrides_schema.json`.
