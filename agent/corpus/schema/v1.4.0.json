@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:rule_schema:v1",
+  "title": "GovernanceRule",
+  "description": "Unified schema for an AI governance rule extracted and enriched from a policy clause.",
+  "type": "object",
+  "required": [
+    "rule_id",
+    "clause_id",
+    "framework",
+    "source_anchor",
+    "obligation",
+    "raw_sentence",
+    "severity",
+    "action_class",
+    "oversight_required",
+    "affected_actors",
+    "applicable_domains",
+    "ethical_principle"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "rule_id": {
+      "type": "string",
+      "description": "Unique rule identifier. Format: {clause_id}-R{nn}.",
+      "examples": ["EU-14(1)-0045-R01"]
+    },
+    "clause_id": {
+      "type": "string",
+      "description": "Parent clause identifier.",
+      "examples": ["EU-14(1)-0045"]
+    },
+    "framework": {
+      "type": "string",
+      "description": "Source governance framework.",
+      "enum": ["EU_AI_ACT", "NIST_AI_RMF", "NITI_PART1", "NITI_PART2", "CAC_ALGO", "CAC_DEEP"]
+    },
+    "source_anchor": {
+      "type": "string",
+      "description": "Citation locator within the source document.",
+      "examples": ["EU-Art14(1)", "NIST-GOVERN1.5", "CAC-ALGO-Art5"]
+    },
+    "actor": {
+      "type": ["string", "null"],
+      "description": "Primary governance actor extracted by NLP (single value, may be null)."
+    },
+    "obligation": {
+      "type": "string",
+      "description": "Modal strength of the obligation.",
+      "enum": ["mandatory", "prohibited", "recommended", "permitted"]
+    },
+    "action": {
+      "type": ["string", "null"],
+      "description": "Core verb phrase describing what the actor must/may do."
+    },
+    "condition": {
+      "type": ["string", "null"],
+      "description": "Conditional clause triggering the obligation (if/where/unless…)."
+    },
+    "sanction": {
+      "type": ["string", "null"],
+      "description": "Penalty or enforcement consequence, if stated in the sentence."
+    },
+    "confidence": {
+      "type": "number",
+      "description": "NLP extraction confidence: 1.0 (actor+action), 0.8 (action only), 0.6 (obligation only).",
+      "minimum": 0.0,
+      "maximum": 1.0
+    },
+    "raw_sentence": {
+      "type": "string",
+      "description": "Original sentence as extracted from the source clause."
+    },
+    "category": {
+      "type": ["string", "null"],
+      "description": "Primary governance dimension (highest-priority) == categories[0], or null when categories is empty.",
+      "enum": ["safety", "oversight", "autonomy", "transparency", "ethics", null]
+    },
+    "categories": {
+      "type": "array",
+      "description": "All governance dimensions the rule implicates, in priority order (v1.2.0). category == categories[0] (or null).",
+      "items": { "type": "string", "enum": ["safety", "oversight", "autonomy", "transparency", "ethics"] },
+      "uniqueItems": true
+    },
+    "autonomy_level": {
+      "type": "string",
+      "description": "Degree of independent action the framework permits before a human checkpoint is required. 'unspecified' when the source does not state a level.",
+      "enum": ["advisory", "human_in_the_loop", "human_on_the_loop", "fully_autonomous", "unspecified"]
+    },
+    "severity": {
+      "type": "string",
+      "description": "Severity level derived from obligation type and high-severity clause terms.",
+      "enum": ["critical", "high", "medium", "low"]
+    },
+    "action_class": {
+      "type": "string",
+      "description": "Verb-form classification of the obligation, normalised from the obligation field.",
+      "enum": ["mandate", "prohibit", "recommend", "permit"]
+    },
+    "oversight_required": {
+      "type": "boolean",
+      "description": "True when the rule explicitly requires human oversight or involves a supervisory actor."
+    },
+    "affected_actors": {
+      "type": "array",
+      "description": "All governance actors named in the raw sentence (superset of actor field).",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "applicable_domains": {
+      "type": "array",
+      "description": "Deployment domains inferred from the source framework.",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "ethical_principle": {
+      "type": "array",
+      "description": "Ethical/governance principles from the clause term list that apply to this rule.",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "principle_source": {
+      "type": "string",
+      "description": "Where ethical_principle came from (v1.3.0): 'direct' from an ethical glossary term in the clause, 'derived' from a procedural term by the documented four-term map, 'none' when the clause implies no principle.",
+      "enum": ["direct", "derived", "none"]
+    },
+    "residue": {
+      "type": ["string", "null"],
+      "description": "Verbatim text of the sentences in this rule's clause that produced no rule, newline-joined (v1.3.0, FR-PP-8); null when the clause was fully used. Identical on every rule from the clause, so each record is self-contained for audit."
+    },
+    "manual_review_required": {
+      "type": "boolean",
+      "description": "True when the rule's own extraction was incomplete (confidence < 1.0) or its clause left residue (v1.3.0, FR-PP-8)."
+    },
+    "obligated_party": {
+      "type": ["string", "null"],
+      "description": "The party the rule binds, in canonical form (v1.4.0): from the supervisor's curated correction where there is one, else from the extracted actor. Null when the actor names no party. The engine matches an action's actor against it; an authority's duty never decides an operator's action.",
+      "enum": ["provider", "deployer", "importer", "distributor", "authorised_representative", "operator", "authority", null]
+    },
+    "rule_kind": {
+      "type": "string",
+      "description": "'duty' for a rule that binds a party; 'exception' for a carve-out ('shall not apply ...') that is context of another rule and is never matched, cited or counted on its own (v1.4.0).",
+      "enum": ["duty", "exception"]
+    }
+  }
+}

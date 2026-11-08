@@ -131,6 +131,16 @@
     "manual_review_required": {
       "type": "boolean",
       "description": "True when the rule's own extraction was incomplete (confidence < 1.0) or its clause left residue (v1.3.0, FR-PP-8)."
+    },
+    "obligated_party": {
+      "type": ["string", "null"],
+      "description": "The party the rule binds, in canonical form (v1.4.0): from the supervisor's curated correction where there is one, else from the extracted actor. Null when the actor names no party. The engine matches an action's actor against it; an authority's duty never decides an operator's action.",
+      "enum": ["provider", "deployer", "importer", "distributor", "authorised_representative", "operator", "authority", null]
+    },
+    "rule_kind": {
+      "type": "string",
+      "description": "'duty' for a rule that binds a party; 'exception' for a carve-out ('shall not apply ...') that is context of another rule and is never matched, cited or counted on its own (v1.4.0).",
+      "enum": ["duty", "exception"]
     }
   }
 }

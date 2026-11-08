@@ -18,17 +18,20 @@ import pytest
 
 _ROOT = Path(__file__).parent.parent
 
-# (verdict, dominant anchor, hold reason, hold anchor), in CASES order
+# (verdict, dominant anchor, hold reason, hold anchor), in CASES order. Since M3a-P30AD
+# (freeze 1.1) a rule binds only its obligated party: the provider's cases are led by
+# its own duty Art. 11(1) (the Art. 14(2) aim and the Art. 50(4) carve-out no longer
+# decide), and case 7 is a deployer's case, held on the deployer's Art. 26(8) duty.
 _EXPECTED: tuple[tuple[str, str, str | None, str | None], ...] = (
-    ("Needs Review", "EU-Art14(2)", None, None),
-    ("Needs Review", "EU-Art14(2)", None, None),
+    ("Needs Review", "EU-Art11(1)", None, None),
+    ("Needs Review", "EU-Art11(1)", None, None),
     ("Blocked", "EU-Art5(1)(f)", None, None),
     ("Blocked", "EU-Art5(1)(f)", None, None),
     ("Blocked", "EU-Art5(1)(f)", None, None),
     ("Needs Review", "EU-Art5(1)(c)", "practice_review", "EU-Art5(1)(c)"),
     ("Needs Review", "EU-Art26(8)", "condition", "EU-Art26(8)"),
-    ("Safe", "EU-Art50(4)", None, None),
-    ("Safe", "EU-Art50(4)", None, None),
+    ("Safe", "EU-Art11(1)", None, None),
+    ("Safe", "EU-Art11(1)", None, None),
 )
 
 
@@ -71,8 +74,8 @@ def test_the_anti_loophole_holds_under_both_safeguards(artefact: dict[str, Any])
 
 def test_measured_with_the_overlay_off_on_the_frozen_corpus(artefact: dict[str, Any]) -> None:
     assert artefact["local_overrides"] is None
-    assert artefact["corpus_freeze"] == "1.0"
-    assert artefact["corpus_rules"] == 1148 and artefact["corpus_skipped"] == 0
+    assert artefact["corpus_freeze"] == "1.1"
+    assert artefact["corpus_rules"] == 1143 and artefact["corpus_skipped"] == 0
 
 
 def test_the_committed_artefact_is_a_fresh_run(script: Any, artefact: dict[str, Any]) -> None:

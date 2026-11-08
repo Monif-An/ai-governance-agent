@@ -3,6 +3,7 @@ from __future__ import annotations
 from src.config import AgentConfig, PrecedencePolicy
 from src.intents import categories_for_intent
 from src.models import Action, Obligation, Rule, Severity
+from src.parties import AUTHORITY, DEPLOYER, OPERATOR, canonical_party
 from src.policy_loader import PolicyLoader
 
 _SEVERITY_RANK: dict[Severity, int] = {
@@ -17,6 +18,19 @@ _OBLIGATION_RANK: dict[Obligation, int] = {
     Obligation.recommended: 2,
     Obligation.permitted: 1,
 }
+
+
+def _binds(rule: Rule, actor: str) -> bool:
+    """True when *rule* binds an action taken by *actor* (canonical form; P30AD)."""
+    if rule.rule_kind == "exception":
+        return False
+    party = rule.obligated_party
+    if party is None:
+        mentioned = {canonical_party(a) or a for a in rule.affected_actors}
+        return not rule.affected_actors or actor in mentioned
+    if party == AUTHORITY:
+        return False
+    return party in (actor, OPERATOR)
 
 
 class RuleEngine:
@@ -40,7 +54,14 @@ class RuleEngine:
              domain inherits (config.domain_inheritance; P30D). Education and
              healthcare inherit high_risk_systems, so EU AI Act high-risk rules
              reach the MVP domains instead of being unreachable.
-          2. rule.affected_actors is empty (universal) OR action.actor is in it
+          2. the rule binds the action's actor (M3a-P30AD, the supervisor's pre-freeze
+             memo D-2 / D-4): a rule with an ``obligated_party`` applies only to that
+             party (``operator``: any operator); an authority's duty never decides an
+             operator's action; a rule whose party is unknown keeps the earlier test,
+             affected_actors empty (universal) OR the action's actor among them. Actors
+             are compared in canonical form, so "deployers" matches "deployer", and an
+             actor that names no role of the Act is matched as the deployer. A
+             carve-out (``rule_kind == "exception"``) is never matched on its own.
           3. config.active_frameworks (if set) contains rule.framework
           4. intent scoping — applied only when action.intent is mapped: keep a rule
              when ANY of its categories is implicated by the intent (v1.2.0 multi-label),
@@ -52,9 +73,12 @@ class RuleEngine:
         With the default AgentConfig(), this is byte-for-byte the historical behaviour.
         """
         candidates = self._loader.query_for_domains(self._config.domains_for(action.domain))
-        matched = [
-            r for r in candidates if not r.affected_actors or action.actor in r.affected_actors
-        ]
+        # D-8 (P30AD addendum A): an actor that names no role of the Act (a teacher,
+        # a clinician, a school, a hospital) uses the system under a deployer's
+        # authority (Art. 26), so it is matched as the deployer; otherwise a rule with
+        # a known party would never bind it and its actions would fail open.
+        actor = canonical_party(action.actor) or DEPLOYER
+        matched = [r for r in candidates if _binds(r, actor)]
         active = self._config.active_frameworks
         if active is not None:
             matched = [r for r in matched if r.framework in active]

@@ -1,16 +1,64 @@
-# Corpus Freeze 1.0
+# Corpus Freeze 1.1
 
-**Tag:** `corpus-freeze-1.0` · **Frozen:** 2026-10-29 · **Corpus content as of:** `2c72586`
-**Point:** M3a-P30Y (gap Phase B: G-02, G-03, G-16), step 47 of the implementation plan
+**Tag:** `corpus-freeze-1.1` · **Frozen:** 2026-11-08 · **Corpus content:** `b855922` plus the
+corrections committed with this freeze
+**Point:** M3a-P30AD (who a rule binds), from the supervisor's pre-freeze memo
+(`docs/Supervisor Checks/Point30Y_PreFreeze_Memo.md` and `_rules.csv`; a draft returned
+2026-11-08, the signed copy to follow)
 **Guard:** `agent/tests/test_corpus_freeze.py` fails if any file below changes, or if a file is
 added to a frozen directory. Manifest: `agent/corpus/corpus_freeze.json`, written by
 `agent/scripts/freeze_corpus.py`.
 
-From this freeze on, the case generator (M5), the worked case studies (P30N) and every corpus
-figure in the thesis cite this corpus. A deliberate change is a new freeze (`corpus-freeze-1.1`):
-re-run the script with the next version, update this file and tag the commit.
+The case generator (M5), the worked case studies and every corpus figure in the thesis cite this
+corpus. Freeze 1.0 (2026-10-29) is recorded below (§1–§5) as it was; §0 says what 1.1 changed.
 
 ---
+
+## 0. Freeze 1.1: what changed and why
+
+Clauses, clause text and `rules.jsonl` are **unchanged** (RQ1 30/30 stands). Every change is an
+enrichment of the extracted rules, applied from a curated file built by script from the
+supervisor's memo (`corpus/taxonomy/rule_corrections.json`, `scripts/build_rule_corrections.py`).
+
+| Change | Count | Memo |
+|---|---|---|
+| **Who a rule binds:** new field `obligated_party` (schema v1.4.0): the supervisor's reading for every rule he judged (118 actor inversions: the stored actor was the recipient, a party only mentioned, or a deemed status), else the extracted actor in canonical form (`provider`, `deployer`, `importer`, `distributor`, `authorised_representative`, `operator`, `authority`, or null) | 654 rules gain a party; 489 stay unknown | rows 3, 8–126 |
+| **Carve-outs** ("This obligation shall not apply …") marked `rule_kind = exception`: context of another rule, never matched or cited on their own, no oversight requirement | 26 | D-1, rows 1, 132–157 |
+| **Obligations corrected:** Art. 78(3) (confidentiality between authorities) and CAC-ALGO-29 are mandatory duties of authorities, not prohibited practices | 2 | D-5, rows 2, 131 |
+| **Retired as not rules** (ids retired, never reissued): Board composition `EU-65(2)/(5)/(8)`, the Court of Justice's jurisdiction `EU-101(5)-1439-R01`, the NITI Part 2 descriptive sentence `NITI2-2.6-0730-R02` | 5 | rows 122, 127–130 |
+| **Not applied**, kept as stored for the signed review: row 139, `EU-5(d)-0101-R01`, is the Art. 5(1)(d) prohibition itself with its carve-out after the semicolon; marking it an exception would remove a prohibited practice | 1 | row 139 |
+
+**The engine matches on the obligated party** (`src/rule_engine.py`): a rule binds only the party
+it obligates (memo D-4); an authority's duty never decides an operator's action (D-2); plurals are
+folded ("deployers" is the deployer); an actor that names no role of the Act (a teacher, a
+clinician) is matched as the deployer; a rule whose party is unknown keeps the earlier test.
+
+**Effect on decisions** (20 intents × 3 contexts × 4 actors, against freeze 1.0): **no verdict
+label changes**. The deciding provision changes in 45 of 60 cases per actor: for deployers
+Art. 14(2) → Art. 26(2) (grade override, attendance, plagiarism, referral) and Art. 78(3) →
+Art. 26(8) (the healthcare intents); for providers Art. 11(1) (technical documentation) now
+leads, which the planned classification step (Annex III / Art. 6(1)) is to refine.
+
+| | Freeze 1.0 | Freeze 1.1 |
+|---|---|---|
+| Clauses | 1,480 | 1,480 (unchanged) |
+| Rules | 1,148 | **1,143**: EU AI Act 937 · NITI Part 2 125 · CAC Algorithmic 35 · CAC Deep Synthesis 30 · NITI Part 1 13 · NIST 3 |
+| Schema | v1.3.0 | **v1.4.0** (`obligated_party`, `rule_kind`) |
+| Obligation | mandatory 888 · permitted 203 · recommended 29 · prohibited 28 | mandatory 886 · permitted 203 · recommended 29 · **prohibited 25** (prohibited / critical 25 / 25) |
+| Oversight required | 214 | 211 |
+| Autonomy level | unspecified 631 · HITL 297 · advisory 186 · HOTL 34 | unspecified 630 · HITL 293 · advisory 186 · HOTL 34 |
+| Obligated party | — | authority 402 · provider 183 · deployer 37 · operator 9 · importer 8 · distributor 8 · authorised representative 7 · unknown 489 |
+
+**Limitation carried:** the supervisor counts 118 inversions as exact for what he searched and a
+lower bound (estimate 118–140); the 235 rules with no actor and the non-party actors were not
+searched and keep the earlier matching.
+
+---
+
+# Freeze 1.0 record (2026-10-29)
+
+**Tag:** `corpus-freeze-1.0` · **Corpus content as of:** `2c72586` · **Point:** M3a-P30Y (gap
+Phase B: G-02, G-03, G-16), step 47 of the implementation plan.
 
 ## 1. What is frozen
 
@@ -73,20 +121,20 @@ From the supervisor's re-audit (§7 of the v2 audit); each one feeds the thesis'
 
 | Limitation | Evidence |
 |---|---|
-| **Actor attribution**: the obligated party and the recipient are sometimes inverted ("the provider shall inform the notified body" stored with the notified body as actor), and passive or reference subjects are taken literally | 2 of the 5 rejections; D2 WRONG 4/20; the supervisor estimates about 68 rules corpus-wide (from a separate memo, **not yet received**) |
+| **Actor attribution**: the obligated party and the recipient are sometimes inverted ("the provider shall inform the notified body" stored with the notified body as actor), and passive or reference subjects are taken literally | 2 of the 5 rejections; D2 WRONG 4/20; the supervisor estimated about 68 rules corpus-wide. **Measured in his memo (2026-11-08): 118, corrected in freeze 1.1 (§0)** |
 | **NITI Part 2 descriptive passages read as rules**: text that surveys existing Indian law is stored as NITI's own obligation, once with its polarity inverted | NITI Part 2 1/4 accepted; both rejections from S.3.15 |
 | **Autonomy levels other than `unspecified` largely follow obligation and oversight** rather than the text | corpus-wide, all 631 `unspecified` rules are `mandatory` without oversight and all 186 `advisory` are `permitted`/`recommended`; the supervisor called the level unsupported in 6 of 9 such records; one `unspecified` rule (`EU-26(5)-1113-R02`) is `human_on_the_loop` |
 | **Glossary gaps** for some principle vocabulary (labelling of AI-generated content; withdrawal / recall; information to natural persons) | sheet C 4/20 not correctly empty; about 61 of the then 304 estimated |
 | **Clause-scoped labels**: severity, `oversight_required` and ethical principles are assigned per clause, so a sentence can carry a tag its own words do not support | P30T §4.5; sheet A rows #1, #2 |
 | **Action completeness**: single-word or truncated actions; list-header clauses stored as rules | D4 OK 8/20 |
 
-## 6. Frozen files (sha256)
+## 6. Frozen files (sha256, freeze 1.1)
 
 <!-- table generated from agent/corpus/corpus_freeze.json -->
 | File (under `agent/`) | sha256 |
 |---|---|
 | `corpus/clauses/clause_id_registry.json` | `46754f7a9b0c4dac6eb9eb0dd1c4e11b95beca64c3fb4be98d768f70747468af` |
-| `corpus/clauses/clause_map.jsonl` | `dfcffc99d20d4197a9e8542cab4f23772f251a5b879c5f8802749db9f8c63a54` |
+| `corpus/clauses/clause_map.jsonl` | `062fc9ece031b97ee5919cf9b192226749623f859766004c30d08c30a5be3466` |
 | `corpus/clauses/clauses.jsonl` | `2cb1a7d8aaf025203ba55c1acd9ecd8c681dd994e58f641a4e2586ad895a9226` |
 | `corpus/clauses/clauses_tagged.jsonl` | `11c57bec328350c0c02b5edb1dcb24d1e3588bea9c3afc723bab58e4c8d81e9e` |
 | `corpus/glossary/glossary.json` | `2f517e1e71b6a71dd0b28c0f463b9c1fc7d1c2705307aad04d389d0864646e20` |
@@ -96,14 +144,15 @@ From the supervisor's re-audit (§7 of the v2 audit); each one feeds the thesis'
 | `corpus/processed/nist.txt` | `42bd3fc0a5520d35a729bceea35705ac6ec8cec30e90ac25d4a21d1d72873fe6` |
 | `corpus/processed/niti1.txt` | `4b4de76818563757f6c32c2288206bd02b88767a2427747ea7bb8125250282cd` |
 | `corpus/processed/niti2.txt` | `e78581508c0efc65f9a76e26c681ee4ed7b55626fc87d663683b9aa2598a10f7` |
-| `corpus/rules/autonomy_unspecified.txt` | `960b3709dfc0d0dd892d33303ecb21ddc4af9b4658907a5b5b930f82cbb6531a` |
-| `corpus/rules/ethical_principle_empty.txt` | `28b4b9247b90a05858833f293bdbf27277161c01b1b52f9ed302b1ad134ec6bb` |
+| `corpus/rules/autonomy_unspecified.txt` | `f4a7dd7eb4a31d1fde4241f7761105884f3db464d37ef5f0d0409972efa272bf` |
+| `corpus/rules/ethical_principle_empty.txt` | `07ba5f0b6b33442fc00a672dab05ff6838203c0839945a79730d040493696731` |
 | `corpus/rules/rules.jsonl` | `3c83ad3e024c7d88a6fd9f78eb609c43ef899dad0900b21a431ab118bb48d116` |
-| `corpus/rules/rules_enriched.jsonl` | `44381eca5ca13badaf51b2d40fdcf26fde08069201866c72ad19221dde6be9bf` |
+| `corpus/rules/rules_enriched.jsonl` | `9a461e7b393bcdc06980f444e2521811bf061b7da6808c9ce21a11daf7c3da8e` |
 | `corpus/schema/clause_map_schema.json` | `8c35bd926e3b6b5faf06d9e82bb59a61adba3756b33eba29cde485a6916d15ce` |
-| `corpus/schema/rule_schema.json` | `b8ff44e15da52c2f7a333621c7d8d8998c46c24ea6752699744e8585ef550720` |
+| `corpus/schema/rule_schema.json` | `759a7ac0512a3db706956e371b1fcd445be8d4f297356e6947ba0f9322c413e6` |
 | `corpus/taxonomy/action_intents.json` | `d7afcf487476ff8ff0c476180d754c2845dac79e682cd6ef2eae464cb8032638` |
 | `corpus/taxonomy/actor_resolution.json` | `4df56f7abf5a3634e7ae7175eb90a6932ad2cc59e5e0a248951cc491b64b87bb` |
 | `corpus/taxonomy/art5_practices.json` | `9822e4a5c1d51d0b1c36eb43a63ea283b6c4c47c89647ec07df527fddd48c07b` |
 | `corpus/taxonomy/intent_practices.json` | `50de82e095b4e8bf42a7cf8ea4892d6a2155e79e03c817efe7c496a4398c9f3a` |
+| `corpus/taxonomy/rule_corrections.json` | `224e830d4d844776e7b8a5d90607144ba9e53ce9de9368ec890e3f817127a453` |
 | `corpus/taxonomy/section_headings.json` | `e91a9ae3baeb9bd4747379166176a6fac6a9e917039b473cf043d41acc000bd2` |
