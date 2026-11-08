@@ -4,6 +4,8 @@ from src.config import AgentConfig
 from src.intents import covered_domains
 from src.logger import get_logger
 from src.models import (
+    DECLARED_CONTROL_ACCEPTED,
+    DECLARED_CONTROL_NOT_ACCEPTED,
     LOW_CONFIDENCE,
     OUT_OF_COVERAGE,
     PUBLIC_LABELS,
@@ -158,6 +160,7 @@ class ExplainerModule:
             total_cited=total,
             recommended_human_action=self._recommended_action(decision, citations),
             hold_reason=decision.hold_reason,
+            declared_control=decision.declared_control,
         )
 
     def _local_policy_citation(self, cited_id: str, status: DecisionStatus) -> CitedRuleExplanation:
@@ -239,6 +242,13 @@ class ExplainerModule:
                 f"NEEDS REVIEW — {n} governance rule(s) mandate human oversight. "
                 f"Dominant rule: {top.framework} {top.source_anchor}."
             )
+        if decision.declared_control == DECLARED_CONTROL_ACCEPTED:
+            # P30AC — a Safe that rests on a declaration says so.
+            return (
+                f"SAFE on the action's declared human control (not verified) — "
+                f"{n} applicable governance rule(s); oversight under "
+                f"{top.framework} {top.source_anchor} is met by the declaration."
+            )
         return (
             f"SAFE — Action satisfies {n} applicable governance rule(s). "
             f"Most restrictive: {top.framework} {top.source_anchor}."
@@ -261,6 +271,13 @@ class ExplainerModule:
                 return decision.recommended_human_action
         # M3b-P35 — the review is about the intent itself, not a rule's category.
         if decision.review_reason in (LOW_CONFIDENCE, OUT_OF_COVERAGE):
+            return decision.recommended_human_action
+        # P30AC — a declaration not accepted asks the reviewer to confirm the
+        # declared control; the decision's own recommendation says exactly that.
+        if (
+            decision.declared_control == DECLARED_CONTROL_NOT_ACCEPTED
+            and decision.recommended_human_action
+        ):
             return decision.recommended_human_action
         category = citations[0].category if citations else None
         if decision.status == DecisionStatus.denied:

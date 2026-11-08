@@ -342,15 +342,17 @@ class TestRealCorpusSmoke:
         assert "BLOCKED" in result.stdout or "NEEDS REVIEW" in result.stdout
 
     def test_local_overrides_flag_applies_the_overlay_with_its_reason(self) -> None:
-        # P30Z (G-17): Safe under the regulation alone, Needs Review by local policy;
-        # the explainer must have the overlay too, or the reason text degrades
+        # P30Z (G-17): Needs Review under the regulation alone, Blocked by local policy;
+        # the explainer must have the overlay too, or the reason text degrades.
+        # (P30AC: grade_override is no longer Safe on a declaration, so the shipped
+        # grade rule cannot raise it; the expulsion rule can.)
         base = [
             sys.executable,
             "-m",
             "governance_agent",
             "classify",
             "--intent",
-            "grade_override",
+            "automated_expulsion",
             "--actor",
             "provider",
             "--target",
@@ -370,10 +372,10 @@ class TestRealCorpusSmoke:
             text=True,
             cwd=cwd,
         )
-        assert json.loads(plain.stdout)["decision"]["status_label"] == "Safe"
+        assert json.loads(plain.stdout)["decision"]["status_label"] == "Needs Review"
         payload = json.loads(forced.stdout)
-        assert payload["decision"]["status_label"] == "Needs Review"
+        assert payload["decision"]["status_label"] == "Blocked"
         lead = payload["explanation"]["citations"][0]
-        assert lead["rule_id"] == "LOCAL-POLICY:grade-change-explainability"
-        assert "parent-teacher meeting" in lead["raw_sentence"]
+        assert lead["rule_id"] == "LOCAL-POLICY:no-automated-expulsion"
+        assert "never permits automated expulsion" in lead["raw_sentence"]
         assert "was not given the overlay" not in forced.stdout

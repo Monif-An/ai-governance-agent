@@ -222,9 +222,10 @@ def main() -> None:
         default=None,
         dest="autonomy_level",
         help=(
-            "Declared human-control level the action carries. "
-            "A level at or above what the intent expects satisfies an oversight "
-            "obligation, downgrading Needs Review to Safe; it can never clear a block."
+            "Declared human-control level the action carries (recorded, not verified). "
+            "At or above what the intent expects, it clears an oversight obligation "
+            "only for an advisory intent; an intent that acts on a person stays Needs "
+            "Review. It can never clear a block."
         ),
     )
     p_classify.add_argument(

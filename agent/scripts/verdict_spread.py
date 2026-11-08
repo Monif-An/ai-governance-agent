@@ -53,7 +53,8 @@ def main() -> None:
     # M3a-P30G — measure the spread under three context regimes:
     #   none   : no declared context (rule-derived verdict; the P30E/P30F baseline)
     #   benign : each intent declares exactly the human control it expects
-    #            (autonomy_level = IntentSpec.expected_autonomy) -> oversight satisfied
+    #            (autonomy_level = IntentSpec.expected_autonomy) -> oversight met only
+    #            for advisory intents; an acting intent stays Needs Review (P30AC)
     #   risky  : each intent declares fully_autonomous -> oversight never satisfied
     # Only the oversight path can move; blocks are unaffected by context (§4).
     context = "none"

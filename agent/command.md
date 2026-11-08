@@ -514,6 +514,14 @@ python -m governance_agent classify --intent grade_override --actor teacher --ta
 
 ### 4.6 Context-aware decision — same intent, opposite context (M3a-P30G)
 
+> **Changed by M3a-P30AC (2026-11-08).** A declared context is recorded, not verified. It now
+> clears an oversight duty only for an intent whose `expected_autonomy` is `advisory`
+> (`feedback_generation`, `content_recommendation`, `learning_path_adaptation`,
+> `clinical_documentation`); every other intent stays **Needs Review** with
+> `declared_control = not_accepted`. The `feedback_generation` commands below still behave as
+> described. Current spread: `none {NR 19, Blocked 1}` · `benign {Safe 4, NR 15, Blocked 1}` ·
+> `risky {NR 19, Blocked 1}`; the numbers further down this section are the P30G-era history.
+
 P30G makes the verdict a function of `(applicable rules, action context)`. When a *relevant
 oversight* rule fires, an action that already carries human control at or above what the intent
 expects is **downgraded Needs Review → Safe**; a fully-autonomous or unspecified action is not.
