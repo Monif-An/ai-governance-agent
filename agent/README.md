@@ -200,7 +200,9 @@ to a human without changing its decision: a Safe case stays Safe but is pending,
 notes, and records agreement against the agent's Safe. A *consistent* declaration is
 handled by the agent itself (see "Declared context" above): it clears oversight only for an
 advisory intent, so such a Safe case can only be one of those; a `grade_override` declared
-`advisory` or `human_in_the_loop` is Needs Review.
+`advisory` or `human_in_the_loop` is Needs Review. `CaseOut.decision.declared_control`, the
+explanation snapshot and the audit export carry the agent's `declared_control` (`accepted` /
+`not_accepted` / null; null also for a case stored before the agent recorded it).
 
 **Refused review attempts are recorded** as `review_refused` audit events (verdict and notes
 attempted, reviewer, status, reason), never counted as reviews. The refusal always holds; if

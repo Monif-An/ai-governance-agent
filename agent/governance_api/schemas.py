@@ -94,6 +94,9 @@ class DecisionOut(BaseModel):
     recommended_human_action: str | None
     review_reason: str | None
     hold_reason: str | None
+    # A declared human control the agent accepted (advisory intent) or recorded but did
+    # not accept (an intent that acts on a person); None when none was in play.
+    declared_control: str | None
     coverage: str
 
 
@@ -225,6 +228,7 @@ class AuditEventOut(BaseModel):
     case_review_reason: str | None
     review_reason: str | None
     hold_reason: str | None
+    declared_control: str | None
     cited_rules_count: int
     # Every rule the decision cites (CSV: joined with "; ").
     cited_rule_ids: list[str]

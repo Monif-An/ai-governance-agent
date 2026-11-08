@@ -185,3 +185,54 @@ def test_the_trail_carries_both_contexts(client: TestClient) -> None:
     assert (row["read_autonomy_level"], row["read_human_in_the_loop"]) == ("advisory", True)
     assert row["context_contradiction"] is True
     assert row["case_review_reason"] == "contradictory_declared_context"
+
+
+@pytest.mark.parametrize(
+    "intent, context, expected",
+    [
+        ("grade_override", {"autonomy_level": "human_in_the_loop"}, "not_accepted"),
+        ("feedback_generation", {"autonomy_level": "advisory"}, "accepted"),
+        ("grade_override", {}, None),
+    ],
+)
+def test_declared_control_reaches_the_case_the_snapshot_and_the_export(
+    client: TestClient, intent: str, context: dict[str, Any], expected: str | None
+) -> None:
+    case = _case(client, intent, **context)
+    assert case["decision"]["declared_control"] == expected
+    snapshot = client.get(f"/cases/{case['id']}/explanation").json()
+    assert snapshot["declared_control"] == expected
+    (row,) = client.get("/audit-events", params={"case_id": case["id"]}).json()
+    assert row["declared_control"] == expected
+    export = client.get(
+        "/audit-events/export", params={"format": "json", "case_id": case["id"]}
+    ).json()
+    assert export["events"][0]["declared_control"] == expected
+    csv_text = client.get(
+        "/audit-events/export", params={"format": "csv", "case_id": case["id"]}
+    ).text
+    header, values = csv_text.lstrip("﻿").splitlines()[:2]
+    column = header.split(",").index("declared_control")
+    assert values.split(",")[column] == (expected or "")
+
+
+def test_an_older_case_reads_declared_control_as_null(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A case stored before the agent recorded declared_control: its agent record and
+    # snapshot lack the key; it reads as null and nothing is back-filled.
+    case = _case(client, "grade_override", autonomy_level="human_in_the_loop")
+    store = client.app.state.service._store  # type: ignore[attr-defined]
+    read = store.case
+
+    def older(case_id: int) -> dict[str, Any] | None:
+        row = read(case_id)
+        assert row is not None
+        row["agent_record"].pop("declared_control")
+        row["explanation"].pop("declared_control")
+        return row
+
+    monkeypatch.setattr(store, "case", older)
+    assert client.get(f"/cases/{case['id']}").json()["decision"]["declared_control"] is None
+    snapshot = client.get(f"/cases/{case['id']}/explanation").json()
+    assert snapshot["declared_control"] is None

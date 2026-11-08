@@ -86,6 +86,7 @@ with a byte-order mark, so Excel opens it with the notes intact.
 | `case_review_reason` | computed when read | the API | `contradictory_declared_context` when the contradiction sends the case to a human; the agent's decision is unchanged (a Safe case stays Safe, but waits for a review) |
 | `review_reason` | `cases.review_reason` | `Decision.review_reason` | why a case was raised by something other than a rule: `low_confidence`, `out_of_coverage` |
 | `hold_reason` | `cases.hold_reason` | `Decision.hold_reason` | why a would-be block was held for review: `practice_review`, `condition`, `actor_unresolved` |
+| `declared_control` | `cases.agent_record` (`declared_control`) | `Decision.declared_control` | a declared human control the agent `accepted` (an advisory intent: Safe on the declaration, not verified) or recorded and did `not_accepted` (an intent that acts on a person: a reviewer confirms it); empty when no declaration met the intent's expectation, or for a case stored before the agent recorded it |
 | `cited_rules_count` | length of `cases.cited_rules` (= `case_created` payload `cited_rules_count`) | `Decision.cited_rules` | how many rules the decision cites |
 | `cited_rule_ids` | `cases.cited_rules` | `Decision.cited_rules` | every rule the decision cites, in the engine's order; CSV joins them with `; ` |
 | `deciding_rule_id` | `cases.explanation.citations[0].rule_id` | `Explanation.citations[0]` (`CitedRuleExplanation.rule_id`), from the rule schema's `rule_id` | the matched rule that decided the case |
