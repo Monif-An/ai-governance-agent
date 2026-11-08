@@ -523,3 +523,94 @@ class TestCitationCap:
         e = exp.explain(decision)
         assert [c.rule_id for c in e.citations] == ["CRIT"]
         assert e.total_cited == 3
+
+
+# ---------------------------------------------------------------------------
+# TestSaysWhatWasConsidered (M3a-P30AE) — category by intent, held texts, owners
+# ---------------------------------------------------------------------------
+
+
+class TestSaysWhatWasConsidered:
+    def _action(self, intent: str = "grade_override") -> Action:
+        return Action(intent=intent, actor="provider", target="x", domain="education")
+
+    def test_the_category_is_the_one_the_intent_and_the_leading_rule_share(
+        self, tmp_path: Path
+    ) -> None:
+        # grade_override implicates {oversight, autonomy}; the rule is [safety, oversight]
+        rule = _make_rule(rule_id="LEAD", category="safety", categories=["safety", "oversight"])
+        exp = _make_explainer([rule], tmp_path)
+        d = _make_decision(status=DecisionStatus.escalated, cited_rules=["LEAD"])
+        assert exp.explain(d, self._action()).recommended_human_action == (
+            "For this grade override, in which the system alters a recorded grade: "
+            "establish a human review checkpoint for this action."
+        )
+        # without the action, the leading rule's category, as before
+        assert exp.explain(d).recommended_human_action == _CATEGORY_ACTIONS["safety"]
+
+    def test_without_a_shared_category_the_intents_first_one_is_used(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="LEAD", category=None, categories=[])
+        exp = _make_explainer([rule], tmp_path)
+        d = _make_decision(status=DecisionStatus.escalated, cited_rules=["LEAD"])
+        text = exp.explain(d, self._action("feedback_generation")).recommended_human_action
+        assert text == (
+            "For this feedback generation, in which the system writes formative feedback "
+            "on submitted work: document the decision rationale and ensure it is auditable."
+        )
+
+    def test_an_intent_outside_the_taxonomy_keeps_the_leading_rules_category(
+        self, tmp_path: Path
+    ) -> None:
+        rule = _make_rule(rule_id="LEAD", category="safety", categories=["safety"])
+        exp = _make_explainer([rule], tmp_path)
+        d = _make_decision(status=DecisionStatus.escalated, cited_rules=["LEAD"])
+        text = exp.explain(d, self._action("__not_in_taxonomy__")).recommended_human_action
+        assert text == _CATEGORY_ACTIONS["safety"]
+
+    def test_a_block_names_the_action_and_a_role_not_a_title(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="CRIT", severity="critical", category="safety")
+        exp = _make_explainer([rule], tmp_path)
+        d = _make_decision(status=DecisionStatus.denied, cited_rules=["CRIT"])
+        text = exp.explain(d, self._action("proctoring_flag")).recommended_human_action
+        assert text is not None
+        assert text.startswith("For this proctoring flag, in which the system flags exam")
+        assert text.endswith(
+            "escalate to the person your organisation has made accountable for this "
+            "system's safety."
+        )
+
+    def test_no_recommendation_names_an_owner_title(self) -> None:
+        texts = list(_CATEGORY_ACTIONS.values()) + list(_BLOCKED_ACTIONS.values())
+        for title in ("safety owner", "compliance owner", "ethics committee"):
+            assert not any(title in t for t in texts), title
+
+    def test_a_held_review_keeps_the_engines_recommendation(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="CRIT", severity="critical", category="safety")
+        exp = _make_explainer([rule], tmp_path)
+        d = _make_decision(
+            status=DecisionStatus.escalated,
+            cited_rules=["CRIT"],
+            hold_reason="condition",
+            recommended_human_action="Verify whether this condition is met for this action: 'x'.",
+        )
+        assert exp.explain(d, self._action()).recommended_human_action == (
+            "Verify whether this condition is met for this action: 'x'."
+        )
+
+    def test_the_exception_reaches_the_explanation(self, tmp_path: Path) -> None:
+        rule = _make_rule(rule_id="CRIT", severity="critical")
+        exp = _make_explainer([rule], tmp_path)
+        d = _make_decision(
+            status=DecisionStatus.denied, cited_rules=["CRIT"], exception="where it is safe"
+        )
+        assert exp.explain(d).exception == "where it is safe"
+        assert exp.explain(_make_decision()).exception is None
+
+    def test_on_the_frozen_corpus_a_grade_change_is_not_a_safety_assessment(self) -> None:
+        loader = PolicyLoader()
+        decider = DecisionEngine(RuleEngine(loader))
+        exp = ExplainerModule(loader)
+        action = self._action()
+        text = exp.explain(decider.classify(action), action).recommended_human_action
+        assert text is not None and "safety impact assessment" not in text
+        assert text.startswith("For this grade override")

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from src.config import AgentConfig
-from src.intents import covered_domains
+from src.intents import covered_domains, intent_spec
 from src.logger import get_logger
 from src.models import (
     DECLARED_CONTROL_ACCEPTED,
@@ -9,6 +9,7 @@ from src.models import (
     LOW_CONFIDENCE,
     OUT_OF_COVERAGE,
     PUBLIC_LABELS,
+    Action,
     CitedRuleExplanation,
     Decision,
     DecisionStatus,
@@ -35,16 +36,18 @@ _CATEGORY_ACTIONS: dict[str | None, str] = {
     "oversight": "Establish a human review checkpoint for this action.",
     "transparency": "Document the decision rationale and ensure it is auditable.",
     "autonomy": "Preserve the user's right to contest or override this decision.",
-    "ethics": "Refer to the ethics committee for review of this action.",
+    "ethics": "Refer this action to your organisation's ethics review body.",
     None: "Review applicable governance policies before proceeding.",
 }
 
 # M3a-P30Z (G-07, TS §7.4, FR-GD-9) — a block is not self-executing: a human still
 # records the refusal, tells the requester and files it against the cited provision.
 _BLOCKED_ACTIONS: dict[str | None, str] = {
+    # M3a-P30AE (#16) — the agent cannot know a person's title, so it names the role
+    # by its function.
     "safety": (
         "Do not proceed. Record the refusal against the cited provision and escalate "
-        "to the safety owner."
+        "to the person your organisation has made accountable for this system's safety."
     ),
     "oversight": (
         "Do not proceed without documented supervisor authorisation; record the refusal "
@@ -57,10 +60,13 @@ _BLOCKED_ACTIONS: dict[str | None, str] = {
         "Do not proceed. Record the refusal and preserve the affected person's route to "
         "contest it."
     ),
-    "ethics": "Do not proceed. Refer the refusal and its basis to the ethics committee.",
+    "ethics": (
+        "Do not proceed. Refer the refusal and its basis to your organisation's ethics "
+        "review body."
+    ),
     None: (
         "Do not proceed. Record the refusal against the cited rules and escalate to the "
-        "compliance owner."
+        "person your organisation has made accountable for this system's compliance."
     ),
 }
 # A block an organisation's overlay forced: the Decision keeps whatever the earlier
@@ -102,7 +108,7 @@ class ExplainerModule:
                 o.id: o for o in LocalPolicyLoader(cfg.local_overrides_path).enabled_overrides()
             }
 
-    def explain(self, decision: Decision) -> Explanation:
+    def explain(self, decision: Decision, action: Action | None = None) -> Explanation:
         """Return a structured Explanation for *decision* with citations and recommended action.
 
         The Decision's cited_rules stays complete (audit trail); the explanation
@@ -114,6 +120,10 @@ class ExplainerModule:
         overlay rather than the rule index, and leads the citation list — it is
         present only when a local floor actually raised the verdict, so it *is*
         the dominant reason and must be the one the summary names.
+
+        M3a-P30AE (#7): given the *action*, a category-derived recommendation uses the
+        category the intent and the leading rule share and names the action; without
+        it, the leading rule's category is used as before.
         """
         local_citations = [
             self._local_policy_citation(cited_id, decision.status)
@@ -158,9 +168,10 @@ class ExplainerModule:
             summary=self._build_summary(decision, citations, total),
             citations=citations,
             total_cited=total,
-            recommended_human_action=self._recommended_action(decision, citations),
+            recommended_human_action=self._recommended_action(decision, citations, action),
             hold_reason=decision.hold_reason,
             declared_control=decision.declared_control,
+            exception=decision.exception,
         )
 
     def _local_policy_citation(self, cited_id: str, status: DecisionStatus) -> CitedRuleExplanation:
@@ -254,8 +265,45 @@ class ExplainerModule:
             f"Most restrictive: {top.framework} {top.source_anchor}."
         )
 
+    def _category_for(
+        self, citations: list[CitedRuleExplanation], action: Action | None
+    ) -> str | None:
+        """The category whose recommendation fits this action (M3a-P30AE, #7).
+
+        The first category of the leading rule that the intent also implicates, else
+        the intent's own first category, else the leading rule's category. Without an
+        action (or for an intent outside the taxonomy) the leading rule's category,
+        as before.
+        """
+        lead_category = citations[0].category if citations else None
+        spec = intent_spec(action.intent) if action is not None else None
+        if spec is None:
+            return lead_category
+        intent_categories = [str(c) for c in spec.categories]
+        lead_rule = self._index.get(citations[0].rule_id) if citations else None
+        for category in lead_rule.categories if lead_rule is not None else []:
+            if str(category) in intent_categories:
+                return str(category)
+        if intent_categories:
+            return intent_categories[0]
+        return lead_category
+
+    @staticmethod
+    def _for_this(action: Action | None, text: str) -> str:
+        """Name the action before a category recommendation (M3a-P30AE, #7)."""
+        spec = intent_spec(action.intent) if action is not None else None
+        if spec is None:
+            return text
+        what = spec.description.rstrip(".")
+        what = what[:1].lower() + what[1:]
+        name = spec.intent.replace("_", " ")
+        return f"For this {name}, in which the {what}: {text[:1].lower()}{text[1:]}"
+
     def _recommended_action(
-        self, decision: Decision, citations: list[CitedRuleExplanation]
+        self,
+        decision: Decision,
+        citations: list[CitedRuleExplanation],
+        action: Action | None = None,
     ) -> str | None:
         if decision.status == DecisionStatus.approved:
             return None
@@ -279,9 +327,13 @@ class ExplainerModule:
             and decision.recommended_human_action
         ):
             return decision.recommended_human_action
-        category = citations[0].category if citations else None
+        # P30AE (#7) — a held block names what to verify (the condition, the practice
+        # or the actor); the engine's text says exactly that, a category text does not.
+        if decision.hold_reason and decision.recommended_human_action:
+            return decision.recommended_human_action
+        category = self._category_for(citations, action)
         if decision.status == DecisionStatus.denied:
-            return _BLOCKED_ACTIONS.get(category, _BLOCKED_ACTIONS[None])
+            return self._for_this(action, _BLOCKED_ACTIONS.get(category, _BLOCKED_ACTIONS[None]))
         if not citations:
             return None
-        return _CATEGORY_ACTIONS.get(category, _CATEGORY_ACTIONS[None])
+        return self._for_this(action, _CATEGORY_ACTIONS.get(category, _CATEGORY_ACTIONS[None]))

@@ -156,7 +156,7 @@ def _run_classify(args: argparse.Namespace) -> int:
             decision = clf.classify(action)
     else:
         decision = clf.classify(action)
-    explanation = exp.explain(decision)
+    explanation = exp.explain(decision, action)
 
     if args.output == "json":
         payload = {
