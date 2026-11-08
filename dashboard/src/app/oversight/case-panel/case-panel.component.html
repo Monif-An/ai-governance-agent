@@ -76,6 +76,12 @@
       @if (c.leading_citation; as lead) {
         <p class="deciding">Deciding provision: <strong>{{ lead.source_anchor }}</strong> ({{ lead.framework }})</p>
       }
+      @if (c.decision.exception; as exception) {
+        <p class="exception" role="note">
+          <strong>Exception in the provision:</strong> {{ exception }}. Not established by the
+          case record, so the block stands; a reviewer who can establish it may record it.
+        </p>
+      }
       @if (explanation()?.explanation; as e) {
         <p class="summary">{{ e.summary }}</p>
       }

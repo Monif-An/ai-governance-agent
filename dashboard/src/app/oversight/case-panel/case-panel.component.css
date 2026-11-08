@@ -145,6 +145,11 @@ p {
   color: #7e5109;
 }
 
+.exception {
+  font-size: 0.85rem;
+  color: #7e5109;
+}
+
 .declared-control {
   font-size: 0.85rem;
   color: #34495e;

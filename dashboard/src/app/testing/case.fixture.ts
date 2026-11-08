@@ -38,6 +38,7 @@ export function makeCase(
       review_reason: null,
       hold_reason: null,
       declared_control: null,
+      exception: null,
       coverage: 'covered',
     },
     leading_citation: {

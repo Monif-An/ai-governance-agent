@@ -26,6 +26,7 @@ export interface AuditEvent {
   review_reason: string | null;
   hold_reason: string | null;
   declared_control: string | null;
+  exception: string | null;
   cited_rules_count: number;
   cited_rule_ids: string[];
   deciding_rule_id: string | null;

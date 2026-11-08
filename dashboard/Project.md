@@ -57,6 +57,7 @@ agent/governance_api  (FastAPI + SQLite case store)  <--HTTP-->  dashboard/ (Ang
 - Agreement with the agent is defined only where the agent decided: Blocked, and a Safe case under review (`agrees_with_agent` is null for Needs Review).
 - A Safe case whose declared context contradicts itself is pending (`case_review_reason`), takes Approve / Stop the action with notes; its verdict stays Safe.
 - What the agent did with a declared human control is shown in the panel and the queue reason, from `decision.declared_control`: **accepted** (an action that only advises: Safe on the declaration, not verified) or **not accepted** (an action that decides about a person: Needs Review, confirm the control). It is also an export column.
+- On a block whose provision makes an exception (Art. 5(1)(f): medical or safety reasons), the panel names it under the deciding provision, from `decision.exception`: not established by the case record, so the block stands. Also an export column.
 - Use the case's `allowed_verdicts` and `override` from the API; never re-derive them.
 - A review never changes the agent's decision: show both.
 

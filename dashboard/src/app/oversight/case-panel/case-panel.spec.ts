@@ -45,6 +45,7 @@ function explanation(overrides: Partial<Explanation> = {}): Explanation {
     recommended_human_action: 'a',
     hold_reason: null,
     declared_control: null,
+    exception: null,
     ...overrides,
   };
 }
@@ -93,6 +94,7 @@ function cases(): Case[] {
         review_reason: null,
         hold_reason: null,
         declared_control: null,
+        exception: null,
         coverage: 'covered',
       },
       agent_versions: { corpus_freeze: '1.0', confidence_threshold: 0.6 },
@@ -242,6 +244,23 @@ describe('the explanation panel', () => {
     open(12);
     explain(12);
     expect(text('.declared-control')).toEqual([]);
+  });
+
+  it('names the exception a blocking provision makes, and nothing when it makes none', () => {
+    service.select(null);
+    service.load();
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
+    const blocked = makeCase(13, 'Blocked');
+    blocked.decision.exception = 'where the use of the AI system is intended for medical or safety reasons';
+    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush([blocked, makeCase(14, 'Blocked')]));
+    open(13);
+    explain(13, explanation({ status_label: 'Blocked' }));
+    expect(text('.exception')).toEqual([
+      'Exception in the provision: where the use of the AI system is intended for medical or safety reasons. Not established by the case record, so the block stands; a reviewer who can establish it may record it.',
+    ]);
+    open(14);
+    explain(14, explanation({ status_label: 'Blocked' }));
+    expect(text('.exception')).toEqual([]);
   });
 
   it('shows an inferred value as a note, without a warning', () => {

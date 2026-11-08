@@ -20,6 +20,8 @@ export interface Decision {
   // A declared human control the agent accepted (an advisory action) or recorded but
   // did not accept (an action that decides about a person); null when none was in play.
   declared_control: DeclaredControl | null;
+  // On a block: the exception the deciding provision makes, not established by the record.
+  exception: string | null;
   coverage: string;
 }
 
@@ -72,6 +74,7 @@ export interface Explanation {
   recommended_human_action: string | null;
   hold_reason: string | null;
   declared_control: DeclaredControl | null;
+  exception: string | null;
 }
 
 export interface Reviewer {
