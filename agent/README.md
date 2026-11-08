@@ -197,9 +197,10 @@ in) or read *contradicting* the submission (for example `advisory` with
 `human_in_the_loop = false`, which the agent reads as `true`). A contradiction sends the case
 to a human without changing its decision: a Safe case stays Safe but is pending, with
 `case_review_reason = contradictory_declared_context`, takes `approve` or `reject` with
-notes, and records agreement against the agent's Safe. **Limit:** this catches inconsistent
-declarations only; a consistent claim of `advisory` with a human in the loop still clears
-oversight by itself, a decision-rule question that remains open.
+notes, and records agreement against the agent's Safe. A *consistent* declaration is
+handled by the agent itself (see "Declared context" above): it clears oversight only for an
+advisory intent, so such a Safe case can only be one of those; a `grade_override` declared
+`advisory` or `human_in_the_loop` is Needs Review.
 
 **Refused review attempts are recorded** as `review_refused` audit events (verdict and notes
 attempted, reviewer, status, reason), never counted as reviews. The refusal always holds; if

@@ -2,9 +2,11 @@
 
 The agent's input is unchanged, so every decision is the same as before. A stated
 value the agent read otherwise is a contradiction: it is flagged, and it sends the
-case to a human even when the agent's verdict is Safe. Limit: a consistent claim
-(advisory with a human in the loop) still clears oversight by itself; that is a
-decision-rule question, not handled here.
+case to a human even when the agent's verdict is Safe. Since the core's declared-
+context rule (a declaration clears oversight only for an advisory intent), a Safe
+case with a contradicted declaration can only be an advisory intent such as
+feedback generation; the walkthrough's grade override declared advisory is Needs
+Review by the agent itself.
 """
 
 from __future__ import annotations
@@ -82,9 +84,12 @@ def test_the_submitted_context_is_kept_as_stated(client: TestClient) -> None:
 def test_a_contradicted_safe_case_waits_for_a_human_with_its_verdict_unchanged(
     client: TestClient,
 ) -> None:
-    # The walkthrough's C-16: advisory, while the submitter said no human is in the loop.
-    claimed = _case(client, autonomy_level="advisory")
-    contradicted = _case(client, autonomy_level="advisory", human_in_the_loop=False)
+    # Advisory, while the submitter said no human is in the loop (an advisory intent:
+    # the only kind a declaration can make Safe).
+    claimed = _case(client, "feedback_generation", autonomy_level="advisory")
+    contradicted = _case(
+        client, "feedback_generation", autonomy_level="advisory", human_in_the_loop=False
+    )
     _same_decision(client, claimed, contradicted)
     assert contradicted["decision"]["status_label"] == "Safe"
     assert contradicted["decision"]["review_reason"] == claimed["decision"]["review_reason"]
@@ -103,8 +108,18 @@ def test_a_contradicted_safe_case_waits_for_a_human_with_its_verdict_unchanged(
     assert contradicted["notes_required_for"] == ["approve", "reject"]
     queue = [c["id"] for c in client.get("/cases", params={"state": "pending"}).json()]
     assert contradicted["id"] in queue and claimed["id"] not in queue
-    # The consistent claim is not flagged: the open decision-rule question.
+    # The consistent claim on an advisory intent is Safe and needs no human.
     assert claimed["state"] == "not_required" and claimed["case_review_reason"] is None
+
+
+def test_a_declaration_does_not_clear_a_grade_override(client: TestClient) -> None:
+    # The walkthrough's C-16 and C-2: the agent itself now holds the case for review.
+    for context in ({"autonomy_level": "advisory"}, {"autonomy_level": "human_in_the_loop"}):
+        case = _case(client, **context)
+        assert case["decision"]["status_label"] == "Needs Review"
+        assert "does not by itself clear oversight" in case["decision"]["rationale"]
+        assert case["state"] == "pending" and case["case_review_reason"] is None
+        assert case["allowed_verdicts"] == ["approve", "reject"]
 
 
 def test_an_inferred_value_is_a_label_only(client: TestClient) -> None:
@@ -121,8 +136,10 @@ def test_an_inferred_value_is_a_label_only(client: TestClient) -> None:
 
 
 def test_reviewing_a_contradicted_safe_case(client: TestClient) -> None:
-    approve = _case(client, autonomy_level="advisory", human_in_the_loop=False)
-    stop = _case(client, autonomy_level="advisory", human_in_the_loop=False)
+    approve = _case(
+        client, "feedback_generation", autonomy_level="advisory", human_in_the_loop=False
+    )
+    stop = _case(client, "feedback_generation", autonomy_level="advisory", human_in_the_loop=False)
     body = {"reviewer_id": "rev-scholar", "verdict": "approve", "notes": ""}
     refused = client.post(f"/cases/{approve['id']}/review", json=body)
     assert refused.status_code == 422

@@ -243,8 +243,8 @@ dashboard at `localhost`, so the page would stay empty.
 - **The figures at the top:** total cases; how many are Safe, Need Review and are Blocked;
   how many are **waiting for a human**; and **human decisions complete** (the project's
   *oversight compliance*): the cases for which every human decision the agent asked for has
-  been taken. On a fresh store it reads **3 of 15** (20 %): the 3 Safe cases need nobody,
-  and the other 12 are waiting. Waiting cases are open, not breaches: their actions have not
+  been taken. On a fresh store it reads **2 of 15** (13 %): the 2 Safe cases need nobody,
+  and the other 13 are waiting. Waiting cases are open, not breaches: their actions have not
   gone ahead. Each review raises it. **Show in the queue** on the Safe card lists the Safe
   cases, which normally never appear among the pending ones.
 - **The page updates itself** every 30 seconds while it is open ("Updated 20:41:05" above the
@@ -254,8 +254,10 @@ dashboard at `localhost`, so the page would stay empty.
   contradicts itself (for example *advisory* while saying no human is in the loop), the
   agent's verdict stays Safe, but the case waits for a person ("Review required:
   contradictory declared context"); the panel shows the context as submitted and as the
-  agent read it. A consistent claim (advisory *with* a human in the loop) is still accepted as
-  stated: that is a known limitation of the decision rules, to be addressed separately.
+  agent read it. A consistent claim is not taken on trust either: the agent accepts a
+  declared human control only for an action that merely advises (feedback, content or
+  learning-path suggestions, clinical notes); a grade change or a triage decision declared
+  "human in the loop" still waits for a reviewer, who is asked to confirm the control.
 - **Click a case** to open its explanation on the right: what the AI wanted to do (its
   description, or a warning when none was supplied), why the agent decided as it did
   (starting with "Intent uncertain" when the classifier was not sure what the action is),
