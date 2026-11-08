@@ -55,6 +55,15 @@
           <p class="context-inferred">{{ contextNoteText(n) }}</p>
         }
       }
+      @if (declaredControlText(c); as declared) {
+        <p
+          class="declared-control"
+          [class.declared-control--not-accepted]="c.decision.declared_control === 'not_accepted'"
+          role="note"
+        >
+          <strong>Declared human control:</strong> {{ declared }}
+        </p>
+      }
       <p class="created">Decided {{ c.created_at | date: 'yyyy-MM-dd HH:mm' }}</p>
     </section>
 

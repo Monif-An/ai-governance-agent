@@ -7,6 +7,7 @@ import {
   contextLines,
   contextNoteText,
   coverageText,
+  declaredControlText,
   isPlaceholderTarget,
   rolesText,
   reasonText,
@@ -39,6 +40,19 @@ describe('case display', () => {
     const unknown = makeCase(3, 'Needs Review');
     unknown.decision.hold_reason = 'something_new';
     expect(reasonText(unknown)).toBe('Held: something_new');
+  });
+
+  it('names a declared human control after the stronger reasons', () => {
+    const notAccepted = makeCase(1, 'Needs Review');
+    notAccepted.decision.declared_control = 'not_accepted';
+    expect(reasonText(notAccepted)).toBe('Declared human control not accepted: confirm it');
+    const accepted = makeCase(2, 'Safe');
+    accepted.decision.declared_control = 'accepted';
+    expect(reasonText(accepted)).toBe('Safe on a declared human control (not verified)');
+    notAccepted.decision.review_reason = 'low_confidence';
+    expect(reasonText(notAccepted)).toBe('Low classifier confidence');
+    expect(declaredControlText(makeCase(3, 'Needs Review'))).toBeNull();
+    expect(declaredControlText(accepted)).toContain('has not verified it');
   });
 
   it('tells organisational policy apart from a regulation', () => {

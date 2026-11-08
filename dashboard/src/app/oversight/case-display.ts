@@ -40,6 +40,13 @@ export function reasonText(c: Case): string {
   }
   if (d.hold_reason) return HOLD[d.hold_reason] ?? `Held: ${d.hold_reason}`;
   if (d.review_reason) return REVIEW[d.review_reason] ?? d.review_reason;
+  // Weaker reasons than the ones above, so they come after them.
+  if (d.declared_control === 'not_accepted' && d.status_label === 'Needs Review') {
+    return 'Declared human control not accepted: confirm it';
+  }
+  if (d.declared_control === 'accepted' && d.status_label === 'Safe') {
+    return 'Safe on a declared human control (not verified)';
+  }
   const local = c.leading_citation?.framework === 'LOCAL_POLICY';
   switch (d.status_label) {
     case 'Blocked':
@@ -98,6 +105,18 @@ export function contextNoteText(n: ContextNote): string {
     return `The submission said ${field}: ${yesNo(n.submitted)}; the agent read ${yesNo(n.read)}, because ${n.reason}.`;
   }
   return `${field} was not stated; the agent read ${yesNo(n.read)}, because ${n.reason}.`;
+}
+
+/** What the agent did with a declared human control, in words; null when none was in play. */
+export function declaredControlText(c: Case): string | null {
+  switch (c.decision.declared_control) {
+    case 'accepted':
+      return 'The agent accepted the declared human control because this action only advises; it has not verified it.';
+    case 'not_accepted':
+      return 'The agent recorded the declared human control but did not accept it: this action decides about a person. Confirm the control is in place before approving.';
+    default:
+      return null;
+  }
 }
 
 export function confidenceText(c: Case): string | null {

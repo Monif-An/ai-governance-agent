@@ -37,6 +37,7 @@ export function makeCase(
       recommended_human_action: pending ? 'a' : null,
       review_reason: null,
       hold_reason: null,
+      declared_control: null,
       coverage: 'covered',
     },
     leading_citation: {

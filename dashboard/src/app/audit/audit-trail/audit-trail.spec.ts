@@ -35,6 +35,7 @@ function event(id: number, overrides: Partial<AuditEvent> = {}): AuditEvent {
     case_review_reason: null,
     review_reason: null,
     hold_reason: null,
+    declared_control: null,
     cited_rules_count: 1,
     cited_rule_ids: ['EU-5(f)-0103-R01'],
     deciding_rule_id: 'EU-5(f)-0103-R01',

@@ -15,6 +15,7 @@ import {
   contextLines,
   contextNoteText,
   coverageText,
+  declaredControlText,
   isPlaceholderTarget,
   reasonText,
   stateText,
@@ -67,6 +68,7 @@ export class CasePanelComponent {
   readonly confidenceText = confidenceText;
   readonly contextLines = contextLines;
   readonly contextNoteText = contextNoteText;
+  readonly declaredControlText = declaredControlText;
   readonly coverageText = coverageText;
   readonly isPlaceholderTarget = isPlaceholderTarget;
   readonly uncertainIntentText = uncertainIntentText;

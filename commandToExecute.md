@@ -257,7 +257,9 @@ dashboard at `localhost`, so the page would stay empty.
   agent read it. A consistent claim is not taken on trust either: the agent accepts a
   declared human control only for an action that merely advises (feedback, content or
   learning-path suggestions, clinical notes); a grade change or a triage decision declared
-  "human in the loop" still waits for a reviewer, who is asked to confirm the control.
+  "human in the loop" still waits for a reviewer, who is asked to confirm the control. The
+  panel says which: "Declared human control: … accepted … not verified" or "… did not accept
+  it … Confirm the control is in place before approving".
 - **Click a case** to open its explanation on the right: what the AI wanted to do (its
   description, or a warning when none was supplied), why the agent decided as it did
   (starting with "Intent uncertain" when the classifier was not sure what the action is),

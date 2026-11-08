@@ -5,6 +5,8 @@ export type DecisionLabel = 'Safe' | 'Needs Review' | 'Blocked';
 export type CaseState = 'pending' | 'reviewed' | 'not_required';
 export type ReviewVerdict = 'approve' | 'reject' | 'override';
 
+export type DeclaredControl = 'accepted' | 'not_accepted';
+
 export const DECISION_LABELS: readonly DecisionLabel[] = ['Safe', 'Needs Review', 'Blocked'];
 
 export interface Decision {
@@ -15,6 +17,9 @@ export interface Decision {
   recommended_human_action: string | null;
   review_reason: string | null;
   hold_reason: string | null;
+  // A declared human control the agent accepted (an advisory action) or recorded but
+  // did not accept (an action that decides about a person); null when none was in play.
+  declared_control: DeclaredControl | null;
   coverage: string;
 }
 
@@ -66,6 +71,7 @@ export interface Explanation {
   total_cited: number;
   recommended_human_action: string | null;
   hold_reason: string | null;
+  declared_control: DeclaredControl | null;
 }
 
 export interface Reviewer {

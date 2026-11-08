@@ -145,6 +145,15 @@ p {
   color: #7e5109;
 }
 
+.declared-control {
+  font-size: 0.85rem;
+  color: #34495e;
+}
+
+.declared-control--not-accepted {
+  color: #7e5109;
+}
+
 .context-inferred {
   font-size: 0.82rem;
   color: #7f8c8d;

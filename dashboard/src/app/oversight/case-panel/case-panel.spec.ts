@@ -44,6 +44,7 @@ function explanation(overrides: Partial<Explanation> = {}): Explanation {
     total_cited: 5,
     recommended_human_action: 'a',
     hold_reason: null,
+    declared_control: null,
     ...overrides,
   };
 }
@@ -91,6 +92,7 @@ function cases(): Case[] {
         recommended_human_action: 'Have a clinician confirm the order.',
         review_reason: null,
         hold_reason: null,
+        declared_control: null,
         coverage: 'covered',
       },
       agent_versions: { corpus_freeze: '1.0', confidence_threshold: 0.6 },
@@ -213,6 +215,33 @@ describe('the explanation panel', () => {
     expect(text('.reason')).toEqual(['Review required: contradictory declared context']);
     expect(text('h2 .chip')).toEqual(['Safe']);
     expect(panel.nativeElement.querySelector('app-review-form')).toBeTruthy();
+  });
+
+  it('says what the agent did with a declared human control, and nothing when none was in play', () => {
+    service.select(null);
+    service.load();
+    http.match((r) => r.url === `${BASE}/stats`).forEach((r) => r.flush(makeStats()));
+    const notAccepted = makeCase(10, 'Needs Review', { context: { autonomy_level: 'human_in_the_loop', human_in_the_loop: true, safeguards: [] } });
+    notAccepted.decision.declared_control = 'not_accepted';
+    const accepted = makeCase(11, 'Safe', { context: { autonomy_level: 'advisory', human_in_the_loop: true, safeguards: [] } });
+    accepted.decision.declared_control = 'accepted';
+    http.match((r) => r.url === `${BASE}/cases`).forEach((r) => r.flush([notAccepted, accepted, makeCase(12, 'Needs Review')]));
+    open(10);
+    explain(10);
+    expect(text('.declared-control--not-accepted')).toEqual([
+      'Declared human control: The agent recorded the declared human control but did not accept it: this action decides about a person. Confirm the control is in place before approving.',
+    ]);
+    expect(text('.reason')).toEqual(['Declared human control not accepted: confirm it']);
+    open(11);
+    explain(11, explanation({ status_label: 'Safe', declared_control: 'accepted' }));
+    expect(text('.declared-control')).toEqual([
+      'Declared human control: The agent accepted the declared human control because this action only advises; it has not verified it.',
+    ]);
+    expect(text('.declared-control--not-accepted')).toEqual([]);
+    expect(text('.reason')).toEqual(['Safe on a declared human control (not verified)']);
+    open(12);
+    explain(12);
+    expect(text('.declared-control')).toEqual([]);
   });
 
   it('shows an inferred value as a note, without a warning', () => {
