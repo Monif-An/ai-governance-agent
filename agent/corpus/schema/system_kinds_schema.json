@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:system_kinds_schema:v1",
+  "title": "SystemKinds",
+  "description": "Which kind of AI system each action of the taxonomy is (M3a-P30AF), read by the supervisor; built by scripts/build_system_kinds.py.",
+  "type": "object",
+  "required": ["version", "source", "intents"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "source": {"type": "string"},
+    "description": {"type": "string"},
+    "intents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["intent", "sheet_row", "decision", "high_risk", "conditional", "basis", "art50"],
+        "additionalProperties": false,
+        "properties": {
+          "intent": {"type": "string"},
+          "sheet_row": {"type": "string", "pattern": "^A[0-9]+$"},
+          "decision": {"enum": ["AGREE", "CHANGE"]},
+          "high_risk": {"type": "boolean"},
+          "conditional": {"type": "boolean"},
+          "basis": {"type": ["string", "null"]},
+          "art50": {"type": "array", "items": {"enum": ["50(1)", "50(2)", "50(3)", "50(4)"]}},
+          "supervisor_reading": {"type": ["string", "null"]},
+          "supervisor_basis": {"type": ["string", "null"]},
+          "supervisor_note": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

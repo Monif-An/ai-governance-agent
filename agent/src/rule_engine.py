@@ -5,6 +5,7 @@ from src.intents import categories_for_intent
 from src.models import Action, Obligation, Rule, Severity
 from src.parties import AUTHORITY, DEPLOYER, OPERATOR, canonical_party
 from src.policy_loader import PolicyLoader
+from src.system_kinds import governs, is_high_risk, is_high_risk_duty
 
 _SEVERITY_RANK: dict[Severity, int] = {
     Severity.critical: 4,
@@ -68,6 +69,14 @@ class RuleEngine:
              OR it is untyped (no categories), OR it is block-worthy (critical severity or
              prohibited). The safety net means scoping can narrow the review set
              but never drops a rule that could block. Unmapped intents skip this step.
+             M3a-P30AF (AF-1): for a high-risk action the duties for high-risk
+             systems are kept whatever their categories: the Act imposes them on the
+             system, not on one kind of action.
+          5. the rule governs the kind of system the action is (M3a-P30AF, the
+             supervisor's second sheet): its part of the EU AI Act governs every system,
+             or high-risk systems and the action is one, or the Art. 50 type the action
+             is; duties of general-purpose models and of authorities never apply.
+             Rules outside the EU AI Act, and actions outside the table, are unchanged.
 
         Ordering follows config.precedence_policy (default most-restrictive-wins).
         With the default AgentConfig(), this is byte-for-byte the historical behaviour.
@@ -82,7 +91,9 @@ class RuleEngine:
         active = self._config.active_frameworks
         if active is not None:
             matched = [r for r in matched if r.framework in active]
+        matched = [r for r in matched if governs(r, action.intent)]
         intent_categories = categories_for_intent(action.intent)
+        high_risk = is_high_risk(action.intent)
         if intent_categories is not None:
             matched = [
                 r
@@ -91,6 +102,7 @@ class RuleEngine:
                 or not r.categories
                 or r.severity == Severity.critical
                 or r.obligation == Obligation.prohibited
+                or (high_risk and is_high_risk_duty(r))
             ]
         return self._order(matched)
 

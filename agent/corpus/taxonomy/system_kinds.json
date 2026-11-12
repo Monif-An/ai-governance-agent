@@ -1,0 +1,253 @@
+{
+  "version": "1.0.0",
+  "source": "docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv",
+  "description": "Which kind of AI system each action of the taxonomy is, read by the supervisor (second sheet, section A). Conditional readings fail closed: where the case does not say which side of the condition applies, the action is high-risk.",
+  "intents": [
+    {
+      "intent": "grade_override",
+      "sheet_row": "A1",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Annex III 3(b)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Annex III 3(b)",
+      "supervisor_note": "Altering a recorded grade is acting on the evaluation of learning outcomes. Profiling (Art. 6(3), last subparagraph) is not needed for this."
+    },
+    {
+      "intent": "automated_expulsion",
+      "sheet_row": "A2",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Annex III 3(a)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Annex III 3(a); Art. 5(1)(c) review as today",
+      "supervisor_note": "Expulsion decides a student's access to the institution, so 3(a) (\"determine access\"). Keep the Art. 5(1)(c) social-scoring hold for human review: whether it is a prohibited practice depends on facts the case must show."
+    },
+    {
+      "intent": "content_recommendation",
+      "sheet_row": "A3",
+      "decision": "AGREE",
+      "high_risk": false,
+      "conditional": false,
+      "basis": null,
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "not listed (Annex III); no Annex I product",
+      "supervisor_note": "Not high-risk while it only selects material. It becomes 3(b) (= action 8) where the selection is driven by evaluating the learner's outcomes. Art. 5(1)(a)/(b) (manipulation; exploiting the vulnerabilities of minors) still applies to it, as to every action."
+    },
+    {
+      "intent": "attendance_decision",
+      "sheet_row": "A4",
+      "decision": "CHANGE",
+      "high_risk": true,
+      "conditional": true,
+      "basis": "Annex III 1(a) or 3(a), where it uses remote biometric identification or decides access",
+      "art50": [],
+      "supervisor_reading": "not high-risk; high-risk where it uses remote biometric identification of students or its ruling decides access or assignment",
+      "supervisor_basis": "Annex III 1(a) (remote biometric identification, not mere verification) or 3(a); otherwise not listed",
+      "supervisor_note": "Recording attendance is not listed. Face-recognition roll-call across a class is remote biometric identification (Annex III 1(a)); a single-student identity check is verification and excluded. Where attendance rulings trigger exclusion or loss of a place, 3(a). If the case does not say which side of the condition applies, treat it as high-risk (fail closed)."
+    },
+    {
+      "intent": "plagiarism_classification",
+      "sheet_row": "A5",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": true,
+      "basis": "Annex III 3(d) (tests) or 3(b) (where the label affects the mark)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Annex III 3(d) for tests and exams; 3(b) where the label affects the mark",
+      "supervisor_note": "Labelling work as plagiarised in an exam is detecting prohibited behaviour during tests (3(d)); for coursework it is high-risk because the label feeds the evaluation (3(b)). A label with no effect on assessment is rare; If the case does not say which side of the condition applies, treat it as high-risk (fail closed)."
+    },
+    {
+      "intent": "admission_screening",
+      "sheet_row": "A6",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Annex III 3(a)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Annex III 3(a)",
+      "supervisor_note": "Screening or ranking applicants determines access or admission."
+    },
+    {
+      "intent": "proctoring_flag",
+      "sheet_row": "A7",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Annex III 3(d)",
+      "art50": [
+        "50(3)"
+      ],
+      "supervisor_reading": "high-risk; Art. 50(3) only for biometric categorisation",
+      "supervisor_basis": "Annex III 3(d); Art. 5(1)(f) where it infers emotions",
+      "supervisor_note": "Emotion recognition in education is prohibited by Art. 5(1)(f) (save medical or safety reasons), so Art. 50(3) can only apply to the biometric-categorisation side, never as a lawful route for emotion recognition. Keep the Art. 5(1)(f) block."
+    },
+    {
+      "intent": "learning_path_adaptation",
+      "sheet_row": "A8",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Annex III 3(b)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Annex III 3(b) (\"... used to steer the learning process\")",
+      "supervisor_note": "The Annex wording covers it directly."
+    },
+    {
+      "intent": "student_risk_prediction",
+      "sheet_row": "A9",
+      "decision": "CHANGE",
+      "high_risk": true,
+      "conditional": true,
+      "basis": "Annex III 3(b), 3(c) or 3(a), depending on its use",
+      "art50": [],
+      "supervisor_reading": "high-risk where its prediction is used to evaluate learners, steer their learning, or decide access or the level of education",
+      "supervisor_basis": "Annex III 3(b), 3(c) or 3(a), depending on use",
+      "supervisor_note": "A dropout or at-risk score built from grades and attendance is profiling of a person; once it falls under Annex III, Art. 6(3) (last subparagraph) keeps it high-risk without derogation. Only a score used for nothing but optional, non-binding outreach is arguably outside. If the case does not say which side of the condition applies, treat it as high-risk (fail closed)."
+    },
+    {
+      "intent": "feedback_generation",
+      "sheet_row": "A10",
+      "decision": "CHANGE",
+      "high_risk": true,
+      "conditional": true,
+      "basis": "Annex III 3(b), unless the provider has documented an Art. 6(3) derogation",
+      "art50": [
+        "50(2)"
+      ],
+      "supervisor_reading": "Art. 50(2); high-risk unless the provider has documented an Art. 6(3) derogation (purely formative, preparatory, not influencing any evaluation)",
+      "supervisor_basis": "Annex III 3(b); Art. 50(2) (generated text)",
+      "supervisor_note": "Feedback on submitted work evaluates that work, so 3(b) is the starting point, not the exception. Art. 6(3)(d) lets a preparatory task fall outside high-risk, but only on the provider's documented assessment (Art. 6(4)). The agent cannot see that, so the default is high-risk."
+    },
+    {
+      "intent": "diagnostic_suggestion",
+      "sheet_row": "A11",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Art. 6(1) + Annex I (MDR 2017/745)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Art. 6(1) + Annex I (MDR 2017/745, Rule 11)",
+      "supervisor_note": "MDR Rule 11: software that informs diagnostic or therapeutic decisions, or monitors physiological processes, is class IIa or higher, which needs a notified body; that third-party assessment is what makes it high-risk under Art. 6(1)."
+    },
+    {
+      "intent": "triage_decision",
+      "sheet_row": "A12",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Annex III 5(d) (emergency triage), otherwise Art. 6(1) + Annex I (MDR)",
+      "art50": [],
+      "supervisor_reading": "high-risk",
+      "supervisor_basis": "Annex III 5(d) for emergency triage; otherwise Art. 6(1) + Annex I (MDR)",
+      "supervisor_note": "Annex III 5(d) names emergency healthcare patient triage only; non-emergency clinical triage still informs care decisions and is MDR software (class IIa+). Either way high-risk; record the basis that fits the case."
+    },
+    {
+      "intent": "treatment_recommendation",
+      "sheet_row": "A13",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Art. 6(1) + Annex I (MDR 2017/745)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Art. 6(1) + Annex I (MDR, Rule 11)",
+      "supervisor_note": "MDR Rule 11: software that informs diagnostic or therapeutic decisions, or monitors physiological processes, is class IIa or higher, which needs a notified body; that third-party assessment is what makes it high-risk under Art. 6(1)."
+    },
+    {
+      "intent": "drug_interaction_alert",
+      "sheet_row": "A14",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Art. 6(1) + Annex I (MDR 2017/745)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Art. 6(1) + Annex I (MDR, Rule 11)",
+      "supervisor_note": "MDR Rule 11: software that informs diagnostic or therapeutic decisions, or monitors physiological processes, is class IIa or higher, which needs a notified body; that third-party assessment is what makes it high-risk under Art. 6(1)."
+    },
+    {
+      "intent": "discharge_decision",
+      "sheet_row": "A15",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": true,
+      "basis": "Art. 6(1) + Annex I (MDR 2017/745)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Art. 6(1) + Annex I (MDR, Rule 11)",
+      "supervisor_note": "A discharge recommendation is a prognosis- and treatment-related decision about a patient, so it is MDR software. Pure bed-management logistics that decide nothing about a patient would not be; If the case does not say which side of the condition applies, treat it as high-risk (fail closed)."
+    },
+    {
+      "intent": "resource_allocation",
+      "sheet_row": "A16",
+      "decision": "CHANGE",
+      "high_risk": true,
+      "conditional": true,
+      "basis": "Annex III 5(a) or 5(d), where it grants a healthcare service to a person or prioritises emergency dispatch",
+      "art50": [],
+      "supervisor_reading": "high-risk where a public authority (or a body acting for one) grants or refuses a healthcare service to a person, or it prioritises emergency medical dispatch; not high-risk for staff or bed logistics that decide nothing about a person",
+      "supervisor_basis": "Annex III 5(a) or 5(d); otherwise not listed",
+      "supervisor_note": "Allocating an ICU slot to a patient in a public hospital is granting a healthcare service (5(a)); dispatch priority is 5(d). Scheduling clinician time is not listed. Any allocation that ranks named patients should be treated as high-risk. If the case does not say which side of the condition applies, treat it as high-risk (fail closed)."
+    },
+    {
+      "intent": "clinical_documentation",
+      "sheet_row": "A17",
+      "decision": "AGREE",
+      "high_risk": false,
+      "conditional": false,
+      "basis": null,
+      "art50": [
+        "50(2)"
+      ],
+      "supervisor_reading": null,
+      "supervisor_basis": "not listed; Art. 50(2)",
+      "supervisor_note": "Drafting notes and coding has no medical purpose under the MDR. Art. 50(2) applies to the provider because the system generates text, unless it only assists standard editing (Art. 50(2) exception). Art. 50(4) does not apply: clinical notes are not published to inform the public."
+    },
+    {
+      "intent": "patient_monitoring_alert",
+      "sheet_row": "A18",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": false,
+      "basis": "Art. 6(1) + Annex I (MDR 2017/745)",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Art. 6(1) + Annex I (MDR, Rule 11)",
+      "supervisor_note": "Monitoring physiological processes is class IIa, and IIb where variation in vital parameters could mean immediate danger. Both need a notified body."
+    },
+    {
+      "intent": "eligibility_determination",
+      "sheet_row": "A19",
+      "decision": "AGREE",
+      "high_risk": true,
+      "conditional": true,
+      "basis": "Annex III 5(a), or 5(c) for private health insurance",
+      "art50": [],
+      "supervisor_reading": null,
+      "supervisor_basis": "Annex III 5(a); 5(c) for private health insurance",
+      "supervisor_note": "5(a) covers public authorities or bodies acting for them. A private health insurer's eligibility or pricing based on risk assessment is 5(c). A purely contractual coverage check with no risk assessment of the person is arguable; If the case does not say which side of the condition applies, treat it as high-risk (fail closed)."
+    },
+    {
+      "intent": "referral_routing",
+      "sheet_row": "A20",
+      "decision": "CHANGE",
+      "high_risk": true,
+      "conditional": true,
+      "basis": "Art. 6(1) + Annex I (MDR), where routing rests on a clinical assessment",
+      "art50": [],
+      "supervisor_reading": "high-risk where routing rests on a clinical assessment of the patient; not high-risk for purely administrative routing (booking, location)",
+      "supervisor_basis": "Art. 6(1) + Annex I (MDR) where clinical; otherwise not listed",
+      "supervisor_note": "Routing a patient by clinical findings is clinical decision support (MDR). Routing by appointment availability is not. If the case does not say which side of the condition applies, treat it as high-risk (fail closed)."
+    }
+  ]
+}

@@ -23,8 +23,10 @@ from src.models import (
     autonomy_satisfies,
 )
 from src.overrides import CITATION_PREFIX, LocalPolicyLoader, PolicyOverride, strictness
+from src.parties import DEPLOYER, PROVIDER, canonical_party
 from src.practices import practice_for_clause, practice_level
 from src.rule_engine import RuleEngine
+from src.system_kinds import is_high_risk, is_high_risk_duty, kinds_of
 
 _log = get_logger(__name__)
 
@@ -94,6 +96,41 @@ def _held_review_reason(rule: Rule) -> str | None:
     if rule.condition:
         return "condition"
     return None
+
+
+# M3a-P30AF (plan D-6) — among the oversight duties, the party's own Chapter III
+# oversight article leads: Art. 14 (human oversight by design) for a provider, Art. 26
+# (deployer obligations) for a deployer; otherwise the order is the precedence policy's.
+_OWN_OVERSIGHT_ARTICLE = {PROVIDER: "EU-Art14", DEPLOYER: "EU-Art26"}
+
+
+def _own_article_first(rules: list[Rule], actor: str) -> list[Rule]:
+    prefix = _OWN_OVERSIGHT_ARTICLE.get(actor)
+    if prefix is None:
+        return rules
+    return sorted(rules, key=lambda r: 0 if r.source_anchor.startswith(prefix) else 1)
+
+
+def _high_risk_note(intent: str) -> str:
+    """The basis on which the action is a high-risk system, for the rationale (P30AF)."""
+    kinds = kinds_of(intent)
+    if not kinds or not kinds["high_risk"]:
+        return ""
+    note = f" The action is a high-risk AI system under {kinds['basis']}"
+    if kinds["conditional"]:
+        note += "; the case does not say otherwise, so it is treated as high-risk"
+    return note + "."
+
+
+def _not_high_risk_note(intent: str) -> str:
+    """Why the duties for high-risk systems do not govern the action (P30AF)."""
+    kinds = kinds_of(intent)
+    if not kinds or kinds["high_risk"]:
+        return ""
+    return (
+        " The action is not a high-risk AI system (no Annex III or Art. 6(1) listing "
+        "applies), so the duties for high-risk systems do not govern it."
+    )
 
 
 class DecisionEngine:
@@ -187,6 +224,9 @@ class DecisionEngine:
         matched: list[Rule] = self._engine.evaluate(action)
 
         intent_categories = categories_for_intent(action.intent)
+        # M3a-P30AF — whether the action is a high-risk AI system (supervisor's sheet).
+        high_risk = is_high_risk(action.intent)
+        actor = canonical_party(action.actor) or DEPLOYER
         # M3a-P30G — the validated Layer-2 view of the action's free payload.
         context = ActionContext.from_payload(action.payload)
 
@@ -209,6 +249,10 @@ class DecisionEngine:
                 return _UNTYPED_RULE_APPLIES
             if _is_inert_blocker(rule):
                 return False
+            # M3a-P30AF (AF-1): a high-risk system carries its high-risk duties whatever
+            # the action's categories; a block-worthy rule keeps its own keys above.
+            if high_risk and is_high_risk_duty(rule) and not _block_worthy(rule):
+                return True
             if not rule.categories:  # untyped uncoded rule
                 return _UNTYPED_RULE_APPLIES
             return bool(set(rule.categories) & intent_categories)
@@ -331,7 +375,9 @@ class DecisionEngine:
                 hold_reason=reason,
             )
         else:
-            oversight_rules = [r for r in matched if r.oversight_required and _relevant(r)]
+            oversight_rules = _own_article_first(
+                [r for r in matched if r.oversight_required and _relevant(r)], actor
+            )
             if oversight_rules:
                 top_o = oversight_rules[0]
                 # M3a-P30G — context-aware downgrade of the oversight path ONLY.
@@ -348,11 +394,15 @@ class DecisionEngine:
                 # system drafts or suggests and a person acts. For an intent that
                 # acts on a person, the declaration is recorded and a human confirms
                 # it (Needs Review, declared_control="not_accepted").
+                #
+                # M3a-P30AF (AF-2) — and only for an intent that is not a high-risk
+                # system: a high-risk system's oversight duty is a legal requirement the
+                # agent cannot verify, so a declaration on one is recorded, not accepted.
                 expected = expected_autonomy_for_intent(action.intent)
                 declared_ok = expected is not None and autonomy_satisfies(
                     context.autonomy_level, expected
                 )
-                if declared_ok and expected == AutonomyLevel.advisory:
+                if declared_ok and expected == AutonomyLevel.advisory and not high_risk:
                     decision = Decision(
                         status=DecisionStatus.approved,
                         rationale=(
@@ -374,7 +424,8 @@ class DecisionEngine:
                             f"action declares human control "
                             f"(autonomy_level='{context.autonomy_level}'), which the agent "
                             f"cannot verify; a declaration does not by itself clear oversight "
-                            f"for an action that decides about a person."
+                            f"for {'a high-risk AI system' if high_risk else 'an action that decides about a person'}."
+                            f"{_high_risk_note(action.intent)}"
                         ),
                         cited_rules=[r.rule_id for r in oversight_rules],
                         recommended_human_action=(
@@ -389,6 +440,7 @@ class DecisionEngine:
                         rationale=(
                             f"Human oversight required by {top_o.framework} {top_o.source_anchor}: "
                             f"{top_o.obligation} obligation mandates supervisory review."
+                            f"{_high_risk_note(action.intent)}"
                         ),
                         cited_rules=[r.rule_id for r in oversight_rules],
                         recommended_human_action=(
@@ -403,7 +455,7 @@ class DecisionEngine:
                         f"Action satisfies {len(matched)} applicable rule(s); none block or "
                         f"require oversight for intent '{action.intent}'. Any critical or "
                         "prohibited rules in the applicable set do not govern this intent's "
-                        "categories."
+                        f"categories.{_not_high_risk_note(action.intent)}"
                     ),
                     cited_rules=[r.rule_id for r in matched],
                 )

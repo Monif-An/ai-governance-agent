@@ -1,7 +1,7 @@
 {
-  "version": "1.1",
-  "date": "2026-11-08",
-  "corpus_commit": "b855922",
+  "version": "1.2",
+  "date": "2026-11-12",
+  "corpus_commit": "5b688b6",
   "files": {
     "corpus/clauses/clause_id_registry.json": "46754f7a9b0c4dac6eb9eb0dd1c4e11b95beca64c3fb4be98d768f70747468af",
     "corpus/clauses/clause_map.jsonl": "062fc9ece031b97ee5919cf9b192226749623f859766004c30d08c30a5be3466",
@@ -14,17 +14,19 @@
     "corpus/processed/nist.txt": "42bd3fc0a5520d35a729bceea35705ac6ec8cec30e90ac25d4a21d1d72873fe6",
     "corpus/processed/niti1.txt": "4b4de76818563757f6c32c2288206bd02b88767a2427747ea7bb8125250282cd",
     "corpus/processed/niti2.txt": "e78581508c0efc65f9a76e26c681ee4ed7b55626fc87d663683b9aa2598a10f7",
-    "corpus/rules/autonomy_unspecified.txt": "f4a7dd7eb4a31d1fde4241f7761105884f3db464d37ef5f0d0409972efa272bf",
+    "corpus/rules/autonomy_unspecified.txt": "12d684e2dfc96026285ad7af5f790ce62e6e614492f397f96a1f28f19aa9e042",
     "corpus/rules/ethical_principle_empty.txt": "07ba5f0b6b33442fc00a672dab05ff6838203c0839945a79730d040493696731",
     "corpus/rules/rules.jsonl": "3c83ad3e024c7d88a6fd9f78eb609c43ef899dad0900b21a431ab118bb48d116",
-    "corpus/rules/rules_enriched.jsonl": "9a461e7b393bcdc06980f444e2521811bf061b7da6808c9ce21a11daf7c3da8e",
+    "corpus/rules/rules_enriched.jsonl": "80783ca3f432298c42ea6ea23afca5a69b305afc03b5ef3d9e06efd1971b733d",
     "corpus/schema/clause_map_schema.json": "8c35bd926e3b6b5faf06d9e82bb59a61adba3756b33eba29cde485a6916d15ce",
     "corpus/schema/rule_schema.json": "759a7ac0512a3db706956e371b1fcd445be8d4f297356e6947ba0f9322c413e6",
+    "corpus/taxonomy/act_scope.json": "8f46608c5986ffcfa174dc5e2040960cf2f2fdee36b5656609f1d8de5baaa826",
     "corpus/taxonomy/action_intents.json": "d7afcf487476ff8ff0c476180d754c2845dac79e682cd6ef2eae464cb8032638",
     "corpus/taxonomy/actor_resolution.json": "4df56f7abf5a3634e7ae7175eb90a6932ad2cc59e5e0a248951cc491b64b87bb",
     "corpus/taxonomy/art5_practices.json": "9822e4a5c1d51d0b1c36eb43a63ea283b6c4c47c89647ec07df527fddd48c07b",
     "corpus/taxonomy/intent_practices.json": "50de82e095b4e8bf42a7cf8ea4892d6a2155e79e03c817efe7c496a4398c9f3a",
-    "corpus/taxonomy/rule_corrections.json": "224e830d4d844776e7b8a5d90607144ba9e53ce9de9368ec890e3f817127a453",
-    "corpus/taxonomy/section_headings.json": "e91a9ae3baeb9bd4747379166176a6fac6a9e917039b473cf043d41acc000bd2"
+    "corpus/taxonomy/rule_corrections.json": "bfdb52f6894c80cdad94642a8867b8b183884e0fbcffa2cdcc937bfd7771834a",
+    "corpus/taxonomy/section_headings.json": "e91a9ae3baeb9bd4747379166176a6fac6a9e917039b473cf043d41acc000bd2",
+    "corpus/taxonomy/system_kinds.json": "f66dee3f89e5bc4def753b0341e3d0a1e3285224ef73c5c2a73964b93e571da4"
   }
 }

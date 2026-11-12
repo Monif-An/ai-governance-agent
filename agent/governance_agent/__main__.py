@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from src.config import AgentConfig
+from src.config import LEGAL_BASIS, AgentConfig
 from src.decision_engine import DecisionEngine
 from src.explainer import ExplainerModule
 from src.intents import covered_domains
@@ -120,6 +120,7 @@ def _print_text(
     loaded = stats.get("loaded", 0)
     skipped = stats.get("skipped_schema", 0) + stats.get("skipped_pydantic", 0)
     print(f"Corpus: {loaded} rules loaded, {skipped} skipped")
+    print(f"Legal basis: {LEGAL_BASIS}")
     print(_BORDER)
 
 
@@ -184,6 +185,8 @@ def _run_classify(args: argparse.Namespace) -> int:
                 "status_label": PUBLIC_LABELS[explanation.decision_status],
                 "citations": [c.model_dump() for c in explanation.citations],
             },
+            # P30AF (AF-4): what the verdict was checked against
+            "legal_basis": LEGAL_BASIS,
         }
         print(json.dumps(payload, indent=2))
     else:
