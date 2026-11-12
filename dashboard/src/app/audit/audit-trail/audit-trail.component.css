@@ -1,0 +1,153 @@
+.audit-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.head h2 {
+  margin: 0 0 4px;
+}
+
+.lead,
+.mapping {
+  margin: 0;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.85rem;
+}
+
+.toolbar select {
+  margin-left: 4px;
+  font: inherit;
+}
+
+.count {
+  color: #7f8c8d;
+}
+
+.exports {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.export {
+  padding: 3px 10px;
+  border: 1px solid #2e86c1;
+  border-radius: 4px;
+  color: #2e86c1;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.export:hover {
+  background: #eaf3fb;
+}
+
+.table-card {
+  overflow-x: auto;
+}
+
+.trail {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.trail th,
+.trail td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+  vertical-align: top;
+}
+
+.trail th {
+  background: #f0f4f8;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.time {
+  white-space: nowrap;
+  font-family: Consolas, monospace;
+}
+
+.event-row--review_recorded {
+  background: #fafcff;
+}
+
+.anchor {
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+.framework,
+.role,
+.none {
+  color: #7f8c8d;
+}
+
+.agreement--departs {
+  color: #a93226;
+  font-weight: 600;
+}
+
+.notes {
+  max-width: 280px;
+  white-space: pre-wrap;
+}
+
+.message--error {
+  color: #a93226;
+}
+
+.message--empty,
+.message {
+  color: #7f8c8d;
+}
+
+.event-row--review_refused {
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+.refusal {
+  max-width: 240px;
+}
+
+.column-help summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.column-help dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}
+
+.column-help dt {
+  font-weight: 600;
+}
+
+.column-help dd {
+  margin: 0;
+}
+
+.column-help-export {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: #7f8c8d;
+}

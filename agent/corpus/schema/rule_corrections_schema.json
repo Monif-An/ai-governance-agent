@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:rule_corrections_schema:v1",
+  "title": "RuleCorrections",
+  "description": "Curated corrections from the supervisor's pre-freeze memo (M3a-P30AD) and his second sheet (M3a-P30AF), applied at enrichment. Built from the memo CSV by scripts/build_rule_corrections.py.",
+  "type": "object",
+  "required": [
+    "corrections_version",
+    "source",
+    "corrections",
+    "not_applied"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "corrections_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "source": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "corrections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/correction"
+      }
+    },
+    "not_applied": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/skipped"
+      }
+    }
+  },
+  "$defs": {
+    "correction": {
+      "type": "object",
+      "required": [
+        "rule_id",
+        "source",
+        "memo_class",
+        "note"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "type": "string"
+        },
+        "memo_row": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memo_class": {
+          "type": "string"
+        },
+        "obligated_party": {
+          "enum": [
+            "provider",
+            "deployer",
+            "importer",
+            "distributor",
+            "authorised_representative",
+            "operator",
+            "authority"
+          ]
+        },
+        "obligated_party_text": {
+          "type": "string"
+        },
+        "rule_kind": {
+          "enum": [
+            "exception"
+          ]
+        },
+        "obligation": {
+          "enum": [
+            "mandatory",
+            "prohibited",
+            "recommended",
+            "permitted"
+          ]
+        },
+        "retire": {
+          "const": true
+        },
+        "note": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "memo",
+            "sheet"
+          ]
+        },
+        "sheet_row": {
+          "type": "string",
+          "pattern": "^[A-D][0-9]+$"
+        },
+        "exception": {
+          "type": "string",
+          "description": "Verbatim exception text the provision makes, stated on a block (second sheet, section D)."
+        }
+      }
+    },
+    "skipped": {
+      "type": "object",
+      "required": [
+        "rule_id",
+        "memo_row",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "type": "string"
+        },
+        "memo_row": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

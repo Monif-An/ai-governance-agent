@@ -1,6 +1,21 @@
-/* You can add global styles to this file, and also import other style files */
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background-color: #f4f6f9;
+  color: #2c3e50;
+}
 
-/* Decision chip — shared across all domain components */
+/* A panel on the oversight page */
+.card {
+  display: block;
+  background-color: #fff;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  padding: 15px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Decision chip: the colour always comes with the label text (Safe / Needs Review / Blocked) */
 .chip {
   display: inline-block;
   padding: 2px 10px;
@@ -9,7 +24,8 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   vertical-align: middle;
+  white-space: nowrap;
 }
-.chip--safe        { background: #d4edda; color: #155724; }
-.chip--needsreview { background: #fff3cd; color: #856404; }
-.chip--blocked     { background: #f8d7da; color: #721c24; }
+.chip--safe         { background: #d4edda; color: #155724; }
+.chip--needs-review { background: #fff3cd; color: #856404; }
+.chip--blocked      { background: #f8d7da; color: #721c24; }

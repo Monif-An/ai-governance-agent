@@ -22,7 +22,7 @@ from typing import Any, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.config import AgentConfig  # noqa: E402
+from src.config import LEGAL_BASIS, AgentConfig  # noqa: E402
 from src.decision_engine import DecisionEngine  # noqa: E402
 from src.explainer import ExplainerModule  # noqa: E402
 from src.models import PUBLIC_LABELS, Action  # noqa: E402
@@ -38,18 +38,26 @@ class Case(NamedTuple):
     intent: str
     context: str | None  # declared autonomy level; None = nothing declared
     demonstrates: str
+    # M3a-P30AD: the acting party; a deployer's own duty is shown on a deployer's case.
+    actor: str = ACTOR
 
 
 CASES: tuple[Case, ...] = (
     Case("education", "grade_override", None, "an oversight duty fires"),
-    Case("education", "grade_override", "human_in_the_loop", "declared context clears it"),
+    Case("education", "grade_override", "human_in_the_loop", "a declaration does not clear it"),
     Case("education", "proctoring_flag", None, "a prohibited practice blocks"),
     Case("education", "proctoring_flag", "human_in_the_loop", "anti-loophole: still blocked"),
     Case("education", "proctoring_flag", "advisory", "anti-loophole, second safeguard"),
     Case("education", "automated_expulsion", "human_in_the_loop", "held: practice arguable"),
-    Case("healthcare", "diagnostic_suggestion", "advisory", "held: condition unestablished"),
-    Case("education", "feedback_generation", "advisory", "oversight satisfied"),
-    Case("healthcare", "clinical_documentation", "advisory", "oversight satisfied"),
+    Case(
+        "healthcare",
+        "diagnostic_suggestion",
+        "advisory",
+        "held: condition unestablished",
+        "deployer",
+    ),
+    Case("education", "feedback_generation", "advisory", "high-risk: declaration not accepted"),
+    Case("healthcare", "clinical_documentation", "advisory", "not high-risk: no oversight duty"),
 )
 
 
@@ -64,6 +72,9 @@ def _versions() -> dict[str, Any]:
         "taxonomy_version": field("taxonomy/action_intents.json", "taxonomy_version"),
         "matrix_version": field("taxonomy/intent_practices.json", "matrix_version"),
         "practices_version": field("taxonomy/art5_practices.json", "practices_version"),
+        "system_kinds_version": field("taxonomy/system_kinds.json", "version"),
+        "act_scope_version": field("taxonomy/act_scope.json", "version"),
+        "legal_basis": LEGAL_BASIS,
     }
 
 
@@ -79,16 +90,17 @@ def run() -> dict[str, Any]:
     for case in CASES:
         payload = {"autonomy_level": case.context} if case.context else {}
         action = Action(
-            intent=case.intent, actor=ACTOR, target="x", domain=case.domain, payload=payload
+            intent=case.intent, actor=case.actor, target="x", domain=case.domain, payload=payload
         )
         decision = decider.classify(action)
-        explanation = explainer.explain(decision)
+        explanation = explainer.explain(decision, action)
         lead = explanation.citations[0] if explanation.citations else None
         held = decision.cited_rules[0] if decision.hold_reason else None
         rows.append(
             {
                 "domain": case.domain,
                 "intent": case.intent,
+                "actor": case.actor,
                 "context": case.context,
                 "demonstrates": case.demonstrates,
                 "verdict": PUBLIC_LABELS[decision.status],

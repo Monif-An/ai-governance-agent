@@ -2,154 +2,88 @@
 # Project Context — dashboard/
 
 This file documents the dashboard sub-project's context, current state, and
-known gaps. It is intended to be read at the start of any working session
-in this folder.
+what is still to come. Read it at the start of any working session in this folder.
 
 ---
 
 ## Project
 
 **Title:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
-**Scholar:** Monif ANWAR
+**Scholar:** Monif
 **Supervisor:** Md. Khalid Pervez
 **Institution:** Indian Institute of Technology Patna
 **Academic Year:** 2025–26 (M.Tech thesis)
 
-## Problem statement (one-paragraph summary)
-
-AI systems in critical domains (healthcare, education, governance, finance,
-defence) operate as opaque black boxes, eroding human oversight and
-accountability. This project builds an **AI Governance Agent** that acts as a
-mediator between autonomous AI and human reviewers — parsing four global
-governance regimes (EU AI Act, NIST AI RMF, India's NITI Aayog Responsible AI —
-the problem statement's "AI Sutras" — and China's CAC provisions), held as six
+The agent parses four jurisdictions' AI governance instruments, held as six
 framework identifiers (`EU_AI_ACT`, `NIST_AI_RMF`, `NITI_PART1`, `NITI_PART2`,
-`CAC_ALGO`, `CAC_DEEP`), into a single machine-readable JSON schema, classifying
-AI actions as **Safe / Needs Review / Blocked**, and surfacing decisions to a
-human via this dashboard. MVP scope is one or two domains (Education
-and/or Healthcare).
+`CAC_ALGO`, `CAC_DEEP`), into one rule corpus, and decides each AI action as
+**Safe / Needs Review / Blocked** with a citation-grounded explanation. MVP
+domains: Education and Healthcare. This folder is the human-oversight dashboard
+(milestone M4) that shows those decisions to a reviewer.
 
-The problem-statement-specified evaluation metrics are: **policy parsing
-accuracy, oversight frequency, unsafe action reduction**.
+## Architecture
 
-## This sub-project
+```
+agent/governance_api  (FastAPI + SQLite case store)  <--HTTP-->  dashboard/ (Angular 19)
+        ^ runs the real pipeline on every submitted action (POST /cases)
+```
 
-`dashboard/` is the human-oversight dashboard (Objective 4 in the problem
-statement, milestone M4 in the implementation plan). It is the front-end of
-the system; the agent core, NLP classifier, and policy parser live in the
-sibling `agent/` sub-project.
+- **Stack:** Angular 19 standalone components, TypeScript 5.7, signals, `HttpClient`.
+- **API address:** `src/environments/environment.ts` (`http://localhost:8000`), injected
+  through `API_BASE_URL` (`src/app/api.config.ts`) so tests can replace it.
+- **Data:** `services/case.service.ts` reads `GET /cases` (the filtered queue and the
+  whole store) into signals, `GET /cases/{id}/explanation` once per case, and posts
+  reviews; `services/reviewer.service.ts` reads `GET /reviewers`. `models/case.model.ts` mirrors the API's case
+  (`agent/governance_api/schemas.py`). Nothing on the oversight page is invented: every
+  case was decided by the agent.
 
-**Stack:** Angular 19 (standalone components), TypeScript 5.7, no backend
-yet. `DashboardService` currently returns hardcoded mock data — to be
-replaced with HTTP calls to the agent backend in M5.
+## Current state
 
-**Status as of last review:** MVP scaffold is in place; gaps below.
+| Surface | State |
+|---|---|
+| `/queue` — oversight page (`oversight/`) | **live.** Alert banner (newest case awaiting review), KPI strip from `GET /stats` (total; Safe, Needs Review and Blocked with their shares; waiting for a human; human decisions complete), Safe card opens the Safe cases, review queue (filters: state, decision, domain, rule id; sorting; reason, deciding provision, free-text confidence and low-confidence badge), and the panel of the selected case, kept in the URL (`/queue?case=<id>`); reloads every 30 s while visible, never while a review is in hand ("Updated hh:mm:ss") |
+| Explanation panel (`case-panel/`) | **live.** The action (description, or a warning when none was supplied; a placeholder affected party flagged; free text, confidence, the context as submitted and as the agent read it, with a warning for a contradiction and a note for an inferred value), why ("Intent uncertain" first when below the threshold, reason, deciding provision, summary, rationale, coverage), the deciding provision's verbatim sentence open and the others folded, "and N more" with every cited rule id on demand, recommended action, agent versions. The explanation is the snapshot stored with the case, read once per case |
+| Review form (`review-form/`) | **live.** Reviewer from `GET /reviewers` (remembered for the tab only); verdict buttons = the case's `allowed_verdicts`, labelled Approve / Stop the action (Needs Review) and Uphold block / Override (Blocked); notes required for the verdicts in `notes_required_for`; Override shows the policy ground before the click, and is disabled with the reason unless permitted for the chosen reviewer's role; a confirming click; refusals in words ("Not permitted: …"); on success the recorded review appears beside the unchanged decision and the queue reloads |
+| `/audit` — audit trail (`audit/audit-trail/`) | **live.** `GET /audit-events`, newest first: time (local, with offset), event (agent decided / review recorded / **review refused**), case (linked to `/queue?case=<id>`), domain and intent, agent's decision, deciding provision and framework, reviewer and role, verdict, agreement, override-policy rule, refusal (status and reason), notes; filters event / domain / reviewer sent to the API; **Export JSON / CSV** links carry the same filters; "What the columns mean" explains each column |
+| Oversight compliance (KPI "Human decisions complete") | **live.** The share of cases for which every human decision the agent's verdict requires has been taken: (Safe + reviewed Needs Review and Blocked) / all cases. Shown as "3 of 15" with its share and a plain explanation; computed by the API, never in the browser. Not a measure of correctness against expert labels |
 
-## Known gaps — fix these before claiming M4 complete
+## Review rules the UI must follow (decided 2026-10-30, extended after the walkthrough 2026-11-07)
 
-Order roughly matches priority.
+- Safe cases are not reviewed.
+- Needs Review → `approve` (proceeds with human sign-off) or `reject` (shown "Stop the action").
+- Blocked → `reject` (shown "Uphold block") or `override`. An override is offered only when
+  the case's `override.permitted` is true and a ground names the reviewer's role.
+- Notes are required for the verdicts in the case's `notes_required_for`.
+- Agreement with the agent is defined only where the agent decided: Blocked, and a Safe case under review (`agrees_with_agent` is null for Needs Review).
+- A Safe case whose declared context contradicts itself is pending (`case_review_reason`), takes Approve / Stop the action with notes; its verdict stays Safe.
+- What the agent did with a declared human control is shown in the panel and the queue reason, from `decision.declared_control`: **accepted** (an action that only advises: Safe on the declaration, not verified) or **not accepted** (an action that decides about a person: Needs Review, confirm the control). It is also an export column.
+- A free-text case read as an action that is not a high-risk system waits for a human ("Free-text reading not confirmed"): the reason names the reading, its confidence and the classifier's nearest alternative. `/stats.needs_review_by_reason` counts Needs Review cases by why they wait. The panel's versions list carries the legal basis (the Act as adopted; application dates not checked).
+- On a block whose provision makes an exception (Art. 5(1)(f): medical or safety reasons), the panel names it under the deciding provision, from `decision.exception`: not established by the case record, so the block stands. Also an export column.
+- Use the case's `allowed_verdicts` and `override` from the API; never re-derive them.
+- A review never changes the agent's decision: show both.
 
-1. **No Safe / Needs Review / Blocked decision model.** The problem-statement-
-   mandated three classifications are not represented in code. `Incident.risk`
-   is severity, not governance decision. Add a `decision: 'Safe' |
-   'NeedsReview' | 'Blocked'` field to `Incident` and surface it as a
-   coloured chip everywhere.
+## Commands (from `dashboard/`)
 
-2. **No explainability.** The problem statement literally requires
-   *"explainable, human-readable summaries of AI decisions."* Currently
-   `health-incident-review.component.html` hard-codes `"Policy Violation:
-   NIST RMF Non-Compliance"` as a string. Build an `Explanation` model:
+```powershell
+npm ci
+npx ng serve                                          # http://localhost:4200
+npx ng test --watch=false --browsers=ChromeHeadless   # also run in CI
+npx ng build
+```
 
-   ```ts
-   interface Explanation {
-     framework: 'EU_AI_ACT' | 'NIST_AI_RMF' | 'NITI_PART1' | 'NITI_PART2'
-              | 'CAC_ALGO' | 'CAC_DEEP' | 'LOCAL_POLICY'; // the agent's identifiers
-     articleAnchor: string;     // e.g. "Article 14"
-     ruleCategory: string;      // e.g. "Human Oversight"
-     rationale: string;         // why the agent flagged this
-     recommendedAction: string; // what the human should do
-   }
-   ```
-
-   and render it in an Explainability Panel.
-
-3. **`education/` components are empty Angular CLI defaults.** Decide:
-   either delete the folder (Healthcare-only MVP) or implement the four
-   `edu-*` components to mirror the healthcare ones. Keep the deck and code
-   consistent.
-
-4. **Three empty service stubs.** `AuditService`, `ComplianceService`,
-   `IncidentService` all have only `constructor() { }`. Either delete them or
-   properly split responsibilities away from the monolithic
-   `DashboardService`.
-
-5. **Action buttons are decorative.** `Approve`, `Override`, `Review`,
-   `Dismiss`, `Reject` have no `(click)` handlers. Wire them to update case
-   state and append to the intervention log via `AuditService`.
-
-6. **No KPI strip / PS metrics on the dashboard.** Add the four-card summary
-   (Total Cases / Needs Review / Blocked / Compliance %) above the existing
-   layout. Drive from `DashboardService.getMetrics()`.
-
-7. **No router setup.** `app.routes.ts` is empty. Add at least `/dashboard`
-   and `/audit` routes.
-
-8. **`find(...)!` will crash.** `health-incident-review.component.ts` line 18
-   uses a non-null assertion on a `find()` result. Guard properly.
-
-9. **Hard-coded mock data mixes domains.** Incident list has `ED-102`,
-   `HC-210`, `FIN-305` — Finance is out of MVP scope per the problem
-   statement.
-
-10. **Compliance Status only lists 2 of 4 frameworks** — should list all
-    four.
-
-11. **No HTTP layer.** Set up `provideHttpClient()` in `app.config.ts`,
-    create `src/environments/environment.ts` with `apiBaseUrl`, and define
-    API interfaces so the mock-to-live swap is mechanical.
-
-12. **No reactive state.** Convert `DashboardService` methods to return
-    `Observable` or Angular Signals so the UI refreshes after supervisor
-    actions.
-
-13. **Tests are all CLI defaults.** Add real unit tests for services and the
-    `Incident → Decision` mapping.
-
-## Nice-to-have polish
-
-- Move repeated `card` CSS into a single `.card` class in `styles.css`.
-- Define colour CSS variables (`--color-block`, `--color-review`,
-  `--color-safe`).
-- Replace emoji icons (🚨, ✅) with `lucide-angular`.
-- Add `aria-label`s and `<main>` / `<nav>` landmarks; pair colour with text
-  labels for accessibility.
-- Add loading skeletons and empty states for when the live API is wired up.
-- Replace the default Angular README with project-specific content.
-- Change `<title>GovernanceDashboard</title>` in `index.html` to
-  `"AI Governance Agent Dashboard — IIT Patna"`.
+Start the API first (`cd ../agent; python -m governance_api.seed; python -m governance_api`).
 
 ## Working style
 
-- This is thesis code — prefer clarity over cleverness; every non-obvious
-  choice should be defensible orally in the defence.
-- **Plan first.** Propose diffs before writing them; review hunk-by-hunk in
-  Source Control before staging.
-- Keep commits small and topical (e.g., *"Add Decision model and decision
-  chip"*).
-- When touching a component, also touch its `.spec.ts` — don't let the test
-  count rot.
-- Don't add Finance, Defence, or LLM/RL features — those are explicit Future
-  Work in the thesis.
+- Thesis code: prefer clarity over cleverness; every non-obvious choice should be
+  defensible orally.
+- Every label shown is the thesis vocabulary (Safe / Needs Review / Blocked), and a
+  colour is always paired with its text.
+- When touching a component, also touch its spec.
+- No Finance, Defence, or LLM/RL features: those are explicit future work.
 
 ## Reference documents
 
-The following two documents in the monorepo `docs/` tree are the source of
-truth for project scope and milestones:
-
-- `../docs/presentation/AI_Governance_Agent_Presentation_MonifKhan_2026_revised.pptx`
-  — current deck with the corrected Slide 11 Evaluation Plan and the new
-  Research Questions, Literature Review, and Expected Impact slides.
-- `../docs/implementation-plan/AI_Governance_Agent_Implementation_Plan.docx`
-  — milestone-by-milestone plan with 7–9 concrete steps per phase. This
-  dashboard sub-project corresponds to milestone **M4** (Oversight Dashboard
-  Development).
+- `../docs/presentation/AI_Governance_Agent_Presentation.pptx`: the project deck.
+- `../docs/implementation-plan/AI_Governance_Agent_Implementation_Plan.docx`: the
+  milestone plan; this sub-project is milestone **M4** (steps 38–45, 40A, 44A).

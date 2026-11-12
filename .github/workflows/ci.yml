@@ -32,13 +32,38 @@ jobs:
           pip install -e . --no-deps
 
       - name: Lint
-        run: python -m ruff check src/ tests/ governance_agent/
+        run: python -m ruff check src/ tests/ governance_agent/ governance_api/
 
       - name: Format check
-        run: python -m black --check src/ tests/ governance_agent/
+        run: python -m black --check src/ tests/ governance_agent/ governance_api/
 
       - name: Type check
-        run: python -m mypy src/ governance_agent/
+        run: python -m mypy src/ governance_agent/ governance_api/
 
       - name: Tests
-        run: python -m pytest tests/ --cov=src --cov=governance_agent --cov-report=term-missing --cov-report=xml
+        run: python -m pytest tests/ --cov=src --cov=governance_agent --cov=governance_api --cov-report=term-missing --cov-report=xml
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Tests
+        run: npx ng test --watch=false --browsers=ChromeHeadless
+
+      - name: Build
+        run: npx ng build

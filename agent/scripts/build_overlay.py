@@ -69,6 +69,9 @@ COLUMNS: list[tuple[str, str, object]] = [
     ("principle_source", "TEXT", None),
     ("residue", "TEXT", None),
     ("manual_review_required", "INTEGER", int),
+    # v1.4.0 (M3a-P30AD): the party a rule binds, and duty / exception.
+    ("obligated_party", "TEXT", None),
+    ("rule_kind", "TEXT", None),
 ]
 _LIST_DEFAULT = {"affected_actors", "applicable_domains", "ethical_principle", "categories"}
 

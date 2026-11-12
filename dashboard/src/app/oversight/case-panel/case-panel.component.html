@@ -1,0 +1,180 @@
+<aside class="card panel" aria-live="polite">
+  @if (selected(); as c) {
+    <h2>
+      {{ caseRef(c) }}
+      <span class="chip {{ chipClass(c.decision.status_label) }}">{{ c.decision.status_label }}</span>
+      <span class="state">{{ stateText(c) }}</span>
+    </h2>
+
+    <section class="action">
+      <h3>The action</h3>
+      <p class="what">{{ c.intent }} · {{ c.domain }} · {{ c.actor }} → {{ c.target }}</p>
+      @if (c.description) {
+        <p class="description">{{ c.description }}</p>
+      }
+      @if (c.source_text) {
+        <blockquote class="source">{{ c.source_text }}</blockquote>
+      }
+      @if (!c.description && !c.source_text) {
+        <p class="warning warning--no-description" role="note">
+          <strong>No description of the action was supplied.</strong> The agent decided on the
+          intent and context alone; ask the submitter what was done before deciding.
+        </p>
+      }
+      @if (isPlaceholderTarget(c.target)) {
+        <p class="warning warning--target" role="note">
+          The affected party is not named ("{{ c.target }}").
+        </p>
+      }
+      @if (confidenceText(c); as confidence) {
+        <p class="confidence" [class.confidence--low]="c.below_threshold">{{ confidence }}</p>
+      }
+      <p class="context context--submitted">
+        <strong>Context, as submitted:</strong>
+        @for (line of contextLines(c.submitted_context); track line) {
+          <span class="context-item">{{ line }}</span>
+        }
+      </p>
+      <p class="context context--read">
+        <strong>Context, as the agent read it:</strong>
+        @for (line of contextLines(c.context); track line) {
+          <span class="context-item">{{ line }}</span>
+        } @empty {
+          <span class="context-item">none declared</span>
+        }
+      </p>
+      @for (n of c.context_notes; track n.field) {
+        @if (n.kind === 'contradicted') {
+          <p class="warning warning--contradiction" role="note">
+            <strong>Contradictory declared context.</strong> {{ contextNoteText(n) }}
+            @if (c.decision.status_label === 'Safe') {
+              The agent's verdict stays Safe, but the case waits for a human decision.
+            }
+          </p>
+        } @else {
+          <p class="context-inferred">{{ contextNoteText(n) }}</p>
+        }
+      }
+      @if (declaredControlText(c); as declared) {
+        <p
+          class="declared-control"
+          [class.declared-control--not-accepted]="c.decision.declared_control === 'not_accepted'"
+          role="note"
+        >
+          <strong>Declared human control:</strong> {{ declared }}
+        </p>
+      }
+      <p class="created">Decided {{ c.created_at | date: 'yyyy-MM-dd HH:mm' }}</p>
+    </section>
+
+    <section class="why">
+      <h3>Why the agent decided this</h3>
+      @if (uncertainIntentText(c); as uncertain) {
+        <p class="uncertain">{{ uncertain }}</p>
+      }
+      <p class="reason">{{ reasonText(c) }}</p>
+      @if (c.leading_citation; as lead) {
+        <p class="deciding">Deciding provision: <strong>{{ lead.source_anchor }}</strong> ({{ lead.framework }})</p>
+      }
+      @if (c.decision.exception; as exception) {
+        <p class="exception" role="note">
+          <strong>Exception in the provision:</strong> {{ exception }}. Not established by the
+          case record, so the block stands; a reviewer who can establish it may record it.
+        </p>
+      }
+      @if (explanation()?.explanation; as e) {
+        <p class="summary">{{ e.summary }}</p>
+      }
+      <p class="rationale">{{ c.decision.rationale }}</p>
+      <p class="coverage">{{ coverageText(c.decision.coverage) }}</p>
+    </section>
+
+    <section class="citations">
+      <h3>Cited provisions</h3>
+      @if (explanation(); as s) {
+        @if (s.error) {
+          <p class="message message--error">{{ s.error }}</p>
+        }
+        @if (s.explanation; as e) {
+          @for (cite of e.citations; track cite.rule_id; let first = $first) {
+            <article class="citation" [class.citation--deciding]="first">
+              <p class="citation-head">
+                <span class="anchor">{{ cite.source_anchor }}</span>
+                <span class="framework">{{ cite.framework }}</span>
+                <span class="rule-id">{{ cite.rule_id }}</span>
+              </p>
+              <p class="citation-meta">
+                {{ cite.category ?? 'no category' }} · severity {{ cite.severity }} · obligation {{ cite.obligation }}
+              </p>
+              @if (first) {
+                <blockquote class="sentence">{{ cite.raw_sentence }}</blockquote>
+              } @else {
+                <details class="sentence-toggle">
+                  <summary>Show the provision's text</summary>
+                  <blockquote class="sentence">{{ cite.raw_sentence }}</blockquote>
+                </details>
+              }
+            </article>
+          } @empty {
+            <p class="none">No provision was cited.</p>
+          }
+          @if (moreCited() > 0) {
+            <p class="more">and {{ moreCited() }} more cited {{ moreCited() === 1 ? 'rule' : 'rules' }}</p>
+          }
+          @if (c.decision.cited_rules.length) {
+            <details class="all-rules">
+              <summary>All {{ c.decision.cited_rules.length }} cited rule ids</summary>
+              <ul>
+                @for (id of c.decision.cited_rules; track id) {
+                  <li>{{ id }}</li>
+                }
+              </ul>
+            </details>
+          }
+        }
+      } @else {
+        <p class="message">Loading the explanation…</p>
+      }
+    </section>
+
+    @if (c.decision.recommended_human_action) {
+      <section class="recommended">
+        <h3>Recommended action</h3>
+        <p>{{ c.decision.recommended_human_action }}</p>
+      </section>
+    }
+
+    <section class="review">
+      <h3>Human review</h3>
+      @if (c.review; as r) {
+        <div class="recorded" [class.recorded--departs]="r.agrees_with_agent === false">
+          <p class="recorded-verdict">
+            <strong>{{ verdictText(r.verdict, c.decision.status_label) }}</strong>: {{ verdictMeaning(r.verdict, c.decision.status_label) }}
+          </p>
+          <p class="recorded-agreement">{{ agreementLine(r.agrees_with_agent, c.decision.status_label) }}</p>
+          <p class="recorded-by">By {{ reviewerName() }}, {{ r.timestamp | date: 'yyyy-MM-dd HH:mm' }}</p>
+          @if (r.policy_rule_id) {
+            <p class="recorded-policy">Under OVERRIDE-POLICY:{{ r.policy_rule_id }}</p>
+          }
+          <p class="recorded-notes">{{ r.notes || 'No notes.' }}</p>
+        </div>
+      } @else if (c.state === 'not_required') {
+        <p class="none">Safe cases are not reviewed.</p>
+      } @else {
+        <app-review-form [case]="c"></app-review-form>
+      }
+    </section>
+
+    <details class="versions">
+      <summary>Agent versions</summary>
+      <dl>
+        @for (entry of c.agent_versions | keyvalue; track entry.key) {
+          <dt>{{ entry.key }}</dt>
+          <dd>{{ entry.value | json }}</dd>
+        }
+      </dl>
+    </details>
+  } @else {
+    <p class="hint">Select a case in the queue to see it here.</p>
+  }
+</aside>

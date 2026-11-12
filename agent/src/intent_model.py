@@ -147,6 +147,40 @@ def predict_masked(
 
     A domain the taxonomy does not know (``other``) is left unmasked.
     """
+    classes, proba = _masked_proba(pipeline, texts, domains, taxonomy)
+    top = proba.argmax(axis=1)
+    return [classes[i] for i in top], proba[np.arange(len(top)), top]
+
+
+def predict_masked_runner_up(
+    pipeline: Pipeline,
+    texts: Sequence[str],
+    domains: Sequence[str],
+    taxonomy: TaxonomyLoader | None = None,
+) -> list[tuple[str, float] | None]:
+    """The second-best intent within the domain and its probability (M3a-P30AF, AF-7).
+
+    ``None`` when the domain has a single intent. Shown to a reviewer who must
+    confirm a reading, so the alternative is concrete.
+    """
+    classes, proba = _masked_proba(pipeline, texts, domains, taxonomy)
+    ranked = np.argsort(-proba, axis=1, kind="stable")
+    out: list[tuple[str, float] | None] = []
+    for row, order in enumerate(ranked):
+        second = order[1] if len(order) > 1 else None
+        if second is None or proba[row, second] <= 0.0:
+            out.append(None)
+        else:
+            out.append((classes[second], float(proba[row, second])))
+    return out
+
+
+def _masked_proba(
+    pipeline: Pipeline,
+    texts: Sequence[str],
+    domains: Sequence[str],
+    taxonomy: TaxonomyLoader | None,
+) -> tuple[list[str], np.ndarray]:
     tax = taxonomy or TaxonomyLoader()
     classes = [str(c) for c in pipeline.classes_]
     domain_of = {spec.intent: spec.domain for spec in tax.all_intents()}
@@ -158,8 +192,7 @@ def predict_masked(
         rows = np.array([d == domain for d in domains])
         proba[np.ix_(rows, ~column)] = 0.0
     proba /= proba.sum(axis=1, keepdims=True)
-    top = proba.argmax(axis=1)
-    return [classes[i] for i in top], proba[np.arange(len(top)), top]
+    return classes, proba
 
 
 def predict_unmasked(pipeline: Pipeline, texts: Sequence[str]) -> list[str]:

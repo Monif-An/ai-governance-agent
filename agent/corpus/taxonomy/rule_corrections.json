@@ -1,0 +1,1463 @@
+{
+  "corrections_version": "1.1.0",
+  "source": "docs/Supervisor Checks/Point30Y_PreFreeze_Memo_rules.csv; docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv (sections C, D)",
+  "description": "Curated corrections from the supervisor's pre-freeze memo and his second sheet, applied at enrichment: the party a rule binds, carve-outs marked as exceptions, corrected obligations, sentences that are not rules, and an exception text for a prohibition. Built by scripts/build_rule_corrections.py; never edited by hand.",
+  "corrections": [
+    {
+      "rule_id": "EU-50(4)-1213-R02",
+      "source": "memo",
+      "memo_row": 1,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "obligated_party": "deployer",
+      "obligated_party_text": "deployer",
+      "note": "An exception that narrows the deployer's Art. 50(4) disclosure duty (deep fakes / AI-generated public-interest text) where use is authorised for criminal-law purposes. It imposes no duty, governs neither feedback_generation nor clinical_documentation, and must never decide or be counted (oversight_required false). Mark it as an exception of its parent rule (EU-50(4)-1213-R01), evaluated only when the parent applies. Sibling EU-50(4)-1213-R04 and the other carve-outs are listed below (D-1)."
+    },
+    {
+      "rule_id": "EU-78(3)-1364-R01",
+      "source": "memo",
+      "memo_row": 2,
+      "memo_class": "WRONG_SCOPE",
+      "obligated_party": "authority",
+      "obligated_party_text": "national competent authority; Commission",
+      "obligation": "mandatory",
+      "note": "A confidentiality duty of authorities on information exchanged about Annex III points 1, 6, 7 systems used by law-enforcement, border, immigration or asylum authorities. Not a prohibited AI practice: obligation should be mandatory (a negative duty of an authority), severity not critical, and it can never hold an education or healthcare action (D-5). Corpus fix for obligation/severity; the engine party filter (D-2) also stops it."
+    },
+    {
+      "rule_id": "EU-14(2)-1074-R01",
+      "source": "memo",
+      "memo_row": 3,
+      "memo_class": "PASSIVE_SUBJECT",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Art. 14 is a design requirement for the high-risk system that the provider must meet (Art. 16(a)); 14(2) states its aim. 'Oversight' is not a party: the actor should be provider. The grade_override case does need oversight, so the outcome is right, but for a deployer the deciding provision should be Art. 26(2)/26(5) (and 26(1) for following the provider's oversight measures), not 14(2) (D-3)."
+    },
+    {
+      "rule_id": "EU-31(4)-1140-R01",
+      "source": "memo",
+      "memo_row": 4,
+      "memo_class": "WRONG_SCOPE",
+      "obligated_party": "authority",
+      "obligated_party_text": "notified body",
+      "note": "A duty of the notified body about its own independence. It never governs a provider's or deployer's action and must not be cited for one (D-2). The stored fields are otherwise right; the fix is the engine party filter."
+    },
+    {
+      "rule_id": "EU-31(4)-1140-R02",
+      "source": "memo",
+      "memo_row": 5,
+      "memo_class": "WRONG_SCOPE",
+      "obligated_party": "authority",
+      "obligated_party_text": "notified body",
+      "note": "As row 4 (notified-body independence)."
+    },
+    {
+      "rule_id": "EU-31(8)-1144-R01",
+      "source": "memo",
+      "memo_row": 6,
+      "memo_class": "WRONG_SCOPE",
+      "obligated_party": "authority",
+      "obligated_party_text": "notified body",
+      "note": "As row 4: an internal procedural duty of notified bodies."
+    },
+    {
+      "rule_id": "EU-34(2)-1152-R01",
+      "source": "memo",
+      "memo_row": 7,
+      "memo_class": "WRONG_SCOPE",
+      "obligated_party": "authority",
+      "obligated_party_text": "notified body",
+      "note": "As row 4: notified bodies must avoid burdens on providers; it benefits the provider and binds only the notified body."
+    },
+    {
+      "rule_id": "EU-26(2)-1110-R01",
+      "source": "memo",
+      "memo_row": 8,
+      "memo_class": "PLURAL",
+      "obligated_party": "deployer",
+      "obligated_party_text": "deployer",
+      "note": "Correct reading, wrong matching: 'deployers' never equals 'deployer'. This is the provision that should decide oversight for deployer cases. 223 rules carry a plural actor (providers 81, member states 68, notified bodies 36, deployers 26, ...): normalise singular/plural in the engine. Same for Art. 26(1), 26(7), 26(11) and 27."
+    },
+    {
+      "rule_id": "EU-5(6)-1033-R02",
+      "source": "memo",
+      "memo_row": 9,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-5(7)-1034-R01",
+      "source": "memo",
+      "memo_row": 10,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-21-0219-R01",
+      "source": "memo",
+      "memo_row": 11,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-22(3)-1092-R01",
+      "source": "memo",
+      "memo_row": 12,
+      "memo_class": "INVERSION",
+      "obligated_party": "authorised_representative",
+      "obligated_party_text": "authorised representative",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the authorised representative."
+    },
+    {
+      "rule_id": "EU-22(4)-1094-R01",
+      "source": "memo",
+      "memo_row": 13,
+      "memo_class": "INVERSION",
+      "obligated_party": "authorised_representative",
+      "obligated_party_text": "authorised representative",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the authorised representative."
+    },
+    {
+      "rule_id": "EU-23(2)-1095-R02",
+      "source": "memo",
+      "memo_row": 14,
+      "memo_class": "INVERSION",
+      "obligated_party": "importer",
+      "obligated_party_text": "importer",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the importer."
+    },
+    {
+      "rule_id": "EU-23(5)-1098-R01",
+      "source": "memo",
+      "memo_row": 15,
+      "memo_class": "INVERSION",
+      "obligated_party": "importer",
+      "obligated_party_text": "importer",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the importer."
+    },
+    {
+      "rule_id": "EU-24-0231-R01",
+      "source": "memo",
+      "memo_row": 16,
+      "memo_class": "INVERSION",
+      "obligated_party": "distributor",
+      "obligated_party_text": "distributor",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the distributor."
+    },
+    {
+      "rule_id": "EU-24(4)-1103-R02",
+      "source": "memo",
+      "memo_row": 17,
+      "memo_class": "INVERSION",
+      "obligated_party": "distributor",
+      "obligated_party_text": "distributor",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the distributor."
+    },
+    {
+      "rule_id": "EU-25-0232-R01",
+      "source": "memo",
+      "memo_row": 18,
+      "memo_class": "INVERSION",
+      "obligated_party": "operator",
+      "obligated_party_text": "distributor, importer, deployer or other third party (deemed provider)",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the distributor, importer, deployer or other third party (deemed provider). Deeming provision: the burden shifts TO the distributor/importer/deployer; stored actor 'provider' inverts its point. Relevant to deployer actions that rebrand or substantially modify a high-risk system."
+    },
+    {
+      "rule_id": "EU-25(4)-1108-R03",
+      "source": "memo",
+      "memo_row": 19,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "AI Office",
+      "note": "Stored actor 'providers' is the recipient, beneficiary or a party only mentioned; the obligated party is the AI Office."
+    },
+    {
+      "rule_id": "EU-26(5)-1113-R01",
+      "source": "memo",
+      "memo_row": 20,
+      "memo_class": "INVERSION",
+      "obligated_party": "deployer",
+      "obligated_party_text": "deployer",
+      "note": "Stored actor 'providers' is the recipient, beneficiary or a party only mentioned; the obligated party is the deployer. The deployer must monitor operation and inform the provider: a core human-oversight duty of the deployer."
+    },
+    {
+      "rule_id": "EU-27(2)-1121-R01",
+      "source": "memo",
+      "memo_row": 21,
+      "memo_class": "INVERSION",
+      "obligated_party": "deployer",
+      "obligated_party_text": "deployer",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the deployer. Permission to the deployer to rely on earlier impact assessments (incl. the provider's)."
+    },
+    {
+      "rule_id": "EU-27(5)-1124-R01",
+      "source": "memo",
+      "memo_row": 22,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "AI Office",
+      "note": "Stored actor 'deployers' is the recipient, beneficiary or a party only mentioned; the obligated party is the AI Office."
+    },
+    {
+      "rule_id": "EU-30(2)-1134-R01",
+      "source": "memo",
+      "memo_row": 23,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notifying authority",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the notifying authority."
+    },
+    {
+      "rule_id": "EU-30(3)-1135-R02",
+      "source": "memo",
+      "memo_row": 24,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notifying authority",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the notifying authority."
+    },
+    {
+      "rule_id": "EU-30(5)-1137-R01",
+      "source": "memo",
+      "memo_row": 25,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-30(5)-1137-R03",
+      "source": "memo",
+      "memo_row": 26,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-35-0253-R01",
+      "source": "memo",
+      "memo_row": 27,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-36-0254-R01",
+      "source": "memo",
+      "memo_row": 28,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notifying authority",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the notifying authority."
+    },
+    {
+      "rule_id": "EU-36(3)-1156-R04",
+      "source": "memo",
+      "memo_row": 29,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notifying authority",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the notifying authority."
+    },
+    {
+      "rule_id": "EU-37-0264-R01",
+      "source": "memo",
+      "memo_row": 30,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-37(2)-1164-R01",
+      "source": "memo",
+      "memo_row": 31,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notifying authority",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the notifying authority."
+    },
+    {
+      "rule_id": "EU-37(4)-1166-R02",
+      "source": "memo",
+      "memo_row": 32,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-38-0265-R01",
+      "source": "memo",
+      "memo_row": 33,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'notified bodies' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-43(1)-1181-R01",
+      "source": "memo",
+      "memo_row": 34,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified bodies' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-43(2)-1182-R01",
+      "source": "memo",
+      "memo_row": 35,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider. The stored actor is the notified body that the sentence says is NOT involved."
+    },
+    {
+      "rule_id": "EU-43(6)-1186-R01",
+      "source": "memo",
+      "memo_row": 36,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'notified bodies' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-46-0289-R01",
+      "source": "memo",
+      "memo_row": 37,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'member state' is not the precise obligated party; the obligated party is the market surveillance authority. Stored as Member State: the market surveillance authority is that State's body, so the level is wrong rather than the party inverted."
+    },
+    {
+      "rule_id": "EU-46(3)-1193-R02",
+      "source": "memo",
+      "memo_row": 38,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-46(5)-1195-R04",
+      "source": "memo",
+      "memo_row": 39,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-52-0301-R01",
+      "source": "memo",
+      "memo_row": 40,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider (GPAI model)",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider (GPAI model)."
+    },
+    {
+      "rule_id": "EU-53(3)-1226-R01",
+      "source": "memo",
+      "memo_row": 41,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider (GPAI model)",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider (GPAI model)."
+    },
+    {
+      "rule_id": "EU-54(3)-1232-R01",
+      "source": "memo",
+      "memo_row": 42,
+      "memo_class": "INVERSION",
+      "obligated_party": "authorised_representative",
+      "obligated_party_text": "authorised representative",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the authorised representative."
+    },
+    {
+      "rule_id": "EU-54(5)-1234-R01",
+      "source": "memo",
+      "memo_row": 43,
+      "memo_class": "INVERSION",
+      "obligated_party": "authorised_representative",
+      "obligated_party_text": "authorised representative",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the authorised representative."
+    },
+    {
+      "rule_id": "EU-56(3)-1239-R01",
+      "source": "memo",
+      "memo_row": 44,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "AI Office",
+      "note": "Stored actor 'providers' is the recipient, beneficiary or a party only mentioned; the obligated party is the AI Office."
+    },
+    {
+      "rule_id": "EU-56(7)-1243-R01",
+      "source": "memo",
+      "memo_row": 45,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "AI Office",
+      "note": "Stored actor 'providers' is the recipient, beneficiary or a party only mentioned; the obligated party is the AI Office."
+    },
+    {
+      "rule_id": "EU-56(9)-1245-R02",
+      "source": "memo",
+      "memo_row": 46,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "AI Office",
+      "note": "Stored actor 'providers' is the recipient, beneficiary or a party only mentioned; the obligated party is the AI Office."
+    },
+    {
+      "rule_id": "EU-57(7)-1251-R01",
+      "source": "memo",
+      "memo_row": 47,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "national competent authority",
+      "note": "Stored actor 'providers' is the recipient, beneficiary or a party only mentioned; the obligated party is the national competent authority. Same defect as step-21 Record 06, still present."
+    },
+    {
+      "rule_id": "EU-57(7)-1251-R02",
+      "source": "memo",
+      "memo_row": 48,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "national competent authority",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the national competent authority."
+    },
+    {
+      "rule_id": "EU-60(8)-1277-R01",
+      "source": "memo",
+      "memo_row": 49,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-65(6)-1288-R01",
+      "source": "memo",
+      "memo_row": 50,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Board",
+      "note": "Stored actor 'notified bodies' is the recipient, beneficiary or a party only mentioned; the obligated party is the Board."
+    },
+    {
+      "rule_id": "EU-66-0389-R01",
+      "source": "memo",
+      "memo_row": 51,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Board",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Board."
+    },
+    {
+      "rule_id": "EU-67(8)-1302-R01",
+      "source": "memo",
+      "memo_row": 52,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "advisory forum",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the advisory forum."
+    },
+    {
+      "rule_id": "EU-69(3)-1314-R01",
+      "source": "memo",
+      "memo_row": 53,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-70(8)-1321-R01",
+      "source": "memo",
+      "memo_row": 54,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "national competent authority",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the national competent authority."
+    },
+    {
+      "rule_id": "EU-71-0420-R01",
+      "source": "memo",
+      "memo_row": 55,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-73-0422-R01",
+      "source": "memo",
+      "memo_row": 56,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-73(6)-1335-R03a",
+      "source": "memo",
+      "memo_row": 57,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-73(11)-1340-R01",
+      "source": "memo",
+      "memo_row": 58,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "national competent authority",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the national competent authority."
+    },
+    {
+      "rule_id": "EU-74(10)-1349-R01",
+      "source": "memo",
+      "memo_row": 59,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Member State",
+      "note": "Stored actor 'national authorities' is the recipient, beneficiary or a party only mentioned; the obligated party is the Member State."
+    },
+    {
+      "rule_id": "EU-74(11)-1350-R01",
+      "source": "memo",
+      "memo_row": 60,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority; Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority; Commission."
+    },
+    {
+      "rule_id": "EU-76(5)-1359-R01",
+      "source": "memo",
+      "memo_row": 61,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-77-0432-R02",
+      "source": "memo",
+      "memo_row": 62,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "national public authority or body",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the national public authority or body."
+    },
+    {
+      "rule_id": "EU-79(2)-1367-R06",
+      "source": "memo",
+      "memo_row": 63,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-79(5)-1370-R01",
+      "source": "memo",
+      "memo_row": 64,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'operator' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-79(5)-1370-R02",
+      "source": "memo",
+      "memo_row": 65,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-80-0445-R01",
+      "source": "memo",
+      "memo_row": 66,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-81-0446-R02",
+      "source": "memo",
+      "memo_row": 67,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-82(2)-1384-R01",
+      "source": "memo",
+      "memo_row": 68,
+      "memo_class": "INVERSION",
+      "obligated_party": "operator",
+      "obligated_party_text": "provider or other relevant operator",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider or other relevant operator."
+    },
+    {
+      "rule_id": "EU-82(4)-1386-R01",
+      "source": "memo",
+      "memo_row": 69,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-82(5)-1387-R01",
+      "source": "memo",
+      "memo_row": 70,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-83(2)-1388-R01",
+      "source": "memo",
+      "memo_row": 71,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'member state' is not the precise obligated party; the obligated party is the market surveillance authority. As EU-46-0289-R01: the State's own authority, stored at Member-State level."
+    },
+    {
+      "rule_id": "EU-88-0460-R02",
+      "source": "memo",
+      "memo_row": 72,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-88(2)-1392-R01",
+      "source": "memo",
+      "memo_row": 73,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-89-0461-R01",
+      "source": "memo",
+      "memo_row": 74,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "AI Office",
+      "note": "Stored actor 'providers' is the recipient, beneficiary or a party only mentioned; the obligated party is the AI Office."
+    },
+    {
+      "rule_id": "EU-91(2)-1396-R01",
+      "source": "memo",
+      "memo_row": 75,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "AI Office",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the AI Office."
+    },
+    {
+      "rule_id": "EU-92(7)-1405-R01",
+      "source": "memo",
+      "memo_row": 76,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "AI Office",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the AI Office."
+    },
+    {
+      "rule_id": "EU-93(2)-1406-R01",
+      "source": "memo",
+      "memo_row": 77,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "AI Office",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the AI Office."
+    },
+    {
+      "rule_id": "EU-97(4)-1415-R01",
+      "source": "memo",
+      "memo_row": 78,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission."
+    },
+    {
+      "rule_id": "EU-AnnexVII(4.7)-1516-R02",
+      "source": "memo",
+      "memo_row": 79,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider. Same defect as sheet A row 18."
+    },
+    {
+      "rule_id": "EU-AnnexVII(5.2)-1519-R01",
+      "source": "memo",
+      "memo_row": 80,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-AnnexVII(5.2)-1519-R02",
+      "source": "memo",
+      "memo_row": 81,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-9(5)-1052-R01",
+      "source": "memo",
+      "memo_row": 82,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'deployer' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-11-0157-R02",
+      "source": "memo",
+      "memo_row": 83,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified bodies' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-13-0166-R01",
+      "source": "memo",
+      "memo_row": 84,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'deployers' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider. Art. 13 transparency is a provider design duty for the deployer's benefit; stored as a deployer duty it would be cited against deployers."
+    },
+    {
+      "rule_id": "EU-13(2)-1067-R01",
+      "source": "memo",
+      "memo_row": 85,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'deployers' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-14(4)-1076-R01",
+      "source": "memo",
+      "memo_row": 86,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'deployer' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider. Cited in the walkthrough for a deployer's grade change (C-15)."
+    },
+    {
+      "rule_id": "EU-20-0218-R02",
+      "source": "memo",
+      "memo_row": 87,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'deployers' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider. 'They' = providers (Art. 20(1), checked in the Act)."
+    },
+    {
+      "rule_id": "EU-20(2)-1088-R01",
+      "source": "memo",
+      "memo_row": 88,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider. 'it' = the provider. Cited in the walkthrough for C-15."
+    },
+    {
+      "rule_id": "EU-22(4)-1094-R02",
+      "source": "memo",
+      "memo_row": 89,
+      "memo_class": "INVERSION",
+      "obligated_party": "authorised_representative",
+      "obligated_party_text": "authorised representative",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the authorised representative. 'it' = the authorised representative (checked)."
+    },
+    {
+      "rule_id": "EU-24(2)-1101-R02",
+      "source": "memo",
+      "memo_row": 90,
+      "memo_class": "INVERSION",
+      "obligated_party": "distributor",
+      "obligated_party_text": "distributor",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the distributor."
+    },
+    {
+      "rule_id": "EU-24(4)-1103-R01",
+      "source": "memo",
+      "memo_row": 91,
+      "memo_class": "INVERSION",
+      "obligated_party": "distributor",
+      "obligated_party_text": "distributor",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the distributor."
+    },
+    {
+      "rule_id": "EU-25(3)-1107-R01",
+      "source": "memo",
+      "memo_row": 92,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "product manufacturer (deemed provider)",
+      "note": "Stored actor 'provider' is not the precise obligated party; the obligated party is the product manufacturer (deemed provider). Deeming provision: the product manufacturer becomes the provider; \"provider\" is the status, not the addressee."
+    },
+    {
+      "rule_id": "EU-26(5)-1113-R02",
+      "source": "memo",
+      "memo_row": 93,
+      "memo_class": "INVERSION",
+      "obligated_party": "deployer",
+      "obligated_party_text": "deployer",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the deployer. The deployer's duty to inform and SUSPEND use: the human-on-the-loop provision (sheet B row 19). Stored with the provider as actor, it never reaches a deployer case."
+    },
+    {
+      "rule_id": "EU-26(5)-1113-R03",
+      "source": "memo",
+      "memo_row": 94,
+      "memo_class": "INVERSION",
+      "obligated_party": "deployer",
+      "obligated_party_text": "deployer",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the deployer."
+    },
+    {
+      "rule_id": "EU-26(8)-1116-R02",
+      "source": "memo",
+      "memo_row": 95,
+      "memo_class": "INVERSION",
+      "obligated_party": "deployer",
+      "obligated_party_text": "deployer",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the deployer. Deployers that are public authorities shall not use an unregistered high-risk system: a genuine prohibition, but the deployer's. Stored as the provider's, and it decides C-7 (diagnostic_suggestion). Keep 'prohibited', fix the actor (D-7)."
+    },
+    {
+      "rule_id": "EU-29-0247-R01",
+      "source": "memo",
+      "memo_row": 96,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "conformity assessment body",
+      "note": "Stored actor 'member state' is the recipient, beneficiary or a party only mentioned; the obligated party is the conformity assessment body."
+    },
+    {
+      "rule_id": "EU-33(3)-1150-R01",
+      "source": "memo",
+      "memo_row": 97,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notified body",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the notified body."
+    },
+    {
+      "rule_id": "EU-36(4)-1157-R02",
+      "source": "memo",
+      "memo_row": 98,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notifying authority",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the notifying authority. 'it' = the notifying authority (checked)."
+    },
+    {
+      "rule_id": "EU-36(4)-1157-R04",
+      "source": "memo",
+      "memo_row": 99,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notifying authority",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the notifying authority. 'It' = the notifying authority (checked)."
+    },
+    {
+      "rule_id": "EU-36(6)-1159-R01",
+      "source": "memo",
+      "memo_row": 100,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notifying authority",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the notifying authority."
+    },
+    {
+      "rule_id": "EU-43(1)-1181-R02",
+      "source": "memo",
+      "memo_row": 101,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority (acting as notified body)",
+      "note": "Stored actor 'notified body' is not the precise obligated party; the obligated party is the market surveillance authority (acting as notified body). The stored actor is the role the authority takes, not the authority."
+    },
+    {
+      "rule_id": "EU-43(4)-1184-R01",
+      "source": "memo",
+      "memo_row": 102,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'deployer' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider. The deployer is mentioned only in \"continue to be used by the current deployer\"."
+    },
+    {
+      "rule_id": "EU-46(6)-1196-R01",
+      "source": "memo",
+      "memo_row": 103,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'member state' is not the precise obligated party; the obligated party is the market surveillance authority. Passive: withdrawn by the State's authority; stored at Member-State level."
+    },
+    {
+      "rule_id": "EU-47(2)-1198-R02",
+      "source": "memo",
+      "memo_row": 104,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-48(4)-1204-R01",
+      "source": "memo",
+      "memo_row": 105,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider."
+    },
+    {
+      "rule_id": "EU-53(4)-1227-R02",
+      "source": "memo",
+      "memo_row": 106,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider (GPAI model)",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider (GPAI model)."
+    },
+    {
+      "rule_id": "EU-55(2)-1236-R02",
+      "source": "memo",
+      "memo_row": 107,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider (GPAI model with systemic risk)",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider (GPAI model with systemic risk)."
+    },
+    {
+      "rule_id": "EU-57(5)-1249-R01",
+      "source": "memo",
+      "memo_row": 108,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "national competent authority (sandbox)",
+      "note": "Stored actor 'providers' is the recipient, beneficiary or a party only mentioned; the obligated party is the national competent authority (sandbox)."
+    },
+    {
+      "rule_id": "EU-71(6)-1327-R02",
+      "source": "memo",
+      "memo_row": 109,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'providers' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission. 'It' = the Commission as controller of the EU database (checked)."
+    },
+    {
+      "rule_id": "EU-74(2)-1341-R01",
+      "source": "memo",
+      "memo_row": 110,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-74(2)-1341-R02",
+      "source": "memo",
+      "memo_row": 111,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-76(2)-1356-R02",
+      "source": "memo",
+      "memo_row": 112,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-76(4)-1358-R01",
+      "source": "memo",
+      "memo_row": 113,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-79(2)-1367-R05",
+      "source": "memo",
+      "memo_row": 114,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'operator' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-79(3)-1368-R01",
+      "source": "memo",
+      "memo_row": 115,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-79(6)-1371-R01",
+      "source": "memo",
+      "memo_row": 116,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'operator' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-80(2)-1375-R01",
+      "source": "memo",
+      "memo_row": 117,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-80(3)-1376-R01",
+      "source": "memo",
+      "memo_row": 118,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "market surveillance authority",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the market surveillance authority."
+    },
+    {
+      "rule_id": "EU-82(5)-1387-R02",
+      "source": "memo",
+      "memo_row": 119,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Commission",
+      "note": "Stored actor 'member states' is the recipient, beneficiary or a party only mentioned; the obligated party is the Commission. 'It' = the Commission (checked)."
+    },
+    {
+      "rule_id": "EU-84(2)-1389-R01",
+      "source": "memo",
+      "memo_row": 120,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "Union AI testing support structures",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the Union AI testing support structures."
+    },
+    {
+      "rule_id": "EU-100(7)-1434-R01",
+      "source": "memo",
+      "memo_row": 121,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "European Data Protection Supervisor",
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the European Data Protection Supervisor."
+    },
+    {
+      "rule_id": "EU-101(5)-1439-R01",
+      "source": "memo",
+      "memo_row": 122,
+      "memo_class": "INVERSION",
+      "retire": true,
+      "note": "Stored actor 'the commission' is the recipient, beneficiary or a party only mentioned; the obligated party is the Court of Justice of the EU. Jurisdiction clause, not an obligation of any party in the corpus."
+    },
+    {
+      "rule_id": "EU-AnnexVII(3.2)-1506-R02",
+      "source": "memo",
+      "memo_row": 123,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notified body",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the notified body."
+    },
+    {
+      "rule_id": "EU-AnnexVII(3.4)-1508-R01",
+      "source": "memo",
+      "memo_row": 124,
+      "memo_class": "INVERSION",
+      "obligated_party": "provider",
+      "obligated_party_text": "provider",
+      "note": "Stored actor 'notified body' is the recipient, beneficiary or a party only mentioned; the obligated party is the provider. Passive with a by-agent: \"brought to the attention of the notified body by the provider\"."
+    },
+    {
+      "rule_id": "EU-AnnexVII(4.6)-1515-R04",
+      "source": "memo",
+      "memo_row": 125,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "notified body",
+      "note": "Stored actor 'provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the notified body."
+    },
+    {
+      "rule_id": "CAC-DEEP-21-0874-R02",
+      "source": "memo",
+      "memo_row": 126,
+      "memo_class": "INVERSION",
+      "obligated_party": "authority",
+      "obligated_party_text": "cybersecurity and informatization departments",
+      "note": "Stored actor 'deep synthesis service provider' is the recipient, beneficiary or a party only mentioned; the obligated party is the cybersecurity and informatization departments."
+    },
+    {
+      "rule_id": "EU-65(2)-1284-R01",
+      "source": "memo",
+      "memo_row": 127,
+      "memo_class": "OTHER",
+      "retire": true,
+      "note": "Composition of the Board (\"composed of one representative per Member State\"): institutional, no duty. Found by the inversion search; not counted as an inversion."
+    },
+    {
+      "rule_id": "EU-65(5)-1287-R01",
+      "source": "memo",
+      "memo_row": 128,
+      "memo_class": "OTHER",
+      "retire": true,
+      "note": "Board rules of procedure: an internal act of the Board's members, not a duty of the Member States. Not counted as an inversion."
+    },
+    {
+      "rule_id": "EU-65(8)-1290-R01",
+      "source": "memo",
+      "memo_row": 129,
+      "memo_class": "OTHER",
+      "retire": true,
+      "note": "Chairing of the Board: institutional composition, no duty. Not counted as an inversion."
+    },
+    {
+      "rule_id": "NITI2-2.6-0730-R02",
+      "source": "memo",
+      "memo_row": 130,
+      "memo_class": "WRONG_OBLIGATION",
+      "retire": true,
+      "note": "A descriptive sentence fused with footnote text (Omdia, Stanford HAI, LinkedIn, Economic Survey), stored prohibited / critical. Not a rule; it also inflates the count of 28 \"prohibited\" rules."
+    },
+    {
+      "rule_id": "CAC-ALGO-29-0840-R01",
+      "source": "memo",
+      "memo_row": 131,
+      "memo_class": "WRONG_SCOPE",
+      "obligated_party": "authority",
+      "obligated_party_text": "bodies and personnel conducting security assessments and inspections",
+      "obligation": "mandatory",
+      "note": "Officials' confidentiality duty (same pattern as Art. 78(3)), stored prohibited / critical. Never governs a provider's or user's action (D-2)."
+    },
+    {
+      "rule_id": "EU-100(6)-1433-R02",
+      "source": "memo",
+      "memo_row": 132,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-14(5)-1077-R02",
+      "source": "memo",
+      "memo_row": 133,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-2(3)-1012-R01",
+      "source": "memo",
+      "memo_row": 134,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-2(5)-1014-R01",
+      "source": "memo",
+      "memo_row": 135,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-2(7)-1016-R01",
+      "source": "memo",
+      "memo_row": 136,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-25(2)-1106-R03",
+      "source": "memo",
+      "memo_row": 137,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-5(8)-1035-R01",
+      "source": "memo",
+      "memo_row": 138,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-50(2)-1211-R03",
+      "source": "memo",
+      "memo_row": 140,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-50(3)-1212-R02",
+      "source": "memo",
+      "memo_row": 141,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-50(6)-1215-R01",
+      "source": "memo",
+      "memo_row": 142,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-50-0297-R02",
+      "source": "memo",
+      "memo_row": 143,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-53(2)-1225-R01",
+      "source": "memo",
+      "memo_row": 144,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-53(2)-1225-R02",
+      "source": "memo",
+      "memo_row": 145,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-54(6)-1235-R01",
+      "source": "memo",
+      "memo_row": 146,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-57(11)-1255-R01",
+      "source": "memo",
+      "memo_row": 147,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-57(4)-1248-R03",
+      "source": "memo",
+      "memo_row": 148,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-60(3)-1272-R01",
+      "source": "memo",
+      "memo_row": 149,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-60(5)-1274-R02",
+      "source": "memo",
+      "memo_row": 150,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-60-0355-R04",
+      "source": "memo",
+      "memo_row": 151,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-63(2)-1282-R01",
+      "source": "memo",
+      "memo_row": 152,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-74(4)-1343-R01",
+      "source": "memo",
+      "memo_row": 153,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-78(4)-1365-R01",
+      "source": "memo",
+      "memo_row": 154,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-79(8)-1373-R02",
+      "source": "memo",
+      "memo_row": 155,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-86(2)-1390-R01",
+      "source": "memo",
+      "memo_row": 156,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-97(3)-1414-R04",
+      "source": "memo",
+      "memo_row": 157,
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-25(4)-1108-R02",
+      "source": "sheet",
+      "sheet_row": "C3",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Narrows Art. 25(4) for open-source suppliers."
+    },
+    {
+      "rule_id": "EU-26(5)-1113-R05",
+      "source": "sheet",
+      "sheet_row": "C5",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": ""
+    },
+    {
+      "rule_id": "EU-26(10)-1118-R07",
+      "source": "sheet",
+      "sheet_row": "C7",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "A saving clause; imposes nothing."
+    },
+    {
+      "rule_id": "EU-46(3)-1193-R03",
+      "source": "sheet",
+      "sheet_row": "C9",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": ""
+    },
+    {
+      "rule_id": "EU-50(4)-1213-R04",
+      "source": "sheet",
+      "sheet_row": "C10",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Already in the memo (with R02)."
+    },
+    {
+      "rule_id": "EU-72(2)-1328-R03",
+      "source": "sheet",
+      "sheet_row": "C12",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": ""
+    },
+    {
+      "rule_id": "EU-74(7)-1346-R01",
+      "source": "sheet",
+      "sheet_row": "C14",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "\"By way of derogation from paragraph 6 ... may be identified\": it narrows Art. 74(6) and lets the Member State choose another authority; it binds no one. No verdict effect (authority scope)."
+    },
+    {
+      "rule_id": "EU-111(2)-1441-R01",
+      "source": "sheet",
+      "sheet_row": "C19",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "It limits the Regulation's application to high-risk systems already on the market before 2 Aug 2026 unless significantly changed: a grandfathering limit that imposes no duty. It matters if a case concerns a legacy system, so keep it as context for the high-risk rules."
+    },
+    {
+      "rule_id": "EU-5(d)-0101-R01",
+      "source": "sheet",
+      "sheet_row": "D1",
+      "memo_class": "EXCEPTION_TEXT",
+      "exception": "this prohibition shall not apply to AI systems used to support the human assessment of the involvement of a person in a criminal activity, which is already based on objective and verifiable facts directly linked to a criminal activity",
+      "note": "Agreed, and the memo was wrong here: its carve-out search matched \"this prohibition shall not apply\" after the semicolon. The sentence is the Art. 5(1)(d) prohibition; the carve-out is its tail. Keep it as a prohibition and record the tail as its exception. Remove row 139 from the memo's carve-out count (27 becomes 26)."
+    }
+  ],
+  "not_applied": [
+    {
+      "rule_id": "EU-5(d)-0101-R01",
+      "memo_row": 139,
+      "reason": "The sentence is the Art. 5(1)(d) prohibition itself (predictive policing based solely on profiling), with its carve-out after the semicolon; marking it an exception would remove a prohibited practice. Kept as a prohibition; the supervisor agreed (second sheet, row D1), and its carve-out tail is recorded as its exception."
+    }
+  ]
+}

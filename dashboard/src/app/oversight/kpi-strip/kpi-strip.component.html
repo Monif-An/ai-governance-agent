@@ -1,0 +1,43 @@
+@let n = figures();
+<div class="kpi-strip">
+  <div class="kpi-card kpi-card--total">
+    <span class="kpi-label">Total cases</span>
+    <span class="kpi-value kpi-total">{{ n ? n.total : '–' }}</span>
+  </div>
+  <div class="kpi-card kpi-card--safe">
+    <span class="kpi-label">Safe</span>
+    <span class="kpi-value kpi-safe">{{ n ? n.safe : '–' }}</span>
+    <span class="kpi-sub kpi-safe-share">{{ percentText(n?.safeShare) }} of cases</span>
+    <button type="button" class="kpi-link show-safe" (click)="showSafe()">Show in the queue</button>
+  </div>
+  <div class="kpi-card kpi-card--review">
+    <span class="kpi-label">Needs Review</span>
+    <span class="kpi-value kpi-review">{{ n ? n.needsReview : '–' }}</span>
+    <span class="kpi-sub kpi-review-share">{{ percentText(n?.needsReviewShare) }} of cases</span>
+  </div>
+  <div class="kpi-card kpi-card--blocked">
+    <span class="kpi-label">Blocked</span>
+    <span class="kpi-value kpi-blocked">{{ n ? n.blocked : '–' }}</span>
+    <span class="kpi-sub kpi-blocked-share">{{ percentText(n?.blockedShare) }} of cases</span>
+  </div>
+  <div class="kpi-card kpi-card--pending">
+    <span class="kpi-label">Waiting for a human</span>
+    <span class="kpi-value kpi-pending">{{ n ? n.waiting : '–' }}</span>
+    <span class="kpi-sub kpi-pending-parts">Cases that need a human decision and have none yet</span>
+  </div>
+  <div class="kpi-card kpi-card--compliance" [attr.title]="n?.complete?.definition ?? null">
+    <span class="kpi-label">Human decisions complete</span>
+    <span class="kpi-value kpi-compliance">
+      {{ n ? n.complete.numerator + ' of ' + n.complete.denominator : '–' }}
+    </span>
+    <span class="kpi-sub kpi-compliance-share">{{ percentText(n?.complete?.value) }} of cases</span>
+    <span class="kpi-definition">
+      Safe cases need no human decision, unless their declared context contradicts itself;
+      every Needs Review and Blocked case needs one.
+      Cases waiting are open, not breaches: their actions have not gone ahead.
+    </span>
+  </div>
+</div>
+@if (service.statsError(); as e) {
+  <p class="kpi-error" role="alert">Figures unavailable: {{ e }}</p>
+}

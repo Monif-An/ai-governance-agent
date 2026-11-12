@@ -127,6 +127,9 @@ class Action(BaseModel):
     # M3b-P36: the free text the intent was classified from (None = structured).
     # Carried to the audit log; never read by matching or decisions.
     source_text: str | None = None
+    # M3a-P30AF (AF-7): the classifier's second-best intent in the domain, shown to a
+    # reviewer who confirms a not-high-risk reading (None = structured or single intent).
+    intent_runner_up: str | None = None
 
 
 class ActionContext(BaseModel):
@@ -212,6 +215,11 @@ class Rule(BaseModel):
     principle_source: PrincipleSource = PrincipleSource.none
     residue: str | None = None
     manual_review_required: bool = False
+    # v1.4.0 (M3a-P30AD): the party the rule binds (src.parties canonical form, or None
+    # when the actor names no party), and whether the rule is a duty or a carve-out
+    # ("exception") that is context of another rule and never matched on its own.
+    obligated_party: str | None = None
+    rule_kind: str = "duty"
 
     @model_validator(mode="before")
     @classmethod
@@ -244,10 +252,20 @@ LOW_CONFIDENCE = "low_confidence"
 # M3b-P36 — Decision.review_reason when a classified intent's domain has no intents in
 # the taxonomy (BR-5): any label there is wrong by construction, so a human decides.
 OUT_OF_COVERAGE = "out_of_coverage"
+# M3a-P30AF (AF-7) — Decision.review_reason when a free-text action was read as an intent
+# that is not a high-risk system: the reading rests on the classifier, so a human confirms
+# it is not a high-risk use. Its own reason, so "held because uncertain" stays apart from
+# "held because the law requires oversight" in the figures.
+UNCONFIRMED_LOW_RISK_READING = "unconfirmed_low_risk_reading"
 # M3a-P30Z (G-08, FR-GD-7) — the audit log's `coverage` values beside OUT_OF_COVERAGE:
 # at least one rule applied, or none did although the domain is covered.
 COVERED = "covered"
 NO_RULE_COVERAGE = "no_rule_coverage"
+# M3a-P30AC — Decision.declared_control: a declared context that met the intent's
+# expectation was accepted (an advisory intent: Safe) or recorded but not accepted
+# (an intent that acts on a person: Needs Review, a human confirms the control).
+DECLARED_CONTROL_ACCEPTED = "accepted"
+DECLARED_CONTROL_NOT_ACCEPTED = "not_accepted"
 
 
 class Decision(BaseModel):
@@ -264,6 +282,12 @@ class Decision(BaseModel):
     # M3a-P30N — why a would-be block was held for review (P30H/P30J):
     # "practice_review", "condition" or "actor_unresolved"; None otherwise.
     hold_reason: str | None = None
+    # M3a-P30AC — "accepted" / "not_accepted" when a declared context met the
+    # intent's expected human control; None when no such declaration was in play.
+    declared_control: str | None = None
+    # M3a-P30AE — on a block: the exception the deciding provision makes (full text,
+    # e.g. "where ... for medical or safety reasons"), not established by the record.
+    exception: str | None = None
 
 
 class CitedRuleExplanation(BaseModel):
@@ -292,3 +316,7 @@ class Explanation(BaseModel):
     recommended_human_action: str | None = None
     # M3a-P30N — the Decision's hold_reason, carried to the object the user reads.
     hold_reason: str | None = None
+    # M3a-P30AC — the Decision's declared_control, carried likewise.
+    declared_control: str | None = None
+    # M3a-P30AE — the Decision's exception, carried likewise.
+    exception: str | None = None

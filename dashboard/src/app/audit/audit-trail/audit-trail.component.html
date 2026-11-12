@@ -1,0 +1,120 @@
+<div class="audit-page">
+  <header class="head">
+    <h2>Audit trail</h2>
+    <p class="lead">
+      Every state change, as recorded: the agent's decision when a case is created, and each
+      human review beside it. The trail is append-only; nothing in it is ever changed.
+    </p>
+  </header>
+
+  <div class="card toolbar">
+    <label>
+      Event
+      <select class="filter-event" (change)="setEvent($any($event.target).value)">
+        <option value="">All events</option>
+        @for (k of kinds; track k.value) {
+          <option [value]="k.value" [selected]="trail.filters().event === k.value">{{ k.text }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Domain
+      <select class="filter-domain" (change)="setDomain($any($event.target).value)">
+        <option value="">All domains</option>
+        @for (d of domains(); track d) {
+          <option [value]="d" [selected]="trail.filters().domain === d">{{ d }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Reviewer
+      <select class="filter-reviewer" (change)="setReviewer($any($event.target).value)">
+        <option value="">Anyone</option>
+        @for (r of reviewers.reviewers(); track r.id) {
+          <option [value]="r.id" [selected]="trail.filters().reviewer_id === r.id">{{ r.name }}</option>
+        }
+      </select>
+    </label>
+    <span class="count">{{ trail.events().length }} {{ trail.events().length === 1 ? 'event' : 'events' }}</span>
+    <span class="exports">
+      Export as
+      <a class="export export--json" [href]="trail.exportUrl('json')" download>JSON</a>
+      <a class="export export--csv" [href]="trail.exportUrl('csv')" download>CSV</a>
+    </span>
+  </div>
+
+  <div class="card table-card">
+    @if (trail.loading()) {
+      <p class="message">Loading the audit trail…</p>
+    } @else if (trail.error()) {
+      <p class="message message--error">{{ trail.error() }}</p>
+    } @else if (trail.events().length === 0) {
+      <p class="message message--empty">No events match these filters.</p>
+    } @else {
+      <table class="trail">
+        <thead>
+          <tr>
+            <th>Time (your local time)</th>
+            <th>Event</th>
+            <th>Case</th>
+            <th>Domain · intent</th>
+            <th>Agent's decision</th>
+            <th>Deciding provision</th>
+            <th>Reviewer</th>
+            <th>Verdict</th>
+            <th>Agreement</th>
+            <th>Override policy</th>
+            <th>Refused</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of trail.events(); track e.event_id) {
+            <tr class="event-row event-row--{{ e.event }}">
+              <td class="time">{{ e.timestamp_utc | date: 'yyyy-MM-dd HH:mm:ss ZZZZ' }}</td>
+              <td class="event">{{ eventText(e.event) }}</td>
+              <td class="case">
+                <a [routerLink]="['/queue']" [queryParams]="{ case: e.case_id }">C-{{ e.case_id }}</a>
+              </td>
+              <td class="what">{{ e.domain }} · {{ e.intent }}</td>
+              <td><span class="chip {{ chipClass(e.agent_status_label) }}">{{ e.agent_status_label }}</span></td>
+              <td class="provision">
+                @if (e.deciding_anchor) {
+                  <span class="anchor">{{ e.deciding_anchor }}</span>
+                  <span class="framework">{{ e.deciding_framework }}</span>
+                } @else {
+                  <span class="none">none cited</span>
+                }
+              </td>
+              <td class="reviewer">
+                {{ reviewerName()(e.reviewer_id) }}
+                @if (e.reviewer_role) {
+                  <span class="role">({{ e.reviewer_role.replace('_', ' ') }})</span>
+                }
+              </td>
+              <td class="verdict">{{ e.verdict ? verdictText(e.verdict, e.agent_status_label) : '' }}</td>
+              <td class="agreement" [class.agreement--departs]="e.agrees_with_agent === false">{{ agreementText(e) }}</td>
+              <td class="policy">{{ e.override_policy ?? '' }}</td>
+              <td class="refusal">{{ e.refusal_status ? e.refusal_status + ': ' + e.refusal_reason : '' }}</td>
+              <td class="notes">{{ e.notes ?? '' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+  <details class="card column-help">
+    <summary>What the columns mean</summary>
+    <dl>
+      @for (h of columnHelp; track h.column) {
+        <dt>{{ h.column }}</dt>
+        <dd>{{ h.meaning }}</dd>
+      }
+    </dl>
+    <p class="column-help-export">
+      The exports carry more columns than this page shows (the full list of cited rules, the
+      context as submitted and as read, the corpus version); each is explained, with where it
+      comes from, in the project's audit field mapping.
+    </p>
+  </details>
+</div>

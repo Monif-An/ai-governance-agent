@@ -1,7 +1,7 @@
 # `command.md` — Governance Agent Command Reference
 
 **Project:** AI Governance Agent — Ensuring Human Oversight in Autonomous Systems
-**Scholar:** Monif ANWAR · **Institution:** IIT Patna
+**Scholar:** Monif · **Institution:** IIT Patna
 **Purpose:** a runnable, functionality-by-functionality command sheet. Every command carries a comment (what it does / why) and the **expected output** captured from a real run. Test each piece in isolation.
 
 > **Run location:** all commands below assume the project root **`agent/`**
@@ -513,6 +513,14 @@ python -m governance_agent classify --intent grade_override --actor teacher --ta
 > is capped to `max_citations` and `explanation.total_cited` gives the true count (P30E Part A).
 
 ### 4.6 Context-aware decision — same intent, opposite context (M3a-P30G)
+
+> **Changed by M3a-P30AC (2026-11-08).** A declared context is recorded, not verified. It now
+> clears an oversight duty only for an intent whose `expected_autonomy` is `advisory`
+> (`feedback_generation`, `content_recommendation`, `learning_path_adaptation`,
+> `clinical_documentation`); every other intent stays **Needs Review** with
+> `declared_control = not_accepted`. The `feedback_generation` commands below still behave as
+> described. Current spread: `none {NR 19, Blocked 1}` · `benign {Safe 4, NR 15, Blocked 1}` ·
+> `risky {NR 19, Blocked 1}`; the numbers further down this section are the P30G-era history.
 
 P30G makes the verdict a function of `(applicable rules, action context)`. When a *relevant
 oversight* rule fires, an action that already carries human control at or above what the intent

@@ -20,6 +20,8 @@ dist/
 .coverage
 htmlcov/
 .ipynb_checkpoints/
+# the oversight API's local case store (M4); recreated on start, seeded on demand
+agent/var/
 
 # ---------- Node / Angular (dashboard/) -------------------------------------
 node_modules/

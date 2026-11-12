@@ -12,3 +12,7 @@ pydantic>=2.7
 scikit-learn>=1.5,<2
 # scikit-learn's dependency; 1.18 ships no Python 3.11 wheel, and CI runs 3.11 (requires-python floor)
 scipy<1.18
+# Oversight dashboard backend (M4): REST API, ASGI server, case store (SQLite; PostgreSQL by URL)
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+sqlalchemy>=2.0,<3

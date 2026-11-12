@@ -1,0 +1,524 @@
+{
+  "version": "1.0.0",
+  "source": "docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv",
+  "description": "Which kind of AI system the duties of each part of the EU AI Act govern, read by the supervisor (second sheet, section B). A rule applies to an action only where its part governs a kind of system the action is.",
+  "parts": [
+    {
+      "sheet_row": "B1",
+      "part": "Arts. 1-4 (Chapter I: scope, definitions, AI literacy)",
+      "articles": [
+        1,
+        4
+      ],
+      "governs": "every",
+      "decision": "AGREE",
+      "supervisor_note": "Art. 4 (AI literacy) binds every provider and deployer. Arts 1-3 define scope and terms and impose no duty. Art. 2 exclusions (military, research, personal use) are carve-outs."
+    },
+    {
+      "sheet_row": "B2",
+      "part": "Art. 5 (Chapter II: prohibited practices)",
+      "articles": [
+        5,
+        5
+      ],
+      "governs": "every",
+      "decision": "AGREE",
+      "supervisor_note": "Note: Art. 5(1)(h) and 5(2)-(7) concern law-enforcement use and authorities. Regulation (EU) 2026/1744 adds two prohibited practices (intimate imagery, CSAM) from 2 Dec 2026; the frozen corpus quotes the 2024 text and does not contain them."
+    },
+    {
+      "sheet_row": "B3",
+      "part": "Arts. 6-7 (Chapter III s.1: classification as high-risk)",
+      "articles": [
+        6,
+        6
+      ],
+      "paragraphs": [
+        1,
+        2,
+        3
+      ],
+      "governs": "none",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 6(4) is a real duty: a provider who treats an Annex III system as not high-risk must document the assessment and register it (Art. 49(2)). It governs exactly the conditional readings in table A."
+    },
+    {
+      "sheet_row": "B3",
+      "part": "Arts. 6-7 (Chapter III s.1: classification as high-risk)",
+      "articles": [
+        6,
+        6
+      ],
+      "paragraphs": [
+        4
+      ],
+      "governs": "derogation",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 6(4) is a real duty: a provider who treats an Annex III system as not high-risk must document the assessment and register it (Art. 49(2)). It governs exactly the conditional readings in table A."
+    },
+    {
+      "sheet_row": "B3",
+      "part": "Arts. 6-7 (Chapter III s.1: classification as high-risk)",
+      "articles": [
+        6,
+        6
+      ],
+      "paragraphs": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "governs": "authority",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 6(4) is a real duty: a provider who treats an Annex III system as not high-risk must document the assessment and register it (Art. 49(2)). It governs exactly the conditional readings in table A."
+    },
+    {
+      "sheet_row": "B3",
+      "part": "Arts. 6-7 (Chapter III s.1: classification as high-risk)",
+      "articles": [
+        7,
+        7
+      ],
+      "governs": "authority",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 6(4) is a real duty: a provider who treats an Annex III system as not high-risk must document the assessment and register it (Art. 49(2)). It governs exactly the conditional readings in table A."
+    },
+    {
+      "sheet_row": "B4",
+      "part": "Arts. 8-15 (Chapter III s.2: requirements for high-risk systems)",
+      "articles": [
+        8,
+        15
+      ],
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": "Bind the provider (Art. 16(a)); reach the deployer only through Art. 26 (memo D-3)."
+    },
+    {
+      "sheet_row": "B5",
+      "part": "Arts. 16-27 (Chapter III s.3: obligations of providers, deployers and others)",
+      "articles": [
+        16,
+        27
+      ],
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": "Art. 25(1) can turn any operator into a provider. Art. 27 (fundamental-rights impact assessment) binds only deployers that are public bodies or private bodies providing public services, and deployers of Annex III 5(b)/(c) systems."
+    },
+    {
+      "sheet_row": "B6",
+      "part": "Arts. 28-39 (Chapter III s.4: notifying authorities and notified bodies)",
+      "articles": [
+        28,
+        39
+      ],
+      "governs": "authority",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B7",
+      "part": "Arts. 40-49 (Chapter III s.5: standards, conformity assessment, registration)",
+      "articles": [
+        40,
+        42
+      ],
+      "governs": "authority",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 49(2) registration catches the Art. 6(3) derogation cases."
+    },
+    {
+      "sheet_row": "B7",
+      "part": "Arts. 40-49 (Chapter III s.5: standards, conformity assessment, registration)",
+      "articles": [
+        43,
+        49
+      ],
+      "governs": "high_risk",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 49(2) registration catches the Art. 6(3) derogation cases."
+    },
+    {
+      "sheet_row": "B8",
+      "part": "Art. 50(1)",
+      "articles": [
+        50,
+        50
+      ],
+      "paragraphs": [
+        1
+      ],
+      "governs": "art50(1)",
+      "decision": "AGREE",
+      "supervisor_note": "Providers."
+    },
+    {
+      "sheet_row": "B9",
+      "part": "Art. 50(2)",
+      "articles": [
+        50,
+        50
+      ],
+      "paragraphs": [
+        2
+      ],
+      "governs": "art50(2)",
+      "decision": "AGREE",
+      "supervisor_note": "Providers. Exception for assistive standard editing (in the same paragraph)."
+    },
+    {
+      "sheet_row": "B10",
+      "part": "Art. 50(3)",
+      "articles": [
+        50,
+        50
+      ],
+      "paragraphs": [
+        3
+      ],
+      "governs": "art50(3)",
+      "decision": "AGREE",
+      "supervisor_note": "Deployers. In education, emotion recognition is prohibited by Art. 5(1)(f), so 50(3) bites only on biometric categorisation there."
+    },
+    {
+      "sheet_row": "B11",
+      "part": "Art. 50(4)",
+      "articles": [
+        50,
+        50
+      ],
+      "paragraphs": [
+        4
+      ],
+      "governs": "art50(4)",
+      "decision": "AGREE",
+      "supervisor_note": "Deployers; with its carve-outs (rows C10 and memo row 1)."
+    },
+    {
+      "sheet_row": "B12",
+      "part": "Art. 50",
+      "articles": [
+        50,
+        50
+      ],
+      "paragraphs": [
+        5,
+        6
+      ],
+      "governs": "art50",
+      "decision": "AGREE",
+      "supervisor_note": "Art. 50(5) sets how the information is given; 50(6) is a saving clause; 50(7) is the AI Office's codes of practice. Art. 50 applies from 2 Aug 2026 (a marking grace period for systems already on the market runs to 2 Dec 2026 under Regulation (EU) 2026/1744)."
+    },
+    {
+      "sheet_row": "B12",
+      "part": "Art. 50",
+      "articles": [
+        50,
+        50
+      ],
+      "paragraphs": [
+        7
+      ],
+      "governs": "authority",
+      "decision": "AGREE",
+      "supervisor_note": "Art. 50(5) sets how the information is given; 50(6) is a saving clause; 50(7) is the AI Office's codes of practice. Art. 50 applies from 2 Aug 2026 (a marking grace period for systems already on the market runs to 2 Dec 2026 under Regulation (EU) 2026/1744)."
+    },
+    {
+      "sheet_row": "B12",
+      "part": "Art. 50",
+      "articles": [
+        50,
+        50
+      ],
+      "paragraphs": [
+        null
+      ],
+      "governs": "art50",
+      "decision": "AGREE",
+      "supervisor_note": "Art. 50(5) sets how the information is given; 50(6) is a saving clause; 50(7) is the AI Office's codes of practice. Art. 50 applies from 2 Aug 2026 (a marking grace period for systems already on the market runs to 2 Dec 2026 under Regulation (EU) 2026/1744)."
+    },
+    {
+      "sheet_row": "B13",
+      "part": "Arts. 51-56 (Chapter V: general-purpose AI models)",
+      "articles": [
+        51,
+        56
+      ],
+      "governs": "gpai",
+      "decision": "AGREE",
+      "supervisor_note": "No MVP action is a GPAI model; the deployer of a system built on one is governed by the system's own kind."
+    },
+    {
+      "sheet_row": "B14",
+      "part": "Arts. 57-63 (Chapter VI: sandboxes, real-world testing, SMEs)",
+      "articles": [
+        57,
+        59
+      ],
+      "governs": "authority",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 63 (simplified quality management for microenterprises) concerns providers of high-risk systems."
+    },
+    {
+      "sheet_row": "B14",
+      "part": "Arts. 57-63 (Chapter VI: sandboxes, real-world testing, SMEs)",
+      "articles": [
+        60,
+        61
+      ],
+      "governs": "high_risk",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 63 (simplified quality management for microenterprises) concerns providers of high-risk systems."
+    },
+    {
+      "sheet_row": "B14",
+      "part": "Arts. 57-63 (Chapter VI: sandboxes, real-world testing, SMEs)",
+      "articles": [
+        62,
+        62
+      ],
+      "governs": "authority",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 63 (simplified quality management for microenterprises) concerns providers of high-risk systems."
+    },
+    {
+      "sheet_row": "B14",
+      "part": "Arts. 57-63 (Chapter VI: sandboxes, real-world testing, SMEs)",
+      "articles": [
+        63,
+        63
+      ],
+      "governs": "high_risk",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 63 (simplified quality management for microenterprises) concerns providers of high-risk systems."
+    },
+    {
+      "sheet_row": "B15",
+      "part": "Arts. 64-70 (Chapter VII: governance)",
+      "articles": [
+        64,
+        70
+      ],
+      "governs": "authority",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B16",
+      "part": "Art. 71 (Chapter VIII: EU database for high-risk systems)",
+      "articles": [
+        71,
+        71
+      ],
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": "The entry duties themselves sit in Art. 49 and Art. 71(2)-(3) (provider; public-authority deployer); the rest is the Commission's."
+    },
+    {
+      "sheet_row": "B17",
+      "part": "Arts. 72-73 (Chapter IX: post-market monitoring, serious incidents)",
+      "articles": [
+        72,
+        73
+      ],
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": "For devices under the MDR/IVDR, Art. 73(10) limits incident notification to Art. 3(49)(c) incidents; the rest goes through the MDR vigilance system. This matters for the healthcare actions."
+    },
+    {
+      "sheet_row": "B18",
+      "part": "Arts. 74-84 (Chapter IX: market surveillance and enforcement)",
+      "articles": [
+        74,
+        84
+      ],
+      "governs": "every",
+      "decision": "AGREE",
+      "supervisor_note": "Operators' duties towards authorities (e.g. Art. 82(2), 74(12) grant of access) stay operator duties (memo D-2, D-7)."
+    },
+    {
+      "sheet_row": "B19",
+      "part": "Arts. 85-87 (Chapter IX: remedies, right to explanation, whistleblowers)",
+      "articles": [
+        85,
+        85
+      ],
+      "governs": "none",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 85 gives anyone a right to complain; it imposes nothing on the operator. Art. 86 bears on grade_override, admission_screening, eligibility_determination."
+    },
+    {
+      "sheet_row": "B19",
+      "part": "Arts. 85-87 (Chapter IX: remedies, right to explanation, whistleblowers)",
+      "articles": [
+        86,
+        86
+      ],
+      "governs": "high_risk",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 85 gives anyone a right to complain; it imposes nothing on the operator. Art. 86 bears on grade_override, admission_screening, eligibility_determination."
+    },
+    {
+      "sheet_row": "B19",
+      "part": "Arts. 85-87 (Chapter IX: remedies, right to explanation, whistleblowers)",
+      "articles": [
+        87,
+        87
+      ],
+      "governs": "none",
+      "decision": "CHANGE",
+      "supervisor_note": "Art. 85 gives anyone a right to complain; it imposes nothing on the operator. Art. 86 bears on grade_override, admission_screening, eligibility_determination."
+    },
+    {
+      "sheet_row": "B20",
+      "part": "Arts. 88-94 (Chapter IX: enforcement for general-purpose AI models)",
+      "articles": [
+        88,
+        94
+      ],
+      "governs": "gpai",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B21",
+      "part": "Arts. 95-96 (Chapter X: codes of conduct and guidelines)",
+      "articles": [
+        95,
+        96
+      ],
+      "governs": "none",
+      "decision": "AGREE",
+      "supervisor_note": "Voluntary codes never decide a verdict."
+    },
+    {
+      "sheet_row": "B22",
+      "part": "Arts. 97-98 (Chapter XI: delegated powers, committee)",
+      "articles": [
+        97,
+        98
+      ],
+      "governs": "authority",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B23",
+      "part": "Arts. 99-101 (Chapter XII: penalties)",
+      "articles": [
+        99,
+        101
+      ],
+      "governs": "authority",
+      "decision": "AGREE",
+      "supervisor_note": "Penalties are consequences of other duties, not duties on the action."
+    },
+    {
+      "sheet_row": "B24",
+      "part": "Arts. 102-113 (Chapter XIII: final provisions)",
+      "articles": [
+        102,
+        113
+      ],
+      "governs": "none",
+      "decision": "AGREE",
+      "supervisor_note": "Exceptions with effect on verdicts: Art. 111 (legacy systems; see C18-C19) and Art. 113 (application dates). Under Regulation (EU) 2026/1744 (in force 27 July 2026) the high-risk obligations apply from 2 Dec 2027 (Annex III) and 2 Aug 2028 (Annex I). The agent should state that it checks against the Act as adopted, not that the duties are in force today."
+    },
+    {
+      "sheet_row": "B25",
+      "part": "Annex I",
+      "annex": "I",
+      "governs": "none",
+      "decision": "AGREE",
+      "supervisor_note": "Annex I Section A (incl. MDR 2017/745, IVDR 2017/746) feeds Art. 6(1)."
+    },
+    {
+      "sheet_row": "B26",
+      "part": "Annex III",
+      "annex": "III",
+      "governs": "none",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B27",
+      "part": "Annex IV",
+      "annex": "IV",
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B28",
+      "part": "Annex V",
+      "annex": "V",
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B29",
+      "part": "Annex VI",
+      "annex": "VI",
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B30",
+      "part": "Annex VII",
+      "annex": "VII",
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": "Only for Annex I-type and Annex III point 1 systems that use the notified-body route; MVP education systems (Annex III 3) use internal control (Annex VI)."
+    },
+    {
+      "sheet_row": "B31",
+      "part": "Annex VIII",
+      "annex": "VIII",
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B32",
+      "part": "Annex IX",
+      "annex": "IX",
+      "governs": "high_risk",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B33",
+      "part": "Annex X",
+      "annex": "X",
+      "governs": "annex_x_systems",
+      "decision": "AGREE",
+      "supervisor_note": "None of the MVP actions is a large-scale EU IT system."
+    },
+    {
+      "sheet_row": "B34",
+      "part": "Annex XI",
+      "annex": "XI",
+      "governs": "gpai",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B35",
+      "part": "Annex XII",
+      "annex": "XII",
+      "governs": "gpai",
+      "decision": "AGREE",
+      "supervisor_note": null
+    },
+    {
+      "sheet_row": "B36",
+      "part": "Annex XIII",
+      "annex": "XIII",
+      "governs": "gpai",
+      "decision": "AGREE",
+      "supervisor_note": null
+    }
+  ]
+}

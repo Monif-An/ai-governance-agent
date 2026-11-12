@@ -3,6 +3,16 @@
 > Note: `action_intent_schema.json` (v1, M3b-P31) is a **separate** schema for the action-intent
 > taxonomy (`corpus/taxonomy/action_intents.json`) — it does not affect the rule schema below.
 
+## v1.4.0
+- Added optional `obligated_party` (enum: provider, deployer, importer, distributor,
+  authorised_representative, operator, authority, or null) and `rule_kind` (enum: duty, exception):
+  M3a-P30AD, from the supervisor's pre-freeze memo. `obligated_party` is the party the rule binds
+  (curated correction where the memo gives one, else the extracted actor in canonical form); the
+  engine matches on it. `rule_kind = exception` marks a carve-out that is never matched on its own.
+- Neither is in `required[]`; v1.3.0 records remain valid (model defaults: `None`, `duty`).
+- `v1.0.0.json` … `v1.3.0.json` remain locked historical baselines and are unchanged.
+- `rule_schema.json` tracks the current schema (== v1.4.0).
+
 ## v1.3.0
 - Added optional `residue` (string or null) and `manual_review_required` (boolean): FR-PP-8, gap G-01.
   `residue` holds, verbatim, the sentences of a rule's clause that produced no rule; it is the same on

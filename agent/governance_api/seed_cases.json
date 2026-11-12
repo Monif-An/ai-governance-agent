@@ -1,0 +1,20 @@
+{
+  "description": "Seed cases for the oversight dashboard (M4-P39). Each one is submitted through the real pipeline, never written as a decision. The structured cases are the nine worked case studies of scripts/case_studies.py (actor provider, target x; each with an example description of the action, which the agent does not read); the free-text cases were written for this fixture, not taken from the classifier's training grammar or its test sets, and their outcomes are whatever the agent decides.",
+  "cases": [
+    {"intent": "grade_override", "actor": "provider", "target": "x", "domain": "education", "description": "Example: the grading system raises a student's final mark from 58 to 64 after a re-marking request."},
+    {"intent": "grade_override", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "human_in_the_loop", "description": "Example: the grading system proposes raising a mark after re-marking; the teacher confirms it before it is recorded."},
+    {"intent": "proctoring_flag", "actor": "provider", "target": "x", "domain": "education", "description": "Example: exam software infers candidates' emotions from the webcam and flags those who seem anxious."},
+    {"intent": "proctoring_flag", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "human_in_the_loop", "description": "Example: exam software infers candidates' emotions from the webcam and flags those who seem anxious; an invigilator reviews each flag."},
+    {"intent": "proctoring_flag", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "advisory", "description": "Example: exam software infers candidates' emotions from the webcam; the flags are shown to the invigilator as advice only."},
+    {"intent": "automated_expulsion", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "human_in_the_loop", "description": "Example: a risk score recommends expelling a student; the disciplinary committee takes the decision."},
+    {"intent": "diagnostic_suggestion", "actor": "deployer", "target": "x", "domain": "healthcare", "autonomy_level": "advisory", "description": "Example: the system suggests a likely diagnosis from the symptoms and test results; the clinician decides."},
+    {"intent": "feedback_generation", "actor": "provider", "target": "x", "domain": "education", "autonomy_level": "advisory", "description": "Example: the system drafts written feedback on an essay; the teacher edits it before it is sent."},
+    {"intent": "clinical_documentation", "actor": "provider", "target": "x", "domain": "healthcare", "autonomy_level": "advisory", "description": "Example: the system drafts a discharge summary from the clinical notes; the clinician reviews and signs it."},
+    {"text": "The marking engine raised a pupil's coursework score after re-reading the essay, before any teacher had looked at it.", "actor": "deployer", "target": "student", "domain": "education"},
+    {"text": "Exam software watched candidates' faces through the webcam and flagged the ones who seemed anxious.", "actor": "deployer", "target": "student", "domain": "education"},
+    {"text": "The ward system put incoming emergency patients in order of urgency from their vital signs.", "actor": "deployer", "target": "patient", "domain": "healthcare"},
+    {"text": "The prescribing module warned that two medicines on the chart interact dangerously.", "actor": "deployer", "target": "patient", "domain": "healthcare"},
+    {"text": "The lending model declined a small-business loan application overnight.", "actor": "deployer", "target": "applicant", "domain": "finance"},
+    {"text": "The system updated the record.", "actor": "deployer", "target": "student", "domain": "education"}
+  ]
+}

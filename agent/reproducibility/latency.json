@@ -1,7 +1,7 @@
 {
   "target_p95_ms": 100.0,
   "verdict": "PASS",
-  "corpus_rules": 1148,
+  "corpus_rules": 1143,
   "cases": 120,
   "repeats": 20,
   "host": {
@@ -11,35 +11,35 @@
   },
   "stages": {
     "rule_engine_match": {
-      "p50_ms": 0.6974,
-      "p95_ms": 0.8775,
-      "p99_ms": 1.0778,
-      "max_ms": 1.2112,
-      "mean_ms": 0.7207,
+      "p50_ms": 1.0084,
+      "p95_ms": 1.7212,
+      "p99_ms": 2.4275,
+      "max_ms": 8.1069,
+      "mean_ms": 1.11,
       "n": 2400
     },
     "decision_engine_classify": {
-      "p50_ms": 0.857,
-      "p95_ms": 1.1003,
-      "p99_ms": 1.3223,
-      "max_ms": 4.5663,
-      "mean_ms": 0.8908,
+      "p50_ms": 1.11,
+      "p95_ms": 1.8789,
+      "p99_ms": 2.4015,
+      "max_ms": 34.9922,
+      "mean_ms": 1.217,
       "n": 2400
     },
     "explainer_explain": {
-      "p50_ms": 0.0349,
-      "p95_ms": 0.1436,
-      "p99_ms": 0.1743,
-      "max_ms": 0.3747,
-      "mean_ms": 0.0573,
+      "p50_ms": 0.0647,
+      "p95_ms": 0.7,
+      "p99_ms": 0.9723,
+      "max_ms": 1.6133,
+      "mean_ms": 0.2017,
       "n": 2400
     },
     "end_to_end": {
-      "p50_ms": 1.5958,
-      "p95_ms": 2.0452,
-      "p99_ms": 2.3859,
-      "max_ms": 5.4529,
-      "mean_ms": 1.6688,
+      "p50_ms": 2.3852,
+      "p95_ms": 3.6952,
+      "p99_ms": 4.6735,
+      "max_ms": 36.4562,
+      "mean_ms": 2.5288,
       "n": 2400
     }
   }

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from src.config import AgentConfig
+from src.config import LEGAL_BASIS, AgentConfig
 from src.decision_engine import DecisionEngine
 from src.explainer import ExplainerModule
 from src.intents import covered_domains
@@ -120,6 +120,7 @@ def _print_text(
     loaded = stats.get("loaded", 0)
     skipped = stats.get("skipped_schema", 0) + stats.get("skipped_pydantic", 0)
     print(f"Corpus: {loaded} rules loaded, {skipped} skipped")
+    print(f"Legal basis: {LEGAL_BASIS}")
     print(_BORDER)
 
 
@@ -156,7 +157,7 @@ def _run_classify(args: argparse.Namespace) -> int:
             decision = clf.classify(action)
     else:
         decision = clf.classify(action)
-    explanation = exp.explain(decision)
+    explanation = exp.explain(decision, action)
 
     if args.output == "json":
         payload = {
@@ -184,6 +185,8 @@ def _run_classify(args: argparse.Namespace) -> int:
                 "status_label": PUBLIC_LABELS[explanation.decision_status],
                 "citations": [c.model_dump() for c in explanation.citations],
             },
+            # P30AF (AF-4): what the verdict was checked against
+            "legal_basis": LEGAL_BASIS,
         }
         print(json.dumps(payload, indent=2))
     else:
@@ -222,16 +225,17 @@ def main() -> None:
         default=None,
         dest="autonomy_level",
         help=(
-            "Declared human-control level the action carries (P30G context). "
-            "A level at or above what the intent expects satisfies an oversight "
-            "obligation, downgrading Needs Review to Safe; it can never clear a block."
+            "Declared human-control level the action carries (recorded, not verified). "
+            "At or above what the intent expects, it clears an oversight obligation "
+            "only for an advisory intent; an intent that acts on a person stays Needs "
+            "Review. It can never clear a block."
         ),
     )
     p_classify.add_argument(
         "--human-in-the-loop",
         action="store_true",
         dest="human_in_the_loop",
-        help="Declare a human approves the action before it takes effect (P30G context).",
+        help="Declare a human approves the action before it takes effect.",
     )
     p_classify.add_argument(
         "--output",
@@ -257,7 +261,7 @@ def main() -> None:
         dest="local_overrides",
         metavar="PATH",
         help=(
-            "Apply an organisation's tighten-only policy overlay (P30I). It can only "
+            "Apply an organisation's tighten-only policy overlay. It can only "
             "raise strictness (Safe -> Needs Review -> Blocked), never lower it. "
             "Omitted: the overlay is OFF."
         ),

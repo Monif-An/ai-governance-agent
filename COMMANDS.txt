@@ -1,7 +1,7 @@
   command reference for agent and dashboard
 ================================================================================
   AI GOVERNANCE AGENT — COMMAND REFERENCE
-  Scholar    : Monif ANWAR
+  Scholar    : Monif
   Supervisor : Md. Khalid Pervez
   Institution: Indian Institute of Technology Patna
 ================================================================================

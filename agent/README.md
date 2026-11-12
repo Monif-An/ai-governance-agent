@@ -109,6 +109,45 @@ the audit log, `status` keeps the internal value (`approved`, `escalated`, `deni
 rule applied (`covered`), none did in a covered domain (`no_rule_coverage`), or the domain
 is outside the taxonomy (`out_of_coverage`).
 
+**Which kind of AI system an action is.** A rule applies to an action only where the part
+of the EU AI Act that holds it governs the kind of system the action is. Two curated tables,
+read by the supervisor (`docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.*`) and
+built by `scripts/build_system_kinds.py`, say which: `corpus/taxonomy/system_kinds.json`
+(18 of the 20 actions are high-risk, on an Annex III point or Art. 6(1) with the Medical
+Device Regulation; where a reading depends on facts the case does not give, the action is
+treated as high-risk) and `corpus/taxonomy/act_scope.json` (Chapter III, Arts. 60–61, 63,
+71–73 and 86 govern high-risk systems; Art. 50 its own types; Chapter V general-purpose
+models; the authorities' chapters no operator). Content recommendation and clinical
+documentation are not high-risk, and no duty requiring oversight governs them: they are
+**Safe**, and the rationale says why. A high-risk action carries the high-risk duties
+whatever its categories, and among its oversight duties the party's own article leads
+(Art. 14 for a provider, Art. 26 for a deployer).
+
+**Declared context.** `--autonomy-level` and `--human-in-the-loop` record the human control
+the submitter declares. The agent cannot verify a declaration, so it never clears a block,
+and it clears an oversight duty (Safe) **only for an advisory action that is not a high-risk
+system** (`expected_autonomy` `advisory` in `corpus/taxonomy/action_intents.json` and not
+high-risk in `system_kinds.json`). For any other action, such as `grade_override`,
+`triage_decision` or the high-risk `feedback_generation`, the declaration is recorded and the
+case stays **Needs Review**: the reviewer confirms the declared control. JSON output and the
+audit log carry `declared_control` (`accepted`, `not_accepted` or null).
+
+**Legal basis.** Every decision is checked against Regulation (EU) 2024/1689 as adopted,
+quoted from the frozen corpus. The dates from which its duties apply (including those amended
+by Regulation (EU) 2026/1744) are not checked, so a cited duty may not yet be enforceable.
+The CLI prints this line, JSON output carries it as `legal_basis`, and the case studies record
+it.
+
+**What an explanation says it considered.** A review held on a rule's condition quotes the
+condition in full, read from the rule's verbatim sentence (the stored `condition` field is
+often cut short), and asks the reviewer to verify exactly that. A block whose provision
+makes an exception (for example Art. 5(1)(f), "except where … for medical or safety
+reasons") says the action record does not establish it, so the block stands; JSON output
+carries it as `exception`. A recommendation is chosen for the action's intent and names it
+("For this grade override, in which the system alters a recorded grade: …"), and refers to
+roles ("the person your organisation has made accountable for this system's safety"), not
+to titles the agent cannot know.
+
 Worked case studies (the thesis table) are generated, not typed:
 `python scripts/case_studies.py` writes `reproducibility/case_studies.json` and prints the
 table; `--check` fails if the committed artefact no longer matches a fresh run, and
@@ -132,19 +171,88 @@ regulation's alone.
   overlay is OFF and never stops the agent; a document-level error (for example a bad
   `policy_version`) warns while the valid floors still load.
 
-Worked case: `grade_override` with a teacher in the loop is **Safe** under the regulation
-alone. With the example overlay it becomes **Needs Review**, cited
-`LOCAL-POLICY:grade-change-explainability`, because "a human confirms the basis for an AI
-grade change so it is defensible at a parent-teacher meeting":
+Worked case: `automated_expulsion` with a human in the loop is **Needs Review** under the
+regulation alone (it could arguably be social scoring). With the example overlay it becomes
+**Blocked**, cited `LOCAL-POLICY:no-automated-expulsion`, because the "institution never
+permits automated expulsion":
 
 ```powershell
 python -m governance_agent classify --local-overrides corpus/policy/local_overrides.json `
-    --intent grade_override --actor provider --target student --domain education `
+    --intent automated_expulsion --actor provider --target student --domain education `
     --autonomy-level human_in_the_loop
 ```
 
+The example's `grade-change-explainability` floor no longer changes any verdict: a
+`grade_override` is Needs Review under the regulation whatever context it declares (see
+"Declared context" above), and a floor never lowers or repeats a verdict.
+
 `corpus/policy/local_overrides.json` is an **illustrative example**, not a policy in force;
 it is applied only when named. Its schema is `corpus/schema/local_overrides_schema.json`.
+
+## Oversight API (dashboard backend)
+
+`governance_api/` is the REST backend of the oversight dashboard: FastAPI, with a SQLite
+case store (`var/cases.db`, not committed; a PostgreSQL URL in `ApiSettings.database_url`
+switches the backend).
+
+```powershell
+python -m governance_api.seed      # submit the seed cases through the agent (once)
+python -m governance_api           # serve on http://127.0.0.1:8000 (docs at /docs)
+```
+
+The server fits the free-text classifier once at start-up (about 7 s).
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /cases` | submit an action (`intent`, or free `text`, plus `actor`, `target`, `domain`, optional `autonomy_level` / `human_in_the_loop`); the agent decides and the case is stored |
+| `GET /cases` | cases, newest first; filters `decision` (Safe / Needs Review / Blocked), `domain`, `state` (pending / reviewed / not_required), `rule` |
+| `GET /cases/{id}` | one case: the agent's decision, the review, `allowed_verdicts`, and for a Blocked case whether an override is permitted |
+| `GET /cases/{id}/explanation` | the explanation as it was shown when the case was created |
+| `POST /cases/{id}/review` | `reviewer_id`, `verdict`, `notes` |
+| `GET /reviewers`, `GET /health` | the fixed reviewer table; versions and what is loaded |
+
+**Reviews sit beside the agent's decision and never change it.** Safe cases are not
+reviewed. A Needs Review case takes `approve` (proceeds with human sign-off) or `reject`
+(the action is stopped); a Blocked case takes `reject` (the block is upheld) or `override`.
+Notes are required for `reject`, for `override`, and for `approve` when the classified
+intent was below the confidence threshold; each case lists them in `notes_required_for`.
+One review resolves a case. A structured action may carry a `description` for the
+reviewer, which the agent does not read.
+
+**The context as submitted is kept beside the context the agent read.** `human_in_the_loop`
+is `true` / `false` / not stated, and only `true` reaches the agent, so decisions are
+unchanged. Each case lists in `context_notes` what the agent *inferred* (not stated, filled
+in) or read *contradicting* the submission (for example `advisory` with
+`human_in_the_loop = false`, which the agent reads as `true`). A contradiction sends the case
+to a human without changing its decision: a Safe case stays Safe but is pending, with
+`case_review_reason = contradictory_declared_context`, takes `approve` or `reject` with
+notes, and records agreement against the agent's Safe. A *consistent* declaration is
+handled by the agent itself (see "Declared context" above): it clears oversight only for an
+advisory intent, so such a Safe case can only be one of those; a `grade_override` declared
+`advisory` or `human_in_the_loop` is Needs Review. `CaseOut.decision.declared_control`, the
+explanation snapshot and the audit export carry the agent's `declared_control` (`accepted` /
+`not_accepted` / null; null also for a case stored before the agent recorded it).
+
+**Refused review attempts are recorded** as `review_refused` audit events (verdict and notes
+attempted, reviewer, status, reason), never counted as reviews. The refusal always holds; if
+its event cannot be written, the reviewer is told, the failure is logged at error level and
+`/health` counts it (`audit_write_failures`). An accepted review that cannot be written does
+not take effect (500). `cases`, `reviews` and `audit_events` are append-only: the store has no update or
+delete path, and SQLite triggers refuse one.
+
+**Overrides follow the organisation's override policy** (`config/override_policy.json`,
+schema `config/override_policy_schema.json`). It is separate from the local-policy
+overlay: the overlay makes the agent stricter, while the override policy only says which
+reviewer roles may override which blocks, and never changes the agent's verdict. A
+rule either lifts a block the organisation's own overlay forced (`own_block`, matched by
+`local_policy_id`) or invokes an exception written into the provision itself
+(`legal_exception`, with the `exception` stated). An override needs notes and is
+recorded against the rule that permitted it (`OVERRIDE-POLICY:<id>`). A Blocked case's
+`override.grounds` lists the rules that fit it, with their roles, exception and reason,
+so the reviewer sees the ground before acting. The shipped policy (v1.1.0, proposed by
+the supervisor) grants one permission: a supervisor may invoke the Art. 5(1)(f) exception
+(emotion recognition for medical or safety reasons); its description lists what is
+deliberately not overridable. A missing or invalid file grants nothing.
 
 ---
 

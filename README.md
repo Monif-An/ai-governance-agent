@@ -7,7 +7,7 @@ An M.Tech research project that explores how structured human oversight can be e
 
 | | |
 |---|---|
-| **Scholar** | Monif ANWAR |
+| **Scholar** | Monif |
 | **Supervisor** | Md. Khalid Pervez |
 | **Institution** | Indian Institute of Technology Patna |
 | **Department** | Artificial Intelligence and Data Science |
@@ -47,6 +47,10 @@ Authoritative citations, version metadata, and download URLs are listed in [`pol
 
 ## Quick start
 
+**New to the project, or not a programmer?** [`commandToExecute.md`](./commandToExecute.md)
+walks through everything step by step: installing Python and Node.js, building the rules
+from the regulations, starting the agent's API and the dashboard, and using them.
+
 ```powershell
 git clone https://github.com/<your-username>/ai-governance-agent.git
 cd ai-governance-agent
@@ -56,6 +60,21 @@ Then follow the per-sub-project README:
 
 - Agent (Python preprocessor and governance agent core) — [`agent/README.md`](./agent/README.md)
 - Dashboard (Angular human-oversight UI) — [`dashboard/README.md`](./dashboard/README.md)
+
+### Run the oversight dashboard against the agent
+
+```powershell
+cd agent
+python -m governance_api.seed     # once: submit the seed cases through the agent
+python -m governance_api          # API on http://localhost:8000 (fits the classifier, ~7 s)
+
+cd ..\dashboard
+npm ci
+npx ng serve                      # dashboard on http://localhost:4200
+```
+
+The dashboard reads the API address from `dashboard/src/environments/environment.ts`
+(`http://localhost:8000`); the API accepts requests from `http://localhost:4200`.
 
 The pipeline expects the policy source files to be downloaded into a sibling `policies/core/` folder. See [`policies/README.md`](./policies/README.md) for the URL of each file and the SHA-256 checksum used to verify the download.
 
@@ -88,7 +107,7 @@ The project is structured into seven milestones spanning the academic year. The 
 | M2b | Unified JSON schema and comparative overlay | Completed |
 | M3a | Governance agent core: rule engine, decision logic, explainer | Completed; corpus frozen as `corpus-freeze-1.0` ([`docs/CORPUS_FREEZE.md`](./docs/CORPUS_FREEZE.md)) |
 | M3b | NLP classification module | Completed (branch `NLPClassification`) |
-| M4 | Oversight dashboard | In progress (scaffold) |
+| M4 | Oversight dashboard | In progress: API, case store, review queue, explanation panel, review form, statistics with oversight compliance, audit trail with JSON/CSV export ([`docs/AUDIT_FIELD_MAPPING.md`](./docs/AUDIT_FIELD_MAPPING.md)); supervisor walkthrough to come (branch `OversightDashboard`) |
 | M5 | Domain simulation (Education and Healthcare) | Planned |
 | M6 | Evaluation, analysis, and write-up | Planned |
 | M7 | Thesis submission and oral defence | Planned |
@@ -161,7 +180,7 @@ If you use this work in academic publications, please cite:
 ```bibtex
 @mastersthesis{khan2026governance,
   title  = {AI Governance Agent: Ensuring Human Oversight in Autonomous Systems},
-  author = {ANWAR, Monif},
+  author = {Monif},
   school = {Indian Institute of Technology Patna},
   year   = {2026},
   type   = {M.Tech. Thesis},

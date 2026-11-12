@@ -1,7 +1,7 @@
   pipeline notes
 ================================================================================
   AI GOVERNANCE AGENT — PROJECT NOTES
-  Scholar  : Monif ANWAR
+  Scholar  : Monif
   Supervisor: Md. Khalid Pervez
   Institute : Indian Institute of Technology Patna
   Year      : 2025-26 (M.Tech Thesis)

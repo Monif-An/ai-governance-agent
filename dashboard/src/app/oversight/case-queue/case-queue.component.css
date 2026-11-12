@@ -1,0 +1,153 @@
+.queue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0;
+}
+
+.tab {
+  background: #eef1f5;
+  color: #2c3e50;
+}
+
+.tab--active {
+  background: #1a1a2e;
+  color: #fff;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #555;
+}
+
+.rule-search {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.count {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: #7f8c8d;
+}
+
+.cases {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.cases th,
+.cases td {
+  border-bottom: 1px solid #e3e6ea;
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cases th {
+  background: #f4f6f9;
+  font-weight: 600;
+}
+
+.case-row {
+  cursor: pointer;
+}
+
+.case-row:hover,
+.case-row:focus {
+  background: #f0f5fb;
+  outline: none;
+}
+
+.case-row--selected {
+  background: #e3eefb;
+}
+
+.ref {
+  font-family: Consolas, monospace;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+}
+
+.badge--text {
+  background: #eef1f5;
+  color: #555;
+}
+
+.badge--low {
+  background: #fdebd0;
+  color: #9c5700;
+}
+
+.provision .anchor {
+  font-family: Consolas, monospace;
+}
+
+.provision .framework,
+.provision .none {
+  display: block;
+  font-size: 0.72rem;
+  color: #7f8c8d;
+}
+
+.message {
+  padding: 12px;
+  color: #555;
+}
+
+.message--error {
+  background: #f8d7da;
+  color: #721c24;
+  border-radius: 6px;
+}
+
+button {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #3498db;
+  color: #fff;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.updated {
+  margin-left: auto;
+  margin-right: 8px;
+  font-size: 0.8rem;
+  color: #7f8c8d;
+}

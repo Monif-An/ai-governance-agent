@@ -5,6 +5,12 @@
   background: #1a1a2e;
 }
 
+.brand {
+  color: #fff;
+  font-weight: 600;
+  margin-right: 1rem;
+}
+
 .app-nav a {
   color: #ccc;
   text-decoration: none;

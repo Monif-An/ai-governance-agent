@@ -1,0 +1,165 @@
+.panel {
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+h3 {
+  margin: 14px 0 6px;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #34495e;
+}
+
+p {
+  margin: 0 0 6px;
+}
+
+.state,
+.created,
+.hint,
+.none,
+.more,
+.coverage,
+.citation-meta,
+.rule-id {
+  color: #7f8c8d;
+  font-size: 0.85rem;
+}
+
+.what {
+  color: #555;
+}
+
+.source,
+.sentence {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-left: 3px solid #ccc;
+  background: #f7f8fa;
+  font-style: italic;
+}
+
+.confidence--low {
+  color: #856404;
+  font-weight: 600;
+}
+
+.context-item {
+  display: inline-block;
+  margin: 0 6px 0 4px;
+}
+
+.reason {
+  font-weight: 600;
+}
+
+.citation {
+  border-top: 1px solid #eee;
+  padding-top: 6px;
+  margin-top: 6px;
+}
+
+.citation-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.anchor {
+  font-weight: 600;
+}
+
+.all-rules ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-family: Consolas, monospace;
+  font-size: 0.8rem;
+}
+
+.recorded {
+  padding: 8px 12px;
+  border-left: 3px solid #2e86c1;
+  background: #eef5fb;
+}
+
+.recorded--departs {
+  border-left-color: #c0392b;
+  background: #fbeeee;
+}
+
+.recorded-notes {
+  white-space: pre-wrap;
+}
+
+.versions {
+  margin-top: 14px;
+  font-size: 0.85rem;
+}
+
+.versions dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 10px;
+  margin: 6px 0 0;
+}
+
+.versions dd {
+  margin: 0;
+  font-family: Consolas, monospace;
+  word-break: break-all;
+}
+
+.message--error {
+  color: #a93226;
+}
+
+.description {
+  padding: 6px 10px;
+  border-left: 3px solid #2e86c1;
+  background: #f4f8fc;
+}
+
+.warning {
+  padding: 6px 10px;
+  border-left: 3px solid #b9770e;
+  background: #fef5e7;
+  color: #7e5109;
+  font-size: 0.88rem;
+}
+
+.uncertain {
+  font-weight: 700;
+  color: #7e5109;
+}
+
+.exception {
+  font-size: 0.85rem;
+  color: #7e5109;
+}
+
+.declared-control {
+  font-size: 0.85rem;
+  color: #34495e;
+}
+
+.declared-control--not-accepted {
+  color: #7e5109;
+}
+
+.context-inferred {
+  font-size: 0.82rem;
+  color: #7f8c8d;
+}

@@ -1,0 +1,132 @@
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+
+.reviewer,
+.notes {
+  font: inherit;
+  padding: 4px 6px;
+}
+
+.verdicts {
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+  padding: 6px 10px 8px;
+  margin: 0;
+}
+
+.verdicts legend {
+  font-size: 0.85rem;
+}
+
+.verdict-option {
+  margin: 4px 0;
+}
+
+.verdict {
+  min-width: 84px;
+  padding: 4px 10px;
+  border: 1px solid #aab;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.verdict:disabled {
+  cursor: not-allowed;
+  color: #999;
+  background: #f2f2f2;
+}
+
+.verdict--chosen {
+  border-color: #2e86c1;
+  background: #eaf3fb;
+}
+
+.meaning {
+  margin-left: 8px;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.override-reason {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: #555;
+}
+
+.override-reason--refused {
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+.override-ground {
+  margin: 4px 0 0;
+  padding: 4px 8px;
+  border-left: 3px solid #27ae60;
+  background: #f2faf5;
+  font-size: 0.8rem;
+}
+
+.override-ground p {
+  margin: 2px 0;
+}
+
+.confirm-warning {
+  margin: 0;
+  padding: 6px 10px;
+  border-left: 3px solid #c0392b;
+  background: #fbeeee;
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.submit,
+.cancel {
+  padding: 5px 14px;
+  border-radius: 4px;
+  border: 1px solid #2e86c1;
+  background: #2e86c1;
+  color: #fff;
+  cursor: pointer;
+}
+
+.submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.submit--confirm {
+  border-color: #c0392b;
+  background: #c0392b;
+}
+
+.cancel {
+  background: #fff;
+  color: #2e86c1;
+}
+
+.message--error {
+  margin: 0;
+  color: #a93226;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #7f8c8d;
+}

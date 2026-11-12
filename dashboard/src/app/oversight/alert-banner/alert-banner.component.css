@@ -1,0 +1,27 @@
+.alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff8e1;
+  border-left: 4px solid #f39c12;
+}
+
+.alert--blocked {
+  background: #fdecea;
+  border-left-color: #e74c3c;
+}
+
+.text {
+  flex: 1;
+}
+
+.open {
+  padding: 4px 12px;
+  border: none;
+  border-radius: 4px;
+  background: #1a1a2e;
+  color: #fff;
+  cursor: pointer;
+}
