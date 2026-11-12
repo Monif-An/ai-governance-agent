@@ -1,4 +1,27 @@
-# Corpus Freeze 1.1
+# Corpus Freeze 1.2
+
+**Tag:** `corpus-freeze-1.2` · **Frozen:** in progress (M3a-P30AF) · **Corpus content:** `37fe868` plus the
+corrections committed with this freeze
+**Point:** M3a-P30AF (a rule applies only to the kind of AI system it governs), from the supervisor's
+second sheet (`docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.{md,csv}`, returned 2026-11-12)
+**Guard:** `agent/tests/test_corpus_freeze.py` (manifest `agent/corpus/corpus_freeze.json`).
+
+Freezes 1.1 (2026-11-08) and 1.0 (2026-10-29) are recorded below as they were.
+
+## 0. Freeze 1.2: what changed and why
+
+Clauses, clause text and `rules.jsonl` are **unchanged** (RQ1 30/30 stands).
+
+| Change | Count | Sheet |
+|---|---|---|
+| **More carve-outs marked `rule_kind = exception`** (the memo called its 27 a lower bound; a search for sentences that open with carve-out wording found 19 candidates, the supervisor read 8 as carve-outs): `EU-25(4)-1108-R02`, `EU-26(5)-1113-R05`, `EU-26(10)-1118-R07`, `EU-46(3)-1193-R03`, `EU-50(4)-1213-R04`, `EU-72(2)-1328-R03`, `EU-74(7)-1346-R01`, `EU-111(2)-1441-R01` | 8 (34 in all) | C3, C5, C7, C9, C10, C12, C14, C19 |
+| **The Art. 5(1)(d) prohibition's carve-out recorded as its exception** ("this prohibition shall not apply to AI systems used to support the human assessment …"): `EU-5(d)-0101-R01` stays a prohibition (the memo's row 139 was wrong) and a block on it states the exception | 1 | D1 |
+
+Effect so far on 20 intents × 3 contexts × 4 actors: no verdict label and no deciding provision changes.
+
+---
+
+# Freeze 1.1 record (2026-11-08)
 
 **Tag:** `corpus-freeze-1.1` · **Frozen:** 2026-11-08 · **Corpus content:** `b855922` plus the
 corrections committed with this freeze
@@ -128,7 +151,7 @@ From the supervisor's re-audit (§7 of the v2 audit); each one feeds the thesis'
 | **Clause-scoped labels**: severity, `oversight_required` and ethical principles are assigned per clause, so a sentence can carry a tag its own words do not support | P30T §4.5; sheet A rows #1, #2 |
 | **Action completeness**: single-word or truncated actions; list-header clauses stored as rules | D4 OK 8/20 |
 
-## 6. Frozen files (sha256, freeze 1.1)
+## 6. Frozen files (sha256, freeze 1.2)
 
 <!-- table generated from agent/corpus/corpus_freeze.json -->
 | File (under `agent/`) | sha256 |
@@ -144,15 +167,15 @@ From the supervisor's re-audit (§7 of the v2 audit); each one feeds the thesis'
 | `corpus/processed/nist.txt` | `42bd3fc0a5520d35a729bceea35705ac6ec8cec30e90ac25d4a21d1d72873fe6` |
 | `corpus/processed/niti1.txt` | `4b4de76818563757f6c32c2288206bd02b88767a2427747ea7bb8125250282cd` |
 | `corpus/processed/niti2.txt` | `e78581508c0efc65f9a76e26c681ee4ed7b55626fc87d663683b9aa2598a10f7` |
-| `corpus/rules/autonomy_unspecified.txt` | `f4a7dd7eb4a31d1fde4241f7761105884f3db464d37ef5f0d0409972efa272bf` |
+| `corpus/rules/autonomy_unspecified.txt` | `12d684e2dfc96026285ad7af5f790ce62e6e614492f397f96a1f28f19aa9e042` |
 | `corpus/rules/ethical_principle_empty.txt` | `07ba5f0b6b33442fc00a672dab05ff6838203c0839945a79730d040493696731` |
 | `corpus/rules/rules.jsonl` | `3c83ad3e024c7d88a6fd9f78eb609c43ef899dad0900b21a431ab118bb48d116` |
-| `corpus/rules/rules_enriched.jsonl` | `9a461e7b393bcdc06980f444e2521811bf061b7da6808c9ce21a11daf7c3da8e` |
+| `corpus/rules/rules_enriched.jsonl` | `80783ca3f432298c42ea6ea23afca5a69b305afc03b5ef3d9e06efd1971b733d` |
 | `corpus/schema/clause_map_schema.json` | `8c35bd926e3b6b5faf06d9e82bb59a61adba3756b33eba29cde485a6916d15ce` |
 | `corpus/schema/rule_schema.json` | `759a7ac0512a3db706956e371b1fcd445be8d4f297356e6947ba0f9322c413e6` |
 | `corpus/taxonomy/action_intents.json` | `d7afcf487476ff8ff0c476180d754c2845dac79e682cd6ef2eae464cb8032638` |
 | `corpus/taxonomy/actor_resolution.json` | `4df56f7abf5a3634e7ae7175eb90a6932ad2cc59e5e0a248951cc491b64b87bb` |
 | `corpus/taxonomy/art5_practices.json` | `9822e4a5c1d51d0b1c36eb43a63ea283b6c4c47c89647ec07df527fddd48c07b` |
 | `corpus/taxonomy/intent_practices.json` | `50de82e095b4e8bf42a7cf8ea4892d6a2155e79e03c817efe7c496a4398c9f3a` |
-| `corpus/taxonomy/rule_corrections.json` | `224e830d4d844776e7b8a5d90607144ba9e53ce9de9368ec890e3f817127a453` |
+| `corpus/taxonomy/rule_corrections.json` | `bfdb52f6894c80cdad94642a8867b8b183884e0fbcffa2cdcc937bfd7771834a` |
 | `corpus/taxonomy/section_headings.json` | `e91a9ae3baeb9bd4747379166176a6fac6a9e917039b473cf043d41acc000bd2` |

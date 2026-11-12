@@ -33,24 +33,82 @@ from src.parties import canonical_party  # noqa: E402
 MEMO_CSV = Path("../docs/Supervisor Checks/Point30Y_PreFreeze_Memo_rules.csv")
 OUT = Path("corpus/taxonomy/rule_corrections.json")
 EXTRACTED = Path("corpus/rules/rules.jsonl")
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 OBLIGATIONS = ("mandatory", "prohibited", "recommended", "permitted")
 NOT_A_RULE = "not a rule"
 FINDING = "Sup_finding(CONFIRMED/REJECTED/PARTLY)"
+
+# M3a-P30AF: the supervisor's second sheet (which kind of system an action is, what each
+# part of the Act governs); its section C (carve-outs) and D (row 139) feed this file.
+SHEET_CSV = Path("../docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv")
+SHEET_DECISION = "Sup_decision(AGREE/CHANGE)"
+CARVE_OUT = "carve-out"
 
 # Rows of the memo that are not applied, with the reason (kept in the output).
 NOT_APPLIED: dict[str, str] = {
     "EU-5(d)-0101-R01": (
         "The sentence is the Art. 5(1)(d) prohibition itself (predictive policing based "
         "solely on profiling), with its carve-out after the semicolon; marking it an "
-        "exception would remove a prohibited practice. Kept as stored, for the "
-        "supervisor's signed review."
+        "exception would remove a prohibited practice. Kept as a prohibition; the "
+        "supervisor agreed (second sheet, row D1), and its carve-out tail is recorded "
+        "as its exception."
     ),
 }
 
 
-def build(memo_csv: Path = MEMO_CSV) -> dict:
-    """The corrections document built from the memo CSV and the current corpus."""
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _final_reading(row: dict) -> str:
+    """The supervisor's reading of a sheet row: his own words where he wrote any (CHANGE,
+    or AGREE with a restatement), else the draft he agreed to."""
+    own = row["Sup_reading"].strip().lower()
+    if own or row[SHEET_DECISION].strip().upper() == "CHANGE":
+        return own
+    return row["draft_reading"].strip().lower()
+
+
+def _sheet_corrections(sheet_csv: Path, stored: dict[str, dict]) -> list[dict]:
+    """Section C carve-outs and the section D exception text from the second sheet."""
+    out = []
+    with sheet_csv.open(encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            sheet_row = f"{row['section']}{row['#']}"
+            rule_id = row["item"].strip()
+            note = _flat(row["Sup_note"])
+            if row["section"] == "C" and _final_reading(row).startswith(CARVE_OUT):
+                out.append(
+                    {
+                        "rule_id": rule_id,
+                        "source": "sheet",
+                        "sheet_row": sheet_row,
+                        "memo_class": "CARVE_OUT",
+                        "rule_kind": "exception",
+                        "note": note,
+                    }
+                )
+            elif row["section"] == "D" and _final_reading(row).startswith("prohibition"):
+                # "Keep it as a prohibition and record the tail as its exception": the
+                # verbatim tail from "this prohibition shall not apply" on, from the sentence.
+                sentence = _flat(stored[rule_id]["raw_sentence"])
+                marker = "this prohibition shall not apply "
+                at = sentence.lower().index(marker)
+                out.append(
+                    {
+                        "rule_id": rule_id,
+                        "source": "sheet",
+                        "sheet_row": sheet_row,
+                        "memo_class": "EXCEPTION_TEXT",
+                        "exception": sentence[at:].rstrip(" ;."),
+                        "note": note,
+                    }
+                )
+    return out
+
+
+def build(memo_csv: Path = MEMO_CSV, sheet_csv: Path = SHEET_CSV) -> dict:
+    """The corrections document built from the memo CSV, the second sheet and the corpus."""
     # The extractor's output, before any correction: the corrections apply to it.
     with EXTRACTED.open(encoding="utf-8") as fh:
         stored = {r["rule_id"]: r for r in map(json.loads, fh)}
@@ -69,6 +127,7 @@ def build(memo_csv: Path = MEMO_CSV) -> dict:
             rule = stored[rule_id]
             entry: dict = {
                 "rule_id": rule_id,
+                "source": "memo",
                 "memo_row": int(row["#"]),
                 "memo_class": row["Sup_class"].strip(),
             }
@@ -88,14 +147,22 @@ def build(memo_csv: Path = MEMO_CSV) -> dict:
             entry["note"] = " ".join(row["Sup_note"].split())
             corrections.append(entry)
     corrections.sort(key=lambda e: e["memo_row"])
+    memo_ids = {e["rule_id"] for e in corrections}
+    sheet = _sheet_corrections(sheet_csv, stored)
+    assert not {e["rule_id"] for e in sheet if e["memo_class"] == "CARVE_OUT"} & memo_ids
+    corrections += sheet
     return {
         "corrections_version": VERSION,
-        "source": "docs/Supervisor Checks/Point30Y_PreFreeze_Memo_rules.csv",
+        "source": (
+            "docs/Supervisor Checks/Point30Y_PreFreeze_Memo_rules.csv; "
+            "docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv (sections C, D)"
+        ),
         "description": (
-            "Curated corrections from the supervisor's pre-freeze memo, applied at "
-            "enrichment: the party a rule binds, carve-outs marked as exceptions, "
-            "corrected obligations, and sentences that are not rules. Built by "
-            "scripts/build_rule_corrections.py; never edited by hand."
+            "Curated corrections from the supervisor's pre-freeze memo and his second "
+            "sheet, applied at enrichment: the party a rule binds, carve-outs marked as "
+            "exceptions, corrected obligations, sentences that are not rules, and an "
+            "exception text for a prohibition. Built by scripts/build_rule_corrections.py; "
+            "never edited by hand."
         ),
         "corrections": corrections,
         "not_applied": skipped,

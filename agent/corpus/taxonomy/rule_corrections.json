@@ -1,10 +1,11 @@
 {
-  "corrections_version": "1.0.0",
-  "source": "docs/Supervisor Checks/Point30Y_PreFreeze_Memo_rules.csv",
-  "description": "Curated corrections from the supervisor's pre-freeze memo, applied at enrichment: the party a rule binds, carve-outs marked as exceptions, corrected obligations, and sentences that are not rules. Built by scripts/build_rule_corrections.py; never edited by hand.",
+  "corrections_version": "1.1.0",
+  "source": "docs/Supervisor Checks/Point30Y_PreFreeze_Memo_rules.csv; docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv (sections C, D)",
+  "description": "Curated corrections from the supervisor's pre-freeze memo and his second sheet, applied at enrichment: the party a rule binds, carve-outs marked as exceptions, corrected obligations, sentences that are not rules, and an exception text for a prohibition. Built by scripts/build_rule_corrections.py; never edited by hand.",
   "corrections": [
     {
       "rule_id": "EU-50(4)-1213-R02",
+      "source": "memo",
       "memo_row": 1,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -14,6 +15,7 @@
     },
     {
       "rule_id": "EU-78(3)-1364-R01",
+      "source": "memo",
       "memo_row": 2,
       "memo_class": "WRONG_SCOPE",
       "obligated_party": "authority",
@@ -23,6 +25,7 @@
     },
     {
       "rule_id": "EU-14(2)-1074-R01",
+      "source": "memo",
       "memo_row": 3,
       "memo_class": "PASSIVE_SUBJECT",
       "obligated_party": "provider",
@@ -31,6 +34,7 @@
     },
     {
       "rule_id": "EU-31(4)-1140-R01",
+      "source": "memo",
       "memo_row": 4,
       "memo_class": "WRONG_SCOPE",
       "obligated_party": "authority",
@@ -39,6 +43,7 @@
     },
     {
       "rule_id": "EU-31(4)-1140-R02",
+      "source": "memo",
       "memo_row": 5,
       "memo_class": "WRONG_SCOPE",
       "obligated_party": "authority",
@@ -47,6 +52,7 @@
     },
     {
       "rule_id": "EU-31(8)-1144-R01",
+      "source": "memo",
       "memo_row": 6,
       "memo_class": "WRONG_SCOPE",
       "obligated_party": "authority",
@@ -55,6 +61,7 @@
     },
     {
       "rule_id": "EU-34(2)-1152-R01",
+      "source": "memo",
       "memo_row": 7,
       "memo_class": "WRONG_SCOPE",
       "obligated_party": "authority",
@@ -63,6 +70,7 @@
     },
     {
       "rule_id": "EU-26(2)-1110-R01",
+      "source": "memo",
       "memo_row": 8,
       "memo_class": "PLURAL",
       "obligated_party": "deployer",
@@ -71,6 +79,7 @@
     },
     {
       "rule_id": "EU-5(6)-1033-R02",
+      "source": "memo",
       "memo_row": 9,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -79,6 +88,7 @@
     },
     {
       "rule_id": "EU-5(7)-1034-R01",
+      "source": "memo",
       "memo_row": 10,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -87,6 +97,7 @@
     },
     {
       "rule_id": "EU-21-0219-R01",
+      "source": "memo",
       "memo_row": 11,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -95,6 +106,7 @@
     },
     {
       "rule_id": "EU-22(3)-1092-R01",
+      "source": "memo",
       "memo_row": 12,
       "memo_class": "INVERSION",
       "obligated_party": "authorised_representative",
@@ -103,6 +115,7 @@
     },
     {
       "rule_id": "EU-22(4)-1094-R01",
+      "source": "memo",
       "memo_row": 13,
       "memo_class": "INVERSION",
       "obligated_party": "authorised_representative",
@@ -111,6 +124,7 @@
     },
     {
       "rule_id": "EU-23(2)-1095-R02",
+      "source": "memo",
       "memo_row": 14,
       "memo_class": "INVERSION",
       "obligated_party": "importer",
@@ -119,6 +133,7 @@
     },
     {
       "rule_id": "EU-23(5)-1098-R01",
+      "source": "memo",
       "memo_row": 15,
       "memo_class": "INVERSION",
       "obligated_party": "importer",
@@ -127,6 +142,7 @@
     },
     {
       "rule_id": "EU-24-0231-R01",
+      "source": "memo",
       "memo_row": 16,
       "memo_class": "INVERSION",
       "obligated_party": "distributor",
@@ -135,6 +151,7 @@
     },
     {
       "rule_id": "EU-24(4)-1103-R02",
+      "source": "memo",
       "memo_row": 17,
       "memo_class": "INVERSION",
       "obligated_party": "distributor",
@@ -143,6 +160,7 @@
     },
     {
       "rule_id": "EU-25-0232-R01",
+      "source": "memo",
       "memo_row": 18,
       "memo_class": "INVERSION",
       "obligated_party": "operator",
@@ -151,6 +169,7 @@
     },
     {
       "rule_id": "EU-25(4)-1108-R03",
+      "source": "memo",
       "memo_row": 19,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -159,6 +178,7 @@
     },
     {
       "rule_id": "EU-26(5)-1113-R01",
+      "source": "memo",
       "memo_row": 20,
       "memo_class": "INVERSION",
       "obligated_party": "deployer",
@@ -167,6 +187,7 @@
     },
     {
       "rule_id": "EU-27(2)-1121-R01",
+      "source": "memo",
       "memo_row": 21,
       "memo_class": "INVERSION",
       "obligated_party": "deployer",
@@ -175,6 +196,7 @@
     },
     {
       "rule_id": "EU-27(5)-1124-R01",
+      "source": "memo",
       "memo_row": 22,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -183,6 +205,7 @@
     },
     {
       "rule_id": "EU-30(2)-1134-R01",
+      "source": "memo",
       "memo_row": 23,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -191,6 +214,7 @@
     },
     {
       "rule_id": "EU-30(3)-1135-R02",
+      "source": "memo",
       "memo_row": 24,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -199,6 +223,7 @@
     },
     {
       "rule_id": "EU-30(5)-1137-R01",
+      "source": "memo",
       "memo_row": 25,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -207,6 +232,7 @@
     },
     {
       "rule_id": "EU-30(5)-1137-R03",
+      "source": "memo",
       "memo_row": 26,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -215,6 +241,7 @@
     },
     {
       "rule_id": "EU-35-0253-R01",
+      "source": "memo",
       "memo_row": 27,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -223,6 +250,7 @@
     },
     {
       "rule_id": "EU-36-0254-R01",
+      "source": "memo",
       "memo_row": 28,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -231,6 +259,7 @@
     },
     {
       "rule_id": "EU-36(3)-1156-R04",
+      "source": "memo",
       "memo_row": 29,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -239,6 +268,7 @@
     },
     {
       "rule_id": "EU-37-0264-R01",
+      "source": "memo",
       "memo_row": 30,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -247,6 +277,7 @@
     },
     {
       "rule_id": "EU-37(2)-1164-R01",
+      "source": "memo",
       "memo_row": 31,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -255,6 +286,7 @@
     },
     {
       "rule_id": "EU-37(4)-1166-R02",
+      "source": "memo",
       "memo_row": 32,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -263,6 +295,7 @@
     },
     {
       "rule_id": "EU-38-0265-R01",
+      "source": "memo",
       "memo_row": 33,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -271,6 +304,7 @@
     },
     {
       "rule_id": "EU-43(1)-1181-R01",
+      "source": "memo",
       "memo_row": 34,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -279,6 +313,7 @@
     },
     {
       "rule_id": "EU-43(2)-1182-R01",
+      "source": "memo",
       "memo_row": 35,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -287,6 +322,7 @@
     },
     {
       "rule_id": "EU-43(6)-1186-R01",
+      "source": "memo",
       "memo_row": 36,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -295,6 +331,7 @@
     },
     {
       "rule_id": "EU-46-0289-R01",
+      "source": "memo",
       "memo_row": 37,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -303,6 +340,7 @@
     },
     {
       "rule_id": "EU-46(3)-1193-R02",
+      "source": "memo",
       "memo_row": 38,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -311,6 +349,7 @@
     },
     {
       "rule_id": "EU-46(5)-1195-R04",
+      "source": "memo",
       "memo_row": 39,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -319,6 +358,7 @@
     },
     {
       "rule_id": "EU-52-0301-R01",
+      "source": "memo",
       "memo_row": 40,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -327,6 +367,7 @@
     },
     {
       "rule_id": "EU-53(3)-1226-R01",
+      "source": "memo",
       "memo_row": 41,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -335,6 +376,7 @@
     },
     {
       "rule_id": "EU-54(3)-1232-R01",
+      "source": "memo",
       "memo_row": 42,
       "memo_class": "INVERSION",
       "obligated_party": "authorised_representative",
@@ -343,6 +385,7 @@
     },
     {
       "rule_id": "EU-54(5)-1234-R01",
+      "source": "memo",
       "memo_row": 43,
       "memo_class": "INVERSION",
       "obligated_party": "authorised_representative",
@@ -351,6 +394,7 @@
     },
     {
       "rule_id": "EU-56(3)-1239-R01",
+      "source": "memo",
       "memo_row": 44,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -359,6 +403,7 @@
     },
     {
       "rule_id": "EU-56(7)-1243-R01",
+      "source": "memo",
       "memo_row": 45,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -367,6 +412,7 @@
     },
     {
       "rule_id": "EU-56(9)-1245-R02",
+      "source": "memo",
       "memo_row": 46,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -375,6 +421,7 @@
     },
     {
       "rule_id": "EU-57(7)-1251-R01",
+      "source": "memo",
       "memo_row": 47,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -383,6 +430,7 @@
     },
     {
       "rule_id": "EU-57(7)-1251-R02",
+      "source": "memo",
       "memo_row": 48,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -391,6 +439,7 @@
     },
     {
       "rule_id": "EU-60(8)-1277-R01",
+      "source": "memo",
       "memo_row": 49,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -399,6 +448,7 @@
     },
     {
       "rule_id": "EU-65(6)-1288-R01",
+      "source": "memo",
       "memo_row": 50,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -407,6 +457,7 @@
     },
     {
       "rule_id": "EU-66-0389-R01",
+      "source": "memo",
       "memo_row": 51,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -415,6 +466,7 @@
     },
     {
       "rule_id": "EU-67(8)-1302-R01",
+      "source": "memo",
       "memo_row": 52,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -423,6 +475,7 @@
     },
     {
       "rule_id": "EU-69(3)-1314-R01",
+      "source": "memo",
       "memo_row": 53,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -431,6 +484,7 @@
     },
     {
       "rule_id": "EU-70(8)-1321-R01",
+      "source": "memo",
       "memo_row": 54,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -439,6 +493,7 @@
     },
     {
       "rule_id": "EU-71-0420-R01",
+      "source": "memo",
       "memo_row": 55,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -447,6 +502,7 @@
     },
     {
       "rule_id": "EU-73-0422-R01",
+      "source": "memo",
       "memo_row": 56,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -455,6 +511,7 @@
     },
     {
       "rule_id": "EU-73(6)-1335-R03a",
+      "source": "memo",
       "memo_row": 57,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -463,6 +520,7 @@
     },
     {
       "rule_id": "EU-73(11)-1340-R01",
+      "source": "memo",
       "memo_row": 58,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -471,6 +529,7 @@
     },
     {
       "rule_id": "EU-74(10)-1349-R01",
+      "source": "memo",
       "memo_row": 59,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -479,6 +538,7 @@
     },
     {
       "rule_id": "EU-74(11)-1350-R01",
+      "source": "memo",
       "memo_row": 60,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -487,6 +547,7 @@
     },
     {
       "rule_id": "EU-76(5)-1359-R01",
+      "source": "memo",
       "memo_row": 61,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -495,6 +556,7 @@
     },
     {
       "rule_id": "EU-77-0432-R02",
+      "source": "memo",
       "memo_row": 62,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -503,6 +565,7 @@
     },
     {
       "rule_id": "EU-79(2)-1367-R06",
+      "source": "memo",
       "memo_row": 63,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -511,6 +574,7 @@
     },
     {
       "rule_id": "EU-79(5)-1370-R01",
+      "source": "memo",
       "memo_row": 64,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -519,6 +583,7 @@
     },
     {
       "rule_id": "EU-79(5)-1370-R02",
+      "source": "memo",
       "memo_row": 65,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -527,6 +592,7 @@
     },
     {
       "rule_id": "EU-80-0445-R01",
+      "source": "memo",
       "memo_row": 66,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -535,6 +601,7 @@
     },
     {
       "rule_id": "EU-81-0446-R02",
+      "source": "memo",
       "memo_row": 67,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -543,6 +610,7 @@
     },
     {
       "rule_id": "EU-82(2)-1384-R01",
+      "source": "memo",
       "memo_row": 68,
       "memo_class": "INVERSION",
       "obligated_party": "operator",
@@ -551,6 +619,7 @@
     },
     {
       "rule_id": "EU-82(4)-1386-R01",
+      "source": "memo",
       "memo_row": 69,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -559,6 +628,7 @@
     },
     {
       "rule_id": "EU-82(5)-1387-R01",
+      "source": "memo",
       "memo_row": 70,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -567,6 +637,7 @@
     },
     {
       "rule_id": "EU-83(2)-1388-R01",
+      "source": "memo",
       "memo_row": 71,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -575,6 +646,7 @@
     },
     {
       "rule_id": "EU-88-0460-R02",
+      "source": "memo",
       "memo_row": 72,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -583,6 +655,7 @@
     },
     {
       "rule_id": "EU-88(2)-1392-R01",
+      "source": "memo",
       "memo_row": 73,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -591,6 +664,7 @@
     },
     {
       "rule_id": "EU-89-0461-R01",
+      "source": "memo",
       "memo_row": 74,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -599,6 +673,7 @@
     },
     {
       "rule_id": "EU-91(2)-1396-R01",
+      "source": "memo",
       "memo_row": 75,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -607,6 +682,7 @@
     },
     {
       "rule_id": "EU-92(7)-1405-R01",
+      "source": "memo",
       "memo_row": 76,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -615,6 +691,7 @@
     },
     {
       "rule_id": "EU-93(2)-1406-R01",
+      "source": "memo",
       "memo_row": 77,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -623,6 +700,7 @@
     },
     {
       "rule_id": "EU-97(4)-1415-R01",
+      "source": "memo",
       "memo_row": 78,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -631,6 +709,7 @@
     },
     {
       "rule_id": "EU-AnnexVII(4.7)-1516-R02",
+      "source": "memo",
       "memo_row": 79,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -639,6 +718,7 @@
     },
     {
       "rule_id": "EU-AnnexVII(5.2)-1519-R01",
+      "source": "memo",
       "memo_row": 80,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -647,6 +727,7 @@
     },
     {
       "rule_id": "EU-AnnexVII(5.2)-1519-R02",
+      "source": "memo",
       "memo_row": 81,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -655,6 +736,7 @@
     },
     {
       "rule_id": "EU-9(5)-1052-R01",
+      "source": "memo",
       "memo_row": 82,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -663,6 +745,7 @@
     },
     {
       "rule_id": "EU-11-0157-R02",
+      "source": "memo",
       "memo_row": 83,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -671,6 +754,7 @@
     },
     {
       "rule_id": "EU-13-0166-R01",
+      "source": "memo",
       "memo_row": 84,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -679,6 +763,7 @@
     },
     {
       "rule_id": "EU-13(2)-1067-R01",
+      "source": "memo",
       "memo_row": 85,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -687,6 +772,7 @@
     },
     {
       "rule_id": "EU-14(4)-1076-R01",
+      "source": "memo",
       "memo_row": 86,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -695,6 +781,7 @@
     },
     {
       "rule_id": "EU-20-0218-R02",
+      "source": "memo",
       "memo_row": 87,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -703,6 +790,7 @@
     },
     {
       "rule_id": "EU-20(2)-1088-R01",
+      "source": "memo",
       "memo_row": 88,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -711,6 +799,7 @@
     },
     {
       "rule_id": "EU-22(4)-1094-R02",
+      "source": "memo",
       "memo_row": 89,
       "memo_class": "INVERSION",
       "obligated_party": "authorised_representative",
@@ -719,6 +808,7 @@
     },
     {
       "rule_id": "EU-24(2)-1101-R02",
+      "source": "memo",
       "memo_row": 90,
       "memo_class": "INVERSION",
       "obligated_party": "distributor",
@@ -727,6 +817,7 @@
     },
     {
       "rule_id": "EU-24(4)-1103-R01",
+      "source": "memo",
       "memo_row": 91,
       "memo_class": "INVERSION",
       "obligated_party": "distributor",
@@ -735,6 +826,7 @@
     },
     {
       "rule_id": "EU-25(3)-1107-R01",
+      "source": "memo",
       "memo_row": 92,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -743,6 +835,7 @@
     },
     {
       "rule_id": "EU-26(5)-1113-R02",
+      "source": "memo",
       "memo_row": 93,
       "memo_class": "INVERSION",
       "obligated_party": "deployer",
@@ -751,6 +844,7 @@
     },
     {
       "rule_id": "EU-26(5)-1113-R03",
+      "source": "memo",
       "memo_row": 94,
       "memo_class": "INVERSION",
       "obligated_party": "deployer",
@@ -759,6 +853,7 @@
     },
     {
       "rule_id": "EU-26(8)-1116-R02",
+      "source": "memo",
       "memo_row": 95,
       "memo_class": "INVERSION",
       "obligated_party": "deployer",
@@ -767,6 +862,7 @@
     },
     {
       "rule_id": "EU-29-0247-R01",
+      "source": "memo",
       "memo_row": 96,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -775,6 +871,7 @@
     },
     {
       "rule_id": "EU-33(3)-1150-R01",
+      "source": "memo",
       "memo_row": 97,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -783,6 +880,7 @@
     },
     {
       "rule_id": "EU-36(4)-1157-R02",
+      "source": "memo",
       "memo_row": 98,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -791,6 +889,7 @@
     },
     {
       "rule_id": "EU-36(4)-1157-R04",
+      "source": "memo",
       "memo_row": 99,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -799,6 +898,7 @@
     },
     {
       "rule_id": "EU-36(6)-1159-R01",
+      "source": "memo",
       "memo_row": 100,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -807,6 +907,7 @@
     },
     {
       "rule_id": "EU-43(1)-1181-R02",
+      "source": "memo",
       "memo_row": 101,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -815,6 +916,7 @@
     },
     {
       "rule_id": "EU-43(4)-1184-R01",
+      "source": "memo",
       "memo_row": 102,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -823,6 +925,7 @@
     },
     {
       "rule_id": "EU-46(6)-1196-R01",
+      "source": "memo",
       "memo_row": 103,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -831,6 +934,7 @@
     },
     {
       "rule_id": "EU-47(2)-1198-R02",
+      "source": "memo",
       "memo_row": 104,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -839,6 +943,7 @@
     },
     {
       "rule_id": "EU-48(4)-1204-R01",
+      "source": "memo",
       "memo_row": 105,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -847,6 +952,7 @@
     },
     {
       "rule_id": "EU-53(4)-1227-R02",
+      "source": "memo",
       "memo_row": 106,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -855,6 +961,7 @@
     },
     {
       "rule_id": "EU-55(2)-1236-R02",
+      "source": "memo",
       "memo_row": 107,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -863,6 +970,7 @@
     },
     {
       "rule_id": "EU-57(5)-1249-R01",
+      "source": "memo",
       "memo_row": 108,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -871,6 +979,7 @@
     },
     {
       "rule_id": "EU-71(6)-1327-R02",
+      "source": "memo",
       "memo_row": 109,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -879,6 +988,7 @@
     },
     {
       "rule_id": "EU-74(2)-1341-R01",
+      "source": "memo",
       "memo_row": 110,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -887,6 +997,7 @@
     },
     {
       "rule_id": "EU-74(2)-1341-R02",
+      "source": "memo",
       "memo_row": 111,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -895,6 +1006,7 @@
     },
     {
       "rule_id": "EU-76(2)-1356-R02",
+      "source": "memo",
       "memo_row": 112,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -903,6 +1015,7 @@
     },
     {
       "rule_id": "EU-76(4)-1358-R01",
+      "source": "memo",
       "memo_row": 113,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -911,6 +1024,7 @@
     },
     {
       "rule_id": "EU-79(2)-1367-R05",
+      "source": "memo",
       "memo_row": 114,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -919,6 +1033,7 @@
     },
     {
       "rule_id": "EU-79(3)-1368-R01",
+      "source": "memo",
       "memo_row": 115,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -927,6 +1042,7 @@
     },
     {
       "rule_id": "EU-79(6)-1371-R01",
+      "source": "memo",
       "memo_row": 116,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -935,6 +1051,7 @@
     },
     {
       "rule_id": "EU-80(2)-1375-R01",
+      "source": "memo",
       "memo_row": 117,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -943,6 +1060,7 @@
     },
     {
       "rule_id": "EU-80(3)-1376-R01",
+      "source": "memo",
       "memo_row": 118,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -951,6 +1069,7 @@
     },
     {
       "rule_id": "EU-82(5)-1387-R02",
+      "source": "memo",
       "memo_row": 119,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -959,6 +1078,7 @@
     },
     {
       "rule_id": "EU-84(2)-1389-R01",
+      "source": "memo",
       "memo_row": 120,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -967,6 +1087,7 @@
     },
     {
       "rule_id": "EU-100(7)-1434-R01",
+      "source": "memo",
       "memo_row": 121,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -975,6 +1096,7 @@
     },
     {
       "rule_id": "EU-101(5)-1439-R01",
+      "source": "memo",
       "memo_row": 122,
       "memo_class": "INVERSION",
       "retire": true,
@@ -982,6 +1104,7 @@
     },
     {
       "rule_id": "EU-AnnexVII(3.2)-1506-R02",
+      "source": "memo",
       "memo_row": 123,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -990,6 +1113,7 @@
     },
     {
       "rule_id": "EU-AnnexVII(3.4)-1508-R01",
+      "source": "memo",
       "memo_row": 124,
       "memo_class": "INVERSION",
       "obligated_party": "provider",
@@ -998,6 +1122,7 @@
     },
     {
       "rule_id": "EU-AnnexVII(4.6)-1515-R04",
+      "source": "memo",
       "memo_row": 125,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -1006,6 +1131,7 @@
     },
     {
       "rule_id": "CAC-DEEP-21-0874-R02",
+      "source": "memo",
       "memo_row": 126,
       "memo_class": "INVERSION",
       "obligated_party": "authority",
@@ -1014,6 +1140,7 @@
     },
     {
       "rule_id": "EU-65(2)-1284-R01",
+      "source": "memo",
       "memo_row": 127,
       "memo_class": "OTHER",
       "retire": true,
@@ -1021,6 +1148,7 @@
     },
     {
       "rule_id": "EU-65(5)-1287-R01",
+      "source": "memo",
       "memo_row": 128,
       "memo_class": "OTHER",
       "retire": true,
@@ -1028,6 +1156,7 @@
     },
     {
       "rule_id": "EU-65(8)-1290-R01",
+      "source": "memo",
       "memo_row": 129,
       "memo_class": "OTHER",
       "retire": true,
@@ -1035,6 +1164,7 @@
     },
     {
       "rule_id": "NITI2-2.6-0730-R02",
+      "source": "memo",
       "memo_row": 130,
       "memo_class": "WRONG_OBLIGATION",
       "retire": true,
@@ -1042,6 +1172,7 @@
     },
     {
       "rule_id": "CAC-ALGO-29-0840-R01",
+      "source": "memo",
       "memo_row": 131,
       "memo_class": "WRONG_SCOPE",
       "obligated_party": "authority",
@@ -1051,6 +1182,7 @@
     },
     {
       "rule_id": "EU-100(6)-1433-R02",
+      "source": "memo",
       "memo_row": 132,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1058,6 +1190,7 @@
     },
     {
       "rule_id": "EU-14(5)-1077-R02",
+      "source": "memo",
       "memo_row": 133,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1065,6 +1198,7 @@
     },
     {
       "rule_id": "EU-2(3)-1012-R01",
+      "source": "memo",
       "memo_row": 134,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1072,6 +1206,7 @@
     },
     {
       "rule_id": "EU-2(5)-1014-R01",
+      "source": "memo",
       "memo_row": 135,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1079,6 +1214,7 @@
     },
     {
       "rule_id": "EU-2(7)-1016-R01",
+      "source": "memo",
       "memo_row": 136,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1086,6 +1222,7 @@
     },
     {
       "rule_id": "EU-25(2)-1106-R03",
+      "source": "memo",
       "memo_row": 137,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1093,6 +1230,7 @@
     },
     {
       "rule_id": "EU-5(8)-1035-R01",
+      "source": "memo",
       "memo_row": 138,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1100,6 +1238,7 @@
     },
     {
       "rule_id": "EU-50(2)-1211-R03",
+      "source": "memo",
       "memo_row": 140,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1107,6 +1246,7 @@
     },
     {
       "rule_id": "EU-50(3)-1212-R02",
+      "source": "memo",
       "memo_row": 141,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1114,6 +1254,7 @@
     },
     {
       "rule_id": "EU-50(6)-1215-R01",
+      "source": "memo",
       "memo_row": 142,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1121,6 +1262,7 @@
     },
     {
       "rule_id": "EU-50-0297-R02",
+      "source": "memo",
       "memo_row": 143,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1128,6 +1270,7 @@
     },
     {
       "rule_id": "EU-53(2)-1225-R01",
+      "source": "memo",
       "memo_row": 144,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1135,6 +1278,7 @@
     },
     {
       "rule_id": "EU-53(2)-1225-R02",
+      "source": "memo",
       "memo_row": 145,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1142,6 +1286,7 @@
     },
     {
       "rule_id": "EU-54(6)-1235-R01",
+      "source": "memo",
       "memo_row": 146,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1149,6 +1294,7 @@
     },
     {
       "rule_id": "EU-57(11)-1255-R01",
+      "source": "memo",
       "memo_row": 147,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1156,6 +1302,7 @@
     },
     {
       "rule_id": "EU-57(4)-1248-R03",
+      "source": "memo",
       "memo_row": 148,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1163,6 +1310,7 @@
     },
     {
       "rule_id": "EU-60(3)-1272-R01",
+      "source": "memo",
       "memo_row": 149,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1170,6 +1318,7 @@
     },
     {
       "rule_id": "EU-60(5)-1274-R02",
+      "source": "memo",
       "memo_row": 150,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1177,6 +1326,7 @@
     },
     {
       "rule_id": "EU-60-0355-R04",
+      "source": "memo",
       "memo_row": 151,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1184,6 +1334,7 @@
     },
     {
       "rule_id": "EU-63(2)-1282-R01",
+      "source": "memo",
       "memo_row": 152,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1191,6 +1342,7 @@
     },
     {
       "rule_id": "EU-74(4)-1343-R01",
+      "source": "memo",
       "memo_row": 153,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1198,6 +1350,7 @@
     },
     {
       "rule_id": "EU-78(4)-1365-R01",
+      "source": "memo",
       "memo_row": 154,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1205,6 +1358,7 @@
     },
     {
       "rule_id": "EU-79(8)-1373-R02",
+      "source": "memo",
       "memo_row": 155,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1212,6 +1366,7 @@
     },
     {
       "rule_id": "EU-86(2)-1390-R01",
+      "source": "memo",
       "memo_row": 156,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
@@ -1219,17 +1374,90 @@
     },
     {
       "rule_id": "EU-97(3)-1414-R04",
+      "source": "memo",
       "memo_row": 157,
       "memo_class": "CARVE_OUT",
       "rule_kind": "exception",
       "note": "Exception or saving clause ('shall not apply / affect / be interpreted / without prejudice'): context of its parent rule, never a duty on its own (D-1). Stored as mandatory."
+    },
+    {
+      "rule_id": "EU-25(4)-1108-R02",
+      "source": "sheet",
+      "sheet_row": "C3",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Narrows Art. 25(4) for open-source suppliers."
+    },
+    {
+      "rule_id": "EU-26(5)-1113-R05",
+      "source": "sheet",
+      "sheet_row": "C5",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": ""
+    },
+    {
+      "rule_id": "EU-26(10)-1118-R07",
+      "source": "sheet",
+      "sheet_row": "C7",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "A saving clause; imposes nothing."
+    },
+    {
+      "rule_id": "EU-46(3)-1193-R03",
+      "source": "sheet",
+      "sheet_row": "C9",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": ""
+    },
+    {
+      "rule_id": "EU-50(4)-1213-R04",
+      "source": "sheet",
+      "sheet_row": "C10",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "Already in the memo (with R02)."
+    },
+    {
+      "rule_id": "EU-72(2)-1328-R03",
+      "source": "sheet",
+      "sheet_row": "C12",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": ""
+    },
+    {
+      "rule_id": "EU-74(7)-1346-R01",
+      "source": "sheet",
+      "sheet_row": "C14",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "\"By way of derogation from paragraph 6 ... may be identified\": it narrows Art. 74(6) and lets the Member State choose another authority; it binds no one. No verdict effect (authority scope)."
+    },
+    {
+      "rule_id": "EU-111(2)-1441-R01",
+      "source": "sheet",
+      "sheet_row": "C19",
+      "memo_class": "CARVE_OUT",
+      "rule_kind": "exception",
+      "note": "It limits the Regulation's application to high-risk systems already on the market before 2 Aug 2026 unless significantly changed: a grandfathering limit that imposes no duty. It matters if a case concerns a legacy system, so keep it as context for the high-risk rules."
+    },
+    {
+      "rule_id": "EU-5(d)-0101-R01",
+      "source": "sheet",
+      "sheet_row": "D1",
+      "memo_class": "EXCEPTION_TEXT",
+      "exception": "this prohibition shall not apply to AI systems used to support the human assessment of the involvement of a person in a criminal activity, which is already based on objective and verifiable facts directly linked to a criminal activity",
+      "note": "Agreed, and the memo was wrong here: its carve-out search matched \"this prohibition shall not apply\" after the semicolon. The sentence is the Art. 5(1)(d) prohibition; the carve-out is its tail. Keep it as a prohibition and record the tail as its exception. Remove row 139 from the memo's carve-out count (27 becomes 26)."
     }
   ],
   "not_applied": [
     {
       "rule_id": "EU-5(d)-0101-R01",
       "memo_row": 139,
-      "reason": "The sentence is the Art. 5(1)(d) prohibition itself (predictive policing based solely on profiling), with its carve-out after the semicolon; marking it an exception would remove a prohibited practice. Kept as stored, for the supervisor's signed review."
+      "reason": "The sentence is the Art. 5(1)(d) prohibition itself (predictive policing based solely on profiling), with its carve-out after the semicolon; marking it an exception would remove a prohibited practice. Kept as a prohibition; the supervisor agreed (second sheet, row D1), and its carve-out tail is recorded as its exception."
     }
   ]
 }
