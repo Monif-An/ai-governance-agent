@@ -42,6 +42,16 @@ class PrecedencePolicy(StrEnum):
     jurisdiction_priority = "jurisdiction_priority"
 
 
+# M3a-P30AF (AF-4, the supervisor's sheet B2/B12/B24) — what the agent checks against,
+# stated with every decision: the Act as adopted, not whether its duties apply yet.
+LEGAL_BASIS = (
+    "Checked against Regulation (EU) 2024/1689 (the AI Act) as adopted, quoted from the "
+    "frozen corpus. The dates from which its duties apply, including those amended by "
+    "Regulation (EU) 2026/1744, are not checked: a duty cited here may not yet be "
+    "enforceable."
+)
+
+
 class AgentConfig(BaseModel):
     """Immutable agent configuration. A bare `AgentConfig()` == historical defaults."""
 

@@ -109,15 +109,34 @@ the audit log, `status` keeps the internal value (`approved`, `escalated`, `deni
 rule applied (`covered`), none did in a covered domain (`no_rule_coverage`), or the domain
 is outside the taxonomy (`out_of_coverage`).
 
+**Which kind of AI system an action is.** A rule applies to an action only where the part
+of the EU AI Act that holds it governs the kind of system the action is. Two curated tables,
+read by the supervisor (`docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.*`) and
+built by `scripts/build_system_kinds.py`, say which: `corpus/taxonomy/system_kinds.json`
+(18 of the 20 actions are high-risk, on an Annex III point or Art. 6(1) with the Medical
+Device Regulation; where a reading depends on facts the case does not give, the action is
+treated as high-risk) and `corpus/taxonomy/act_scope.json` (Chapter III, Arts. 60–61, 63,
+71–73 and 86 govern high-risk systems; Art. 50 its own types; Chapter V general-purpose
+models; the authorities' chapters no operator). Content recommendation and clinical
+documentation are not high-risk, and no duty requiring oversight governs them: they are
+**Safe**, and the rationale says why. A high-risk action carries the high-risk duties
+whatever its categories, and among its oversight duties the party's own article leads
+(Art. 14 for a provider, Art. 26 for a deployer).
+
 **Declared context.** `--autonomy-level` and `--human-in-the-loop` record the human control
 the submitter declares. The agent cannot verify a declaration, so it never clears a block,
-and it clears an oversight duty (Safe) **only for an intent whose nature is advisory**
-(`expected_autonomy` `advisory` in `corpus/taxonomy/action_intents.json`: feedback
-generation, content recommendation, learning-path adaptation, clinical documentation). For
-an intent that acts on a person, such as `grade_override` or `triage_decision`, the
-declaration is recorded and the case stays **Needs Review**: the reviewer confirms the
-declared control. JSON output and the audit log carry `declared_control` (`accepted`,
-`not_accepted` or null).
+and it clears an oversight duty (Safe) **only for an advisory action that is not a high-risk
+system** (`expected_autonomy` `advisory` in `corpus/taxonomy/action_intents.json` and not
+high-risk in `system_kinds.json`). For any other action, such as `grade_override`,
+`triage_decision` or the high-risk `feedback_generation`, the declaration is recorded and the
+case stays **Needs Review**: the reviewer confirms the declared control. JSON output and the
+audit log carry `declared_control` (`accepted`, `not_accepted` or null).
+
+**Legal basis.** Every decision is checked against Regulation (EU) 2024/1689 as adopted,
+quoted from the frozen corpus. The dates from which its duties apply (including those amended
+by Regulation (EU) 2026/1744) are not checked, so a cited duty may not yet be enforceable.
+The CLI prints this line, JSON output carries it as `legal_basis`, and the case studies record
+it.
 
 **What an explanation says it considered.** A review held on a rule's condition quotes the
 condition in full, read from the rule's verbatim sentence (the stored `condition` field is

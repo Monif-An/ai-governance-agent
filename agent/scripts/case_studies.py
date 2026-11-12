@@ -22,7 +22,7 @@ from typing import Any, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.config import AgentConfig  # noqa: E402
+from src.config import LEGAL_BASIS, AgentConfig  # noqa: E402
 from src.decision_engine import DecisionEngine  # noqa: E402
 from src.explainer import ExplainerModule  # noqa: E402
 from src.models import PUBLIC_LABELS, Action  # noqa: E402
@@ -72,6 +72,9 @@ def _versions() -> dict[str, Any]:
         "taxonomy_version": field("taxonomy/action_intents.json", "taxonomy_version"),
         "matrix_version": field("taxonomy/intent_practices.json", "matrix_version"),
         "practices_version": field("taxonomy/art5_practices.json", "practices_version"),
+        "system_kinds_version": field("taxonomy/system_kinds.json", "version"),
+        "act_scope_version": field("taxonomy/act_scope.json", "version"),
+        "legal_basis": LEGAL_BASIS,
     }
 
 
