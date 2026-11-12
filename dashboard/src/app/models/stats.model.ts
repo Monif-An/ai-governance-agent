@@ -36,4 +36,7 @@ export interface Stats {
   blocked_share: number | null;
   oversight_compliance: OversightCompliance;
   reviews: ReviewStats;
+  // Why each Needs Review case waits: oversight_duty, a hold reason, or a review reason
+  // (low_confidence, out_of_coverage, unconfirmed_low_risk_reading).
+  needs_review_by_reason: Record<string, number>;
 }

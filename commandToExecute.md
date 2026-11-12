@@ -243,8 +243,8 @@ dashboard at `localhost`, so the page would stay empty.
 - **The figures at the top:** total cases; how many are Safe, Need Review and are Blocked;
   how many are **waiting for a human**; and **human decisions complete** (the project's
   *oversight compliance*): the cases for which every human decision the agent asked for has
-  been taken. On a fresh store it reads **2 of 15** (13 %): the 2 Safe cases need nobody,
-  and the other 13 are waiting. Waiting cases are open, not breaches: their actions have not
+  been taken. On a fresh store it reads **1 of 15** (7 %): the one Safe case (C-9, clinical
+  notes, not a high-risk system) needs nobody, and the other 14 are waiting. Waiting cases are open, not breaches: their actions have not
   gone ahead. Each review raises it. **Show in the queue** on the Safe card lists the Safe
   cases, which normally never appear among the pending ones.
 - **The page updates itself** every 30 seconds while it is open ("Updated 20:41:05" above the

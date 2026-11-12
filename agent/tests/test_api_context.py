@@ -86,9 +86,9 @@ def test_a_contradicted_safe_case_waits_for_a_human_with_its_verdict_unchanged(
 ) -> None:
     # Advisory, while the submitter said no human is in the loop (an advisory intent:
     # the only kind a declaration can make Safe).
-    claimed = _case(client, "feedback_generation", autonomy_level="advisory")
+    claimed = _case(client, "content_recommendation", autonomy_level="advisory")
     contradicted = _case(
-        client, "feedback_generation", autonomy_level="advisory", human_in_the_loop=False
+        client, "content_recommendation", autonomy_level="advisory", human_in_the_loop=False
     )
     _same_decision(client, claimed, contradicted)
     assert contradicted["decision"]["status_label"] == "Safe"
@@ -137,9 +137,11 @@ def test_an_inferred_value_is_a_label_only(client: TestClient) -> None:
 
 def test_reviewing_a_contradicted_safe_case(client: TestClient) -> None:
     approve = _case(
-        client, "feedback_generation", autonomy_level="advisory", human_in_the_loop=False
+        client, "content_recommendation", autonomy_level="advisory", human_in_the_loop=False
     )
-    stop = _case(client, "feedback_generation", autonomy_level="advisory", human_in_the_loop=False)
+    stop = _case(
+        client, "content_recommendation", autonomy_level="advisory", human_in_the_loop=False
+    )
     body = {"reviewer_id": "rev-scholar", "verdict": "approve", "notes": ""}
     refused = client.post(f"/cases/{approve['id']}/review", json=body)
     assert refused.status_code == 422
@@ -191,7 +193,7 @@ def test_the_trail_carries_both_contexts(client: TestClient) -> None:
     "intent, context, expected",
     [
         ("grade_override", {"autonomy_level": "human_in_the_loop"}, "not_accepted"),
-        ("feedback_generation", {"autonomy_level": "advisory"}, "accepted"),
+        ("content_recommendation", {"autonomy_level": "advisory"}, None),
         ("grade_override", {}, None),
     ],
 )

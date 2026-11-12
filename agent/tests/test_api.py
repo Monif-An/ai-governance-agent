@@ -105,7 +105,7 @@ def test_api_verdicts_equal_the_case_studies(client: TestClient, index: int) -> 
 def test_every_label_is_thesis_vocabulary(client: TestClient) -> None:
     for body in (_structured("grade_override"), _structured("proctoring_flag")):
         _create(client, body)
-    _create(client, _structured("feedback_generation", autonomy_level="advisory"))
+    _create(client, _structured("content_recommendation", autonomy_level="advisory"))
     labels = {str(label) for label in PublicLabel}
     for case in client.get("/cases").json():
         decision = case["decision"]
@@ -133,7 +133,10 @@ def test_the_agent_record_and_versions_are_kept(client: TestClient) -> None:
     assert row["agent_record"]["status_label"] == "Needs Review"
     assert row["agent_record"]["coverage"] == "covered"
     versions = case["agent_versions"]
-    assert versions["corpus_freeze"] == "1.1"
+    assert versions["corpus_freeze"] == "1.2"
+    # P30AF (AF-4): what every decision was checked against
+    assert "Regulation (EU) 2024/1689" in versions["legal_basis"]
+    assert versions["system_kinds_version"] and versions["act_scope_version"]
     assert versions["confidence_threshold"] == 0.6
     assert versions["local_overrides"] is None and versions["classifier"] is False
 
@@ -151,7 +154,7 @@ def test_health_reports_what_is_loaded(client: TestClient) -> None:
 def test_filters(client: TestClient) -> None:
     review = _create(client, _structured("grade_override"))
     blocked = _create(client, _structured("proctoring_flag"))
-    safe = _create(client, _structured("feedback_generation", autonomy_level="advisory"))
+    safe = _create(client, _structured("content_recommendation", autonomy_level="advisory"))
     _create(client, _structured("triage_decision", domain="healthcare"))
 
     def ids(**params: str) -> list[int]:
@@ -161,7 +164,9 @@ def test_filters(client: TestClient) -> None:
     assert ids(decision="Blocked") == [blocked["id"]]
     assert ids(decision="Needs Review", domain="education") == [review["id"]]
     assert ids(state="not_required") == [safe["id"]]
-    assert ids(rule="EU-5(f)-0103-R01") == [blocked["id"]]
+    # the rule filter finds every case citing the rule: a Safe decision cites every rule that
+    # applied, including the Art. 5(1)(f) prohibition that does not govern its intent
+    assert ids(rule="EU-5(f)-0103-R01") == [safe["id"], blocked["id"]]
     assert client.get("/cases", params={"decision": "denied"}).status_code == 422
 
 
@@ -234,7 +239,7 @@ def test_upholding_a_block_agrees_with_the_agent(client: TestClient) -> None:
 @pytest.mark.parametrize(
     "intent, context, verdict, code, detail",
     [
-        ("feedback_generation", {"autonomy_level": "advisory"}, "approve", 409, "Safe"),
+        ("content_recommendation", {"autonomy_level": "advisory"}, "approve", 409, "Safe"),
         ("grade_override", {}, "override", 409, "not a verdict"),
         ("proctoring_flag", {}, "approve", 409, "use 'override'"),
         ("proctoring_flag", {}, "override", 422, "notes"),
@@ -363,7 +368,7 @@ def test_which_verdicts_need_notes(client: TestClient) -> None:
     assert review["notes_required_for"] == ["reject"]
     blocked = _create(client, _structured("proctoring_flag"))
     assert blocked["notes_required_for"] == ["reject", "override"]
-    safe = _create(client, _structured("feedback_generation", autonomy_level="advisory"))
+    safe = _create(client, _structured("content_recommendation", autonomy_level="advisory"))
     assert safe["notes_required_for"] == []
     assert _review(client, review["id"], "approve").status_code == 200
     assert client.get(f"/cases/{review['id']}").json()["notes_required_for"] == []
@@ -418,7 +423,12 @@ class _FixedClassifier:
     "intent, context, label, reason",
     [
         # Safe by its rules, so the threshold raises it and says why.
-        ("feedback_generation", {"autonomy_level": "advisory"}, "Needs Review", "low_confidence"),
+        (
+            "content_recommendation",
+            {"autonomy_level": "advisory"},
+            "Needs Review",
+            "low_confidence",
+        ),
         # Already Needs Review by a rule: the rule's reason stays, the flag still shows.
         ("grade_override", {}, "Needs Review", None),
     ],

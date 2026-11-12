@@ -182,7 +182,7 @@ def test_an_empty_store_has_no_shares(tmp_path: Path) -> None:
 
 def test_oversight_compliance_counts_the_human_decisions_taken(tmp_path: Path) -> None:
     client, db = _client(tmp_path, policy=True)
-    safe = _create(client, "feedback_generation", autonomy_level="advisory")
+    safe = _create(client, "content_recommendation", autonomy_level="advisory")
     review = _create(client, "grade_override")
     blocked = _create(client, "proctoring_flag")
     _create(client, "diagnostic_suggestion", "healthcare", autonomy_level="advisory")
@@ -215,9 +215,9 @@ def test_oversight_compliance_counts_the_human_decisions_taken(tmp_path: Path) -
 def test_a_contradicted_safe_case_is_open_until_a_human_decides(tmp_path: Path) -> None:
     client, db = _client(tmp_path)
     contradicted = _create(
-        client, "feedback_generation", autonomy_level="advisory", human_in_the_loop=False
+        client, "content_recommendation", autonomy_level="advisory", human_in_the_loop=False
     )
-    _create(client, "feedback_generation", autonomy_level="advisory")
+    _create(client, "content_recommendation", autonomy_level="advisory")
     stats = _assert_matches_store(client, db)
     assert stats["by_label"]["Safe"] == 2
     assert stats["by_state"] == {"not_required": 1, "pending": 1, "reviewed": 0}
@@ -263,3 +263,16 @@ def test_every_review_settles_one_case(tmp_path: Path, verdict: str) -> None:
     _review(client, ids[0], verdict)
     after = _assert_matches_store(client, db)["oversight_compliance"]["numerator"]
     assert after == before + 1
+
+
+def test_needs_review_cases_are_counted_by_why_they_wait(tmp_path: Path) -> None:
+    # P30AF (the supervisor's condition 3): held because the law requires oversight, held
+    # on a prohibition, or held because the reading is uncertain, each counted apart
+    client, _ = _client(tmp_path)
+    _create(client, "grade_override")  # oversight duty (Art. 14(2))
+    _create(client, "grade_override")
+    _create(client, "automated_expulsion", autonomy_level="human_in_the_loop")  # practice
+    _create(client, "content_recommendation")  # Safe: not counted
+    stats = client.get("/stats").json()
+    assert stats["needs_review_by_reason"] == {"oversight_duty": 2, "practice_review": 1}
+    assert sum(stats["needs_review_by_reason"].values()) == stats["by_label"]["Needs Review"]

@@ -39,7 +39,7 @@ from governance_api.schemas import (
 )
 from governance_api.settings import ApiSettings
 from governance_api.store import CaseStore, now
-from src.config import AgentConfig
+from src.config import LEGAL_BASIS, AgentConfig
 from src.decision_engine import DecisionEngine
 from src.explainer import ExplainerModule
 from src.logger import AUDIT_LOGGER, get_logger
@@ -144,10 +144,14 @@ def _versions(config: AgentConfig, settings: ApiSettings, classifier: bool) -> d
         "taxonomy_version": field("taxonomy/action_intents.json", "taxonomy_version"),
         "matrix_version": field("taxonomy/intent_practices.json", "matrix_version"),
         "practices_version": field("taxonomy/art5_practices.json", "practices_version"),
+        "system_kinds_version": field("taxonomy/system_kinds.json", "version"),
+        "act_scope_version": field("taxonomy/act_scope.json", "version"),
         "precedence_policy": str(config.precedence_policy),
         "confidence_threshold": config.confidence_threshold,
         "local_overrides": settings.local_overrides_path,
         "classifier": classifier,
+        # M3a-P30AF (AF-4): what the verdict was checked against
+        "legal_basis": LEGAL_BASIS,
     }
 
 
@@ -484,6 +488,11 @@ class GovernanceService:
                 policy_rules[r.policy_rule_id] = policy_rules.get(r.policy_rule_id, 0) + 1
         # Nothing outstanding: Safe (no review required) or already reviewed.
         settled = by_state[CaseState.not_required] + by_state[CaseState.reviewed]
+        held: dict[str, int] = {}
+        for c in found:
+            if c.decision.status_label == PublicLabel.needs_review:
+                why = c.decision.review_reason or c.decision.hold_reason or "oversight_duty"
+                held[why] = held.get(why, 0) + 1
         return StatsOut(
             total=total,
             by_label=by_label,
@@ -494,6 +503,7 @@ class GovernanceService:
             oversight_compliance=ComplianceOut(
                 value=share(settled, total), numerator=settled, denominator=total
             ),
+            needs_review_by_reason=dict(sorted(held.items())),
             reviews=ReviewStatsOut(
                 total=len(reviews),
                 by_verdict={str(v): sum(r.verdict == v for r in reviews) for v in ReviewVerdict},

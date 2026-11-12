@@ -70,7 +70,7 @@ def _refused(client: TestClient, **params: Any) -> list[dict[str, Any]]:
 
 
 def test_every_kind_of_refusal_leaves_one_event_and_changes_nothing(client: TestClient) -> None:
-    safe = _case(client, "feedback_generation", autonomy_level="advisory")
+    safe = _case(client, "content_recommendation", autonomy_level="advisory")
     review = _case(client, "grade_override")
     blocked = _case(client, "proctoring_flag")
     attempts = [

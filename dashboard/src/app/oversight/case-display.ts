@@ -19,6 +19,7 @@ const HOLD: Record<string, string> = {
 const REVIEW: Record<string, string> = {
   low_confidence: 'Low classifier confidence',
   out_of_coverage: 'Outside the covered domains',
+  unconfirmed_low_risk_reading: 'Free-text reading not confirmed (not high-risk)',
 };
 
 export type SortKey = 'newest' | 'severity' | 'domain' | 'intent';

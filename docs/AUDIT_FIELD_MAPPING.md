@@ -150,6 +150,7 @@ and the supervisor's `notes`. The agent's Blocked verdict stays in both rows.
 |---|---|
 | total; by label; by domain | count of `cases`, grouped by `status_label`, `domain` |
 | by state | `not_required` = Safe cases whose declared context does not contradict itself; every other case needs a human: `reviewed` with a `reviews` row, `pending` without |
+| needs review by reason | why each Needs Review case waits for a human: `oversight_duty` (the law requires oversight), a hold on a prohibition (`practice_review`, `condition`, `actor_unresolved`), or a reason that the reading is uncertain (`low_confidence`, `out_of_coverage`, `unconfirmed_low_risk_reading`: a free-text action read as an intent that is not high-risk); counted apart so reviewer load from uncertainty is reported separately |
 | flagged share; blocked share | (Needs Review + Blocked) / total; Blocked / total |
 | **oversight compliance** | (cases that need no human decision + cases reviewed) / all cases, i.e. (Safe cases without a contradictory context + reviewed cases) / all cases: the share of cases for which every human decision the agent's verdict requires has been taken. A pending case counts as open, not as a breach: its action has not proceeded |
 | reviews by verdict; agreement rate; decisions by label | `reviews.verdict`; Blocked reviews that uphold the block / all Blocked reviews (Needs Review reviews have no agreement); `needs_review_decisions` = approve / reject on Needs Review cases, `blocked_decisions` = reject (uphold) / override on Blocked cases |

@@ -309,3 +309,9 @@ class StatsOut(BaseModel):
     blocked_share: float | None
     oversight_compliance: ComplianceOut
     reviews: ReviewStatsOut
+    # M3a-P30AF (the supervisor's condition 3): why each Needs Review case waits for a
+    # human, so "held because uncertain" (low_confidence, out_of_coverage,
+    # unconfirmed_low_risk_reading) is reported apart from "held because the law requires
+    # oversight" (oversight_duty) or a hold on a prohibition (practice_review, condition,
+    # actor_unresolved).
+    needs_review_by_reason: dict[str, int]

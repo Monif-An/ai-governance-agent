@@ -14,6 +14,7 @@ export function makeStats(overrides: Partial<Stats> = {}): Stats {
     flagged_share: 12 / 15,
     blocked_share: 4 / 15,
     oversight_compliance: { value: 3 / 15, numerator: 3, denominator: 15, definition: COMPLIANCE_DEFINITION },
+    needs_review_by_reason: { oversight_duty: 4, practice_review: 1, condition: 3 },
     reviews: {
       total: 0,
       by_verdict: { approve: 0, reject: 0, override: 0 },

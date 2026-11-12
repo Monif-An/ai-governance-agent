@@ -42,6 +42,12 @@ describe('case display', () => {
     expect(reasonText(unknown)).toBe('Held: something_new');
   });
 
+  it('names the free-text hold on a low-risk reading', () => {
+    const held = makeCase(1, 'Needs Review');
+    held.decision.review_reason = 'unconfirmed_low_risk_reading';
+    expect(reasonText(held)).toBe('Free-text reading not confirmed (not high-risk)');
+  });
+
   it('names a declared human control after the stronger reasons', () => {
     const notAccepted = makeCase(1, 'Needs Review');
     notAccepted.decision.declared_control = 'not_accepted';
