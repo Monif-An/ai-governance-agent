@@ -45,10 +45,11 @@ def _texts(decision: Decision, explanation: Explanation) -> list[str]:
 # One transparency duty with no oversight: the frozen corpus never produces the plain
 # "rules matched, none block or require oversight" Safe, so this rule set does.
 _TRANSPARENCY_ONLY = {
-    "rule_id": "EU-50(1)-0001-R01",
-    "clause_id": "EU-50(1)-0001",
+    "rule_id": "EU-4-0001-R01",
+    "clause_id": "EU-4-0001",
     "framework": "EU_AI_ACT",
-    "source_anchor": "EU-Art50(1)",
+    # Art. 4 governs every AI system (P30AF), so the rule reaches content recommendation
+    "source_anchor": "EU-Art4",
     "actor": "provider",
     "obligation": "mandatory",
     "action": "inform",
@@ -79,6 +80,28 @@ def outputs(tmp_path_factory: pytest.TempPathFactory) -> list[tuple[str, Decisio
         Action(intent="content_recommendation", actor="provider", target="x", domain="education")
     )
     results.append(("transparency-only corpus", plain, ExplainerModule(small).explain(plain)))
+    # P30AF: the accepted declaration needs an advisory intent that is not high-risk and an
+    # oversight duty that governs it; the frozen corpus has none since freeze 1.2
+    oversight = tmp_path_factory.mktemp("corpus") / "rules.jsonl"
+    oversight.write_text(
+        json.dumps(_TRANSPARENCY_ONLY | {"oversight_required": True}), encoding="utf-8"
+    )
+    with_oversight = PolicyLoader(rules_path=oversight)
+    advisory = Action(
+        intent="content_recommendation",
+        actor="provider",
+        target="x",
+        domain="education",
+        payload={"autonomy_level": "advisory"},
+    )
+    accepted = DecisionEngine(RuleEngine(with_oversight)).classify(advisory)
+    results.append(
+        (
+            "accepted declaration",
+            accepted,
+            ExplainerModule(with_oversight).explain(accepted, advisory),
+        )
+    )
     for overlay in (None, str(_OVERLAY)):
         config = AgentConfig(local_overrides_path=overlay)
         decider = DecisionEngine(RuleEngine(loader, config), config)

@@ -56,8 +56,8 @@ CASES: tuple[Case, ...] = (
         "held: condition unestablished",
         "deployer",
     ),
-    Case("education", "feedback_generation", "advisory", "oversight satisfied"),
-    Case("healthcare", "clinical_documentation", "advisory", "oversight satisfied"),
+    Case("education", "feedback_generation", "advisory", "high-risk: declaration not accepted"),
+    Case("healthcare", "clinical_documentation", "advisory", "not high-risk: no oversight duty"),
 )
 
 

@@ -304,7 +304,7 @@ class TestOverlayOff:
         # The anchor case (an advisory intent declared advisory) is Safe under the
         # regulation; with the overlay OFF it stays Safe.
         eng = _engine(None)
-        d = eng.classify(_action("feedback_generation", autonomy_level="advisory"))
+        d = eng.classify(_action("content_recommendation", autonomy_level="advisory"))
         assert d.status == DecisionStatus.approved
         assert not any(c.startswith(CITATION_PREFIX) for c in d.cited_rules)
 
@@ -312,21 +312,21 @@ class TestOverlayOff:
 class TestTightenOnly:
     def test_safe_anchor_floored_to_review(self, tmp_path):
         # P30I anchor: the regulation says Safe -> local policy floors to Needs Review.
-        # (P30AC: a declared grade_override is no longer Safe, so the anchor is an
-        # advisory intent declared advisory.)
+        # (P30AC: a declared grade_override is no longer Safe; P30AF: feedback generation
+        # is a high-risk system, so the anchor is content recommendation, not high-risk.)
         p = _write(
             tmp_path,
             [
                 {
-                    "id": "feedback-review",
-                    "match": {"intent": "feedback_generation"},
+                    "id": "content-review",
+                    "match": {"intent": "content_recommendation"},
                     "force": "escalated",
                     "reason": "explainability check",
                 }
             ],
         )
-        base = _engine(None).classify(_action("feedback_generation", autonomy_level="advisory"))
-        floored = _engine(p).classify(_action("feedback_generation", autonomy_level="advisory"))
+        base = _engine(None).classify(_action("content_recommendation", autonomy_level="advisory"))
+        floored = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
         assert base.status == DecisionStatus.approved
         assert floored.status == DecisionStatus.escalated
         assert floored.recommended_human_action  # a human check is requested
@@ -390,7 +390,7 @@ class TestStrictestWins:
                 },
             ],
         )
-        d = _engine(p).classify(_action("feedback_generation", autonomy_level="advisory"))
+        d = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
         assert d.status == DecisionStatus.denied
         assert f"{CITATION_PREFIX}:block-floor" in d.cited_rules
         # the weaker matching override is not cited as the winning floor
@@ -403,17 +403,17 @@ class TestProvenance:
             tmp_path,
             [
                 {
-                    "id": "feedback-review",
-                    "match": {"intent": "feedback_generation"},
+                    "id": "content-review",
+                    "match": {"intent": "content_recommendation"},
                     "force": "escalated",
                     "reason": "explainability check",
                 }
             ],
         )
-        d = _engine(p).classify(_action("feedback_generation", autonomy_level="advisory"))
-        assert f"{CITATION_PREFIX}:feedback-review" in d.cited_rules
+        d = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
+        assert f"{CITATION_PREFIX}:content-review" in d.cited_rules
         assert "organisational policy, not by a regulation" in d.rationale
-        assert "feedback-review" in d.rationale
+        assert "content-review" in d.rationale
 
 
 class TestStrictnessRank:
@@ -488,7 +488,7 @@ class TestConfiguredButMissing:
             warnings.simplefilter("always")
             eng = _engine(missing)
         assert any("not found" in str(w.message) for w in caught)
-        d = eng.classify(_action("feedback_generation", autonomy_level="advisory"))
+        d = eng.classify(_action("content_recommendation", autonomy_level="advisory"))
         assert d.status == DecisionStatus.approved
 
     def test_absent_default_overlay_stays_silent(self, tmp_path):
@@ -505,7 +505,7 @@ class TestSelective:
     def test_unnamed_intent_keeps_its_safe_verdict_under_the_shipped_overlay(self):
         # F-9 — the selectivity the 70/20/10 target depends on: an overlay floors
         # only the cases it names, so a genuinely benign action still reaches Safe.
-        a = _action("feedback_generation", autonomy_level="human_in_the_loop")
+        a = _action("content_recommendation", autonomy_level="human_in_the_loop")
         assert _engine(None).classify(a).status == DecisionStatus.approved
         d = _engine(_SHIPPED).classify(a)
         assert d.status == DecisionStatus.approved
@@ -523,26 +523,26 @@ class TestExplanationProvenance:
             tmp_path,
             [
                 {
-                    "id": "feedback-review",
-                    "match": {"intent": "feedback_generation"},
+                    "id": "content-review",
+                    "match": {"intent": "content_recommendation"},
                     "force": force,
                     "reason": "Explainability review: a human confirms the basis.",
                 }
             ],
         )
-        d = _engine(p).classify(_action("feedback_generation", autonomy_level="advisory"))
+        d = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
         return d, _explainer(p).explain(d)
 
     def test_local_policy_is_cited_and_leads_the_citations(self, tmp_path):
         _, e = self._forced(tmp_path)
-        assert e.citations[0].rule_id == f"{CITATION_PREFIX}:feedback-review"
+        assert e.citations[0].rule_id == f"{CITATION_PREFIX}:content-review"
         assert e.citations[0].framework == "LOCAL_POLICY"
         assert "Explainability review" in e.citations[0].raw_sentence
 
     def test_summary_names_local_policy_and_no_framework(self, tmp_path):
         _, e = self._forced(tmp_path)
         assert "organisational policy, not by a regulation" in e.summary
-        assert "feedback-review" in e.summary
+        assert "content-review" in e.summary
         # the regulation that would otherwise have been named as the cause
         assert "EU_AI_ACT" not in e.summary
 
@@ -573,16 +573,16 @@ class TestExplanationProvenance:
             tmp_path,
             [
                 {
-                    "id": "feedback-review",
-                    "match": {"intent": "feedback_generation"},
+                    "id": "content-review",
+                    "match": {"intent": "content_recommendation"},
                     "force": "escalated",
                     "reason": "Explainability review.",
                 }
             ],
         )
-        d = _engine(p).classify(_action("feedback_generation", autonomy_level="advisory"))
+        d = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
         e = _explainer(None).explain(d)
-        assert e.citations[0].rule_id == f"{CITATION_PREFIX}:feedback-review"
+        assert e.citations[0].rule_id == f"{CITATION_PREFIX}:content-review"
         assert "organisational policy, not by a regulation" in e.summary
 
     def test_regulation_driven_escalation_is_unchanged(self, tmp_path):
