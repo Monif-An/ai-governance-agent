@@ -1,7 +1,7 @@
 # Corpus Freeze 1.2
 
-**Tag:** `corpus-freeze-1.2` · **Frozen:** in progress (M3a-P30AF) · **Corpus content:** `37fe868` plus the
-corrections committed with this freeze
+**Tag:** `corpus-freeze-1.2` · **Frozen:** 2026-11-12 · **Corpus content:** `5b688b6` plus the
+tables committed with this freeze (`3b6ae2d`)
 **Point:** M3a-P30AF (a rule applies only to the kind of AI system it governs), from the supervisor's
 second sheet (`docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.{md,csv}`, returned 2026-11-12)
 **Guard:** `agent/tests/test_corpus_freeze.py` (manifest `agent/corpus/corpus_freeze.json`).
