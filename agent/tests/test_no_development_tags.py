@@ -130,12 +130,25 @@ def outputs(tmp_path_factory: pytest.TempPathFactory) -> list[tuple[str, Decisio
         run(
             "low_confidence",
             Action(
-                intent="feedback_generation",
+                # P30AF: an intent that is Safe on its own (feedback is high-risk now)
+                intent="content_recommendation",
                 actor="provider",
                 target="x",
                 domain="education",
                 payload={"autonomy_level": "advisory"},
                 intent_confidence=0.1,
+            ),
+        )
+        # P30AF (AF-7): a free-text action read as a non-high-risk intent is confirmed
+        run(
+            "unconfirmed_low_risk_reading",
+            Action(
+                intent="clinical_documentation",
+                actor="provider",
+                target="x",
+                domain="healthcare",
+                intent_confidence=0.9,
+                intent_runner_up="diagnostic_suggestion",
             ),
         )
         run(
@@ -193,7 +206,7 @@ def test_the_check_reaches_every_kind_of_decision_text(
     # The classifier's floors exist where the classifier does (M3b), not on the core branch.
     if "review_reason" in Decision.model_fields:
         reviews = {d.review_reason for d in decisions} - {None}
-        assert reviews == {"low_confidence", "out_of_coverage"}
+        assert reviews == {"low_confidence", "out_of_coverage", "unconfirmed_low_risk_reading"}
     # Both outcomes of a declared context (P30AC): accepted for an advisory intent,
     # recorded but not accepted for an intent that acts on a person.
     assert {d.declared_control for d in decisions} >= {"accepted", "not_accepted"}

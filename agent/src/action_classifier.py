@@ -22,7 +22,14 @@ from pydantic import BaseModel, ConfigDict
 from sklearn.pipeline import Pipeline
 
 from src.intent_data import TRAIN_PATH, IntentExample, load_examples
-from src.intent_model import AnyConfig, BaselineConfig, ModelConfig, fit, predict_masked
+from src.intent_model import (
+    AnyConfig,
+    BaselineConfig,
+    ModelConfig,
+    fit,
+    predict_masked,
+    predict_masked_runner_up,
+)
 from src.intents import covered_domains
 from src.models import Action
 from src.taxonomy import TaxonomyLoader
@@ -58,6 +65,9 @@ class IntentPrediction(BaseModel):
     # False when the taxonomy has no intents for the domain: the label is then
     # unmasked over all intents and cannot be right (P36 out-of-coverage review).
     domain_covered: bool
+    # M3a-P30AF (AF-7): the second-best intent within the domain, shown to a reviewer
+    # who must confirm a not-high-risk reading; None when the domain has one intent.
+    runner_up: str | None = None
 
 
 class ActionClassifier:
@@ -80,10 +90,12 @@ class ActionClassifier:
         if not text.strip():
             raise ValueError("text to classify is empty")
         labels, confidences = predict_masked(self._pipeline, [text], [domain], self._taxonomy)
+        (second,) = predict_masked_runner_up(self._pipeline, [text], [domain], self._taxonomy)
         return IntentPrediction(
             intent=labels[0],
             confidence=float(confidences[0]),
             domain_covered=domain in covered_domains(),
+            runner_up=second[0] if second else None,
         )
 
     def to_action(
@@ -104,4 +116,5 @@ class ActionClassifier:
             payload=dict(payload or {}),
             intent_confidence=prediction.confidence,
             source_text=text,
+            intent_runner_up=prediction.runner_up,
         )

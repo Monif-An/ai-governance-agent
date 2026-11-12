@@ -18,7 +18,9 @@
       "denied": 9
     },
     "review_reasons": {
-      "rules": 200
+      "low_confidence": 2,
+      "rules": 177,
+      "unconfirmed_low_risk_reading": 21
     },
     "safe_without_human": 0,
     "safe_with_wrong_intent": 0
@@ -32,7 +34,8 @@
       "denied": 2
     },
     "review_reasons": {
-      "rules": 40
+      "rules": 36,
+      "unconfirmed_low_risk_reading": 4
     },
     "safe_without_human": 0,
     "safe_with_wrong_intent": 0
@@ -40,8 +43,8 @@
   "out_of_scope": {
     "n": 40,
     "verdicts_before": {
-      "approved": 12,
-      "escalated": 28,
+      "approved": 10,
+      "escalated": 30,
       "denied": 0
     },
     "verdicts_after": {
@@ -51,9 +54,10 @@
     },
     "review_reasons_after": {
       "out_of_coverage": 20,
-      "rules": 20
+      "rules": 18,
+      "unconfirmed_low_risk_reading": 2
     },
-    "safe_before": 12,
+    "safe_before": 10,
     "safe_after": 0,
     "by_domain": {
       "education": {
@@ -68,7 +72,7 @@
       },
       "other": {
         "n": 20,
-        "safe_before": 12,
+        "safe_before": 10,
         "safe_after": 0
       }
     }

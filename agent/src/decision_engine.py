@@ -12,6 +12,7 @@ from src.models import (
     NO_RULE_COVERAGE,
     OUT_OF_COVERAGE,
     PUBLIC_LABELS,
+    UNCONFIRMED_LOW_RISK_READING,
     Action,
     ActionContext,
     AutonomyLevel,
@@ -480,6 +481,18 @@ class DecisionEngine:
         if below:
             decision = self._apply_low_confidence(action, decision)
 
+        # M3a-P30AF (AF-7) — a free-text action read as an intent that is not high-risk is
+        # Safe only on the classifier's reading; a human confirms it. Only a Safe verdict is
+        # raised, so a prohibition found above still blocks, and structured actions keep
+        # their reading.
+        if (
+            action.intent_confidence is not None
+            and decision.status == DecisionStatus.approved
+            and kinds_of(action.intent) is not None
+            and not is_high_risk(action.intent)
+        ):
+            decision = self._apply_unconfirmed_low_risk(action, decision)
+
         # M3a-P30I — final pass: an organisation's tighten-only local-policy overlay.
         # Applied last (most-restrictive-wins), it can only raise strictness.
         decision = self._apply_local_overrides(action, context, decision)
@@ -542,6 +555,32 @@ class DecisionEngine:
                 f"'{action.intent}' cannot be relied on. Then approve or reject."
             ),
             review_reason=OUT_OF_COVERAGE,
+        )
+
+    def _apply_unconfirmed_low_risk(self, action: Action, decision: Decision) -> Decision:
+        """Hold a free-text Safe whose not-high-risk reading rests on the classifier (AF-7)."""
+        confidence = action.intent_confidence or 0.0
+        alternative = (
+            f" Nearest alternative reading: {action.intent_runner_up}."
+            if action.intent_runner_up
+            else ""
+        )
+        reading = (
+            f"Read from free text as {action.intent} (not high-risk), confidence "
+            f"{confidence:.2f}."
+        )
+        return Decision(
+            status=DecisionStatus.escalated,
+            rationale=(
+                f"{decision.rationale} {reading} The not-high-risk reading rests on the "
+                f"classifier, so a human confirms it before the action proceeds."
+            ),
+            cited_rules=list(decision.cited_rules),
+            recommended_human_action=(
+                f"{reading} Confirm it is not a high-risk use.{alternative} Then approve "
+                "or reject."
+            ),
+            review_reason=UNCONFIRMED_LOW_RISK_READING,
         )
 
     def _apply_low_confidence(self, action: Action, decision: Decision) -> Decision:

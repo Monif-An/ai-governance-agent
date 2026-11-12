@@ -9,6 +9,7 @@ from src.models import (
     LOW_CONFIDENCE,
     OUT_OF_COVERAGE,
     PUBLIC_LABELS,
+    UNCONFIRMED_LOW_RISK_READING,
     Action,
     CitedRuleExplanation,
     Decision,
@@ -322,7 +323,11 @@ class ExplainerModule:
             if decision.recommended_human_action:
                 return decision.recommended_human_action
         # M3b-P35 — the review is about the intent itself, not a rule's category.
-        if decision.review_reason in (LOW_CONFIDENCE, OUT_OF_COVERAGE):
+        if decision.review_reason in (
+            LOW_CONFIDENCE,
+            OUT_OF_COVERAGE,
+            UNCONFIRMED_LOW_RISK_READING,
+        ):
             return decision.recommended_human_action
         # P30AC — a declaration not accepted asks the reviewer to confirm the
         # declared control; the decision's own recommendation says exactly that.
