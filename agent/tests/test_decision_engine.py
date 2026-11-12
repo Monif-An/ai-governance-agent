@@ -612,10 +612,34 @@ class TestContextAwareDecisions:
         return _make_action(intent="grade_override", domain="education", **overrides)
 
     def _feedback_action(self, **overrides) -> Action:
-        return _make_action(intent="feedback_generation", domain="education", **overrides)
+        # P30AF: an advisory intent that is NOT a high-risk system (feedback generation is
+        # high-risk under Annex III 3(b) since the supervisor's sheet)
+        return _make_action(intent="content_recommendation", domain="education", **overrides)
 
     def _transparency_rule(self) -> dict:
-        return self._oversight_rule(category="transparency", categories=["transparency"])
+        # Art. 4 governs every AI system, so the rule reaches a non-high-risk action
+        return self._oversight_rule(
+            category="transparency", categories=["transparency"], source_anchor="EU-Art4"
+        )
+
+    @pytest.mark.parametrize("level", ["advisory", "human_in_the_loop"])
+    def test_a_declaration_is_not_accepted_for_a_high_risk_advisory_intent(
+        self, tmp_path: Path, level: str
+    ) -> None:
+        # AF-2: feedback generation only advises, but it is a high-risk system; its
+        # oversight duty is a legal requirement the agent cannot verify
+        rule = self._oversight_rule(
+            category="oversight", categories=["oversight"], source_anchor="EU-Art26(2)"
+        )
+        clf = _make_classifier([rule], tmp_path)
+        fb = _make_action(
+            intent="feedback_generation", domain="education", payload={"autonomy_level": level}
+        )
+        d = clf.classify(fb)
+        assert d.status == DecisionStatus.escalated
+        assert d.declared_control == "not_accepted"
+        assert "a high-risk AI system" in d.rationale
+        assert "Annex III 3(b)" in d.rationale
 
     # --- P30AC: a declaration does not clear oversight for an acting intent ----
     def test_no_context_stays_needs_review(self, tmp_path: Path) -> None:
@@ -692,17 +716,20 @@ class TestContextAwareDecisions:
         assert d.rationale.endswith("no blocking rule applies.")  # P30AB: no point id in output
 
     @pytest.mark.parametrize("actor", ["provider", "deployer", "teacher", "clinician"])
-    def test_real_corpus_declaration_clears_only_advisory_intents(self, actor: str) -> None:
-        # P30AC on the frozen corpus: each intent declaring exactly the human control
-        # it expects is Safe iff its nature is advisory; every other intent stays
-        # Needs Review (declaration not accepted) or Blocked. Measured before the
-        # change: 8 Safe for provider/deployer, 15 for other actors.
-        from src.models import AutonomyLevel
+    def test_real_corpus_safe_exactly_for_the_intents_that_are_not_high_risk(
+        self, actor: str
+    ) -> None:
+        # P30AF on freeze 1.2: each intent declaring exactly the human control it expects
+        # is Safe iff it is not a high-risk system (content recommendation, clinical
+        # documentation: no oversight duty governs them); every high-risk intent stays
+        # Needs Review (a declaration is recorded, not accepted) or Blocked. Measured
+        # before: 4 Safe (the advisory intents, on their declaration).
+        from src.system_kinds import is_high_risk
         from src.taxonomy import TaxonomyLoader
 
         tax = TaxonomyLoader()
         decider = DecisionEngine(RuleEngine(PolicyLoader()))
-        safe, advisory = set(), set()
+        safe, not_high_risk = set(), set()
         for spec in tax.all_intents():
             d = decider.classify(
                 Action(
@@ -713,20 +740,14 @@ class TestContextAwareDecisions:
                     payload={"autonomy_level": spec.expected_autonomy.value},
                 )
             )
-            if spec.expected_autonomy == AutonomyLevel.advisory:
-                advisory.add(spec.intent)
+            if not is_high_risk(spec.intent):
+                not_high_risk.add(spec.intent)
             if d.status == DecisionStatus.approved:
                 safe.add(spec.intent)
-                assert d.declared_control == "accepted"
+                assert "not a high-risk AI system" in d.rationale, spec.intent
             elif d.status == DecisionStatus.escalated and d.hold_reason is None:
-                assert d.declared_control == "not_accepted", spec.intent
-        assert safe == advisory
-        assert advisory == {
-            "feedback_generation",
-            "content_recommendation",
-            "learning_path_adaptation",
-            "clinical_documentation",
-        }
+                assert d.declared_control in ("not_accepted", None), spec.intent
+        assert safe == not_high_risk == {"content_recommendation", "clinical_documentation"}
 
     def test_block_carries_no_declared_control(self, tmp_path: Path) -> None:
         crit = _make_rule(

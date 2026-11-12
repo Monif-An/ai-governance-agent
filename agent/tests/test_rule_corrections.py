@@ -69,9 +69,25 @@ def test_every_correction_ends_in_the_corpus_as_stated(
 
 def test_the_counts_are_the_ones_recorded_in_the_freeze(corrections: dict) -> None:
     entries = corrections["corrections"]
-    assert len(entries) == 156
+    memo = [c for c in entries if c["source"] == "memo"]
+    sheet = [c for c in entries if c["source"] == "sheet"]
+    assert len(memo) == 156 and len(sheet) == 9
     assert sum(1 for c in entries if c.get("retire")) == 5
-    assert sum(1 for c in entries if c.get("rule_kind") == "exception") == 26
+    assert sum(1 for c in memo if c.get("rule_kind") == "exception") == 26
+    # P30AF: the second sheet's carve-outs (section C) and the row-139 exception (D1)
+    assert {c["rule_id"] for c in sheet if c.get("rule_kind") == "exception"} == {
+        "EU-25(4)-1108-R02",
+        "EU-26(5)-1113-R05",
+        "EU-26(10)-1118-R07",
+        "EU-46(3)-1193-R03",
+        "EU-50(4)-1213-R04",
+        "EU-72(2)-1328-R03",
+        "EU-74(7)-1346-R01",
+        "EU-111(2)-1441-R01",
+    }
+    assert [(c["sheet_row"], c["rule_id"]) for c in sheet if "exception" in c] == [
+        ("D1", "EU-5(d)-0101-R01")
+    ]
     assert {c["rule_id"] for c in entries if "obligation" in c} == {
         "EU-78(3)-1364-R01",
         "CAC-ALGO-29-0840-R01",
@@ -119,3 +135,15 @@ def test_the_74_12_access_duty_binds_the_providers(enriched: dict[str, dict]) ->
     # memo D-7 (3): "market surveillance authorities shall be granted access by providers"
     matches = [r for k, r in enriched.items() if k.startswith("EU-74(12)")]
     assert matches and all(r["obligated_party"] == "provider" for r in matches)
+
+
+def test_the_art_5_1_d_prohibition_states_its_exception(enriched: dict[str, dict]) -> None:
+    # Second sheet D1: a prohibition, with its carve-out tail recorded as its exception
+    from src.conditions import exception_of
+    from src.models import Rule
+
+    rule = Rule.model_validate(enriched["EU-5(d)-0101-R01"])
+    assert rule.obligation == "prohibited" and rule.rule_kind == "duty"
+    text = exception_of(rule)
+    assert text is not None and text.startswith("this prohibition shall not apply to AI systems")
+    assert text in " ".join(rule.raw_sentence.split())

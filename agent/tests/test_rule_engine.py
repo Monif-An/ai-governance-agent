@@ -403,6 +403,7 @@ class TestIntentScoping:
                 obligation="mandatory",
                 affected_actors=[],
                 applicable_domains=["education"],
+                source_anchor="EU-Art4",
             ),
             _make_rule(
                 rule_id="R-TRN",
@@ -411,6 +412,7 @@ class TestIntentScoping:
                 obligation="mandatory",
                 affected_actors=[],
                 applicable_domains=["education"],
+                source_anchor="EU-Art4",
             ),
             _make_rule(
                 rule_id="R-SAF",
@@ -419,6 +421,7 @@ class TestIntentScoping:
                 obligation="mandatory",
                 affected_actors=[],
                 applicable_domains=["education"],
+                source_anchor="EU-Art4",
             ),
         ]
 
@@ -452,6 +455,7 @@ class TestIntentScoping:
                 obligation="mandatory",
                 affected_actors=[],
                 applicable_domains=["education"],
+                source_anchor="EU-Art4",
             )
         ]
         engine = _make_engine(rules, tmp_path)
@@ -467,6 +471,7 @@ class TestIntentScoping:
                 obligation="prohibited",
                 affected_actors=[],
                 applicable_domains=["education"],
+                source_anchor="EU-Art4",
             )
         ]
         engine = _make_engine(rules, tmp_path)
@@ -482,6 +487,7 @@ class TestIntentScoping:
                 obligation="mandatory",
                 affected_actors=[],
                 applicable_domains=["education"],
+                source_anchor="EU-Art4",
             )
         ]
         engine = _make_engine(rules, tmp_path)
@@ -516,6 +522,7 @@ class TestIntentScoping:
                 obligation="mandatory",
                 affected_actors=[],
                 applicable_domains=["education"],
+                source_anchor="EU-Art4",
             ),
             _make_rule(
                 rule_id="R-SAF-ONLY",
@@ -525,6 +532,7 @@ class TestIntentScoping:
                 obligation="mandatory",
                 affected_actors=[],
                 applicable_domains=["education"],
+                source_anchor="EU-Art4",
             ),
         ]
         engine = _make_engine(rules, tmp_path)
@@ -674,3 +682,77 @@ class TestDomainInheritance:
         cfg = AgentConfig()
         assert cfg.domains_for("education") == {"education", "high_risk_systems"}
         assert cfg.domains_for("india") == {"india"}
+
+
+# ---------------------------------------------------------------------------
+# TestKindOfSystem (M3a-P30AF) — a rule applies only to the kind of system it governs
+# ---------------------------------------------------------------------------
+
+
+class TestKindOfSystem:
+    def _rule(self, rule_id: str, anchor: str, **overrides) -> dict:
+        base = dict(
+            rule_id=rule_id,
+            source_anchor=anchor,
+            category="safety",
+            categories=["safety"],
+            affected_actors=[],
+            applicable_domains=["education", "healthcare"],
+        )
+        base.update(overrides)
+        return _make_rule(**base)
+
+    def _ids(self, rules: list[dict], tmp_path: Path, intent: str, domain: str) -> set[str]:
+        engine = _make_engine(rules, tmp_path)
+        return {r.rule_id for r in engine.evaluate(_make_action(intent=intent, domain=domain))}
+
+    def test_a_high_risk_duty_governs_only_a_high_risk_action(self, tmp_path: Path) -> None:
+        rules = [
+            self._rule("HR", "EU-Art14(2)"),
+            # autonomy: implicated by both grade_override and content_recommendation
+            self._rule("ALL", "EU-Art4", category="autonomy", categories=["autonomy"]),
+        ]
+        # grade_override is high-risk (Annex III 3(b)); content_recommendation is not
+        assert self._ids(rules, tmp_path, "grade_override", "education") == {"HR", "ALL"}
+        assert self._ids(rules, tmp_path, "content_recommendation", "education") == {"ALL"}
+
+    def test_a_high_risk_duty_is_kept_whatever_the_action_s_categories(
+        self, tmp_path: Path
+    ) -> None:
+        # AF-1: feedback_generation implicates only transparency, but as a high-risk
+        # system it carries the oversight duties of Chapter III
+        rules = [self._rule("HR", "EU-Art26(2)", category="oversight", categories=["oversight"])]
+        assert self._ids(rules, tmp_path, "feedback_generation", "education") == {"HR"}
+        # outside Chapter III the category filter still applies
+        rules = [self._rule("ALL", "EU-Art4", category="oversight", categories=["oversight"])]
+        assert self._ids(rules, tmp_path, "feedback_generation", "education") == set()
+
+    def test_general_purpose_and_authority_parts_never_govern_an_action(
+        self, tmp_path: Path
+    ) -> None:
+        rules = [self._rule("GPAI", "EU-Art52(1)"), self._rule("GOV", "EU-Art64(1)")]
+        assert self._ids(rules, tmp_path, "grade_override", "education") == set()
+
+    def test_art_50_paragraphs_govern_only_their_type(self, tmp_path: Path) -> None:
+        rules = [
+            self._rule("P2", "EU-Art50(2)", category="transparency", categories=["transparency"]),
+            self._rule("P4", "EU-Art50(4)", category="transparency", categories=["transparency"]),
+        ]
+        # clinical documentation generates text (50(2)); no action is an Art. 50(4) system
+        assert self._ids(rules, tmp_path, "clinical_documentation", "healthcare") == {"P2"}
+        assert self._ids(rules, tmp_path, "content_recommendation", "education") == set()
+
+    def test_an_action_outside_the_table_keeps_every_rule(self, tmp_path: Path) -> None:
+        rules = [self._rule("HR", "EU-Art14(2)"), self._rule("GPAI", "EU-Art52(1)")]
+        assert self._ids(rules, tmp_path, "__not_in_taxonomy__", "education") == {"HR", "GPAI"}
+
+    def test_a_rule_outside_the_eu_act_is_unchanged(self, tmp_path: Path) -> None:
+        rule = self._rule(
+            "NIST",
+            "NIST-GOVERN1.1",
+            framework="NIST_AI_RMF",
+            clause_id="NIST-GOVERN 1.1-0950",
+            category="transparency",
+            categories=["transparency"],
+        )
+        assert self._ids([rule], tmp_path, "content_recommendation", "education") == {"NIST"}

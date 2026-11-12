@@ -9,6 +9,7 @@ from src.models import (
     LOW_CONFIDENCE,
     OUT_OF_COVERAGE,
     PUBLIC_LABELS,
+    UNCONFIRMED_LOW_RISK_READING,
     Action,
     CitedRuleExplanation,
     Decision,
@@ -144,10 +145,14 @@ class ExplainerModule:
             if (r := self._index.get(rule_id)) is not None
         ]
         total = len(all_citations)
-        # Rank most-restrictive-first (stable — ties keep the engine's order).
+        # Rank most-restrictive-first (stable — ties keep the engine's order). A local-policy
+        # citation is present only when the floor raised the verdict, so it leads whatever
+        # the severity of the corpus rules beside it (M3a-P30AF: a Safe case now cites the
+        # Art. 5 prohibitions that do not govern it, which outranked the floor).
         ranked = sorted(
             all_citations,
             key=lambda c: (
+                c.framework == _LOCAL_POLICY_FRAMEWORK,
                 _SEVERITY_RANK.get(c.severity, 0),
                 _OBLIGATION_RANK.get(c.obligation, 0),
             ),
@@ -318,7 +323,11 @@ class ExplainerModule:
             if decision.recommended_human_action:
                 return decision.recommended_human_action
         # M3b-P35 — the review is about the intent itself, not a rule's category.
-        if decision.review_reason in (LOW_CONFIDENCE, OUT_OF_COVERAGE):
+        if decision.review_reason in (
+            LOW_CONFIDENCE,
+            OUT_OF_COVERAGE,
+            UNCONFIRMED_LOW_RISK_READING,
+        ):
             return decision.recommended_human_action
         # P30AC — a declaration not accepted asks the reviewer to confirm the
         # declared control; the decision's own recommendation says exactly that.

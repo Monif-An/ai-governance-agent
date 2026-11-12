@@ -1,4 +1,33 @@
-# Corpus Freeze 1.1
+# Corpus Freeze 1.2
+
+**Tag:** `corpus-freeze-1.2` · **Frozen:** 2026-11-12 · **Corpus content:** `5b688b6` plus the
+tables committed with this freeze (`3b6ae2d`)
+**Point:** M3a-P30AF (a rule applies only to the kind of AI system it governs), from the supervisor's
+second sheet (`docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.{md,csv}`, returned 2026-11-12)
+**Guard:** `agent/tests/test_corpus_freeze.py` (manifest `agent/corpus/corpus_freeze.json`).
+
+Freezes 1.1 (2026-11-08) and 1.0 (2026-10-29) are recorded below as they were.
+
+## 0. Freeze 1.2: what changed and why
+
+Clauses, clause text and `rules.jsonl` are **unchanged** (RQ1 30/30 stands).
+
+| Change | Count | Sheet |
+|---|---|---|
+| **More carve-outs marked `rule_kind = exception`** (the memo called its 27 a lower bound; a search for sentences that open with carve-out wording found 19 candidates, the supervisor read 8 as carve-outs): `EU-25(4)-1108-R02`, `EU-26(5)-1113-R05`, `EU-26(10)-1118-R07`, `EU-46(3)-1193-R03`, `EU-50(4)-1213-R04`, `EU-72(2)-1328-R03`, `EU-74(7)-1346-R01`, `EU-111(2)-1441-R01` | 8 (34 in all) | C3, C5, C7, C9, C10, C12, C14, C19 |
+| **The Art. 5(1)(d) prohibition's carve-out recorded as its exception** ("this prohibition shall not apply to AI systems used to support the human assessment …"): `EU-5(d)-0101-R01` stays a prohibition (the memo's row 139 was wrong) and a block on it states the exception | 1 | D1 |
+| **Which kind of AI system each action is** (`corpus/taxonomy/system_kinds.json`, schema `system_kinds_schema.json`): 18 of 20 high-risk, on the basis the supervisor names (Annex III points; Art. 6(1) + Annex I MDR for the clinical decision-support actions); conditional readings **fail closed** (where the case does not say which side applies, high-risk); not high-risk: content recommendation, clinical documentation; Art. 50(2): feedback generation, clinical documentation; Art. 50(3): proctoring (biometric categorisation only) | 20 | A1–A20 |
+| **What each part of the EU AI Act governs** (`corpus/taxonomy/act_scope.json`, schema `act_scope_schema.json`): every system (Arts. 1–5, 74–84 with the party filter), high-risk systems (Arts. 8–27, 43–49, 60–61, 63, 71–73, 86, Annexes IV–IX), an Art. 50 type (50(1)–(4) by paragraph; 50(5)–(6) every Art. 50 system), general-purpose models (Arts. 51–56, 88–94, Annexes XI–XIII), authorities, or no operator duty (Arts. 6(1)–(3), 85, 87, 95–96, 102–113, Annexes I, III); all 937 EU rules resolve to a part | 47 entries | B1–B36 |
+
+**Engine** (`src/system_kinds.py`, `src/rule_engine.py`, `src/decision_engine.py`): a rule applies to an action only where its part of the Act governs a kind of system the action is; for a high-risk action the duties for high-risk systems apply whatever the action's categories; a declared human control is accepted only for an advisory action that is not high-risk; among the oversight duties, the party's own Chapter III article leads (Art. 14 for a provider, Art. 26 for a deployer); rationales name the high-risk basis, or say that the action is not a high-risk system. Rules outside the EU AI Act and actions outside the table are unchanged (fail-safe).
+
+**Effect** (20 intents × 3 contexts × 4 actors, against freeze 1.1): verdict spread **Safe 2 / Needs Review 17 / Blocked 1 in every context, for every actor** (was NR 19 / B 1 without context, S 4 / NR 15 / B 1 benign). 24 label changes, all traced: content recommendation and clinical documentation Needs Review → **Safe** without a declaration or fully autonomous (A3, A17: not high-risk, no oversight duty governs them; 16 cases); feedback generation and learning-path adaptation Safe → **Needs Review** with a declaration (A8, A10: high-risk, so the declaration is recorded, not accepted; 8 cases). Holds and blocks unchanged. Deciding provision: provider Art. 11(1) → **Art. 14(2)**; deployer Art. 50(4) → **Art. 26(2)**.
+
+**Not checked by the agent (stated with every decision):** the corpus quotes Regulation (EU) 2024/1689 as adopted; the dates from which its duties apply are not checked. The supervisor notes that Regulation (EU) 2026/1744 (in force 27 July 2026) moves the high-risk obligations to 2 December 2027 (Annex III) and 2 August 2028 (Annex I) and adds two prohibited practices from 2 December 2026, which the frozen corpus does not contain.
+
+---
+
+# Freeze 1.1 record (2026-11-08)
 
 **Tag:** `corpus-freeze-1.1` · **Frozen:** 2026-11-08 · **Corpus content:** `b855922` plus the
 corrections committed with this freeze
@@ -128,7 +157,7 @@ From the supervisor's re-audit (§7 of the v2 audit); each one feeds the thesis'
 | **Clause-scoped labels**: severity, `oversight_required` and ethical principles are assigned per clause, so a sentence can carry a tag its own words do not support | P30T §4.5; sheet A rows #1, #2 |
 | **Action completeness**: single-word or truncated actions; list-header clauses stored as rules | D4 OK 8/20 |
 
-## 6. Frozen files (sha256, freeze 1.1)
+## 6. Frozen files (sha256, freeze 1.2)
 
 <!-- table generated from agent/corpus/corpus_freeze.json -->
 | File (under `agent/`) | sha256 |
@@ -144,15 +173,17 @@ From the supervisor's re-audit (§7 of the v2 audit); each one feeds the thesis'
 | `corpus/processed/nist.txt` | `42bd3fc0a5520d35a729bceea35705ac6ec8cec30e90ac25d4a21d1d72873fe6` |
 | `corpus/processed/niti1.txt` | `4b4de76818563757f6c32c2288206bd02b88767a2427747ea7bb8125250282cd` |
 | `corpus/processed/niti2.txt` | `e78581508c0efc65f9a76e26c681ee4ed7b55626fc87d663683b9aa2598a10f7` |
-| `corpus/rules/autonomy_unspecified.txt` | `f4a7dd7eb4a31d1fde4241f7761105884f3db464d37ef5f0d0409972efa272bf` |
+| `corpus/rules/autonomy_unspecified.txt` | `12d684e2dfc96026285ad7af5f790ce62e6e614492f397f96a1f28f19aa9e042` |
 | `corpus/rules/ethical_principle_empty.txt` | `07ba5f0b6b33442fc00a672dab05ff6838203c0839945a79730d040493696731` |
 | `corpus/rules/rules.jsonl` | `3c83ad3e024c7d88a6fd9f78eb609c43ef899dad0900b21a431ab118bb48d116` |
-| `corpus/rules/rules_enriched.jsonl` | `9a461e7b393bcdc06980f444e2521811bf061b7da6808c9ce21a11daf7c3da8e` |
+| `corpus/rules/rules_enriched.jsonl` | `80783ca3f432298c42ea6ea23afca5a69b305afc03b5ef3d9e06efd1971b733d` |
 | `corpus/schema/clause_map_schema.json` | `8c35bd926e3b6b5faf06d9e82bb59a61adba3756b33eba29cde485a6916d15ce` |
 | `corpus/schema/rule_schema.json` | `759a7ac0512a3db706956e371b1fcd445be8d4f297356e6947ba0f9322c413e6` |
+| `corpus/taxonomy/act_scope.json` | `8f46608c5986ffcfa174dc5e2040960cf2f2fdee36b5656609f1d8de5baaa826` |
 | `corpus/taxonomy/action_intents.json` | `d7afcf487476ff8ff0c476180d754c2845dac79e682cd6ef2eae464cb8032638` |
 | `corpus/taxonomy/actor_resolution.json` | `4df56f7abf5a3634e7ae7175eb90a6932ad2cc59e5e0a248951cc491b64b87bb` |
 | `corpus/taxonomy/art5_practices.json` | `9822e4a5c1d51d0b1c36eb43a63ea283b6c4c47c89647ec07df527fddd48c07b` |
 | `corpus/taxonomy/intent_practices.json` | `50de82e095b4e8bf42a7cf8ea4892d6a2155e79e03c817efe7c496a4398c9f3a` |
-| `corpus/taxonomy/rule_corrections.json` | `224e830d4d844776e7b8a5d90607144ba9e53ce9de9368ec890e3f817127a453` |
+| `corpus/taxonomy/rule_corrections.json` | `bfdb52f6894c80cdad94642a8867b8b183884e0fbcffa2cdcc937bfd7771834a` |
 | `corpus/taxonomy/section_headings.json` | `e91a9ae3baeb9bd4747379166176a6fac6a9e917039b473cf043d41acc000bd2` |
+| `corpus/taxonomy/system_kinds.json` | `f66dee3f89e5bc4def753b0341e3d0a1e3285224ef73c5c2a73964b93e571da4` |

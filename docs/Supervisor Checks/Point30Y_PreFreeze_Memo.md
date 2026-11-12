@@ -79,7 +79,7 @@ Fixing these is the next core change to the agent (the **matching fix**). It wil
 
 **Supervisor:** Md. Khalid Pervez   **Date:** 2026-11-08
 
-> **Draft prepared on the scholar's instruction, for review and signature by Md. Khalid Pervez.** The findings below come from reading the frozen corpus (`rules_enriched.jsonl`, corpus-freeze-1.0, 1,148 rules) against the EU AI Act text in `Policies Docuement/Core/`. They become the supervisor's findings when he has checked them and signed §2.6.
+> **Draft prepared on the scholar's instruction, for review and signature by Md. Khalid Pervez.** The findings below come from reading the frozen corpus (`rules_enriched.jsonl`, corpus-freeze-1.0, 1,148 rules) against the EU AI Act text in `Policies Docuement/Core/`. They became the supervisor's findings when he signed this draft unchanged on 2026-11-08; the signed copy is kept as a hard copy and is not in the repository.
 
 ## 2.1 Summary
 
@@ -129,4 +129,4 @@ I confirm that the findings above and in `Point30Y_PreFreeze_Memo_rules.csv` are
 
 **Supervisor:** ______________________   **Date:** ______________
 
-*(Draft of 2026-11-08, for Md. Khalid Pervez's review; to be signed only after he has checked it.)*
+*(Signed 2026-11-08 by Md. Khalid Pervez, unchanged; the signed copy is a hard copy, not in the repository. Row 139 was not applied: see `docs/CORPUS_FREEZE.md §0`.)*

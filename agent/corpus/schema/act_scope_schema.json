@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:governance-agent:act_scope_schema:v1",
+  "title": "ActScope",
+  "description": "Which kind of AI system the duties of each part of the EU AI Act govern (M3a-P30AF), read by the supervisor; built by scripts/build_system_kinds.py.",
+  "type": "object",
+  "required": ["version", "source", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "source": {"type": "string"},
+    "description": {"type": "string"},
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sheet_row", "part", "governs", "decision"],
+        "additionalProperties": false,
+        "properties": {
+          "sheet_row": {"type": "string", "pattern": "^B[0-9]+$"},
+          "part": {"type": "string"},
+          "articles": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+          "paragraphs": {"type": "array", "items": {"type": ["integer", "null"]}},
+          "annex": {"type": "string", "pattern": "^[IVX]+$"},
+          "governs": {
+            "enum": ["every", "high_risk", "art50", "art50(1)", "art50(2)", "art50(3)", "art50(4)",
+                     "gpai", "derogation", "annex_x_systems", "authority", "none"]
+          },
+          "decision": {"enum": ["AGREE", "CHANGE"]},
+          "supervisor_note": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}

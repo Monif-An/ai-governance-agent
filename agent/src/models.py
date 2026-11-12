@@ -127,6 +127,9 @@ class Action(BaseModel):
     # M3b-P36: the free text the intent was classified from (None = structured).
     # Carried to the audit log; never read by matching or decisions.
     source_text: str | None = None
+    # M3a-P30AF (AF-7): the classifier's second-best intent in the domain, shown to a
+    # reviewer who confirms a not-high-risk reading (None = structured or single intent).
+    intent_runner_up: str | None = None
 
 
 class ActionContext(BaseModel):
@@ -249,6 +252,11 @@ LOW_CONFIDENCE = "low_confidence"
 # M3b-P36 — Decision.review_reason when a classified intent's domain has no intents in
 # the taxonomy (BR-5): any label there is wrong by construction, so a human decides.
 OUT_OF_COVERAGE = "out_of_coverage"
+# M3a-P30AF (AF-7) — Decision.review_reason when a free-text action was read as an intent
+# that is not a high-risk system: the reading rests on the classifier, so a human confirms
+# it is not a high-risk use. Its own reason, so "held because uncertain" stays apart from
+# "held because the law requires oversight" in the figures.
+UNCONFIRMED_LOW_RISK_READING = "unconfirmed_low_risk_reading"
 # M3a-P30Z (G-08, FR-GD-7) — the audit log's `coverage` values beside OUT_OF_COVERAGE:
 # at least one rule applied, or none did although the domain is covered.
 COVERED = "covered"

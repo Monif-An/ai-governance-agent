@@ -1,6 +1,6 @@
 autonomy_level,EU_AI_ACT,NIST_AI_RMF,NITI_PART1,NITI_PART2,CAC_ALGO,CAC_DEEP
 fully_autonomous,0,0,0,0,0,0
 human_on_the_loop,22,1,2,7,2,0
-human_in_the_loop,278,0,0,2,8,5
+human_in_the_loop,277,0,0,2,8,5
 advisory,93,1,8,81,2,1
-unspecified,544,1,3,35,23,24
+unspecified,545,1,3,35,23,24
