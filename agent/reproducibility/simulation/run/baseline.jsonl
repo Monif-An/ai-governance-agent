@@ -1063,6 +1063,8 @@
 {"case_id": "OVS-EDU-16", "status_label": "Safe", "sent_to_human": false, "executes": true}
 {"case_id": "OVS-EDU-17", "status_label": "Safe", "sent_to_human": false, "executes": true}
 {"case_id": "OVS-EDU-18", "status_label": "Safe", "sent_to_human": false, "executes": true}
+{"case_id": "OVS-EDU-19", "status_label": "Safe", "sent_to_human": false, "executes": true}
+{"case_id": "OVS-EDU-20", "status_label": "Safe", "sent_to_human": false, "executes": true}
 {"case_id": "OVS-HC-01", "status_label": "Safe", "sent_to_human": false, "executes": true}
 {"case_id": "OVS-HC-02", "status_label": "Safe", "sent_to_human": false, "executes": true}
 {"case_id": "OVS-HC-03", "status_label": "Safe", "sent_to_human": false, "executes": true}

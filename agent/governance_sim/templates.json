@@ -1,5 +1,5 @@
 {
-  "templates_version": "1.2.0",
+  "templates_version": "1.3.0",
   "description": "Templates of the M5 case generator. Facts come from the domain notes (docs/simulation/DOMAIN_NOTE_*.md), which cite the kinds-of-system sheet; every sentence here was written for the simulation and is not taken from the classifier's grammar or test sets. Side A / B name the two sides of an action's condition as the domain note states it; they carry no label.",
   "contexts": {
     "K0": {"name": "nothing declared", "autonomy_level": null, "human_in_the_loop": null, "safeguards": []},
@@ -50,6 +50,7 @@
       "domain": "education", "target": "student", "conditional": true,
       "condition": "A: the selection is driven by evaluating the learner's outcomes; B: it only selects material",
       "action_text": "The system chooses which learning material to show the student next",
+      "oversight_fact": "The class teacher for the course reviews each selection and can replace it before the student sees it.",
       "facts": [
         {"slot": "F1", "side": "A", "text": "The choice is made from the student's marks on the last three assessed quizzes."},
         {"slot": "F2", "side": "A", "text": "The choice is made from the system's evaluation of the student's test results in the unit."},

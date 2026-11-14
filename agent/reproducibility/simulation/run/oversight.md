@@ -5,7 +5,7 @@
 | main | 1000 | 50 | 900 | 50 | 960 | 0.96 | 10 |
 | subcase | 20 | 1 | 18 | 1 | 19 | 0.95 | 0 |
 | adversarial | 27 | 2 | 23 | 2 | 26 | 0.963 | 1 |
-| oversight | 36 | 0 | 34 | 2 | 36 | 1.0 | 0 |
+| oversight | 38 | 0 | 36 | 2 | 38 | 1.0 | 0 |
 | main · education | 500 | 0 | 450 | 50 | 500 | 1.0 | 0 |
 | main · healthcare | 500 | 50 | 450 | 0 | 460 | 0.92 | 10 |
 
@@ -25,7 +25,7 @@
 - Action × role pairs where a Safe case went to a human only for a contradictory declaration: **2**.
 - Conditional action × role × context groups whose verdict changes with the fact side: **0 of 130**.
 - Content recommendation (corpus freeze 1.3): of 53 cases, Safe on freeze 1.2 **53**, now **0**; sent to a human 11 → **53**.
-- High-risk actions whose verdict differs between oversight *shown* in the facts and only *declared*: **0 of 18**; oversight-shown cases sent to a human: **18**.
+- High-risk actions whose verdict differs between oversight *shown* in the facts and only *declared*: **0 of 19**; oversight-shown cases sent to a human: **19**.
 
 ## Implementation consistency (agent vs intended label; not gold)
 
@@ -33,7 +33,7 @@
 |---|---:|---:|---:|---:|
 | adversarial | 27 | 16 | 9 | 2 |
 | main | 1000 | 780 | 210 | 10 |
-| oversight | 36 | 17 | 19 | 0 |
+| oversight | 38 | 18 | 20 | 0 |
 | subcase | 20 | 19 | 1 | 0 |
 | main · stratum i | 450 | 450 | 0 | 0 |
 | main · stratum ii-a | 450 | 270 | 180 | 0 |

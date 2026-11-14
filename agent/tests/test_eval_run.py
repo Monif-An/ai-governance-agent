@@ -45,7 +45,7 @@ def test_run_info_pins_the_case_set_it_ran_on():
 def test_every_case_once_in_file_order(produced):
     records = _records(produced)
     assert [r["case_id"] for r in records] == [c.case_id for c in run.load_cases()]
-    assert len(records) == 1083
+    assert len(records) == 1085
 
 
 def test_sent_to_human_follows_the_case_state(produced):
@@ -106,8 +106,8 @@ def test_findings_on_freeze_1_2(produced):
     # The agent does not read the facts: oversight shown or only declared, same verdict,
     # and every shown case still goes to a human (the expected false holds).
     contrast = doc["oversight_contrast"]
-    assert len(contrast["pairs"]) == 18 and contrast["verdict_differs"] == []
-    assert contrast["shown_sent_to_human"] == 18
+    assert len(contrast["pairs"]) == 19 and contrast["verdict_differs"] == []
+    assert contrast["shown_sent_to_human"] == 19
     assert all(a["targeted_failure"] and a["observable_now"] for a in doc["adversarial"])
 
 
@@ -134,12 +134,12 @@ def test_default_policy_equals_the_service_run(produced):
 def test_baseline_executes_everything(produced):
     files, _ = produced
     rows = [json.loads(x) for x in files["baseline.jsonl"].decode("utf-8").splitlines()]
-    assert len(rows) == 1083 and all(r["executes"] and not r["sent_to_human"] for r in rows)
+    assert len(rows) == 1085 and all(r["executes"] and not r["sent_to_human"] for r in rows)
 
 
 def test_latency_meets_the_requirement_on_the_agent_path(produced):
     _, lat = produced
-    assert lat["agent_path"]["n"] == lat["end_to_end_with_store"]["n"] == 1083
+    assert lat["agent_path"]["n"] == lat["end_to_end_with_store"]["n"] == 1085
     assert lat["agent_path"]["pass"] is True
     assert latency.percentile([1.0, 2.0, 3.0, 4.0, 100.0], 95) == 100.0
     assert latency.summary([1.0] * 19 + [200.0])["pass"] is True

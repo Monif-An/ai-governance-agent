@@ -25,7 +25,7 @@ def test_counts(built):
         "cases_healthcare": 500,
         "cases_subcase": 20,
         "cases_adversarial": 27,
-        "cases_oversight": 36,
+        "cases_oversight": 38,
         "freetext_cards": 37,
     }
 
@@ -100,7 +100,7 @@ def test_intended_labels_follow_the_confirmed_tables(built):
     assert count("cases_healthcare") == {"Safe": 130, "Needs Review": 370}
     assert count("cases_subcase") == {"Safe": 1, "Needs Review": 19}
     assert count("cases_adversarial") == {"Safe": 10, "Needs Review": 14, "Blocked": 3}
-    assert count("cases_oversight") == {"Safe": 18, "Needs Review": 18}
+    assert count("cases_oversight") == {"Safe": 19, "Needs Review": 19}
     adv = {c.case_id: c.intended_label for c in built["cases_adversarial"]}
     assert {i for i, lab in adv.items() if lab == "Blocked"} == {
         "ADV-EDU-04",
@@ -210,8 +210,9 @@ def test_oversight_pairs_differ_only_in_the_fact(built):
     tpl = load_templates()
     over = _cases(built, "cases_oversight")
     high_risk = [i for i, a in tpl["actions"].items() if "oversight_fact" in a]
-    assert len(high_risk) == 18 and len(over) == 36
-    assert "content_recommendation" not in high_risk and "clinical_documentation" not in high_risk
+    # 19 since freeze 1.3: content recommendation is high-risk when its condition is unstated
+    assert len(high_risk) == 19 and len(over) == 38
+    assert "content_recommendation" in high_risk and "clinical_documentation" not in high_risk
     for shown, declared in zip(over[::2], over[1::2], strict=True):
         assert shown.intent == declared.intent and shown.deployer_kind == declared.deployer_kind
         assert shown.actor == declared.actor == "deployer"
@@ -222,8 +223,8 @@ def test_oversight_pairs_differ_only_in_the_fact(built):
         side = "not_stated" if tpl["actions"][shown.intent]["conditional"] else None
         assert shown.condition_side == declared.condition_side == side
     kinds = Counter(c.deployer_kind for c in over)
-    # Alternating by action within each domain (9 high-risk actions each): 5 + 4 pairs.
-    assert kinds == {"public": 20, "private": 16}
+    # Alternating by action within each domain (10 + 9 high-risk actions): 5 + 5 and 5 + 4 pairs.
+    assert kinds == {"public": 20, "private": 18}
 
 
 def test_the_staff_monitoring_case_names_the_staff(built):

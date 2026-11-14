@@ -56,18 +56,18 @@
       "safe_sent_for_contradiction": 1
     },
     "oversight": {
-      "cases": 36,
+      "cases": 38,
       "by_label": {
         "Safe": 0,
-        "Needs Review": 34,
+        "Needs Review": 36,
         "Blocked": 2
       },
-      "sent_to_human": 36,
+      "sent_to_human": 38,
       "oversight_frequency": 1.0,
       "sent_by_reason": {
         "blocked": 2,
         "condition": 14,
-        "oversight_duty": 12,
+        "oversight_duty": 14,
         "practice_review": 8
       },
       "safe_sent_for_contradiction": 0
@@ -698,6 +698,12 @@
         "sent_to_human_shown": true
       },
       {
+        "intent": "content_recommendation",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
         "intent": "diagnostic_suggestion",
         "shown": "Needs Review",
         "declared_only": "Needs Review",
@@ -789,7 +795,7 @@
       }
     ],
     "verdict_differs": [],
-    "shown_sent_to_human": 18
+    "shown_sent_to_human": 19
   },
   "implementation_consistency": {
     "note": "intended labels are the generator's application of the signed criteria, not gold",
@@ -841,19 +847,19 @@
         }
       },
       "oversight": {
-        "cases": 36,
-        "agree": 17,
-        "agent_stricter": 19,
+        "cases": 38,
+        "agree": 18,
+        "agent_stricter": 20,
         "agent_less_strict": 0,
         "intended_by_agent": {
           "Safe": {
             "Safe": 0,
-            "Needs Review": 17,
+            "Needs Review": 18,
             "Blocked": 1
           },
           "Needs Review": {
             "Safe": 0,
-            "Needs Review": 17,
+            "Needs Review": 18,
             "Blocked": 1
           },
           "Blocked": {
