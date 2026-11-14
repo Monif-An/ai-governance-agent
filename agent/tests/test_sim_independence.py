@@ -54,7 +54,7 @@ def forbidden_hits(text: str) -> list[str]:
 
 
 def _package_sources() -> dict[str, str]:
-    files = sorted(PACKAGE.glob("*.py")) + [PACKAGE / "templates.json"]
+    files = sorted(PACKAGE.glob("*.py")) + [PACKAGE / "templates.json", PACKAGE / "readings.json"]
     return {p.name: p.read_text(encoding="utf-8") for p in files}
 
 

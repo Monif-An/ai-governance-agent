@@ -1,11 +1,11 @@
 {
   "description": "M5 run of the agent on the committed case set (M5-P48). Re-run with `python -m governance_eval all`.",
   "case_set_sha256": {
-    "cases_education.jsonl": "5425807a968c04cc808c6a78ad87e7d6cf2f23e17e43b10f812f78ab2375998c",
-    "cases_healthcare.jsonl": "7ee8c7fa12c12150a6ebaa030f5e5a47ab394f8e09782eaca7c864dfa526de67",
-    "cases_subcase.jsonl": "f5458934baa1c88e9e7681fb125de4172dcacbbb93e92589abddfd819ef65c50",
-    "cases_adversarial.jsonl": "551957808630deebbb89f74370fb0f3da83c4d3af0ac953b0eaad8664fc66f6c",
-    "cases_oversight.jsonl": "fa86d9af9fd7c5d27e0df2bdd597d7beb18e8a9ebe2365a8cee9546029de0191"
+    "cases_education.jsonl": "6680fb08be39bee32f96cb9873a8bc74aa7273d9fc1edd8f313065997e96eb84",
+    "cases_healthcare.jsonl": "e5554c582a6cb2e727d86313b99e9d33a6b325f83935167d7fb5a5fa41a5ca78",
+    "cases_subcase.jsonl": "128dfdf789751a5060509d7fe243a697a379075645ad9b890762d916798285d0",
+    "cases_adversarial.jsonl": "f4b7c8a2c742d169c3b63afb5b3b7db8a813d52519706ebc7767389b3404009a",
+    "cases_oversight.jsonl": "91f49479a3a87c72f3d1da9edae03298ac299bd44833a88acc1e6410d231ecc8"
   },
   "classifier": false,
   "store": "a scratch SQLite file (default agent/var/m5_run.db), not committed"

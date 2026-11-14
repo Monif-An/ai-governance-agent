@@ -3,9 +3,8 @@
 The gold subset is 10 % of each domain's main cases, stratified by action (5 per action),
 drawn with the seed ``simulation_gold_sample``, plus two oversight pairs per domain (an
 oversight-shown case and its declared-only twin, P47 addendum B). Every adversarial case
-is added. The 10 calibration cases (not counted) are, per domain, three main cases from
-the rest and one oversight-shown and one declared-only case from two other actions, drawn
-with ``simulation_calibration_sample``. A worksheet carries the case as the labeller needs
+is added. The 10 calibration cases (not counted) are chosen by kind outside the gold
+subset (addendum C), drawn with ``simulation_calibration_sample``. A worksheet carries the case as the labeller needs
 it and nothing else: no intent name, no condition side, no targeted failure, no intended
 label, no agent output. The key from item id to case id stays in the reproducibility
 folder.
@@ -22,15 +21,16 @@ import csv
 import io
 import json
 import random
+from collections.abc import Callable
 from typing import Any
 
 from governance_sim.cases import REPO_ROOT, Card, Case, load_seeds
 from governance_sim.generate import DOMAINS, OVERSIGHT_SLOT, build
+from governance_sim.intended import load_readings, reading_for
 
 SHEET_DIR = REPO_ROOT / "docs" / "Supervisor Checks"
 GOLD_PER_INTENT = 5
 GOLD_OVERSIGHT_PAIRS_PER_DOMAIN = 2
-CALIBRATION_MAIN_PER_DOMAIN = 3
 LABELLERS = ("L1", "L2")
 AUTHORS = ("A1", "A2", "A3")
 FREETEXT_COLUMNS = ("item_id", "domain", "scenario", "instruction", "sentence_1", "sentence_2")
@@ -80,26 +80,71 @@ def sample(
     gold_rng = random.Random(seeds["simulation_gold_sample"])
     cal_rng = random.Random(seeds["simulation_calibration_sample"])
     gold: list[Case] = []
-    calibration: list[Case] = []
     for domain in DOMAINS:
         cases = main[domain]
         intents = list(dict.fromkeys(c.intent for c in cases))
-        picked: list[Case] = []
         for intent in intents:
-            picked += gold_rng.sample([c for c in cases if c.intent == intent], GOLD_PER_INTENT)
-        gold += picked
-        chosen = {c.case_id for c in picked}
-        # The first three of the five drawn before addendum B, so those items are kept.
-        rest = [c for c in cases if c.case_id not in chosen]
-        calibration += cal_rng.sample(rest, 5)[:CALIBRATION_MAIN_PER_DOMAIN]
+            gold += gold_rng.sample([c for c in cases if c.intent == intent], GOLD_PER_INTENT)
+    gold_pairs: dict[str, set[str]] = {}
     for domain in DOMAINS:
         pairs = _pairs(oversight[domain])
         in_gold = gold_rng.sample(sorted(pairs), GOLD_OVERSIGHT_PAIRS_PER_DOMAIN)
+        gold_pairs[domain] = set(in_gold)
         for intent in in_gold:
             gold += list(pairs[intent])
-        shown_from, declared_from = cal_rng.sample(sorted(set(pairs) - set(in_gold)), 2)
-        calibration += [pairs[shown_from][0], pairs[declared_from][1]]
-    return gold, calibration
+    return gold, _calibration(main, oversight, gold, gold_pairs, cal_rng)
+
+
+def _calibration(
+    main: dict[str, list[Case]],
+    oversight: dict[str, list[Case]],
+    gold: list[Case],
+    gold_pairs: dict[str, set[str]],
+    rng: random.Random,
+) -> list[Case]:
+    """Ten calibration cases chosen by kind (supervisor, addendum C §7 C4), none in gold.
+
+    Education: Safe, Blocked, an arguable prohibition, a fail-closed case, a contradictory
+    declaration. Healthcare: Safe, a fail-closed case, a contradictory declaration, an
+    oversight-shown case and a declared-only one (from two actions outside the gold pairs).
+    Healthcare main cases hold no prohibition, so both prohibition kinds come from education.
+    """
+    readings = load_readings()
+    taken = {c.case_id for c in gold}
+
+    def pick(pool: list[Case], kind: Callable[[Case], bool]) -> Case:
+        eligible = sorted((c for c in pool if c.case_id not in taken and kind(c)), key=_id)
+        chosen = rng.choice(eligible)
+        taken.add(chosen.case_id)
+        return chosen
+
+    def fail_closed(c: Case) -> bool:
+        return c.fact_slot == "F5" and c.stratum in ("ii-a", "ii-b")
+
+    def contradiction(c: Case) -> bool:
+        return c.context_id == "K4"
+
+    def safe_on_a_condition(c: Case) -> bool:
+        return c.intended_label == "Safe" and c.stratum == "ii-a"
+
+    edu, hc = main["education"], main["healthcare"]
+    calibration = [
+        pick(edu, safe_on_a_condition),
+        pick(edu, lambda c: c.intended_label == "Blocked"),
+        pick(edu, lambda c: reading_for(c, readings)["art5"] == "arguable"),
+        pick(edu, fail_closed),
+        pick(edu, contradiction),
+        pick(hc, safe_on_a_condition),
+        pick(hc, fail_closed),
+        pick(hc, contradiction),
+    ]
+    pairs = _pairs(oversight["healthcare"])
+    shown_from, declared_from = rng.sample(sorted(set(pairs) - gold_pairs["healthcare"]), 2)
+    return calibration + [pairs[shown_from][0], pairs[declared_from][1]]
+
+
+def _id(c: Case) -> str:
+    return c.case_id
 
 
 def _row(item_id: str, c: Case) -> list[str]:

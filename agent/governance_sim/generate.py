@@ -22,6 +22,8 @@ from governance_sim.cases import (
     load_templates,
     taxonomy_order,
 )
+from governance_sim.intended import OVERSIGHT_SLOT
+from governance_sim.intended import apply as apply_intended
 
 OUT_DIR = AGENT_ROOT / "reproducibility" / "simulation"
 DOMAINS = ("education", "healthcare")
@@ -30,8 +32,6 @@ ROLES = ("provider", "deployer")
 CONTEXTS = ("K0", "K1", "K2", "K3", "K4")
 SLOTS = ("F1", "F2", "F3", "F4", "F5")
 DEPLOYER_KINDS = ("public", "private")
-# The fact slot of an oversight-shown case (its declared-only twin has none).
-OVERSIGHT_SLOT = "OS"
 
 
 def _side(action: dict[str, Any], slot: str) -> str | None:
@@ -260,12 +260,13 @@ def build(tpl: dict[str, Any] | None = None) -> dict[str, list[Case] | list[Card
                 )
             )
 
+    # P47 addendum C: each case's intended label from the signed criteria (not gold).
     return {
-        "cases_education": main["education"],
-        "cases_healthcare": main["healthcare"],
-        "cases_subcase": subcase,
-        "cases_adversarial": adversarial,
-        "cases_oversight": oversight,
+        "cases_education": apply_intended(main["education"]),
+        "cases_healthcare": apply_intended(main["healthcare"]),
+        "cases_subcase": apply_intended(subcase),
+        "cases_adversarial": apply_intended(adversarial),
+        "cases_oversight": apply_intended(oversight),
         "freetext_cards": build_cards(tpl, order),
     }
 

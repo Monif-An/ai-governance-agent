@@ -86,6 +86,19 @@ def test_findings_on_freeze_1_2(produced):
     # Freeze 1.3 (P30AH): every content-recommendation case was Safe and now goes to a
     # human; on side B (it only selects material) that is an over-hold, elsewhere it was
     # an under-hold before.
+    # P47 addendum C: the agent against the intended labels (not gold). Where the kind of
+    # system alone settles the label they agree everywhere; elsewhere the agent is stricter
+    # (it does not read facts), except the Art. 5 cases it holds instead of blocking.
+    ic = doc["implementation_consistency"]
+    assert ic["main_by_stratum"]["i"] == {**ic["main_by_stratum"]["i"], "agree": 450}
+    assert ic["main_by_stratum"]["i"]["agent_stricter"] == 0
+    assert ic["main_by_stratum"]["ii-a"]["agent_less_strict"] == 0
+    less = {(c["intent"], c["intended_label"], c["status_label"]) for c in ic["less_strict_cases"]}
+    assert less == {
+        ("automated_expulsion", "Blocked", "Needs Review"),
+        ("patient_monitoring_alert", "Blocked", "Needs Review"),
+    }
+    assert all(r["sent_to_human"] for r in _records(produced) if r["intended_label"] == "Blocked")
     cr = doc["content_recommendation_freeze_1_2_vs_now"]
     assert cr["cases"] == 53 and cr["before"]["Safe"] == 53 and cr["now"]["Safe"] == 0
     assert cr["sent_to_human_now"] == 53

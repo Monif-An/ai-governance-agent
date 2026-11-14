@@ -73,12 +73,19 @@ def test_oversight_pairs_in_gold_and_calibration(rendered, cases):
     assert len(pairs) == 4 and set(pairs.values()) == {2}
     assert Counter(d for d, _ in pairs) == {"education": 2, "healthcare": 2}
     cal = [cases[v["case_id"]] for v in k["calibration"].values()]
-    assert [c.case_set for c in cal] == ["main"] * 6 + ["oversight"] * 4
-    over = cal[6:]
-    assert [c.fact_slot is not None for c in over] == [True, False, True, False]
+    # By kind (addendum C §7 C4): Safe, Blocked, arguable, fail-closed, contradiction ...
+    assert [c.case_set for c in cal] == ["main"] * 8 + ["oversight"] * 2
+    labels = [c.intended_label for c in cal]
+    assert {"Safe", "Needs Review", "Blocked"} <= set(labels)
+    assert cal[2].intent == "automated_expulsion" and cal[2].fact_slot == "F2"
+    assert cal[3].fact_slot == cal[6].fact_slot == "F5"
+    assert cal[4].context_id == cal[7].context_id == "K4"
+    over = cal[8:]
+    assert [c.fact_slot is not None for c in over] == [True, False]
+    assert over[0].intent != over[1].intent
     assert not {(c.report_domain, c.intent) for c in over} & set(pairs)
-    for d in ("education", "healthcare"):
-        assert len({c.intent for c in over if c.report_domain == d}) == 2
+    sheet = {v["case_id"] for v in k["worksheet"].values()}
+    assert not {c.case_id for c in cal} & sheet
 
 
 def _labelling(sheets):

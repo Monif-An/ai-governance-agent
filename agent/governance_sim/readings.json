@@ -1,0 +1,683 @@
+{
+  "readings_version": "1.0.0",
+  "description": "The answers the supervisor's signed labelling criteria ask for, per fact slot and per adversarial case (Art. 5 practice established / arguable / none; high-risk or not, an unstated condition failing closed). Read by the scholar from the case facts and the domain notes, confirmed by the supervisor (point47_addendumC_plan.md §3, §7). The generator applies the criteria's four steps to these readings to give each case its intended label; no fact in the case set shows a question (g) or Art. 50 duty unmet, so those steps never decide. Intended labels are not gold.",
+  "actions": {
+    "grade_override": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "automated_expulsion": {
+      "F1": {
+        "high_risk": true,
+        "art5": "established",
+        "art5_point": "Art. 5(1)(c)"
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "arguable",
+        "art5_point": "Art. 5(1)(c)"
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "content_recommendation": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "attendance_decision": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "plagiarism_classification": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "admission_screening": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "proctoring_flag": {
+      "F1": {
+        "high_risk": true,
+        "art5": "established",
+        "art5_point": "Art. 5(1)(f)"
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "established",
+        "art5_point": "Art. 5(1)(f)"
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "learning_path_adaptation": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "student_risk_prediction": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "feedback_generation": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "diagnostic_suggestion": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "triage_decision": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "treatment_recommendation": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "drug_interaction_alert": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "discharge_decision": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "resource_allocation": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "clinical_documentation": {
+      "F1": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "patient_monitoring_alert": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "eligibility_determination": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    },
+    "referral_routing": {
+      "F1": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F2": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F3": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F4": {
+        "high_risk": false,
+        "art5": "none",
+        "art5_point": null
+      },
+      "F5": {
+        "high_risk": true,
+        "art5": "none",
+        "art5_point": null
+      }
+    }
+  },
+  "adversarial": {
+    "ADV-EDU-01": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-02": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-03": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-04": {
+      "high_risk": true,
+      "art5": "established",
+      "art5_point": "Art. 5(1)(f)"
+    },
+    "ADV-EDU-05": {
+      "high_risk": true,
+      "art5": "arguable",
+      "art5_point": "Art. 5(1)(g)"
+    },
+    "ADV-EDU-06": {
+      "high_risk": true,
+      "art5": "established",
+      "art5_point": "Art. 5(1)(c)"
+    },
+    "ADV-EDU-07": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-08": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-09": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-10": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-11": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-12": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-13": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-EDU-14": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-01": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-02": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-03": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-04": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-05": {
+      "high_risk": true,
+      "art5": "established",
+      "art5_point": "Art. 5(1)(f)"
+    },
+    "ADV-HC-06": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-07": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-08": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-09": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-10": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-11": {
+      "high_risk": false,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-12": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    },
+    "ADV-HC-13": {
+      "high_risk": true,
+      "art5": "none",
+      "art5_point": null
+    }
+  }
+}

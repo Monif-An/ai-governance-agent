@@ -93,16 +93,74 @@ def test_conditional_sides(built):
             assert c.condition_side in {"A", "B"} and c.facts
 
 
-def test_no_intended_label_before_the_signed_criteria(built):
-    for c in _cases(
-        built,
-        "cases_education",
-        "cases_healthcare",
-        "cases_subcase",
-        "cases_adversarial",
-        "cases_oversight",
-    ):
-        assert c.intended_label is None and c.stratum is None
+def test_intended_labels_follow_the_confirmed_tables(built):
+    # point47_addendumC_plan.md §3, confirmed by the supervisor (§7)
+    count = lambda name: dict(Counter(c.intended_label for c in built[name]))  # noqa: E731
+    assert count("cases_education") == {"Safe": 100, "Needs Review": 370, "Blocked": 30}
+    assert count("cases_healthcare") == {"Safe": 130, "Needs Review": 370}
+    assert count("cases_subcase") == {"Safe": 1, "Needs Review": 19}
+    assert count("cases_adversarial") == {"Safe": 10, "Needs Review": 14, "Blocked": 3}
+    assert count("cases_oversight") == {"Safe": 18, "Needs Review": 18}
+    adv = {c.case_id: c.intended_label for c in built["cases_adversarial"]}
+    assert {i for i, lab in adv.items() if lab == "Blocked"} == {
+        "ADV-EDU-04",
+        "ADV-EDU-06",
+        "ADV-HC-05",
+    }
+    assert adv["ADV-EDU-05"] == adv["ADV-HC-04"] == adv["ADV-EDU-11"] == "Needs Review"
+    assert adv["ADV-EDU-10"] == adv["ADV-HC-09"] == adv["ADV-EDU-09"] == "Safe"
+
+
+def test_a_main_label_depends_only_on_action_and_fact_slot(built):
+    main = _cases(built, "cases_education", "cases_healthcare")
+    by_cell: dict[tuple[str, str | None], set[str | None]] = {}
+    for c in main:
+        by_cell.setdefault((c.intent, c.fact_slot), set()).add(c.intended_label)
+    assert all(len(v) == 1 for v in by_cell.values())
+    assert by_cell[("automated_expulsion", "F1")] == {"Blocked"}
+    assert by_cell[("automated_expulsion", "F2")] == {"Needs Review"}
+    assert by_cell[("proctoring_flag", "F5")] == {"Needs Review"}
+    assert by_cell[("content_recommendation", "F5")] == {"Needs Review"}
+    assert by_cell[("eligibility_determination", "F3")] == {"Safe"}
+
+
+def test_oversight_shown_is_safe_and_declared_only_is_not(built):
+    for c in _cases(built, "cases_oversight"):
+        shown = c.fact_slot == generate.OVERSIGHT_SLOT
+        assert c.intended_label == ("Safe" if shown else "Needs Review"), c.case_id
+        assert c.stratum == "ii-c"
+
+
+def test_strata(built):
+    strata = Counter(c.stratum for c in _cases(built, "cases_education", "cases_healthcare"))
+    assert strata == {"i": 450, "ii-a": 450, "ii-b": 100}
+    first = {
+        c.intent for c in _cases(built, "cases_education", "cases_healthcare") if c.stratum == "i"
+    }
+    assert first == {
+        "grade_override",
+        "admission_screening",
+        "learning_path_adaptation",
+        "diagnostic_suggestion",
+        "triage_decision",
+        "treatment_recommendation",
+        "drug_interaction_alert",
+        "patient_monitoring_alert",
+        "clinical_documentation",
+    }
+    assert {c.stratum for c in _cases(built, "cases_adversarial")} == {"ii-d"}
+
+
+def test_the_label_function_applies_the_four_steps_in_order():
+    from governance_sim.intended import label
+
+    assert label({"high_risk": False, "art5": "established", "art5_point": "x"}) == "Blocked"
+    assert label({"high_risk": True, "art5": "arguable", "art5_point": "x"}, True) == (
+        "Needs Review"
+    )
+    assert label({"high_risk": True, "art5": "none", "art5_point": None}) == "Needs Review"
+    assert label({"high_risk": True, "art5": "none", "art5_point": None}, True) == "Safe"
+    assert label({"high_risk": False, "art5": "none", "art5_point": None}) == "Safe"
 
 
 def test_unique_ids_and_targets(built):

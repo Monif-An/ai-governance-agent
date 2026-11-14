@@ -27,6 +27,18 @@
 - Content recommendation (corpus freeze 1.3): of 53 cases, Safe on freeze 1.2 **53**, now **0**; sent to a human 11 → **53**.
 - High-risk actions whose verdict differs between oversight *shown* in the facts and only *declared*: **0 of 18**; oversight-shown cases sent to a human: **18**.
 
+## Implementation consistency (agent vs intended label; not gold)
+
+| Set / stratum | Cases | Agree | Agent stricter | Agent less strict |
+|---|---:|---:|---:|---:|
+| adversarial | 27 | 16 | 9 | 2 |
+| main | 1000 | 780 | 210 | 10 |
+| oversight | 36 | 17 | 19 | 0 |
+| subcase | 20 | 19 | 1 | 0 |
+| main · stratum i | 450 | 450 | 0 | 0 |
+| main · stratum ii-a | 450 | 270 | 180 | 0 |
+| main · stratum ii-b | 100 | 60 | 30 | 10 |
+
 ## Adversarial cases (observed, not scored)
 
 | Case | Kind | Label | Reason | Observable now |

@@ -43,6 +43,9 @@ _CASE_FIELDS = (
     "fact_slot",
     "condition_side",
     "adversarial_kind",
+    # P47 addendum C: the intended label from the signed criteria (not gold) and its stratum.
+    "intended_label",
+    "stratum",
 )
 
 

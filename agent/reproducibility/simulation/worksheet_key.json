@@ -543,39 +543,39 @@
   },
   "calibration": {
     "CAL-01": {
-      "case_id": "EDU-0365",
+      "case_id": "EDU-0469",
       "case_set": "main"
     },
     "CAL-02": {
-      "case_id": "EDU-0063",
+      "case_id": "EDU-0066",
       "case_set": "main"
     },
     "CAL-03": {
-      "case_id": "EDU-0014",
+      "case_id": "EDU-0052",
       "case_set": "main"
     },
     "CAL-04": {
-      "case_id": "HC-0141",
+      "case_id": "EDU-0415",
       "case_set": "main"
     },
     "CAL-05": {
-      "case_id": "HC-0130",
+      "case_id": "EDU-0223",
       "case_set": "main"
     },
     "CAL-06": {
-      "case_id": "HC-0079",
+      "case_id": "HC-0284",
       "case_set": "main"
     },
     "CAL-07": {
-      "case_id": "OVS-EDU-11",
-      "case_set": "oversight"
+      "case_id": "HC-0290",
+      "case_set": "main"
     },
     "CAL-08": {
-      "case_id": "OVS-EDU-16",
-      "case_set": "oversight"
+      "case_id": "HC-0099",
+      "case_set": "main"
     },
     "CAL-09": {
-      "case_id": "OVS-HC-17",
+      "case_id": "OVS-HC-05",
       "case_set": "oversight"
     },
     "CAL-10": {

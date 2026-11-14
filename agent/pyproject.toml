@@ -28,7 +28,7 @@ where = ["."]
 include = ["src*", "governance_agent*", "governance_api*", "governance_sim*", "governance_eval*"]
 
 [tool.setuptools.package-data]
-governance_sim = ["templates.json"]
+governance_sim = ["templates.json", "readings.json"]
 
 # ── ruff (linting only — NOT formatting) ─────────────────────────────────────
 [tool.ruff]

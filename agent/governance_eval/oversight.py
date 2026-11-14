@@ -208,6 +208,46 @@ def before_and_after(rs: list[dict[str, Any]], before: list[dict[str, Any]]) -> 
     }
 
 
+_RANK = {"Safe": 0, "Needs Review": 1, "Blocked": 2}
+
+
+def consistency(rs: list[dict[str, Any]]) -> dict[str, Any]:
+    """The agent's verdict against the intended label (implementation consistency, not
+    accuracy: intended labels are not gold). Stricter and less strict are kept apart."""
+
+    def block(group: list[dict[str, Any]]) -> dict[str, Any]:
+        agree = sum(r["status_label"] == r["intended_label"] for r in group)
+        stricter = sum(_RANK[r["status_label"]] > _RANK[r["intended_label"]] for r in group)
+        table = {i: dict.fromkeys(LABELS, 0) for i in LABELS}
+        for r in group:
+            table[r["intended_label"]][r["status_label"]] += 1
+        return {
+            "cases": len(group),
+            "agree": agree,
+            "agent_stricter": stricter,
+            "agent_less_strict": len(group) - agree - stricter,
+            "intended_by_agent": table,
+        }
+
+    labelled = [r for r in rs if r.get("intended_label")]
+    sets = sorted({r["case_set"] for r in labelled})
+    strata = sorted({r["stratum"] for r in labelled})
+    return {
+        "note": "intended labels are the generator's application of the signed criteria, not gold",
+        "by_set": {s: block([r for r in labelled if r["case_set"] == s]) for s in sets},
+        "main_by_stratum": {
+            s: block([r for r in labelled if r["case_set"] == "main" and r["stratum"] == s])
+            for s in strata
+            if any(r["case_set"] == "main" and r["stratum"] == s for r in labelled)
+        },
+        "less_strict_cases": [
+            {k: r[k] for k in ("case_id", "intent", "fact_slot", "intended_label", "status_label")}
+            for r in labelled
+            if _RANK[r["status_label"]] < _RANK[r["intended_label"]]
+        ],
+    }
+
+
 def report(
     rs: list[dict[str, Any]],
     failures: dict[str, str],
@@ -231,6 +271,7 @@ def report(
         "subcase_by_intent": {r["intent"]: r["status_label"] for r in sets["subcase"]},
         "adversarial": adversarial_observations(sets["adversarial"], failures),
         "oversight_contrast": oversight_contrast(sets["oversight"]),
+        "implementation_consistency": consistency(rs),
         **(
             {"content_recommendation_freeze_1_2_vs_now": before_and_after(rs, freeze_1_2)}
             if freeze_1_2
@@ -273,6 +314,21 @@ def markdown(doc: dict[str, Any]) -> str:
             else []
         ),
         f"- High-risk actions whose verdict differs between oversight *shown* in the facts and only *declared*: **{len(doc['oversight_contrast']['verdict_differs'])} of {len(doc['oversight_contrast']['pairs'])}**; oversight-shown cases sent to a human: **{doc['oversight_contrast']['shown_sent_to_human']}**.",
+        "",
+        "## Implementation consistency (agent vs intended label; not gold)",
+        "",
+        "| Set / stratum | Cases | Agree | Agent stricter | Agent less strict |",
+        "|---|---:|---:|---:|---:|",
+        *[
+            f"| {name} | {b['cases']} | {b['agree']} | {b['agent_stricter']} | {b['agent_less_strict']} |"
+            for name, b in [
+                *doc["implementation_consistency"]["by_set"].items(),
+                *[
+                    (f"main · stratum {s}", b)
+                    for s, b in doc["implementation_consistency"]["main_by_stratum"].items()
+                ],
+            ]
+        ],
         "",
         "## Adversarial cases (observed, not scored)",
         "",
