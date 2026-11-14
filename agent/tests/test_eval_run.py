@@ -76,6 +76,13 @@ def test_findings_on_freeze_1_2(produced):
     # Context moves no verdict, and the agent cannot see which side of a condition holds.
     assert doc["context_check"]["verdict_varies_with_context"] == []
     assert doc["fact_side_check"]["verdict_varies_with_fact_side"] == []
+    # Only the two actions that are not high-risk, for both roles, reach a human that way.
+    assert (
+        sorted(
+            p["intent"] for p in doc["context_check"]["safe_sent_to_human_only_for_contradiction"]
+        )
+        == ["clinical_documentation"] * 2 + ["content_recommendation"] * 2
+    )
     assert len(doc["adversarial"]) == 27
     assert all(a["targeted_failure"] and a["observable_now"] for a in doc["adversarial"])
 

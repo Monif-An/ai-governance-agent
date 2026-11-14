@@ -82,7 +82,12 @@ def context_check(rs: list[dict[str, Any]]) -> dict[str, Any]:
         if len(set().union(*c.values())) > 1
     ]
     contradiction = sorted(
-        {(r["intent"], r["actor"]) for r in rs if r["case_review_reason"]}, key=str
+        {
+            (r["intent"], r["actor"])
+            for r in rs
+            if r["case_review_reason"] and r["status_label"] == "Safe"
+        },
+        key=str,
     )
     return {
         "groups": len(groups),

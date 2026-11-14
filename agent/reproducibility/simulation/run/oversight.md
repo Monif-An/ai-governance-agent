@@ -21,7 +21,7 @@
 ## Checks
 
 - Action × role groups whose verdict changes with the declared context: **0 of 40**.
-- Action × role pairs where a Safe case went to a human only for a contradictory declaration: **40**.
+- Action × role pairs where a Safe case went to a human only for a contradictory declaration: **4**.
 - Conditional action × role × context groups whose verdict changes with the fact side: **0 of 130**.
 
 ## Adversarial cases (observed, not scored)
