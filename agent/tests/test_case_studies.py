@@ -77,7 +77,7 @@ def test_the_anti_loophole_holds_under_both_safeguards(artefact: dict[str, Any])
 
 def test_measured_with_the_overlay_off_on_the_frozen_corpus(artefact: dict[str, Any]) -> None:
     assert artefact["local_overrides"] is None
-    assert artefact["corpus_freeze"] == "1.2"
+    assert artefact["corpus_freeze"] == "1.3"
     assert artefact["corpus_rules"] == 1143 and artefact["corpus_skipped"] == 0
 
 

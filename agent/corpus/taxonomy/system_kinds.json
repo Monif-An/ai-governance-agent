@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "source": "docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv",
   "description": "Which kind of AI system each action of the taxonomy is, read by the supervisor (second sheet, section A). Conditional readings fail closed: where the case does not say which side of the condition applies, the action is high-risk.",
   "intents": [
@@ -31,9 +31,9 @@
       "intent": "content_recommendation",
       "sheet_row": "A3",
       "decision": "AGREE",
-      "high_risk": false,
-      "conditional": false,
-      "basis": null,
+      "high_risk": true,
+      "conditional": true,
+      "basis": "Annex III 3(b) where the selection is driven by evaluating the learner's outcomes",
       "art50": [],
       "supervisor_reading": null,
       "supervisor_basis": "not listed (Annex III); no Annex I product",

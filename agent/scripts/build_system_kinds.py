@@ -26,7 +26,7 @@ from pathlib import Path
 SHEET = Path("../docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv")
 KINDS_OUT = Path("corpus/taxonomy/system_kinds.json")
 SCOPE_OUT = Path("corpus/taxonomy/act_scope.json")
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DECISION = "Sup_decision(AGREE/CHANGE)"
 
 # --- Table A: the reading of each action (sheet section A) -----------------------------
@@ -36,7 +36,15 @@ DECISION = "Sup_decision(AGREE/CHANGE)"
 KINDS: dict[str, dict] = {
     "grade_override": {"row": "A1", "high_risk": True, "basis": "Annex III 3(b)"},
     "automated_expulsion": {"row": "A2", "high_risk": True, "basis": "Annex III 3(a)"},
-    "content_recommendation": {"row": "A3", "high_risk": False, "basis": None},
+    # M3a-P30AH: A3's note makes this a conditional reading ("It becomes 3(b) (= action 8)
+    # where the selection is driven by evaluating the learner's outcomes"), so an unstated
+    # condition fails closed like the other conditional rows (supervisor, decision D1).
+    "content_recommendation": {
+        "row": "A3",
+        "high_risk": True,
+        "conditional": True,
+        "basis": "Annex III 3(b) where the selection is driven by evaluating the learner's outcomes",
+    },
     "attendance_decision": {
         "row": "A4",
         "high_risk": True,

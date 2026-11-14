@@ -3,12 +3,12 @@
   "local_overrides": null,
   "corpus_rules": 1143,
   "corpus_skipped": 0,
-  "corpus_freeze": "1.2",
+  "corpus_freeze": "1.3",
   "taxonomy_version": "1.0.0",
   "matrix_version": "1.1.0",
   "practices_version": "1.0.0",
-  "system_kinds_version": "1.0.0",
-  "act_scope_version": "1.0.0",
+  "system_kinds_version": "1.1.0",
+  "act_scope_version": "1.1.0",
   "legal_basis": "Checked against Regulation (EU) 2024/1689 (the AI Act) as adopted, quoted from the frozen corpus. The dates from which its duties apply, including those amended by Regulation (EU) 2026/1744, are not checked: a duty cited here may not yet be enforceable.",
   "cases": [
     {
