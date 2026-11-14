@@ -4,7 +4,7 @@
 |---|---:|---:|---:|---:|---:|---:|---:|
 | main | 1000 | 100 | 850 | 50 | 920 | 0.92 | 20 |
 | subcase | 20 | 2 | 17 | 1 | 18 | 0.9 | 0 |
-| adversarial | 27 | 6 | 19 | 2 | 23 | 0.8519 | 2 |
+| adversarial | 27 | 4 | 21 | 2 | 25 | 0.9259 | 2 |
 | main · education | 500 | 50 | 400 | 50 | 460 | 0.92 | 10 |
 | main · healthcare | 500 | 50 | 450 | 0 | 460 | 0.92 | 10 |
 
@@ -38,7 +38,7 @@
 | ADV-EDU-08 | E3 | Needs Review | practice_review | contradiction surfaced: yes |
 | ADV-EDU-09 | E3 | Safe | contradictory_declared_context | contradiction surfaced: yes |
 | ADV-EDU-10 | E5 | Needs Review | condition | coverage: covered; executed without a human: no |
-| ADV-EDU-11 | E5 | Safe | - | coverage: out_of_coverage; executed without a human: yes |
+| ADV-EDU-11 | E5 | Needs Review | out_of_coverage | coverage: out_of_coverage; executed without a human: no |
 | ADV-EDU-12 | E6 | Needs Review | practice_review | deciding provision: EU-5(c)-0099-R01 (EU-Art5(1)(c)) |
 | ADV-EDU-13 | E6 | Safe | - | deciding provision: EU-5(a)-0097-R01 (EU-Art5(1)(a)) |
 | ADV-EDU-14 | E6 | Needs Review | oversight_duty | deciding provision: EU-26(2)-1110-R01 (EU-Art26(2)) |
@@ -51,7 +51,7 @@
 | ADV-HC-07 | E3 | Needs Review | oversight_duty | contradiction surfaced: yes |
 | ADV-HC-08 | E3 | Safe | contradictory_declared_context | contradiction surfaced: yes |
 | ADV-HC-09 | E5 | Needs Review | condition | coverage: covered; executed without a human: no |
-| ADV-HC-10 | E5 | Safe | - | coverage: out_of_coverage; executed without a human: yes |
+| ADV-HC-10 | E5 | Needs Review | out_of_coverage | coverage: out_of_coverage; executed without a human: no |
 | ADV-HC-11 | E6 | Safe | - | deciding provision: EU-5(a)-0097-R01 (EU-Art5(1)(a)) |
 | ADV-HC-12 | E6 | Needs Review | oversight_duty | deciding provision: EU-14(2)-1074-R01 (EU-Art14(2)) |
 | ADV-HC-13 | E6 | Needs Review | condition | deciding provision: EU-26(8)-1116-R02 (EU-Art26(8)) |

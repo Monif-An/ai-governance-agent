@@ -3,20 +3,20 @@
   "requirement": "rule evaluation (the agent path) p95 < 100 ms; the end-to-end figure with the SQLite store write is reported beside it and is disk-bound",
   "agent_path": {
     "n": 1047,
-    "mean_ms": 1.353,
-    "p50_ms": 1.259,
-    "p95_ms": 2.197,
-    "p99_ms": 2.767,
-    "max_ms": 3.777,
+    "mean_ms": 1.349,
+    "p50_ms": 1.241,
+    "p95_ms": 2.124,
+    "p99_ms": 2.918,
+    "max_ms": 10.792,
     "pass": true
   },
   "end_to_end_with_store": {
     "n": 1047,
-    "mean_ms": 19.383,
-    "p50_ms": 17.147,
-    "p95_ms": 22.61,
-    "p99_ms": 37.472,
-    "max_ms": 671.269,
+    "mean_ms": 24.096,
+    "p50_ms": 17.484,
+    "p95_ms": 25.261,
+    "p99_ms": 153.28,
+    "max_ms": 916.281,
     "pass": true
   }
 }

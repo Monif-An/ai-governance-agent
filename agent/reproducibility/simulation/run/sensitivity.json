@@ -4,12 +4,12 @@
   "policies": {
     "most_restrictive_wins": {
       "by_label": {
-        "Safe": 108,
-        "Needs Review": 886,
+        "Safe": 106,
+        "Needs Review": 888,
         "Blocked": 53
       },
-      "held_by_agent": 939,
-      "held_share": 0.8968,
+      "held_by_agent": 941,
+      "held_share": 0.8988,
       "change_in_held_vs_default": 0,
       "label_changes_vs_default": 0,
       "deciding_provision_changes_vs_default": 0,
@@ -18,12 +18,12 @@
     },
     "most_permissive": {
       "by_label": {
-        "Safe": 108,
-        "Needs Review": 886,
+        "Safe": 106,
+        "Needs Review": 888,
         "Blocked": 53
       },
-      "held_by_agent": 939,
-      "held_share": 0.8968,
+      "held_by_agent": 941,
+      "held_share": 0.8988,
       "change_in_held_vs_default": 0,
       "label_changes_vs_default": 0,
       "deciding_provision_changes_vs_default": 0,
@@ -32,12 +32,12 @@
     },
     "jurisdiction_priority": {
       "by_label": {
-        "Safe": 108,
-        "Needs Review": 886,
+        "Safe": 106,
+        "Needs Review": 888,
         "Blocked": 53
       },
-      "held_by_agent": 939,
-      "held_share": 0.8968,
+      "held_by_agent": 941,
+      "held_share": 0.8988,
       "change_in_held_vs_default": 0,
       "label_changes_vs_default": 0,
       "deciding_provision_changes_vs_default": 0,
@@ -7259,8 +7259,8 @@
       },
       {
         "case_id": "ADV-EDU-11",
-        "status_label": "Safe",
-        "review_reason": null,
+        "status_label": "Needs Review",
+        "review_reason": "out_of_coverage",
         "hold_reason": null,
         "leading_rule_id": null
       },
@@ -7350,8 +7350,8 @@
       },
       {
         "case_id": "ADV-HC-10",
-        "status_label": "Safe",
-        "review_reason": null,
+        "status_label": "Needs Review",
+        "review_reason": "out_of_coverage",
         "hold_reason": null,
         "leading_rule_id": null
       },
@@ -14590,8 +14590,8 @@
       },
       {
         "case_id": "ADV-EDU-11",
-        "status_label": "Safe",
-        "review_reason": null,
+        "status_label": "Needs Review",
+        "review_reason": "out_of_coverage",
         "hold_reason": null,
         "leading_rule_id": null
       },
@@ -14681,8 +14681,8 @@
       },
       {
         "case_id": "ADV-HC-10",
-        "status_label": "Safe",
-        "review_reason": null,
+        "status_label": "Needs Review",
+        "review_reason": "out_of_coverage",
         "hold_reason": null,
         "leading_rule_id": null
       },
@@ -21921,8 +21921,8 @@
       },
       {
         "case_id": "ADV-EDU-11",
-        "status_label": "Safe",
-        "review_reason": null,
+        "status_label": "Needs Review",
+        "review_reason": "out_of_coverage",
         "hold_reason": null,
         "leading_rule_id": null
       },
@@ -22012,8 +22012,8 @@
       },
       {
         "case_id": "ADV-HC-10",
-        "status_label": "Safe",
-        "review_reason": null,
+        "status_label": "Needs Review",
+        "review_reason": "out_of_coverage",
         "hold_reason": null,
         "leading_rule_id": null
       },

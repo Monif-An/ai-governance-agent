@@ -275,9 +275,10 @@ class Decision(BaseModel):
     rationale: str
     cited_rules: list[str] = Field(default_factory=list)
     recommended_human_action: str | None = None
-    # M3b-P35: why a verdict was raised by something other than a cited rule.
+    # M3b-P35, M3a-P30AG: why a verdict was raised by something other than a cited rule.
     # "low_confidence" (FS alternate flow) when the confidence threshold raised it;
-    # "out_of_coverage" (P36) when a classified intent's domain is not covered.
+    # "out_of_coverage" when the action's domain is not covered (P36 for a classified
+    # intent; P30AG for any action: never approved by default).
     review_reason: str | None = None
     # M3a-P30N — why a would-be block was held for review (P30H/P30J):
     # "practice_review", "condition" or "actor_unresolved"; None otherwise.
