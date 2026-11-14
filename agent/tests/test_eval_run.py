@@ -81,8 +81,14 @@ def test_findings_on_freeze_1_2(produced):
         sorted(
             p["intent"] for p in doc["context_check"]["safe_sent_to_human_only_for_contradiction"]
         )
-        == ["clinical_documentation"] * 2 + ["content_recommendation"] * 2
+        == ["clinical_documentation"] * 2
     )
+    # Freeze 1.3 (P30AH): every content-recommendation case was Safe and now goes to a
+    # human; on side B (it only selects material) that is an over-hold, elsewhere it was
+    # an under-hold before.
+    cr = doc["content_recommendation_freeze_1_2_vs_now"]
+    assert cr["cases"] == 53 and cr["before"]["Safe"] == 53 and cr["now"]["Safe"] == 0
+    assert cr["sent_to_human_now"] == 53
     assert len(doc["adversarial"]) == 27
     # The agent does not read the facts: oversight shown or only declared, same verdict,
     # and every shown case still goes to a human (the expected false holds).

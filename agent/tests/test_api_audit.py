@@ -128,7 +128,7 @@ def test_every_row_carries_the_chain_from_verdict_to_framework(trail: Any) -> No
         assert row["deciding_framework"] == "EU_AI_ACT"
         assert row["cited_rules_count"] == study["total_cited"]
         assert row["hold_reason"] == study["hold_reason"]
-        assert row["corpus_freeze"] == "corpus-freeze-1.2"
+        assert row["corpus_freeze"] == "corpus-freeze-1.3"
         assert row["reviewer_id"] is None and row["verdict"] is None and row["notes"] is None
 
 
@@ -156,7 +156,7 @@ def test_every_row_names_the_affected_party_and_every_cited_rule(trail: Any) -> 
         grade["cited_rule_ids"].split("; ")
         == client.get(f"/cases/{ids['grade']}").json()["decision"]["cited_rules"]
     )
-    assert grade["corpus_freeze"] == "corpus-freeze-1.2"
+    assert grade["corpus_freeze"] == "corpus-freeze-1.3"
 
 
 def test_a_review_row_names_the_reviewer_the_verdict_and_the_notes(trail: Any) -> None:

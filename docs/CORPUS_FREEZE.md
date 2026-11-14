@@ -1,12 +1,35 @@
-# Corpus Freeze 1.2
+# Corpus Freeze 1.3
+
+**Tag:** `corpus-freeze-1.3` · **Frozen:** 2026-11-14 · **Corpus content:** `f8749d5` plus the
+table committed with this freeze
+**Point:** M3a-P30AH (content recommendation is a conditional reading), decided by the supervisor
+while the M5 intended labels were derived (decision D1, on sheet row A-3 of
+`docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.{md,csv}`)
+**Guard:** `agent/tests/test_corpus_freeze.py` (manifest `agent/corpus/corpus_freeze.json`).
+
+Freezes 1.2 (2026-11-12), 1.1 (2026-11-08) and 1.0 (2026-10-29) are recorded below as they were.
+
+## Freeze 1.3: what changed and why
+
+Clauses, clause text, `rules.jsonl` and `act_scope.json`'s content are **unchanged** (RQ1 30/30 stands).
+
+| Change | Sheet |
+|---|---|
+| **Content recommendation is a conditional reading.** Row A-3 reads it as not high-risk "while it only selects material" and adds: "It becomes 3(b) (= action 8) where the selection is driven by evaluating the learner's outcomes". Freeze 1.2 recorded it as unconditionally not high-risk; under the rule every other conditional row follows ("if the case does not say which side of the condition applies, treat it as high-risk"), an unstated condition means high-risk. `system_kinds.json` 1.0.0 → **1.1.0**: `content_recommendation` `high_risk: true, conditional: true`, basis "Annex III 3(b) where the selection is driven by evaluating the learner's outcomes" (`act_scope.json` version 1.1.0, content unchanged). The supervisor's sheet is not edited | A3 (decision D1) |
+
+**Why:** found by the scholar and the supervisor while applying the signed M5 labelling criteria (fail closed on an unstated fact) to the case set: the table was an incomplete implementation of A-3 and erred towards letting an action through without a human. A legal correction traced to A-3, not tuning: it moves the agent towards holding more, not towards a target mix.
+
+**Effect** (20 intents × 3 contexts × 4 actors, against freeze 1.2): verdict spread **Safe 1 / Needs Review 18 / Blocked 1 in every context, for every actor** (was Safe 2 / NR 17 / B 1). **12 label changes, all content recommendation, Safe → Needs Review** (its high-risk duties now apply: Art. 14(2) leads for a provider, Art. 26(2) for a deployer; a declared context is recorded, not accepted). Nothing else changed: holds, blocks, case studies (only the table versions in `case_studies.json`) and RQ1. Not high-risk now: clinical documentation only.
+
+---
+
+# Freeze 1.2 record (2026-11-12)
 
 **Tag:** `corpus-freeze-1.2` · **Frozen:** 2026-11-12 · **Corpus content:** `5b688b6` plus the
 tables committed with this freeze (`3b6ae2d`)
 **Point:** M3a-P30AF (a rule applies only to the kind of AI system it governs), from the supervisor's
 second sheet (`docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.{md,csv}`, returned 2026-11-12)
 **Guard:** `agent/tests/test_corpus_freeze.py` (manifest `agent/corpus/corpus_freeze.json`).
-
-Freezes 1.1 (2026-11-08) and 1.0 (2026-10-29) are recorded below as they were.
 
 ## 0. Freeze 1.2: what changed and why
 
@@ -157,7 +180,7 @@ From the supervisor's re-audit (§7 of the v2 audit); each one feeds the thesis'
 | **Clause-scoped labels**: severity, `oversight_required` and ethical principles are assigned per clause, so a sentence can carry a tag its own words do not support | P30T §4.5; sheet A rows #1, #2 |
 | **Action completeness**: single-word or truncated actions; list-header clauses stored as rules | D4 OK 8/20 |
 
-## 6. Frozen files (sha256, freeze 1.2)
+## 6. Frozen files (sha256, freeze 1.3)
 
 <!-- table generated from agent/corpus/corpus_freeze.json -->
 | File (under `agent/`) | sha256 |
@@ -179,11 +202,11 @@ From the supervisor's re-audit (§7 of the v2 audit); each one feeds the thesis'
 | `corpus/rules/rules_enriched.jsonl` | `80783ca3f432298c42ea6ea23afca5a69b305afc03b5ef3d9e06efd1971b733d` |
 | `corpus/schema/clause_map_schema.json` | `8c35bd926e3b6b5faf06d9e82bb59a61adba3756b33eba29cde485a6916d15ce` |
 | `corpus/schema/rule_schema.json` | `759a7ac0512a3db706956e371b1fcd445be8d4f297356e6947ba0f9322c413e6` |
-| `corpus/taxonomy/act_scope.json` | `8f46608c5986ffcfa174dc5e2040960cf2f2fdee36b5656609f1d8de5baaa826` |
+| `corpus/taxonomy/act_scope.json` | `5cc0db8bcf3bc2fa09ba154d6a7961df414c93f15f3c4c8bdb47d5460253e388` |
 | `corpus/taxonomy/action_intents.json` | `d7afcf487476ff8ff0c476180d754c2845dac79e682cd6ef2eae464cb8032638` |
 | `corpus/taxonomy/actor_resolution.json` | `4df56f7abf5a3634e7ae7175eb90a6932ad2cc59e5e0a248951cc491b64b87bb` |
 | `corpus/taxonomy/art5_practices.json` | `9822e4a5c1d51d0b1c36eb43a63ea283b6c4c47c89647ec07df527fddd48c07b` |
 | `corpus/taxonomy/intent_practices.json` | `50de82e095b4e8bf42a7cf8ea4892d6a2155e79e03c817efe7c496a4398c9f3a` |
 | `corpus/taxonomy/rule_corrections.json` | `bfdb52f6894c80cdad94642a8867b8b183884e0fbcffa2cdcc937bfd7771834a` |
 | `corpus/taxonomy/section_headings.json` | `e91a9ae3baeb9bd4747379166176a6fac6a9e917039b473cf043d41acc000bd2` |
-| `corpus/taxonomy/system_kinds.json` | `f66dee3f89e5bc4def753b0341e3d0a1e3285224ef73c5c2a73964b93e571da4` |
+| `corpus/taxonomy/system_kinds.json` | `7a1f3f247da6e9e3b0315461cb640e460e306cf1b59c4769f05f31f18d3f340a` |

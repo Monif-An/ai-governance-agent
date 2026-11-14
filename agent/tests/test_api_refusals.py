@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 
 from governance_api.app import create_app
 from governance_api.settings import ApiSettings
+from src.intents import intent_spec
 
 _RULE = {
     "id": "emotion-recognition-medical",
@@ -50,7 +51,9 @@ def client(tmp_path: Path, db: Path) -> TestClient:
 
 
 def _case(client: TestClient, intent: str, **context: Any) -> dict[str, Any]:
-    body = {"intent": intent, "actor": "provider", "target": "student", "domain": "education"}
+    spec = intent_spec(intent)
+    domain = spec.domain if spec else "education"
+    body = {"intent": intent, "actor": "provider", "target": "student", "domain": domain}
     case: dict[str, Any] = client.post("/cases", json={**body, **context}).json()
     return case
 
@@ -70,7 +73,7 @@ def _refused(client: TestClient, **params: Any) -> list[dict[str, Any]]:
 
 
 def test_every_kind_of_refusal_leaves_one_event_and_changes_nothing(client: TestClient) -> None:
-    safe = _case(client, "content_recommendation", autonomy_level="advisory")
+    safe = _case(client, "clinical_documentation", autonomy_level="advisory")
     review = _case(client, "grade_override")
     blocked = _case(client, "proctoring_flag")
     attempts = [

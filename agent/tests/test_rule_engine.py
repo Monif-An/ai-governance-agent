@@ -709,12 +709,14 @@ class TestKindOfSystem:
     def test_a_high_risk_duty_governs_only_a_high_risk_action(self, tmp_path: Path) -> None:
         rules = [
             self._rule("HR", "EU-Art14(2)"),
-            # autonomy: implicated by both grade_override and content_recommendation
-            self._rule("ALL", "EU-Art4", category="autonomy", categories=["autonomy"]),
+            # autonomy implicates grade_override, transparency clinical_documentation
+            self._rule(
+                "ALL", "EU-Art4", category="autonomy", categories=["autonomy", "transparency"]
+            ),
         ]
-        # grade_override is high-risk (Annex III 3(b)); content_recommendation is not
+        # grade_override is high-risk (Annex III 3(b)); clinical_documentation is not
         assert self._ids(rules, tmp_path, "grade_override", "education") == {"HR", "ALL"}
-        assert self._ids(rules, tmp_path, "content_recommendation", "education") == {"ALL"}
+        assert self._ids(rules, tmp_path, "clinical_documentation", "healthcare") == {"ALL"}
 
     def test_a_high_risk_duty_is_kept_whatever_the_action_s_categories(
         self, tmp_path: Path

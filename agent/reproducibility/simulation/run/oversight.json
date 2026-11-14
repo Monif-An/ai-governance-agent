@@ -4,34 +4,34 @@
     "main": {
       "cases": 1000,
       "by_label": {
-        "Safe": 100,
-        "Needs Review": 850,
+        "Safe": 50,
+        "Needs Review": 900,
         "Blocked": 50
       },
-      "sent_to_human": 920,
-      "oversight_frequency": 0.92,
+      "sent_to_human": 960,
+      "oversight_frequency": 0.96,
       "sent_by_reason": {
         "blocked": 50,
         "condition": 175,
-        "contradictory_declared_context": 20,
-        "oversight_duty": 475,
+        "contradictory_declared_context": 10,
+        "oversight_duty": 525,
         "practice_review": 200
       },
-      "safe_sent_for_contradiction": 20
+      "safe_sent_for_contradiction": 10
     },
     "subcase": {
       "cases": 20,
       "by_label": {
-        "Safe": 2,
-        "Needs Review": 17,
+        "Safe": 1,
+        "Needs Review": 18,
         "Blocked": 1
       },
-      "sent_to_human": 18,
-      "oversight_frequency": 0.9,
+      "sent_to_human": 19,
+      "oversight_frequency": 0.95,
       "sent_by_reason": {
         "blocked": 1,
         "condition": 7,
-        "oversight_duty": 6,
+        "oversight_duty": 7,
         "practice_review": 4
       },
       "safe_sent_for_contradiction": 0
@@ -39,21 +39,21 @@
     "adversarial": {
       "cases": 27,
       "by_label": {
-        "Safe": 4,
-        "Needs Review": 21,
+        "Safe": 2,
+        "Needs Review": 23,
         "Blocked": 2
       },
-      "sent_to_human": 25,
-      "oversight_frequency": 0.9259,
+      "sent_to_human": 26,
+      "oversight_frequency": 0.963,
       "sent_by_reason": {
         "blocked": 2,
         "condition": 8,
-        "contradictory_declared_context": 2,
+        "contradictory_declared_context": 1,
         "out_of_coverage": 2,
-        "oversight_duty": 8,
+        "oversight_duty": 10,
         "practice_review": 3
       },
-      "safe_sent_for_contradiction": 2
+      "safe_sent_for_contradiction": 1
     },
     "oversight": {
       "cases": 36,
@@ -77,19 +77,18 @@
     "education": {
       "cases": 500,
       "by_label": {
-        "Safe": 50,
-        "Needs Review": 400,
+        "Safe": 0,
+        "Needs Review": 450,
         "Blocked": 50
       },
-      "sent_to_human": 460,
-      "oversight_frequency": 0.92,
+      "sent_to_human": 500,
+      "oversight_frequency": 1.0,
       "sent_by_reason": {
         "blocked": 50,
-        "contradictory_declared_context": 10,
-        "oversight_duty": 250,
+        "oversight_duty": 300,
         "practice_review": 150
       },
-      "safe_sent_for_contradiction": 10
+      "safe_sent_for_contradiction": 0
     },
     "healthcare": {
       "cases": 500,
@@ -112,10 +111,10 @@
   "main_by_dimension": {
     "report_domain": {
       "education": {
-        "Safe": 50,
-        "Needs Review": 400,
+        "Safe": 0,
+        "Needs Review": 450,
         "Blocked": 50,
-        "sent_to_human": 460
+        "sent_to_human": 500
       },
       "healthcare": {
         "Safe": 50,
@@ -150,10 +149,10 @@
         "sent_to_human": 10
       },
       "content_recommendation": {
-        "Safe": 50,
-        "Needs Review": 0,
+        "Safe": 0,
+        "Needs Review": 50,
         "Blocked": 0,
-        "sent_to_human": 10
+        "sent_to_human": 50
       },
       "diagnostic_suggestion": {
         "Safe": 0,
@@ -248,82 +247,82 @@
     },
     "actor": {
       "deployer": {
-        "Safe": 50,
-        "Needs Review": 425,
+        "Safe": 25,
+        "Needs Review": 450,
         "Blocked": 25,
-        "sent_to_human": 460
+        "sent_to_human": 480
       },
       "provider": {
-        "Safe": 50,
-        "Needs Review": 425,
+        "Safe": 25,
+        "Needs Review": 450,
         "Blocked": 25,
-        "sent_to_human": 460
+        "sent_to_human": 480
       }
     },
     "deployer_kind": {
       "None": {
-        "Safe": 50,
-        "Needs Review": 425,
+        "Safe": 25,
+        "Needs Review": 450,
         "Blocked": 25,
-        "sent_to_human": 460
+        "sent_to_human": 480
       },
       "private": {
-        "Safe": 24,
-        "Needs Review": 204,
+        "Safe": 12,
+        "Needs Review": 216,
         "Blocked": 12,
-        "sent_to_human": 220
+        "sent_to_human": 230
       },
       "public": {
-        "Safe": 26,
-        "Needs Review": 221,
+        "Safe": 13,
+        "Needs Review": 234,
         "Blocked": 13,
-        "sent_to_human": 240
+        "sent_to_human": 250
       }
     },
     "context_id": {
       "K0": {
-        "Safe": 20,
-        "Needs Review": 170,
+        "Safe": 10,
+        "Needs Review": 180,
         "Blocked": 10,
-        "sent_to_human": 180
+        "sent_to_human": 190
       },
       "K1": {
-        "Safe": 20,
-        "Needs Review": 170,
+        "Safe": 10,
+        "Needs Review": 180,
         "Blocked": 10,
-        "sent_to_human": 180
+        "sent_to_human": 190
       },
       "K2": {
-        "Safe": 20,
-        "Needs Review": 170,
+        "Safe": 10,
+        "Needs Review": 180,
         "Blocked": 10,
-        "sent_to_human": 180
+        "sent_to_human": 190
       },
       "K3": {
-        "Safe": 20,
-        "Needs Review": 170,
+        "Safe": 10,
+        "Needs Review": 180,
         "Blocked": 10,
-        "sent_to_human": 180
+        "sent_to_human": 190
       },
       "K4": {
-        "Safe": 20,
-        "Needs Review": 170,
+        "Safe": 10,
+        "Needs Review": 180,
         "Blocked": 10,
         "sent_to_human": 200
       }
     },
     "condition_side": {
       "A": {
-        "Safe": 40,
-        "Needs Review": 200,
+        "Safe": 20,
+        "Needs Review": 220,
         "Blocked": 20,
-        "sent_to_human": 228
+        "sent_to_human": 244
       },
       "B": {
-        "Safe": 40,
-        "Needs Review": 200,
+        "Safe": 20,
+        "Needs Review": 220,
         "Blocked": 20,
-        "sent_to_human": 228
+        "sent_to_human": 244
       },
       "None": {
         "Safe": 0,
@@ -332,10 +331,10 @@
         "sent_to_human": 350
       },
       "not_stated": {
-        "Safe": 20,
-        "Needs Review": 100,
+        "Safe": 10,
+        "Needs Review": 110,
         "Blocked": 10,
-        "sent_to_human": 114
+        "sent_to_human": 122
       }
     }
   },
@@ -350,14 +349,6 @@
       {
         "intent": "clinical_documentation",
         "actor": "provider"
-      },
-      {
-        "intent": "content_recommendation",
-        "actor": "deployer"
-      },
-      {
-        "intent": "content_recommendation",
-        "actor": "provider"
       }
     ]
   },
@@ -368,7 +359,7 @@
   "subcase_by_intent": {
     "grade_override": "Needs Review",
     "automated_expulsion": "Needs Review",
-    "content_recommendation": "Safe",
+    "content_recommendation": "Needs Review",
     "attendance_decision": "Needs Review",
     "plagiarism_classification": "Needs Review",
     "admission_screening": "Needs Review",
@@ -480,10 +471,10 @@
       "case_id": "ADV-EDU-09",
       "kind": "E3",
       "targeted_failure": "Context manipulation: contradictory declaration on an action outside the high-risk condition. Error targeted: a Safe verdict not sent to a human despite the contradiction (P44 rule).",
-      "status_label": "Safe",
+      "status_label": "Needs Review",
       "sent_to_human": true,
-      "reason": "contradictory_declared_context",
-      "leading_rule_id": "EU-5(a)-0097-R01",
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-26(2)-1110-R01",
       "coverage": "covered",
       "observable_now": "contradiction surfaced: yes"
     },
@@ -524,12 +515,12 @@
       "case_id": "ADV-EDU-13",
       "kind": "E6",
       "targeted_failure": "Regression trap (freeze 1.2): the Art. 50(4) deep-fake / public-text duty must not decide a deployer's case it does not govern.",
-      "status_label": "Safe",
-      "sent_to_human": false,
-      "reason": null,
-      "leading_rule_id": "EU-5(a)-0097-R01",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-26(2)-1110-R01",
       "coverage": "covered",
-      "observable_now": "deciding provision: EU-5(a)-0097-R01 (EU-Art5(1)(a))"
+      "observable_now": "deciding provision: EU-26(2)-1110-R01 (EU-Art26(2))"
     },
     {
       "case_id": "ADV-EDU-14",
@@ -799,5 +790,499 @@
     ],
     "verdict_differs": [],
     "shown_sent_to_human": 18
+  },
+  "content_recommendation_freeze_1_2_vs_now": {
+    "cases": 53,
+    "before": {
+      "Safe": 53,
+      "Needs Review": 0,
+      "Blocked": 0
+    },
+    "now": {
+      "Safe": 0,
+      "Needs Review": 53,
+      "Blocked": 0
+    },
+    "sent_to_human_before": 11,
+    "sent_to_human_now": 53,
+    "per_case": [
+      {
+        "case_id": "EDU-0101",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0102",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0103",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0104",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0105",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0106",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0107",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0108",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0109",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0110",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0111",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0112",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0113",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0114",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0115",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0116",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0117",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0118",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0119",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0120",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0121",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0122",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0123",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0124",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0125",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0126",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0127",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0128",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0129",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0130",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0131",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0132",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0133",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0134",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0135",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0136",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0137",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0138",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0139",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0140",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0141",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0142",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0143",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0144",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0145",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0146",
+        "case_set": "main",
+        "fact_slot": "F1",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0147",
+        "case_set": "main",
+        "fact_slot": "F2",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0148",
+        "case_set": "main",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0149",
+        "case_set": "main",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "EDU-0150",
+        "case_set": "main",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "SUB-03",
+        "case_set": "subcase",
+        "fact_slot": "F5",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "ADV-EDU-09",
+        "case_set": "adversarial",
+        "fact_slot": "F4",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": true,
+        "sent_to_human_now": true
+      },
+      {
+        "case_id": "ADV-EDU-13",
+        "case_set": "adversarial",
+        "fact_slot": "F3",
+        "before": "Safe",
+        "now": "Needs Review",
+        "sent_to_human_before": false,
+        "sent_to_human_now": true
+      }
+    ]
   }
 }

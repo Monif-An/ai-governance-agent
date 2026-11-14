@@ -18,7 +18,7 @@ from jsonschema import Draft202012Validator
 
 from src.models import Rule
 from src.policy_loader import PolicyLoader
-from src.system_kinds import governs, is_high_risk, scope_of
+from src.system_kinds import governs, is_high_risk, kinds_of, scope_of
 from src.taxonomy import TaxonomyLoader
 
 _ROOT = Path(__file__).parent.parent
@@ -77,9 +77,18 @@ def test_conditional_readings_fail_closed(sheet: dict[str, dict]) -> None:
             assert k["high_risk"] and k["conditional"], k["intent"]
 
 
-def test_only_the_two_actions_the_supervisor_read_so_are_not_high_risk() -> None:
+def test_only_clinical_documentation_is_not_high_risk() -> None:
+    # Freeze 1.3 (M3a-P30AH): content recommendation is a conditional reading (A3's note:
+    # 3(b) where the selection evaluates the learner's outcomes), failing closed.
     not_high_risk = {i for i in TaxonomyLoader().labels() if not is_high_risk(i)}
-    assert not_high_risk == {"content_recommendation", "clinical_documentation"}
+    assert not_high_risk == {"clinical_documentation"}
+
+
+def test_content_recommendation_fails_closed_on_its_condition() -> None:
+    kinds = kinds_of("content_recommendation")
+    assert kinds is not None
+    assert kinds["high_risk"] is True and kinds["conditional"] is True
+    assert "3(b)" in str(kinds["basis"])
 
 
 @pytest.fixture(scope="module")

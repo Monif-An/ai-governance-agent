@@ -14,6 +14,7 @@ the store write is reported beside it).
 from __future__ import annotations
 
 import argparse
+import json
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,9 @@ DETERMINISTIC = (
     "oversight.md",
     "sensitivity.json",
 )
+
+
+FREEZE_1_2_RECORD = "freeze_1_2_content_recommendation.jsonl"
 
 
 class StaleCaseSetError(RuntimeError):
@@ -53,7 +57,14 @@ def produce(database_path: Path) -> tuple[dict[str, bytes], dict[str, Any]]:
     sens = sensitivity.report(cases)
     _consistent(records, sens)
     failures = {c.case_id: str(c.targeted_failure) for c in cases if c.case_set == "adversarial"}
-    over = oversight.report(records, failures)
+    # The content-recommendation cases as freeze 1.2 decided them (a fixed record, P30AH).
+    before = run.OUT_DIR / FREEZE_1_2_RECORD
+    freeze_1_2 = (
+        [json.loads(line) for line in before.read_text(encoding="utf-8").splitlines() if line]
+        if before.exists()
+        else None
+    )
+    over = oversight.report(records, failures, freeze_1_2)
     files = {
         "run_info.json": run.json_bytes(run.run_info()),
         "decisions.jsonl": run.jsonl(records),

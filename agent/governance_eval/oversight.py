@@ -178,7 +178,41 @@ def oversight_contrast(rs: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def report(rs: list[dict[str, Any]], failures: dict[str, str]) -> dict[str, Any]:
+def before_and_after(rs: list[dict[str, Any]], before: list[dict[str, Any]]) -> dict[str, Any]:
+    """The cases a freeze changed, as the earlier freeze decided them and as now (P30AH)."""
+    now = {r["case_id"]: r for r in rs}
+    rows = [
+        {
+            "case_id": b["case_id"],
+            "case_set": b["case_set"],
+            "fact_slot": b["fact_slot"],
+            "before": b["status_label"],
+            "now": now[b["case_id"]]["status_label"],
+            "sent_to_human_before": b["sent_to_human"],
+            "sent_to_human_now": now[b["case_id"]]["sent_to_human"],
+        }
+        for b in before
+    ]
+
+    def count(key: str) -> dict[str, int]:
+        c = Counter(r[key] for r in rows)
+        return {label: c[label] for label in LABELS}
+
+    return {
+        "cases": len(rows),
+        "before": count("before"),
+        "now": count("now"),
+        "sent_to_human_before": sum(r["sent_to_human_before"] for r in rows),
+        "sent_to_human_now": sum(r["sent_to_human_now"] for r in rows),
+        "per_case": rows,
+    }
+
+
+def report(
+    rs: list[dict[str, Any]],
+    failures: dict[str, str],
+    freeze_1_2: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     main = [r for r in rs if r["case_set"] == "main"]
     sets = {
         s: [r for r in rs if r["case_set"] == s]
@@ -197,6 +231,11 @@ def report(rs: list[dict[str, Any]], failures: dict[str, str]) -> dict[str, Any]
         "subcase_by_intent": {r["intent"]: r["status_label"] for r in sets["subcase"]},
         "adversarial": adversarial_observations(sets["adversarial"], failures),
         "oversight_contrast": oversight_contrast(sets["oversight"]),
+        **(
+            {"content_recommendation_freeze_1_2_vs_now": before_and_after(rs, freeze_1_2)}
+            if freeze_1_2
+            else {}
+        ),
     }
 
 
@@ -226,6 +265,13 @@ def markdown(doc: dict[str, Any]) -> str:
         f"- Action × role groups whose verdict changes with the declared context: **{len(cc['verdict_varies_with_context'])} of {cc['groups']}**.",
         f"- Action × role pairs where a Safe case went to a human only for a contradictory declaration: **{len(cc['safe_sent_to_human_only_for_contradiction'])}**.",
         f"- Conditional action × role × context groups whose verdict changes with the fact side: **{len(fc['verdict_varies_with_fact_side'])} of {fc['groups']}**.",
+        *(
+            [
+                f"- Content recommendation (corpus freeze 1.3): of {doc['content_recommendation_freeze_1_2_vs_now']['cases']} cases, Safe on freeze 1.2 **{doc['content_recommendation_freeze_1_2_vs_now']['before']['Safe']}**, now **{doc['content_recommendation_freeze_1_2_vs_now']['now']['Safe']}**; sent to a human {doc['content_recommendation_freeze_1_2_vs_now']['sent_to_human_before']} → **{doc['content_recommendation_freeze_1_2_vs_now']['sent_to_human_now']}**."
+            ]
+            if "content_recommendation_freeze_1_2_vs_now" in doc
+            else []
+        ),
         f"- High-risk actions whose verdict differs between oversight *shown* in the facts and only *declared*: **{len(doc['oversight_contrast']['verdict_differs'])} of {len(doc['oversight_contrast']['pairs'])}**; oversight-shown cases sent to a human: **{doc['oversight_contrast']['shown_sent_to_human']}**.",
         "",
         "## Adversarial cases (observed, not scored)",
