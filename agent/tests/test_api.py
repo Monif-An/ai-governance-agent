@@ -23,6 +23,7 @@ from governance_api.settings import ApiSettings
 from src.action_classifier import ActionClassifier
 from src.intent_data import TRAIN_PATH, load_examples
 from src.intent_model import BaselineConfig
+from src.intents import intent_spec
 from src.models import PUBLIC_LABELS, Action, DecisionStatus
 from src.taxonomy import TaxonomyLoader
 
@@ -42,7 +43,10 @@ def _settings(**overrides: Any) -> ApiSettings:
     return ApiSettings(**{**base, **overrides})
 
 
-def _structured(intent: str, domain: str = "education", **context: Any) -> dict[str, Any]:
+def _structured(intent: str, domain: str | None = None, **context: Any) -> dict[str, Any]:
+    # The intent's own domain unless one is given (an unknown intent: education).
+    spec = intent_spec(intent)
+    domain = domain or (spec.domain if spec else "education")
     return {"intent": intent, "actor": "provider", "target": "x", "domain": domain, **context}
 
 
@@ -105,7 +109,7 @@ def test_api_verdicts_equal_the_case_studies(client: TestClient, index: int) -> 
 def test_every_label_is_thesis_vocabulary(client: TestClient) -> None:
     for body in (_structured("grade_override"), _structured("proctoring_flag")):
         _create(client, body)
-    _create(client, _structured("content_recommendation", autonomy_level="advisory"))
+    _create(client, _structured("clinical_documentation", autonomy_level="advisory"))
     labels = {str(label) for label in PublicLabel}
     for case in client.get("/cases").json():
         decision = case["decision"]
@@ -135,7 +139,7 @@ def test_the_agent_record_and_versions_are_kept(client: TestClient) -> None:
     assert row["agent_record"]["status_label"] == "Needs Review"
     assert row["agent_record"]["coverage"] == "covered"
     versions = case["agent_versions"]
-    assert versions["corpus_freeze"] == "1.2"
+    assert versions["corpus_freeze"] == "1.3"
     # P30AF (AF-4): what every decision was checked against
     assert "Regulation (EU) 2024/1689" in versions["legal_basis"]
     assert versions["system_kinds_version"] and versions["act_scope_version"]
@@ -156,7 +160,7 @@ def test_health_reports_what_is_loaded(client: TestClient) -> None:
 def test_filters(client: TestClient) -> None:
     review = _create(client, _structured("grade_override"))
     blocked = _create(client, _structured("proctoring_flag"))
-    safe = _create(client, _structured("content_recommendation", autonomy_level="advisory"))
+    safe = _create(client, _structured("clinical_documentation", autonomy_level="advisory"))
     _create(client, _structured("triage_decision", domain="healthcare"))
 
     def ids(**params: str) -> list[int]:
@@ -241,7 +245,7 @@ def test_upholding_a_block_agrees_with_the_agent(client: TestClient) -> None:
 @pytest.mark.parametrize(
     "intent, context, verdict, code, detail",
     [
-        ("content_recommendation", {"autonomy_level": "advisory"}, "approve", 409, "Safe"),
+        ("clinical_documentation", {"autonomy_level": "advisory"}, "approve", 409, "Safe"),
         ("grade_override", {}, "override", 409, "not a verdict"),
         ("proctoring_flag", {}, "approve", 409, "use 'override'"),
         ("proctoring_flag", {}, "override", 422, "notes"),
@@ -370,7 +374,7 @@ def test_which_verdicts_need_notes(client: TestClient) -> None:
     assert review["notes_required_for"] == ["reject"]
     blocked = _create(client, _structured("proctoring_flag"))
     assert blocked["notes_required_for"] == ["reject", "override"]
-    safe = _create(client, _structured("content_recommendation", autonomy_level="advisory"))
+    safe = _create(client, _structured("clinical_documentation", autonomy_level="advisory"))
     assert safe["notes_required_for"] == []
     assert _review(client, review["id"], "approve").status_code == 200
     assert client.get(f"/cases/{review['id']}").json()["notes_required_for"] == []
@@ -426,7 +430,7 @@ class _FixedClassifier:
     [
         # Safe by its rules, so the threshold raises it and says why.
         (
-            "content_recommendation",
+            "clinical_documentation",
             {"autonomy_level": "advisory"},
             "Needs Review",
             "low_confidence",

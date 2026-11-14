@@ -78,7 +78,7 @@ def outputs(tmp_path_factory: pytest.TempPathFactory) -> list[tuple[str, Decisio
     rules.write_text(json.dumps(_TRANSPARENCY_ONLY), encoding="utf-8")
     small = PolicyLoader(rules_path=rules)
     plain = DecisionEngine(RuleEngine(small)).classify(
-        Action(intent="content_recommendation", actor="provider", target="x", domain="education")
+        Action(intent="clinical_documentation", actor="provider", target="x", domain="healthcare")
     )
     results.append(("transparency-only corpus", plain, ExplainerModule(small).explain(plain)))
     # P30AF: the accepted declaration needs an advisory intent that is not high-risk and an
@@ -89,10 +89,10 @@ def outputs(tmp_path_factory: pytest.TempPathFactory) -> list[tuple[str, Decisio
     )
     with_oversight = PolicyLoader(rules_path=oversight)
     advisory = Action(
-        intent="content_recommendation",
+        intent="clinical_documentation",
         actor="provider",
         target="x",
-        domain="education",
+        domain="healthcare",
         payload={"autonomy_level": "advisory"},
     )
     accepted = DecisionEngine(RuleEngine(with_oversight)).classify(advisory)
@@ -131,11 +131,11 @@ def outputs(tmp_path_factory: pytest.TempPathFactory) -> list[tuple[str, Decisio
         run(
             "low_confidence",
             Action(
-                # P30AF: an intent that is Safe on its own (feedback is high-risk now)
-                intent="content_recommendation",
+                # P30AF, P30AH: the one intent that is Safe on its own
+                intent="clinical_documentation",
                 actor="provider",
                 target="x",
-                domain="education",
+                domain="healthcare",
                 payload={"autonomy_level": "advisory"},
                 intent_confidence=0.1,
             ),

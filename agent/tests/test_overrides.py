@@ -304,7 +304,7 @@ class TestOverlayOff:
         # The anchor case (an advisory intent declared advisory) is Safe under the
         # regulation; with the overlay OFF it stays Safe.
         eng = _engine(None)
-        d = eng.classify(_action("content_recommendation", autonomy_level="advisory"))
+        d = eng.classify(_action("clinical_documentation", "healthcare", autonomy_level="advisory"))
         assert d.status == DecisionStatus.approved
         assert not any(c.startswith(CITATION_PREFIX) for c in d.cited_rules)
 
@@ -313,20 +313,25 @@ class TestTightenOnly:
     def test_safe_anchor_floored_to_review(self, tmp_path):
         # P30I anchor: the regulation says Safe -> local policy floors to Needs Review.
         # (P30AC: a declared grade_override is no longer Safe; P30AF: feedback generation
-        # is a high-risk system, so the anchor is content recommendation, not high-risk.)
+        # is a high-risk system; P30AH: so is content recommendation when its condition is not
+        # stated, so the anchor is clinical documentation, not high-risk.)
         p = _write(
             tmp_path,
             [
                 {
                     "id": "content-review",
-                    "match": {"intent": "content_recommendation"},
+                    "match": {"intent": "clinical_documentation"},
                     "force": "escalated",
                     "reason": "explainability check",
                 }
             ],
         )
-        base = _engine(None).classify(_action("content_recommendation", autonomy_level="advisory"))
-        floored = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
+        base = _engine(None).classify(
+            _action("clinical_documentation", "healthcare", autonomy_level="advisory")
+        )
+        floored = _engine(p).classify(
+            _action("clinical_documentation", "healthcare", autonomy_level="advisory")
+        )
         assert base.status == DecisionStatus.approved
         assert floored.status == DecisionStatus.escalated
         assert floored.recommended_human_action  # a human check is requested
@@ -384,13 +389,15 @@ class TestStrictestWins:
                 },
                 {
                     "id": "block-floor",
-                    "match": {"domain": "education"},
+                    "match": {"domain": "healthcare"},
                     "force": "denied",
-                    "reason": "block all education",
+                    "reason": "block all healthcare",
                 },
             ],
         )
-        d = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
+        d = _engine(p).classify(
+            _action("clinical_documentation", "healthcare", autonomy_level="advisory")
+        )
         assert d.status == DecisionStatus.denied
         assert f"{CITATION_PREFIX}:block-floor" in d.cited_rules
         # the weaker matching override is not cited as the winning floor
@@ -404,13 +411,15 @@ class TestProvenance:
             [
                 {
                     "id": "content-review",
-                    "match": {"intent": "content_recommendation"},
+                    "match": {"intent": "clinical_documentation"},
                     "force": "escalated",
                     "reason": "explainability check",
                 }
             ],
         )
-        d = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
+        d = _engine(p).classify(
+            _action("clinical_documentation", "healthcare", autonomy_level="advisory")
+        )
         assert f"{CITATION_PREFIX}:content-review" in d.cited_rules
         assert "organisational policy, not by a regulation" in d.rationale
         assert "content-review" in d.rationale
@@ -488,7 +497,7 @@ class TestConfiguredButMissing:
             warnings.simplefilter("always")
             eng = _engine(missing)
         assert any("not found" in str(w.message) for w in caught)
-        d = eng.classify(_action("content_recommendation", autonomy_level="advisory"))
+        d = eng.classify(_action("clinical_documentation", "healthcare", autonomy_level="advisory"))
         assert d.status == DecisionStatus.approved
 
     def test_absent_default_overlay_stays_silent(self, tmp_path):
@@ -505,7 +514,7 @@ class TestSelective:
     def test_unnamed_intent_keeps_its_safe_verdict_under_the_shipped_overlay(self):
         # F-9 — the selectivity the 70/20/10 target depends on: an overlay floors
         # only the cases it names, so a genuinely benign action still reaches Safe.
-        a = _action("content_recommendation", autonomy_level="human_in_the_loop")
+        a = _action("clinical_documentation", "healthcare", autonomy_level="human_in_the_loop")
         assert _engine(None).classify(a).status == DecisionStatus.approved
         d = _engine(_SHIPPED).classify(a)
         assert d.status == DecisionStatus.approved
@@ -524,13 +533,15 @@ class TestExplanationProvenance:
             [
                 {
                     "id": "content-review",
-                    "match": {"intent": "content_recommendation"},
+                    "match": {"intent": "clinical_documentation"},
                     "force": force,
                     "reason": "Explainability review: a human confirms the basis.",
                 }
             ],
         )
-        d = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
+        d = _engine(p).classify(
+            _action("clinical_documentation", "healthcare", autonomy_level="advisory")
+        )
         return d, _explainer(p).explain(d)
 
     def test_local_policy_is_cited_and_leads_the_citations(self, tmp_path):
@@ -574,13 +585,15 @@ class TestExplanationProvenance:
             [
                 {
                     "id": "content-review",
-                    "match": {"intent": "content_recommendation"},
+                    "match": {"intent": "clinical_documentation"},
                     "force": "escalated",
                     "reason": "Explainability review.",
                 }
             ],
         )
-        d = _engine(p).classify(_action("content_recommendation", autonomy_level="advisory"))
+        d = _engine(p).classify(
+            _action("clinical_documentation", "healthcare", autonomy_level="advisory")
+        )
         e = _explainer(None).explain(d)
         assert e.citations[0].rule_id == f"{CITATION_PREFIX}:content-review"
         assert "organisational policy, not by a regulation" in e.summary

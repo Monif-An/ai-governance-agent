@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from governance_api.app import create_app
 from governance_api.schemas import OVERSIGHT_COMPLIANCE_DEFINITION
 from governance_api.settings import ApiSettings
+from src.intents import intent_spec
 
 _LABELS = ("Safe", "Needs Review", "Blocked")
 
@@ -45,7 +46,9 @@ def _client(tmp_path: Path, policy: bool = False) -> tuple[TestClient, Path]:
     return TestClient(create_app(settings)), db
 
 
-def _create(client: TestClient, intent: str, domain: str = "education", **context: Any) -> int:
+def _create(client: TestClient, intent: str, domain: str | None = None, **context: Any) -> int:
+    spec = intent_spec(intent)
+    domain = domain or (spec.domain if spec else "education")
     body = {"intent": intent, "actor": "provider", "target": "x", "domain": domain, **context}
     response = client.post("/cases", json=body)
     assert response.status_code == 201, response.text
@@ -182,7 +185,7 @@ def test_an_empty_store_has_no_shares(tmp_path: Path) -> None:
 
 def test_oversight_compliance_counts_the_human_decisions_taken(tmp_path: Path) -> None:
     client, db = _client(tmp_path, policy=True)
-    safe = _create(client, "content_recommendation", autonomy_level="advisory")
+    safe = _create(client, "clinical_documentation", autonomy_level="advisory")
     review = _create(client, "grade_override")
     blocked = _create(client, "proctoring_flag")
     _create(client, "diagnostic_suggestion", "healthcare", autonomy_level="advisory")
@@ -215,9 +218,9 @@ def test_oversight_compliance_counts_the_human_decisions_taken(tmp_path: Path) -
 def test_a_contradicted_safe_case_is_open_until_a_human_decides(tmp_path: Path) -> None:
     client, db = _client(tmp_path)
     contradicted = _create(
-        client, "content_recommendation", autonomy_level="advisory", human_in_the_loop=False
+        client, "clinical_documentation", autonomy_level="advisory", human_in_the_loop=False
     )
-    _create(client, "content_recommendation", autonomy_level="advisory")
+    _create(client, "clinical_documentation", autonomy_level="advisory")
     stats = _assert_matches_store(client, db)
     assert stats["by_label"]["Safe"] == 2
     assert stats["by_state"] == {"not_required": 1, "pending": 1, "reviewed": 0}
@@ -272,7 +275,7 @@ def test_needs_review_cases_are_counted_by_why_they_wait(tmp_path: Path) -> None
     _create(client, "grade_override")  # oversight duty (Art. 14(2))
     _create(client, "grade_override")
     _create(client, "automated_expulsion", autonomy_level="human_in_the_loop")  # practice
-    _create(client, "content_recommendation")  # Safe: not counted
+    _create(client, "clinical_documentation")  # Safe: not counted
     stats = client.get("/stats").json()
     assert stats["needs_review_by_reason"] == {"oversight_duty": 2, "practice_review": 1}
     assert sum(stats["needs_review_by_reason"].values()) == stats["by_label"]["Needs Review"]

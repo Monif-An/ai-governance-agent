@@ -115,13 +115,15 @@ is never approved by default: no rule could be checked for it, so it is held for
 of the EU AI Act that holds it governs the kind of system the action is. Two curated tables,
 read by the supervisor (`docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.*`) and
 built by `scripts/build_system_kinds.py`, say which: `corpus/taxonomy/system_kinds.json`
-(18 of the 20 actions are high-risk, on an Annex III point or Art. 6(1) with the Medical
+(19 of the 20 actions are high-risk, on an Annex III point or Art. 6(1) with the Medical
 Device Regulation; where a reading depends on facts the case does not give, the action is
 treated as high-risk) and `corpus/taxonomy/act_scope.json` (Chapter III, Arts. 60–61, 63,
 71–73 and 86 govern high-risk systems; Art. 50 its own types; Chapter V general-purpose
-models; the authorities' chapters no operator). Content recommendation and clinical
-documentation are not high-risk, and no duty requiring oversight governs them: they are
-**Safe**, and the rationale says why. A high-risk action carries the high-risk duties
+models; the authorities' chapters no operator). Clinical documentation is not high-risk,
+and no duty requiring oversight governs it: it is **Safe**, and the rationale says why.
+Content recommendation is high-risk where the selection is driven by evaluating the
+learner's outcomes (Annex III 3(b)); the case does not say so, so it is treated as
+high-risk (corpus freeze 1.3). A high-risk action carries the high-risk duties
 whatever its categories, and among its oversight duties the party's own article leads
 (Art. 14 for a provider, Art. 26 for a deployer).
 
