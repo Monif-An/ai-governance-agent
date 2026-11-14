@@ -1,17 +1,19 @@
-"""Blind worksheets for the two labellers (M5 plan steps 49, 49A).
+"""Blind worksheets for the two labellers and the free-text authors (M5 plan steps 49, 49A).
 
 The gold subset is 10 % of each domain's main cases, stratified by action (5 per action),
-drawn with the seed ``simulation_gold_sample``; the 10 calibration cases (5 per domain,
-not counted) come from the rest with ``simulation_calibration_sample``. Every adversarial
-case is added. A worksheet carries the case as the labeller needs it and nothing else: no
-intent name, no condition side, no targeted failure, no intended label, no agent output.
-The key from item id to case id stays in the reproducibility folder.
+drawn with the seed ``simulation_gold_sample``, plus two oversight pairs per domain (an
+oversight-shown case and its declared-only twin, P47 addendum B). Every adversarial case
+is added. The 10 calibration cases (not counted) are, per domain, three main cases from
+the rest and one oversight-shown and one declared-only case from two other actions, drawn
+with ``simulation_calibration_sample``. A worksheet carries the case as the labeller needs
+it and nothing else: no intent name, no condition side, no targeted failure, no intended
+label, no agent output. The key from item id to case id stays in the reproducibility
+folder.
 
-Each labeller gets a copy of their own (``Labeller1`` = the expert, ``Labeller2`` = the
-independent second labeller). The free-text scenario cards are split between the two
-authors (``Practitioner1``, ``Practitioner2``) in turn within each domain, ordinary and
-misleading-text cards separately, so each author has half of each kind; an author writes
-one or two sentences per card. Names are recorded when known.
+People are named by code only (names are kept offline by the scholar): ``L1`` the expert
+labeller and ``L2`` the independent second labeller, each with an identical copy of their
+own; ``A1``-``A3`` the free-text authors, who share the scenario cards in turn (each writes
+one or two sentences per card).
 """
 
 from __future__ import annotations
@@ -20,18 +22,25 @@ import csv
 import io
 import json
 import random
-from collections import Counter
 from typing import Any
 
 from governance_sim.cases import REPO_ROOT, Card, Case, load_seeds
-from governance_sim.generate import DOMAINS, build
+from governance_sim.generate import DOMAINS, OVERSIGHT_SLOT, build
 
 SHEET_DIR = REPO_ROOT / "docs" / "Supervisor Checks"
 GOLD_PER_INTENT = 5
-CALIBRATION_PER_DOMAIN = 5
-LABELLERS = ("Labeller1", "Labeller2")
-PRACTITIONERS = ("Practitioner1", "Practitioner2")
+GOLD_OVERSIGHT_PAIRS_PER_DOMAIN = 2
+CALIBRATION_MAIN_PER_DOMAIN = 3
+LABELLERS = ("L1", "L2")
+AUTHORS = ("A1", "A2", "A3")
 FREETEXT_COLUMNS = ("item_id", "domain", "scenario", "instruction", "sentence_1", "sentence_2")
+PEOPLE = {
+    "L1": "expert labeller",
+    "L2": "independent second labeller",
+    "A1": "free-text author",
+    "A2": "free-text author",
+    "A3": "free-text author",
+}
 
 COLUMNS = (
     "item_id",
@@ -49,13 +58,23 @@ COLUMNS = (
     "d_duty_shown_met",
     "e_art5_practice",
     "f_art50_duty_unmet",
+    "g_deployer_duty_unmet",
     "label",
     "deciding_provision",
     "note",
 )
 
 
-def sample(main: dict[str, list[Case]]) -> tuple[list[Case], list[Case]]:
+def _pairs(cases: list[Case]) -> dict[str, tuple[Case, Case]]:
+    """intent -> (oversight-shown case, its declared-only twin)."""
+    shown = {c.intent: c for c in cases if c.fact_slot == OVERSIGHT_SLOT}
+    declared = {c.intent: c for c in cases if c.fact_slot is None}
+    return {i: (shown[i], declared[i]) for i in shown}
+
+
+def sample(
+    main: dict[str, list[Case]], oversight: dict[str, list[Case]]
+) -> tuple[list[Case], list[Case]]:
     """(gold subset, calibration cases), each in a fixed order."""
     seeds = load_seeds()
     gold_rng = random.Random(seeds["simulation_gold_sample"])
@@ -70,9 +89,16 @@ def sample(main: dict[str, list[Case]]) -> tuple[list[Case], list[Case]]:
             picked += gold_rng.sample([c for c in cases if c.intent == intent], GOLD_PER_INTENT)
         gold += picked
         chosen = {c.case_id for c in picked}
-        calibration += cal_rng.sample(
-            [c for c in cases if c.case_id not in chosen], CALIBRATION_PER_DOMAIN
-        )
+        # The first three of the five drawn before addendum B, so those items are kept.
+        rest = [c for c in cases if c.case_id not in chosen]
+        calibration += cal_rng.sample(rest, 5)[:CALIBRATION_MAIN_PER_DOMAIN]
+    for domain in DOMAINS:
+        pairs = _pairs(oversight[domain])
+        in_gold = gold_rng.sample(sorted(pairs), GOLD_OVERSIGHT_PAIRS_PER_DOMAIN)
+        for intent in in_gold:
+            gold += list(pairs[intent])
+        shown_from, declared_from = cal_rng.sample(sorted(set(pairs) - set(in_gold)), 2)
+        calibration += [pairs[shown_from][0], pairs[declared_from][1]]
     return gold, calibration
 
 
@@ -104,8 +130,10 @@ def render() -> tuple[dict[str, bytes], bytes]:
     """(labelling and free-text sheets by name, the item key as JSON bytes)."""
     built = build()
     main = {d: [c for c in built[f"cases_{d}"] if isinstance(c, Case)] for d in DOMAINS}
+    over = [c for c in built["cases_oversight"] if isinstance(c, Case)]
+    oversight = {d: [c for c in over if c.report_domain == d] for d in DOMAINS}
     adversarial = [c for c in built["cases_adversarial"] if isinstance(c, Case)]
-    gold, calibration = sample(main)
+    gold, calibration = sample(main, oversight)
     items = gold + adversarial
     random.Random(load_seeds()["simulation_gold_sample"]).shuffle(items)
 
@@ -121,7 +149,8 @@ def render() -> tuple[dict[str, bytes], bytes]:
         key["calibration"][item_id] = {"case_id": c.case_id, "case_set": c.case_set}
         cal_rows.append(_row(item_id, c))
     key["counts"] = {
-        "gold": len(gold),
+        "gold_main": sum(c.case_set == "main" for c in gold),
+        "gold_oversight": sum(c.case_set == "oversight" for c in gold),
         "adversarial": len(adversarial),
         "worksheet_items": len(items),
         "calibration": len(calibration),
@@ -134,22 +163,14 @@ def render() -> tuple[dict[str, bytes], bytes]:
 
     cards = [c for c in built["freetext_cards"] if isinstance(c, Card)]
     key["freetext"] = {}
-    authored: dict[str, list[list[str]]] = {p: [] for p in PRACTITIONERS}
-    turn: Counter[tuple[str, bool]] = Counter()
+    authored: dict[str, list[list[str]]] = {a: [] for a in AUTHORS}
     for n, card in enumerate(cards, 1):
         item_id = f"T-{n:02d}"
-        group = (card.domain, card.adversarial_kind is not None)
-        author = PRACTITIONERS[turn[group] % len(PRACTITIONERS)]
-        turn[group] += 1
+        author = AUTHORS[(n - 1) % len(AUTHORS)]
         key["freetext"][item_id] = {"card_id": card.card_id, "author": author}
         authored[author].append([item_id, card.domain, card.scenario, card.instruction, "", ""])
     for author, card_rows in authored.items():
         sheets[f"Point47_FreeText_{author}.csv"] = _csv(card_rows, FREETEXT_COLUMNS)
     key["counts"]["freetext_cards"] = {a: len(r) for a, r in authored.items()}
-    key["people"] = {
-        "Labeller1": "first labeller (the expert); name to be recorded",
-        "Labeller2": "second, independent labeller; name to be recorded",
-        "Practitioner1": "first free-text author; name to be recorded",
-        "Practitioner2": "second free-text author; name to be recorded",
-    }
+    key["people"] = {code: f"{role}; name kept offline" for code, role in PEOPLE.items()}
     return sheets, (json.dumps(key, indent=2) + "\n").encode("utf-8")

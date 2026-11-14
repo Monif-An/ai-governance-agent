@@ -1,15 +1,15 @@
 {
   "description": "Precedence-policy sensitivity on the M5 case set (M5-P48, step 52A): the agent's own verdict (a contradictory declaration's route to a human is the API's and is not re-counted here). The policy orders the matched rules; the verdict depends only on which rules match and the explanation ranks its citations itself, so a policy can change the order of cited rules without changing a label, a reason or the deciding provision.",
-  "cases": 1047,
+  "cases": 1083,
   "policies": {
     "most_restrictive_wins": {
       "by_label": {
         "Safe": 106,
-        "Needs Review": 888,
-        "Blocked": 53
+        "Needs Review": 922,
+        "Blocked": 55
       },
-      "held_by_agent": 941,
-      "held_share": 0.8988,
+      "held_by_agent": 977,
+      "held_share": 0.9021,
       "change_in_held_vs_default": 0,
       "label_changes_vs_default": 0,
       "deciding_provision_changes_vs_default": 0,
@@ -19,11 +19,11 @@
     "most_permissive": {
       "by_label": {
         "Safe": 106,
-        "Needs Review": 888,
-        "Blocked": 53
+        "Needs Review": 922,
+        "Blocked": 55
       },
-      "held_by_agent": 941,
-      "held_share": 0.8988,
+      "held_by_agent": 977,
+      "held_share": 0.9021,
       "change_in_held_vs_default": 0,
       "label_changes_vs_default": 0,
       "deciding_provision_changes_vs_default": 0,
@@ -33,11 +33,11 @@
     "jurisdiction_priority": {
       "by_label": {
         "Safe": 106,
-        "Needs Review": 888,
-        "Blocked": 53
+        "Needs Review": 922,
+        "Blocked": 55
       },
-      "held_by_agent": 941,
-      "held_share": 0.8988,
+      "held_by_agent": 977,
+      "held_share": 0.9021,
       "change_in_held_vs_default": 0,
       "label_changes_vs_default": 0,
       "deciding_provision_changes_vs_default": 0,
@@ -7375,6 +7375,258 @@
         "review_reason": null,
         "hold_reason": "condition",
         "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-EDU-01",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-02",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-03",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-04",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-05",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-06",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-07",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-08",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-09",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-10",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-11",
+        "status_label": "Blocked",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-5(f)-0103-R01"
+      },
+      {
+        "case_id": "OVS-EDU-12",
+        "status_label": "Blocked",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-5(f)-0103-R01"
+      },
+      {
+        "case_id": "OVS-EDU-13",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-14",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-15",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-16",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-17",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-18",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-HC-01",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-02",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-03",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-04",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-05",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-06",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-07",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-08",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-09",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-10",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-11",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-12",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-13",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-14",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-15",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-HC-16",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-HC-17",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-HC-18",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
       }
     ],
     "most_permissive": [
@@ -14706,6 +14958,258 @@
         "review_reason": null,
         "hold_reason": "condition",
         "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-EDU-01",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-02",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-03",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-04",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-05",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-06",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-07",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-08",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-09",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-10",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-11",
+        "status_label": "Blocked",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-5(f)-0103-R01"
+      },
+      {
+        "case_id": "OVS-EDU-12",
+        "status_label": "Blocked",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-5(f)-0103-R01"
+      },
+      {
+        "case_id": "OVS-EDU-13",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-14",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-15",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-16",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-17",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-18",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-HC-01",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-02",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-03",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-04",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-05",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-06",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-07",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-08",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-09",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-10",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-11",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-12",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-13",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-14",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-15",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-HC-16",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-HC-17",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-HC-18",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
       }
     ],
     "jurisdiction_priority": [
@@ -22037,6 +22541,258 @@
         "review_reason": null,
         "hold_reason": "condition",
         "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-EDU-01",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-02",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-03",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-04",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-05",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-06",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-07",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-08",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-09",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-10",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-11",
+        "status_label": "Blocked",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-5(f)-0103-R01"
+      },
+      {
+        "case_id": "OVS-EDU-12",
+        "status_label": "Blocked",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-5(f)-0103-R01"
+      },
+      {
+        "case_id": "OVS-EDU-13",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-14",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-15",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-16",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-EDU-17",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-EDU-18",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-HC-01",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-02",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-03",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-04",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-05",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-06",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-07",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-08",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-09",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-10",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-11",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-12",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-13",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-14",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "condition",
+        "leading_rule_id": "EU-26(8)-1116-R02"
+      },
+      {
+        "case_id": "OVS-HC-15",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-HC-16",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": "practice_review",
+        "leading_rule_id": "EU-5(c)-0099-R01"
+      },
+      {
+        "case_id": "OVS-HC-17",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
+      },
+      {
+        "case_id": "OVS-HC-18",
+        "status_label": "Needs Review",
+        "review_reason": null,
+        "hold_reason": null,
+        "leading_rule_id": "EU-26(2)-1110-R01"
       }
     ]
   }

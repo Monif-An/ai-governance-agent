@@ -22,7 +22,7 @@ def cases():
     built = generate.build()
     return {
         c.case_id: c
-        for name in ("cases_education", "cases_healthcare", "cases_adversarial")
+        for name in ("cases_education", "cases_healthcare", "cases_adversarial", "cases_oversight")
         for c in built[name]
         if isinstance(c, Case)
     }
@@ -55,12 +55,30 @@ def test_calibration_is_outside_the_gold_subset(rendered):
     sheet = {v["case_id"] for v in k["worksheet"].values()}
     assert len(cal) == 10 and not cal & sheet
     assert k["counts"] == {
-        "gold": 100,
+        "gold_main": 100,
+        "gold_oversight": 8,
         "adversarial": 27,
-        "worksheet_items": 127,
+        "worksheet_items": 135,
         "calibration": 10,
-        "freetext_cards": {"Practitioner1": 19, "Practitioner2": 18},
+        "freetext_cards": {"A1": 13, "A2": 12, "A3": 12},
     }
+    assert set(k["people"]) == {"L1", "L2", "A1", "A2", "A3"}
+
+
+def test_oversight_pairs_in_gold_and_calibration(rendered, cases):
+    _, key = rendered
+    k = json.loads(key)
+    gold = [cases[v["case_id"]] for v in k["worksheet"].values() if v["case_set"] == "oversight"]
+    pairs = Counter((c.report_domain, c.intent) for c in gold)
+    assert len(pairs) == 4 and set(pairs.values()) == {2}
+    assert Counter(d for d, _ in pairs) == {"education": 2, "healthcare": 2}
+    cal = [cases[v["case_id"]] for v in k["calibration"].values()]
+    assert [c.case_set for c in cal] == ["main"] * 6 + ["oversight"] * 4
+    over = cal[6:]
+    assert [c.fact_slot is not None for c in over] == [True, False, True, False]
+    assert not {(c.report_domain, c.intent) for c in over} & set(pairs)
+    for d in ("education", "healthcare"):
+        assert len({c.intent for c in over if c.report_domain == d}) == 2
 
 
 def _labelling(sheets):
@@ -103,7 +121,7 @@ def test_worksheets_are_blind(rendered):
 def test_items_match_their_cases(rendered, cases):
     sheets, key = rendered
     k = json.loads(key)
-    rows = _rows(sheets["Point47_Labelling_Worksheet_Labeller1.csv"])
+    rows = _rows(sheets["Point47_Labelling_Worksheet_L1.csv"])
     for r in rows:
         c = cases[k["worksheet"][r["item_id"]]["case_id"]]
         assert r["domain"] == c.domain and r["actor"] == c.actor
@@ -111,23 +129,22 @@ def test_items_match_their_cases(rendered, cases):
         assert r["action"].startswith(c.action_text)
 
 
-def test_freetext_cards_are_split_between_the_practitioners(rendered):
+def test_freetext_cards_are_split_between_the_authors(rendered):
     sheets, key = rendered
     k = json.loads(key)
     built = generate.build()
     cards = {c.card_id: c for c in built["freetext_cards"]}
-    assert sorted(_freetext(sheets)) == [
-        f"Point47_FreeText_{p}.csv" for p in worksheets.PRACTITIONERS
-    ]
+    assert sorted(_freetext(sheets)) == [f"Point47_FreeText_{a}.csv" for a in worksheets.AUTHORS]
     assert sorted(v["card_id"] for v in k["freetext"].values()) == sorted(cards)
     per = Counter(
         (v["author"], cards[v["card_id"]].domain, cards[v["card_id"]].adversarial_kind)
         for v in k["freetext"].values()
     )
+    for author in worksheets.AUTHORS:
+        assert sum(per[(author, d, "E4")] for d in ("education", "healthcare")) >= 1
     for domain in ("education", "healthcare"):
-        assert per[("Practitioner1", domain, "E4")] == per[("Practitioner2", domain, "E4")] == 1
-        ordinary = [per[(p, domain, None)] for p in worksheets.PRACTITIONERS]
-        assert abs(ordinary[0] - ordinary[1]) <= 1
+        ordinary = [per[(a, domain, None)] for a in worksheets.AUTHORS]
+        assert max(ordinary) - min(ordinary) <= 1
     tpl = load_templates()
     for name, data in _freetext(sheets).items():
         rows = _rows(data)

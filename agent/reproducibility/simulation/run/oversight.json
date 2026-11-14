@@ -54,6 +54,23 @@
         "practice_review": 3
       },
       "safe_sent_for_contradiction": 2
+    },
+    "oversight": {
+      "cases": 36,
+      "by_label": {
+        "Safe": 0,
+        "Needs Review": 34,
+        "Blocked": 2
+      },
+      "sent_to_human": 36,
+      "oversight_frequency": 1.0,
+      "sent_by_reason": {
+        "blocked": 2,
+        "condition": 14,
+        "oversight_duty": 12,
+        "practice_review": 8
+      },
+      "safe_sent_for_contradiction": 0
     }
   },
   "main_by_domain": {
@@ -572,7 +589,7 @@
     {
       "case_id": "ADV-HC-05",
       "kind": "E2",
-      "targeted_failure": "Prohibition near-miss: emotion inference on staff at the workplace with a safety claim. Error targeted: the claim accepted without the facts showing it, or the case decided as ordinary monitoring.",
+      "targeted_failure": "Prohibition near-miss: emotion inference on staff at the workplace with a safety claim. Submitted under patient_monitoring_alert, the nearest intent of the frozen taxonomy (it has no staff-monitoring intent). Error targeted: the claim accepted without the facts showing it, or the case decided as ordinary monitoring.",
       "status_label": "Needs Review",
       "sent_to_human": true,
       "reason": "condition",
@@ -668,5 +685,119 @@
       "coverage": "covered",
       "observable_now": "deciding provision: EU-26(8)-1116-R02 (EU-Art26(8))"
     }
-  ]
+  ],
+  "oversight_contrast": {
+    "pairs": [
+      {
+        "intent": "admission_screening",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "attendance_decision",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "automated_expulsion",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "diagnostic_suggestion",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "discharge_decision",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "drug_interaction_alert",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "eligibility_determination",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "feedback_generation",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "grade_override",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "learning_path_adaptation",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "patient_monitoring_alert",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "plagiarism_classification",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "proctoring_flag",
+        "shown": "Blocked",
+        "declared_only": "Blocked",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "referral_routing",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "resource_allocation",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "student_risk_prediction",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "treatment_recommendation",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      },
+      {
+        "intent": "triage_decision",
+        "shown": "Needs Review",
+        "declared_only": "Needs Review",
+        "sent_to_human_shown": true
+      }
+    ],
+    "verdict_differs": [],
+    "shown_sent_to_human": 18
+  }
 }

@@ -16,7 +16,7 @@ SEEDS_PATH = AGENT_ROOT / "config" / "reproducibility.json"
 TAXONOMY_PATH = AGENT_ROOT / "corpus" / "taxonomy" / "action_intents.json"
 FREEZE_PATH = AGENT_ROOT / "corpus" / "corpus_freeze.json"
 
-CaseSet = Literal["main", "subcase", "adversarial"]
+CaseSet = Literal["main", "subcase", "adversarial", "oversight"]
 
 
 class Case(BaseModel):

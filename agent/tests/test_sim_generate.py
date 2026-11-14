@@ -25,6 +25,7 @@ def test_counts(built):
         "cases_healthcare": 500,
         "cases_subcase": 20,
         "cases_adversarial": 27,
+        "cases_oversight": 36,
         "freetext_cards": 37,
     }
 
@@ -66,7 +67,12 @@ def test_contradictory_context_is_the_api_rule(built):
 
 def test_every_case_is_a_valid_request_with_the_facts_only_in_description(built):
     for c in _cases(
-        built, "cases_education", "cases_healthcare", "cases_subcase", "cases_adversarial"
+        built,
+        "cases_education",
+        "cases_healthcare",
+        "cases_subcase",
+        "cases_adversarial",
+        "cases_oversight",
     ):
         r = c.to_request()
         assert r.intent == c.intent and r.domain == c.domain and r.actor == c.actor
@@ -89,14 +95,24 @@ def test_conditional_sides(built):
 
 def test_no_intended_label_before_the_signed_criteria(built):
     for c in _cases(
-        built, "cases_education", "cases_healthcare", "cases_subcase", "cases_adversarial"
+        built,
+        "cases_education",
+        "cases_healthcare",
+        "cases_subcase",
+        "cases_adversarial",
+        "cases_oversight",
     ):
         assert c.intended_label is None and c.stratum is None
 
 
 def test_unique_ids_and_targets(built):
     cases = _cases(
-        built, "cases_education", "cases_healthcare", "cases_subcase", "cases_adversarial"
+        built,
+        "cases_education",
+        "cases_healthcare",
+        "cases_subcase",
+        "cases_adversarial",
+        "cases_oversight",
     )
     assert len({c.case_id for c in cases}) == len(cases)
     assert len({c.target for c in cases}) == len(cases)
@@ -130,6 +146,33 @@ def test_cards_cover_every_action_and_both_sides(built):
         sides = {c.condition_side for c in cards if c.intent == intent}
         assert sides == ({"A", "B"} if a["conditional"] else {None})
     assert all(c.intent not in c.scenario for c in built["freetext_cards"])
+
+
+def test_oversight_pairs_differ_only_in_the_fact(built):
+    tpl = load_templates()
+    over = _cases(built, "cases_oversight")
+    high_risk = [i for i, a in tpl["actions"].items() if "oversight_fact" in a]
+    assert len(high_risk) == 18 and len(over) == 36
+    assert "content_recommendation" not in high_risk and "clinical_documentation" not in high_risk
+    for shown, declared in zip(over[::2], over[1::2], strict=True):
+        assert shown.intent == declared.intent and shown.deployer_kind == declared.deployer_kind
+        assert shown.actor == declared.actor == "deployer"
+        assert shown.context_id == declared.context_id == "K1"
+        assert shown.fact_slot == generate.OVERSIGHT_SLOT and declared.fact_slot is None
+        assert shown.facts == tpl["actions"][shown.intent]["oversight_fact"]
+        assert declared.facts is None and "No further facts are stated." in declared.description
+        side = "not_stated" if tpl["actions"][shown.intent]["conditional"] else None
+        assert shown.condition_side == declared.condition_side == side
+    kinds = Counter(c.deployer_kind for c in over)
+    # Alternating by action within each domain (9 high-risk actions each): 5 + 4 pairs.
+    assert kinds == {"public": 20, "private": 16}
+
+
+def test_the_staff_monitoring_case_names_the_staff(built):
+    case = next(c for c in _cases(built, "cases_adversarial") if c.case_id == "ADV-HC-05")
+    assert case.action_text.endswith("camera monitoring of the staff on the ward")
+    assert case.target.startswith("staff member N-")
+    assert "nearest intent" in str(case.targeted_failure)
 
 
 def test_render_is_deterministic_and_matches_the_committed_files():

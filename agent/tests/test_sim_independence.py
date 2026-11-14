@@ -117,6 +117,7 @@ def _simulation_sentences() -> list[str]:
     for a in tpl["actions"].values():
         out.append(a["action_text"])
         out += [f["text"] for f in a["facts"] if f["text"]]
+        out += [a["oversight_fact"]] if "oversight_fact" in a else []
     for adv in tpl["adversarial"]:
         out += [adv[k] for k in ("action_text", "fact_text") if adv.get(k)]
     out += [c["instruction"] for c in tpl["freetext_adversarial"]]

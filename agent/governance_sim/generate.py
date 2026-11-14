@@ -30,6 +30,8 @@ ROLES = ("provider", "deployer")
 CONTEXTS = ("K0", "K1", "K2", "K3", "K4")
 SLOTS = ("F1", "F2", "F3", "F4", "F5")
 DEPLOYER_KINDS = ("public", "private")
+# The fact slot of an oversight-shown case (its declared-only twin has none).
+OVERSIGHT_SLOT = "OS"
 
 
 def _side(action: dict[str, Any], slot: str) -> str | None:
@@ -139,8 +141,11 @@ def build(tpl: dict[str, Any] | None = None) -> dict[str, list[Case] | list[Card
     order = _check_templates(tpl)
     actions = tpl["actions"]
     n_main = len(order) * len(ROLES) * len(CONTEXTS) * len(SLOTS)
+    shown = [(i, d) for i, d in order if "oversight_fact" in actions[i]]
     targets = _Targets(
-        tpl, load_seeds()["simulation_cases"], n_main + len(order) + len(tpl["adversarial"])
+        tpl,
+        load_seeds()["simulation_cases"],
+        n_main + len(order) + len(tpl["adversarial"]) + 2 * len(shown),
     )
 
     main: dict[str, list[Case]] = {d: [] for d in DOMAINS}
@@ -226,11 +231,41 @@ def build(tpl: dict[str, Any] | None = None) -> dict[str, list[Case] | list[Card
             )
         )
 
+    # Addendum B: for each high-risk action, a deployer case whose facts show an assigned
+    # overseer, and its twin with the same declaration (K1) and no such fact.
+    oversight: list[Case] = []
+    per_domain: Counter[str] = Counter()
+    for intent, domain in shown:
+        a = actions[intent]
+        kind = DEPLOYER_KINDS[per_domain[domain] // 2 % 2]
+        for fact in (a["oversight_fact"], None):
+            per_domain[domain] += 1
+            oversight.append(
+                _case(
+                    tpl,
+                    targets,
+                    case_id=f"OVS-{DOMAIN_PREFIX[domain]}-{per_domain[domain]:02d}",
+                    case_set="oversight",
+                    report_domain=domain,
+                    domain=domain,
+                    intent=intent,
+                    actor="deployer",
+                    deployer_kind=kind,
+                    context_id="K1",
+                    action_text=a["action_text"],
+                    target_noun=a["target"],
+                    fact_slot=OVERSIGHT_SLOT if fact else None,
+                    condition_side="not_stated" if a["conditional"] else None,
+                    facts=fact,
+                )
+            )
+
     return {
         "cases_education": main["education"],
         "cases_healthcare": main["healthcare"],
         "cases_subcase": subcase,
         "cases_adversarial": adversarial,
+        "cases_oversight": oversight,
         "freetext_cards": build_cards(tpl, order),
     }
 

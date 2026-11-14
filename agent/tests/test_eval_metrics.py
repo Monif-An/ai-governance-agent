@@ -104,16 +104,17 @@ def _fill(data: bytes, edit=None) -> bytes:
 
 
 def test_a_complete_labelling_sheet_is_read(issued):
-    sheet = issued["Point47_Labelling_Worksheet_Labeller1.csv"]
+    sheet = issued["Point47_Labelling_Worksheet_L1.csv"]
     got = labels.ingest_labelling("L1", _fill(sheet), sheet)
-    assert len(got) == 127
+    assert len(got) == 135
     first = next(iter(got.values()))
     assert first["label"] == "Needs Review" and first["deciding_provision"] == "Art. 26(2)"
     assert first["answers"]["a_kind_of_system"] == "Annex III 3(b)"
+    assert set(first["answers"]) >= {"a_kind_of_system", "g_deployer_duty_unmet"}
 
 
 def test_an_incomplete_or_edited_labelling_sheet_is_refused(issued):
-    sheet = issued["Point47_Labelling_Worksheet_Labeller1.csv"]
+    sheet = issued["Point47_Labelling_Worksheet_L1.csv"]
 
     def blank(n, row):
         if n == 3:
@@ -149,9 +150,9 @@ def test_an_incomplete_or_edited_labelling_sheet_is_refused(issued):
 
 
 def test_freetext_sheets(issued):
-    sheet = issued["Point47_FreeText_Practitioner1.csv"]
-    got = labels.ingest_freetext("P1", _fill(sheet), sheet)
-    assert len(got) == 19 and all(len(v) == 1 for v in got.values())
+    sheet = issued["Point47_FreeText_A1.csv"]
+    got = labels.ingest_freetext("A1", _fill(sheet), sheet)
+    assert len(got) == 13 and all(len(v) == 1 for v in got.values())
 
     def missing(n, row):
         if n == 2:

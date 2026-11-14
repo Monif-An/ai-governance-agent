@@ -15,8 +15,8 @@ from typing import Any
 from governance_sim.worksheets import COLUMNS, FREETEXT_COLUMNS
 
 LABELS = ("Safe", "Needs Review", "Blocked")
-_INPUT = COLUMNS[:9]
-_ANSWERS = COLUMNS[9:15]
+_INPUT = COLUMNS[: COLUMNS.index("a_kind_of_system")]
+_ANSWERS = COLUMNS[COLUMNS.index("a_kind_of_system") : COLUMNS.index("label")]
 
 
 class SheetError(ValueError):

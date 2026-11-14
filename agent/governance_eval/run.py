@@ -26,6 +26,7 @@ CASE_FILES = (
     "cases_healthcare.jsonl",
     "cases_subcase.jsonl",
     "cases_adversarial.jsonl",
+    "cases_oversight.jsonl",
 )
 DEFAULT_DB = AGENT_ROOT / "var" / "m5_run.db"
 

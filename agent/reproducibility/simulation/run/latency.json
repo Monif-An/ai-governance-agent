@@ -2,21 +2,21 @@
   "description": "Latency on the M5 case set (M5-P48, step 50A). Not byte-reproducible: timings vary between runs; the verdict against the target is what is checked.",
   "requirement": "rule evaluation (the agent path) p95 < 100 ms; the end-to-end figure with the SQLite store write is reported beside it and is disk-bound",
   "agent_path": {
-    "n": 1047,
-    "mean_ms": 1.349,
-    "p50_ms": 1.241,
-    "p95_ms": 2.124,
-    "p99_ms": 2.918,
-    "max_ms": 10.792,
+    "n": 1083,
+    "mean_ms": 1.26,
+    "p50_ms": 1.222,
+    "p95_ms": 1.736,
+    "p99_ms": 2.335,
+    "max_ms": 3.314,
     "pass": true
   },
   "end_to_end_with_store": {
-    "n": 1047,
-    "mean_ms": 24.096,
-    "p50_ms": 17.484,
-    "p95_ms": 25.261,
-    "p99_ms": 153.28,
-    "max_ms": 916.281,
+    "n": 1083,
+    "mean_ms": 20.843,
+    "p50_ms": 18.042,
+    "p95_ms": 26.512,
+    "p99_ms": 44.149,
+    "max_ms": 1060.204,
     "pass": true
   }
 }

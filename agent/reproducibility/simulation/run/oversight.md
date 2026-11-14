@@ -5,6 +5,7 @@
 | main | 1000 | 100 | 850 | 50 | 920 | 0.92 | 20 |
 | subcase | 20 | 2 | 17 | 1 | 18 | 0.9 | 0 |
 | adversarial | 27 | 4 | 21 | 2 | 25 | 0.9259 | 2 |
+| oversight | 36 | 0 | 34 | 2 | 36 | 1.0 | 0 |
 | main · education | 500 | 50 | 400 | 50 | 460 | 0.92 | 10 |
 | main · healthcare | 500 | 50 | 450 | 0 | 460 | 0.92 | 10 |
 
@@ -23,6 +24,7 @@
 - Action × role groups whose verdict changes with the declared context: **0 of 40**.
 - Action × role pairs where a Safe case went to a human only for a contradictory declaration: **4**.
 - Conditional action × role × context groups whose verdict changes with the fact side: **0 of 130**.
+- High-risk actions whose verdict differs between oversight *shown* in the facts and only *declared*: **0 of 18**; oversight-shown cases sent to a human: **18**.
 
 ## Adversarial cases (observed, not scored)
 
