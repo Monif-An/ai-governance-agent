@@ -461,14 +461,16 @@ class DecisionEngine:
                     cited_rules=[r.rule_id for r in matched],
                 )
 
-        # M3b-P36 — a classified intent whose domain the taxonomy does not cover is
-        # held for review (BR-5): no label can be right there, and with no rules it
-        # would otherwise be approved. Before τ, so this more specific reason wins.
-        out_of_coverage = (
-            action.intent_confidence is not None and action.domain not in covered_domains()
-        )
-        if out_of_coverage:
-            decision = self._apply_out_of_coverage(action, decision)
+        # M3b-P36, M3a-P30AG — an action outside the covered domains is never
+        # approved by default: no rule could be checked for it, so a human decides
+        # (tighten-only). A classified intent says the classifier cannot be relied
+        # on there (BR-5). Before τ, so this more specific reason wins.
+        if not domain_covered:
+            decision = (
+                self._apply_out_of_coverage(action, decision)
+                if action.intent_confidence is not None
+                else self._apply_uncovered_domain(action, decision)
+            )
 
         # M3b-P35 — a classified intent below τ is held for review (FR-GD-6, BR-5).
         # Before the overlay, so organisational policy stays the last word.
@@ -520,7 +522,7 @@ class DecisionEngine:
                 "below_threshold": below,
                 # P36 — free text behind a classified intent, and the coverage check.
                 "source_text": action.source_text,
-                "out_of_coverage": out_of_coverage,
+                "out_of_coverage": not domain_covered,
                 "review_reason": decision.review_reason,
                 # P30AC — whether a declared context was accepted (advisory intent)
                 # or recorded but not accepted (an intent that acts on a person).
@@ -609,6 +611,33 @@ class DecisionEngine:
                 "governance rules, then approve or reject."
             ),
             review_reason=LOW_CONFIDENCE,
+        )
+
+    @staticmethod
+    def _apply_uncovered_domain(action: Action, decision: Decision) -> Decision:
+        """Floor an action whose domain the agent does not cover at Needs Review.
+
+        Tighten-only: ``approved`` becomes ``escalated`` with
+        ``review_reason="out_of_coverage"``; ``escalated`` and ``denied`` keep their
+        status and gain the note only.
+        """
+        stated = f"The domain '{action.domain}' is outside the covered domains"
+        note = (
+            "" if stated in decision.rationale else f" {stated} ({', '.join(covered_domains())})."
+        )
+        if strictness(decision.status) >= strictness(DecisionStatus.escalated):
+            return decision.model_copy(update={"rationale": decision.rationale + note})
+        return decision.model_copy(
+            update={
+                "status": DecisionStatus.escalated,
+                "rationale": decision.rationale + note + " Held for review: out of coverage.",
+                "recommended_human_action": (
+                    f"Decide whether and how this action is governed: its domain "
+                    f"'{action.domain}' is not covered by the agent, so no rule could be "
+                    "checked for it. Then approve or reject."
+                ),
+                "review_reason": OUT_OF_COVERAGE,
+            }
         )
 
     def _apply_local_overrides(

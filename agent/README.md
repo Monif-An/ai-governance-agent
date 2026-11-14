@@ -107,7 +107,9 @@ Verdicts are reported as **Safe**, **Needs Review** or **Blocked**. In JSON outp
 the audit log, `status` keeps the internal value (`approved`, `escalated`, `denied`) and
 `status_label` carries the public one. The audit log's `coverage` field says whether any
 rule applied (`covered`), none did in a covered domain (`no_rule_coverage`), or the domain
-is outside the taxonomy (`out_of_coverage`).
+is outside the taxonomy (`out_of_coverage`). An action in a domain the agent does not cover
+is never approved by default: no rule could be checked for it, so it is held for a human
+(Needs Review, `review_reason = out_of_coverage`); a block stays a block.
 
 **Which kind of AI system an action is.** A rule applies to an action only where the part
 of the EU AI Act that holds it governs the kind of system the action is. Two curated tables,
