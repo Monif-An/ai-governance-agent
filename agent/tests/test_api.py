@@ -119,10 +119,12 @@ def test_coverage_is_the_agents_own_marker(client: TestClient) -> None:
     covered = _create(client, _structured("grade_override"))
     outside = _create(client, _structured("loan_approval", domain="finance"))
     assert covered["decision"]["coverage"] == "covered"
-    # A structured action outside the covered domains stays Safe, marked (FR-GD-7).
-    assert outside["decision"]["status_label"] == "Safe"
+    # M3a-P30AG: a structured action outside the covered domains is never approved by
+    # default (it stayed Safe, marked, under FR-GD-7 as decided in P30AA); a human decides.
+    assert outside["decision"]["status_label"] == "Needs Review"
+    assert outside["decision"]["review_reason"] == "out_of_coverage"
     assert outside["decision"]["coverage"] == "out_of_coverage"
-    assert outside["state"] == "not_required" and outside["allowed_verdicts"] == []
+    assert outside["state"] == "pending" and outside["allowed_verdicts"] == ["approve", "reject"]
     assert outside["leading_citation"] is None
 
 
