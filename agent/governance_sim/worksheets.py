@@ -9,9 +9,9 @@ it and nothing else: no intent name, no condition side, no targeted failure, no 
 label, no agent output. The key from item id to case id stays in the reproducibility
 folder.
 
-People are named by code only (names are kept offline by the scholar): ``L1`` the expert
-labeller and ``L2`` the independent second labeller, each with an identical copy of their
-own; ``A1``-``A3`` the free-text authors, who share the scenario cards in turn (each writes
+People are named by code only (names are kept offline by the scholar): ``L1-EDU`` and
+``L1-HC`` the expert labellers, one per domain, each with their domain's items only, and
+``L2`` the independent second labeller, with every item; ``A1``-``A3`` the free-text authors, who share the scenario cards in turn (each writes
 one or two sentences per card).
 """
 
@@ -31,12 +31,18 @@ from governance_sim.intended import load_readings, reading_for
 SHEET_DIR = REPO_ROOT / "docs" / "Supervisor Checks"
 GOLD_PER_INTENT = 5
 GOLD_OVERSIGHT_PAIRS_PER_DOMAIN = 2
-LABELLERS = ("L1", "L2")
+# Option B (Q5.1): one expert labeller per domain, each labelling only their domain's items
+# and adjudicating there; the second labeller labels every item. The supervisor reviews but
+# does not label (he wrote the readings and has seen the reference tables).
+EXPERTS = {"education": "L1-EDU", "healthcare": "L1-HC"}
+SECOND = "L2"
+LABELLERS = (*EXPERTS.values(), SECOND)
 AUTHORS = ("A1", "A2", "A3")
 FREETEXT_COLUMNS = ("item_id", "domain", "scenario", "instruction", "sentence_1", "sentence_2")
 PEOPLE = {
-    "L1": "expert labeller",
-    "L2": "independent second labeller",
+    "L1-EDU": "expert labeller, education (adjudicates the education items)",
+    "L1-HC": "expert labeller, clinical or health-regulatory (adjudicates the healthcare items)",
+    "L2": "independent second labeller (every item)",
     "A1": "free-text author",
     "A2": "free-text author",
     "A3": "free-text author",
@@ -184,15 +190,27 @@ def render() -> tuple[dict[str, bytes], bytes]:
 
     key: dict[str, Any] = {"worksheet": {}, "calibration": {}}
     rows: list[list[str]] = []
+    domains: list[str] = []
     for n, c in enumerate(items, 1):
         item_id = f"W-{n:03d}"
-        key["worksheet"][item_id] = {"case_id": c.case_id, "case_set": c.case_set}
+        key["worksheet"][item_id] = {
+            "case_id": c.case_id,
+            "case_set": c.case_set,
+            "domain": c.report_domain,
+        }
         rows.append(_row(item_id, c))
+        domains.append(c.report_domain)
     cal_rows: list[list[str]] = []
+    cal_domains: list[str] = []
     for n, c in enumerate(calibration, 1):
         item_id = f"CAL-{n:02d}"
-        key["calibration"][item_id] = {"case_id": c.case_id, "case_set": c.case_set}
+        key["calibration"][item_id] = {
+            "case_id": c.case_id,
+            "case_set": c.case_set,
+            "domain": c.report_domain,
+        }
         cal_rows.append(_row(item_id, c))
+        cal_domains.append(c.report_domain)
     key["counts"] = {
         "gold_main": sum(c.case_set == "main" for c in gold),
         "gold_oversight": sum(c.case_set == "oversight" for c in gold),
@@ -200,11 +218,18 @@ def render() -> tuple[dict[str, bytes], bytes]:
         "worksheet_items": len(items),
         "calibration": len(calibration),
     }
-    # Both labellers get the same items in the same order; each works on their own copy.
-    sheets: dict[str, bytes] = {}
-    for labeller in LABELLERS:
-        sheets[f"Point47_Labelling_Worksheet_{labeller}.csv"] = _csv(rows)
-        sheets[f"Point47_Labelling_Calibration_{labeller}.csv"] = _csv(cal_rows)
+    # Each expert gets their domain's items, the second labeller all of them; the item ids
+    # are the same on every sheet, so the labels pair up for agreement and adjudication.
+    sheets: dict[str, bytes] = {
+        f"Point47_Labelling_Worksheet_{SECOND}.csv": _csv(rows),
+        f"Point47_Labelling_Calibration_{SECOND}.csv": _csv(cal_rows),
+    }
+    for domain, expert in EXPERTS.items():
+        mine = [r for r, d in zip(rows, domains, strict=True) if d == domain]
+        cal = [r for r, d in zip(cal_rows, cal_domains, strict=True) if d == domain]
+        sheets[f"Point47_Labelling_Worksheet_{expert}.csv"] = _csv(mine)
+        sheets[f"Point47_Labelling_Calibration_{expert}.csv"] = _csv(cal)
+        key["counts"][f"worksheet_items_{expert}"] = len(mine)
 
     cards = [c for c in built["freetext_cards"] if isinstance(c, Card)]
     key["freetext"] = {}

@@ -97,13 +97,16 @@ The oversight duty binds a deployer in use (Art. 26) and a provider by design (A
 ## 5. Procedure
 
 1. Read §1–§4 and the Act's provisions §4 cites.
-2. **Calibration round:** label the 10 calibration cases; discuss the guide (not each other's labels) with the
-   expert. These 10 are not counted.
+2. **Calibration round:** label your calibration cases (5 for each expert, 10 for L2); discuss the guide (not each other's labels) with the
+   scholar. These 10 are not counted.
 3. **Independent labelling:** label every item on your worksheet alone. For each item, answer (a)–(g) of §4, give
    the label, the provision that decides it, and a note where the case is unclear.
 4. Do not change an answer after you see anyone else's.
 5. Return the worksheet with the same file name.
-6. Disagreements between the two labellers are adjudicated by the expert; the adjudicated label is the gold label.
+6. Each item is labelled by the expert of its domain (L1-EDU for education, L1-HC for healthcare) and by the second
+   labeller (L2). Disagreements are adjudicated by the expert of the item's domain; the adjudicated label is the
+   gold label. The supervisor reviews the guide but does not label (he wrote the readings and has seen the
+   reference labels).
 
 ## 6. Worked examples
 

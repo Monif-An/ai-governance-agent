@@ -104,7 +104,7 @@ def _fill(data: bytes, edit=None) -> bytes:
 
 
 def test_a_complete_labelling_sheet_is_read(issued):
-    sheet = issued["Point47_Labelling_Worksheet_L1.csv"]
+    sheet = issued["Point47_Labelling_Worksheet_L2.csv"]
     got = labels.ingest_labelling("L1", _fill(sheet), sheet)
     assert len(got) == 135
     first = next(iter(got.values()))
@@ -114,7 +114,7 @@ def test_a_complete_labelling_sheet_is_read(issued):
 
 
 def test_an_incomplete_or_edited_labelling_sheet_is_refused(issued):
-    sheet = issued["Point47_Labelling_Worksheet_L1.csv"]
+    sheet = issued["Point47_Labelling_Worksheet_L2.csv"]
 
     def blank(n, row):
         if n == 3:

@@ -6,8 +6,8 @@ the role and the background line may appear in the thesis.
 
 | Field | Entry |
 |---|---|
-| Code | L1 / L2 / A1 / A2 / A3 |
-| Role | expert labeller / independent second labeller / free-text author |
+| Code | L1-EDU / L1-HC / L2 / A1 / A2 / A3 |
+| Role | expert labeller, education / expert labeller, clinical or health-regulatory / independent second labeller / free-text author |
 | Name | *(kept offline)* |
 | Background or qualification (one line, may appear in the thesis) | |
 | Relation to the project | |
@@ -18,8 +18,8 @@ the role and the background line may appear in the thesis.
 
 - [ ] I have not worked on, reviewed or tested this project's software, data or rules.
 - [ ] I have not seen the system's decisions, explanations or dashboard for these cases.
-- [ ] *(L2 only)* I am neither the scholar nor the author of the legal readings the system's tables are built from.
-- [ ] *(L1, L2)* I will label without consulting the other labeller's answers.
+- [ ] *(L1-EDU, L1-HC, L2)* I am neither the scholar nor the author of the legal readings the system's tables are built from, and I have not seen the reference labels of these cases.
+- [ ] *(L1-EDU, L1-HC, L2)* I will label without consulting the other labeller's answers.
 - [ ] *(A1–A3)* I will write the sentences myself, without a tool that generates text.
 
 ## Consent

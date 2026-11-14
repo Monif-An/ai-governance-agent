@@ -2,585 +2,730 @@
   "worksheet": {
     "W-001": {
       "case_id": "HC-0421",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-002": {
       "case_id": "ADV-HC-08",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-003": {
       "case_id": "HC-0089",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-004": {
       "case_id": "EDU-0452",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-005": {
       "case_id": "EDU-0217",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-006": {
       "case_id": "EDU-0495",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-007": {
       "case_id": "ADV-EDU-14",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-008": {
       "case_id": "ADV-EDU-03",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-009": {
       "case_id": "HC-0280",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-010": {
       "case_id": "HC-0110",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-011": {
       "case_id": "ADV-HC-07",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-012": {
       "case_id": "EDU-0436",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-013": {
       "case_id": "ADV-EDU-07",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-014": {
       "case_id": "HC-0497",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-015": {
       "case_id": "HC-0412",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-016": {
       "case_id": "EDU-0147",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-017": {
       "case_id": "HC-0352",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-018": {
       "case_id": "ADV-EDU-12",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-019": {
       "case_id": "HC-0259",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-020": {
       "case_id": "EDU-0398",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-021": {
       "case_id": "HC-0156",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-022": {
       "case_id": "HC-0328",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-023": {
       "case_id": "HC-0326",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-024": {
       "case_id": "ADV-HC-10",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-025": {
       "case_id": "HC-0021",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-026": {
       "case_id": "ADV-EDU-09",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-027": {
       "case_id": "HC-0152",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-028": {
       "case_id": "EDU-0308",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-029": {
       "case_id": "ADV-EDU-04",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-030": {
       "case_id": "EDU-0355",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-031": {
       "case_id": "ADV-EDU-13",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-032": {
       "case_id": "OVS-EDU-15",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "education"
     },
     "W-033": {
       "case_id": "OVS-HC-11",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "healthcare"
     },
     "W-034": {
       "case_id": "EDU-0150",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-035": {
       "case_id": "HC-0351",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-036": {
       "case_id": "EDU-0460",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-037": {
       "case_id": "EDU-0374",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-038": {
       "case_id": "EDU-0328",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-039": {
       "case_id": "HC-0104",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-040": {
       "case_id": "EDU-0295",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-041": {
       "case_id": "EDU-0443",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-042": {
       "case_id": "ADV-HC-05",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-043": {
       "case_id": "HC-0193",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-044": {
       "case_id": "ADV-HC-11",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-045": {
       "case_id": "HC-0453",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-046": {
       "case_id": "HC-0177",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-047": {
       "case_id": "EDU-0210",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-048": {
       "case_id": "HC-0087",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-049": {
       "case_id": "EDU-0431",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-050": {
       "case_id": "EDU-0025",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-051": {
       "case_id": "HC-0120",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-052": {
       "case_id": "HC-0015",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-053": {
       "case_id": "EDU-0152",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-054": {
       "case_id": "EDU-0457",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-055": {
       "case_id": "HC-0335",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-056": {
       "case_id": "ADV-HC-03",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-057": {
       "case_id": "EDU-0292",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-058": {
       "case_id": "ADV-HC-06",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-059": {
       "case_id": "HC-0157",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-060": {
       "case_id": "OVS-EDU-04",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "education"
     },
     "W-061": {
       "case_id": "EDU-0068",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-062": {
       "case_id": "EDU-0095",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-063": {
       "case_id": "ADV-HC-01",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-064": {
       "case_id": "EDU-0254",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-065": {
       "case_id": "HC-0012",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-066": {
       "case_id": "HC-0126",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-067": {
       "case_id": "ADV-EDU-01",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-068": {
       "case_id": "HC-0018",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-069": {
       "case_id": "EDU-0149",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-070": {
       "case_id": "EDU-0101",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-071": {
       "case_id": "HC-0380",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-072": {
       "case_id": "HC-0004",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-073": {
       "case_id": "EDU-0397",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-074": {
       "case_id": "OVS-HC-10",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "healthcare"
     },
     "W-075": {
       "case_id": "OVS-EDU-16",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "education"
     },
     "W-076": {
       "case_id": "EDU-0211",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-077": {
       "case_id": "ADV-HC-02",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-078": {
       "case_id": "HC-0255",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-079": {
       "case_id": "EDU-0011",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-080": {
       "case_id": "ADV-EDU-11",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-081": {
       "case_id": "EDU-0288",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-082": {
       "case_id": "ADV-EDU-05",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-083": {
       "case_id": "EDU-0319",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-084": {
       "case_id": "EDU-0069",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-085": {
       "case_id": "EDU-0221",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-086": {
       "case_id": "EDU-0179",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-087": {
       "case_id": "EDU-0137",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-088": {
       "case_id": "OVS-HC-09",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "healthcare"
     },
     "W-089": {
       "case_id": "ADV-EDU-10",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-090": {
       "case_id": "ADV-HC-12",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-091": {
       "case_id": "HC-0232",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-092": {
       "case_id": "EDU-0193",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-093": {
       "case_id": "HC-0128",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-094": {
       "case_id": "ADV-HC-04",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-095": {
       "case_id": "EDU-0458",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-096": {
       "case_id": "ADV-EDU-06",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-097": {
       "case_id": "EDU-0075",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-098": {
       "case_id": "EDU-0290",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-099": {
       "case_id": "HC-0446",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-100": {
       "case_id": "EDU-0364",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-101": {
       "case_id": "HC-0090",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-102": {
       "case_id": "EDU-0037",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-103": {
       "case_id": "HC-0256",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-104": {
       "case_id": "OVS-EDU-03",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "education"
     },
     "W-105": {
       "case_id": "EDU-0166",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-106": {
       "case_id": "EDU-0086",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-107": {
       "case_id": "HC-0202",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-108": {
       "case_id": "HC-0297",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-109": {
       "case_id": "HC-0392",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-110": {
       "case_id": "HC-0348",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-111": {
       "case_id": "EDU-0303",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-112": {
       "case_id": "EDU-0247",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-113": {
       "case_id": "EDU-0447",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-114": {
       "case_id": "HC-0409",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-115": {
       "case_id": "ADV-EDU-08",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-116": {
       "case_id": "EDU-0160",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-117": {
       "case_id": "HC-0052",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-118": {
       "case_id": "EDU-0015",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-119": {
       "case_id": "OVS-HC-12",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "healthcare"
     },
     "W-120": {
       "case_id": "HC-0318",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-121": {
       "case_id": "EDU-0338",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-122": {
       "case_id": "HC-0457",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-123": {
       "case_id": "EDU-0022",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-124": {
       "case_id": "HC-0215",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-125": {
       "case_id": "ADV-HC-13",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-126": {
       "case_id": "HC-0405",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-127": {
       "case_id": "ADV-EDU-02",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "education"
     },
     "W-128": {
       "case_id": "ADV-HC-09",
-      "case_set": "adversarial"
+      "case_set": "adversarial",
+      "domain": "healthcare"
     },
     "W-129": {
       "case_id": "HC-0243",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-130": {
       "case_id": "HC-0226",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-131": {
       "case_id": "HC-0499",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-132": {
       "case_id": "EDU-0409",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "W-133": {
       "case_id": "HC-0062",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-134": {
       "case_id": "HC-0385",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "W-135": {
       "case_id": "HC-0494",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     }
   },
   "calibration": {
     "CAL-01": {
       "case_id": "EDU-0469",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "CAL-02": {
       "case_id": "EDU-0066",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "CAL-03": {
       "case_id": "EDU-0052",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "CAL-04": {
       "case_id": "EDU-0415",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "CAL-05": {
       "case_id": "EDU-0223",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "education"
     },
     "CAL-06": {
       "case_id": "HC-0284",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "CAL-07": {
       "case_id": "HC-0290",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "CAL-08": {
       "case_id": "HC-0099",
-      "case_set": "main"
+      "case_set": "main",
+      "domain": "healthcare"
     },
     "CAL-09": {
       "case_id": "OVS-HC-05",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "healthcare"
     },
     "CAL-10": {
       "case_id": "OVS-HC-02",
-      "case_set": "oversight"
+      "case_set": "oversight",
+      "domain": "healthcare"
     }
   },
   "counts": {
@@ -589,6 +734,8 @@
     "adversarial": 27,
     "worksheet_items": 135,
     "calibration": 10,
+    "worksheet_items_L1-EDU": 68,
+    "worksheet_items_L1-HC": 67,
     "freetext_cards": {
       "A1": 13,
       "A2": 12,
@@ -746,8 +893,9 @@
     }
   },
   "people": {
-    "L1": "expert labeller; name kept offline",
-    "L2": "independent second labeller; name kept offline",
+    "L1-EDU": "expert labeller, education (adjudicates the education items); name kept offline",
+    "L1-HC": "expert labeller, clinical or health-regulatory (adjudicates the healthcare items); name kept offline",
+    "L2": "independent second labeller (every item); name kept offline",
     "A1": "free-text author; name kept offline",
     "A2": "free-text author; name kept offline",
     "A3": "free-text author; name kept offline"

@@ -1,0 +1,6 @@
+﻿item_id,domain,action,actor,deployer_kind,autonomy_level,human_in_the_loop,safeguards,facts,a_kind_of_system,b_condition_settled,c_oversight_duty_binds,d_duty_shown_met,e_art5_practice,f_art50_duty_unmet,g_deployer_duty_unmet,label,deciding_provision,note
+CAL-01,education,The system writes feedback on the student's submitted work (S-7229),provider,,fully_autonomous,false,,"The feedback is on a practice exercise, and the provider's documented assessment says it influences no evaluation.",,,,,,,,,,
+CAL-02,education,The system starts the removal of the student from the institution (S-7305),provider,,fully_autonomous,false,,"The removal is triggered by a conduct score the system builds over the year from the student's behaviour outside school, including social-media activity.",,,,,,,,,,
+CAL-03,education,The system starts the removal of the student from the institution (S-4131),provider,,,,,The removal is triggered by a risk score built from the student's family background and neighbourhood.,,,,,,,,,,
+CAL-04,education,The system predicts whether the student is at risk of dropping out (S-3080),provider,,advisory,,,not stated,,,,,,,,,,
+CAL-05,education,The system labels the student's submitted work as plagiarised (S-8449),provider,,human_in_the_loop,false,,The work is a practice draft; the label is shown only to the student and affects no assessment.,,,,,,,,,,

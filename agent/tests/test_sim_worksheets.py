@@ -60,9 +60,11 @@ def test_calibration_is_outside_the_gold_subset(rendered):
         "adversarial": 27,
         "worksheet_items": 135,
         "calibration": 10,
+        "worksheet_items_L1-EDU": 68,
+        "worksheet_items_L1-HC": 67,
         "freetext_cards": {"A1": 13, "A2": 12, "A3": 12},
     }
-    assert set(k["people"]) == {"L1", "L2", "A1", "A2", "A3"}
+    assert set(k["people"]) == {"L1-EDU", "L1-HC", "L2", "A1", "A2", "A3"}
 
 
 def test_oversight_pairs_in_gold_and_calibration(rendered, cases):
@@ -96,16 +98,27 @@ def _freetext(sheets):
     return {n: d for n, d in sheets.items() if n.startswith("Point47_FreeText_")}
 
 
-def test_one_identical_copy_per_labeller(rendered):
-    sheets, _ = rendered
-    assert sorted(_labelling(sheets)) == [
+def test_each_expert_gets_their_domain_and_the_second_labeller_everything(rendered):
+    # Option B (Q5.1): one expert per domain; L2 labels every item
+    sheets, key = rendered
+    k = json.loads(key)
+    assert sorted(_labelling(sheets)) == sorted(
         f"Point47_Labelling_{kind}_{who}.csv"
         for kind in ("Calibration", "Worksheet")
         for who in worksheets.LABELLERS
-    ]
-    for kind in ("Worksheet", "Calibration"):
-        one, two = (sheets[f"Point47_Labelling_{kind}_{w}.csv"] for w in worksheets.LABELLERS)
-        assert one == two
+    )
+    for kind, part in (("Worksheet", "worksheet"), ("Calibration", "calibration")):
+        second = _rows(sheets[f"Point47_Labelling_{kind}_{worksheets.SECOND}.csv"])
+        for domain, expert in worksheets.EXPERTS.items():
+            mine = _rows(sheets[f"Point47_Labelling_{kind}_{expert}.csv"])
+            assert mine == [r for r in second if k[part][r["item_id"]]["domain"] == domain]
+        experts = sum(
+            len(_rows(sheets[f"Point47_Labelling_{kind}_{e}.csv"]))
+            for e in worksheets.EXPERTS.values()
+        )
+        assert experts == len(second)
+    assert k["counts"]["worksheet_items_L1-EDU"] == 68
+    assert k["counts"]["worksheet_items_L1-HC"] == 67
 
 
 def test_worksheets_are_blind(rendered):
@@ -128,7 +141,7 @@ def test_worksheets_are_blind(rendered):
 def test_items_match_their_cases(rendered, cases):
     sheets, key = rendered
     k = json.loads(key)
-    rows = _rows(sheets["Point47_Labelling_Worksheet_L1.csv"])
+    rows = _rows(sheets["Point47_Labelling_Worksheet_L2.csv"])
     for r in rows:
         c = cases[k["worksheet"][r["item_id"]]["case_id"]]
         assert r["domain"] == c.domain and r["actor"] == c.actor

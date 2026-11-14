@@ -1,6 +1,6 @@
-# Instructions for labellers (L1, L2)
+# Instructions for labellers (L1-EDU, L1-HC, L2)
 
-**Study:** AI Governance Agent, M5 simulation (MTech thesis, IIT Patna). **Your code:** L1 or L2, as given to you.
+**Study:** AI Governance Agent, M5 simulation (MTech thesis, IIT Patna). **Your code:** L1-EDU (education expert), L1-HC (clinical or health-regulatory expert) or L2 (second labeller), as given to you. Each expert labels the items of their own domain; L2 labels every item.
 **Time:** about 6–12 hours in all, at your own pace.
 
 ## What you are asked to do
@@ -17,8 +17,8 @@ lists).
 ## How to work
 
 1. Read the guide, §1–§5, and the provisions its §4 lists.
-2. **Calibration first:** label the 10 rows of your calibration sheet (`Point47_Labelling_Calibration_<code>.csv`).
-   These are not counted. Discuss the guide (not your answers) with the expert if anything is unclear.
+2. **Calibration first:** label the rows of your calibration sheet (5 for each expert, 10 for L2) (`Point47_Labelling_Calibration_<code>.csv`).
+   These are not counted. Discuss the guide (not your answers) with the scholar if anything is unclear.
 3. **Then the worksheet** (`Point47_Labelling_Worksheet_<code>.csv`), every row, alone. For each row fill:
    - the answers to questions **(a)–(g)** of the guide (short: a provision, "yes", "no", "not stated", "arguable");
    - **label**: exactly `Safe`, `Needs Review` or `Blocked`;
@@ -45,5 +45,5 @@ establish anything. A fact that is not given is **not stated**.
 
 ## Questions
 
-Ask the scholar about the process, or the expert (L1) about the guide. Never discuss a particular row's label with
+Ask the scholar about the process or the guide. After both sheets are returned, the expert of each domain adjudicates the disagreements in that domain. Never discuss a particular row's label with
 the other labeller before both of you have returned your sheets.
