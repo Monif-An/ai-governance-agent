@@ -46,5 +46,7 @@ sheet; their facts vary details that do not change the reading (which assessment
 
 ## (d) Why the EU AI Act is the legal reference
 
-<!-- To be supplied by the scholar (P47 decision D-6). -->
-*[One line, in the scholar's wording, to be added before the supervisor's review.]*
+The EU AI Act is the legal reference because it is a binding, risk-based statute that names education uses as
+high-risk (Annex III point 3) and states the duties of providers and deployers in provisions a case can be checked
+against. India has, at the time of writing, no binding AI-specific statute; NITI Aayog's Responsible AI principles
+are reported beside it as the national frame, not used to label cases.

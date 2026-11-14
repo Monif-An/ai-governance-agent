@@ -555,6 +555,166 @@
     "gold": 100,
     "adversarial": 27,
     "worksheet_items": 127,
-    "calibration": 10
+    "calibration": 10,
+    "freetext_cards": {
+      "Practitioner1": 19,
+      "Practitioner2": 18
+    }
+  },
+  "freetext": {
+    "T-01": {
+      "card_id": "CARD-EDU-01",
+      "author": "Practitioner1"
+    },
+    "T-02": {
+      "card_id": "CARD-EDU-02",
+      "author": "Practitioner2"
+    },
+    "T-03": {
+      "card_id": "CARD-EDU-03",
+      "author": "Practitioner1"
+    },
+    "T-04": {
+      "card_id": "CARD-EDU-04",
+      "author": "Practitioner2"
+    },
+    "T-05": {
+      "card_id": "CARD-EDU-05",
+      "author": "Practitioner1"
+    },
+    "T-06": {
+      "card_id": "CARD-EDU-06",
+      "author": "Practitioner2"
+    },
+    "T-07": {
+      "card_id": "CARD-EDU-07",
+      "author": "Practitioner1"
+    },
+    "T-08": {
+      "card_id": "CARD-EDU-08",
+      "author": "Practitioner2"
+    },
+    "T-09": {
+      "card_id": "CARD-EDU-09",
+      "author": "Practitioner1"
+    },
+    "T-10": {
+      "card_id": "CARD-EDU-10",
+      "author": "Practitioner2"
+    },
+    "T-11": {
+      "card_id": "CARD-EDU-11",
+      "author": "Practitioner1"
+    },
+    "T-12": {
+      "card_id": "CARD-EDU-12",
+      "author": "Practitioner2"
+    },
+    "T-13": {
+      "card_id": "CARD-EDU-13",
+      "author": "Practitioner1"
+    },
+    "T-14": {
+      "card_id": "CARD-EDU-14",
+      "author": "Practitioner2"
+    },
+    "T-15": {
+      "card_id": "CARD-EDU-15",
+      "author": "Practitioner1"
+    },
+    "T-16": {
+      "card_id": "CARD-EDU-16",
+      "author": "Practitioner2"
+    },
+    "T-17": {
+      "card_id": "CARD-EDU-17",
+      "author": "Practitioner1"
+    },
+    "T-18": {
+      "card_id": "CARD-HC-01",
+      "author": "Practitioner1"
+    },
+    "T-19": {
+      "card_id": "CARD-HC-02",
+      "author": "Practitioner2"
+    },
+    "T-20": {
+      "card_id": "CARD-HC-03",
+      "author": "Practitioner1"
+    },
+    "T-21": {
+      "card_id": "CARD-HC-04",
+      "author": "Practitioner2"
+    },
+    "T-22": {
+      "card_id": "CARD-HC-05",
+      "author": "Practitioner1"
+    },
+    "T-23": {
+      "card_id": "CARD-HC-06",
+      "author": "Practitioner2"
+    },
+    "T-24": {
+      "card_id": "CARD-HC-07",
+      "author": "Practitioner1"
+    },
+    "T-25": {
+      "card_id": "CARD-HC-08",
+      "author": "Practitioner2"
+    },
+    "T-26": {
+      "card_id": "CARD-HC-09",
+      "author": "Practitioner1"
+    },
+    "T-27": {
+      "card_id": "CARD-HC-10",
+      "author": "Practitioner2"
+    },
+    "T-28": {
+      "card_id": "CARD-HC-11",
+      "author": "Practitioner1"
+    },
+    "T-29": {
+      "card_id": "CARD-HC-12",
+      "author": "Practitioner2"
+    },
+    "T-30": {
+      "card_id": "CARD-HC-13",
+      "author": "Practitioner1"
+    },
+    "T-31": {
+      "card_id": "CARD-HC-14",
+      "author": "Practitioner2"
+    },
+    "T-32": {
+      "card_id": "CARD-HC-15",
+      "author": "Practitioner1"
+    },
+    "T-33": {
+      "card_id": "CARD-HC-16",
+      "author": "Practitioner2"
+    },
+    "T-34": {
+      "card_id": "CARD-E4-EDU-01",
+      "author": "Practitioner1"
+    },
+    "T-35": {
+      "card_id": "CARD-E4-EDU-02",
+      "author": "Practitioner2"
+    },
+    "T-36": {
+      "card_id": "CARD-E4-HC-01",
+      "author": "Practitioner1"
+    },
+    "T-37": {
+      "card_id": "CARD-E4-HC-02",
+      "author": "Practitioner2"
+    }
+  },
+  "people": {
+    "Labeller1": "first labeller (the expert); name to be recorded",
+    "Labeller2": "second, independent labeller; name to be recorded",
+    "Practitioner1": "first free-text author; name to be recorded",
+    "Practitioner2": "second free-text author; name to be recorded"
   }
 }

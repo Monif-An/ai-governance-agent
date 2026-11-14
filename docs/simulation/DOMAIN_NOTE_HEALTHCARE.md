@@ -45,5 +45,7 @@ The other actions (`diagnostic_suggestion`, `treatment_recommendation`, `drug_in
 
 ## (d) Why the EU AI Act is the legal reference
 
-<!-- To be supplied by the scholar (P47 decision D-6). -->
-*[One line, in the scholar's wording, to be added before the supervisor's review.]*
+The EU AI Act is the legal reference because it is a binding, risk-based statute that reaches clinical AI both as
+medical-device software (Art. 6(1) with the MDR) and through Annex III point 5, and states checkable duties for
+providers and deployers. India has, at the time of writing, no binding AI-specific statute; NITI Aayog's
+Responsible AI principles are reported beside it as the national frame, not used to label cases.

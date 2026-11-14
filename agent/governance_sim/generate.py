@@ -241,7 +241,7 @@ def build_cards(tpl: dict[str, Any], order: list[tuple[str, str]]) -> list[Card]
     cards: list[Card] = []
 
     def scenario(a: dict[str, Any], slot: str) -> str:
-        return f"{a['action_text']} ({a['target']}). {_fact(a, slot) or tpl['no_facts_text']}"
+        return f"{a['action_text']}. {_fact(a, slot) or tpl['no_facts_text']}"
 
     counters: Counter[str] = Counter()
     for intent, domain in order:

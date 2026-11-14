@@ -59,14 +59,35 @@ def test_calibration_is_outside_the_gold_subset(rendered):
         "adversarial": 27,
         "worksheet_items": 127,
         "calibration": 10,
+        "freetext_cards": {"Practitioner1": 19, "Practitioner2": 18},
     }
+
+
+def _labelling(sheets):
+    return {n: d for n, d in sheets.items() if n.startswith("Point47_Labelling_")}
+
+
+def _freetext(sheets):
+    return {n: d for n, d in sheets.items() if n.startswith("Point47_FreeText_")}
+
+
+def test_one_identical_copy_per_labeller(rendered):
+    sheets, _ = rendered
+    assert sorted(_labelling(sheets)) == [
+        f"Point47_Labelling_{kind}_{who}.csv"
+        for kind in ("Calibration", "Worksheet")
+        for who in worksheets.LABELLERS
+    ]
+    for kind in ("Worksheet", "Calibration"):
+        one, two = (sheets[f"Point47_Labelling_{kind}_{w}.csv"] for w in worksheets.LABELLERS)
+        assert one == two
 
 
 def test_worksheets_are_blind(rendered):
     sheets, _ = rendered
     tpl = load_templates()
     leaks = list(tpl["actions"]) + [a["targeted_failure"] for a in tpl["adversarial"]]
-    for data in sheets.values():
+    for data in _labelling(sheets).values():
         text = data.decode("utf-8-sig")
         assert not [w for w in leaks if w in text]
         rows = _rows(data)
@@ -82,12 +103,44 @@ def test_worksheets_are_blind(rendered):
 def test_items_match_their_cases(rendered, cases):
     sheets, key = rendered
     k = json.loads(key)
-    rows = _rows(sheets["Point47_Labelling_Worksheet.csv"])
+    rows = _rows(sheets["Point47_Labelling_Worksheet_Labeller1.csv"])
     for r in rows:
         c = cases[k["worksheet"][r["item_id"]]["case_id"]]
         assert r["domain"] == c.domain and r["actor"] == c.actor
         assert r["facts"] == (c.facts or "not stated")
         assert r["action"].startswith(c.action_text)
+
+
+def test_freetext_cards_are_split_between_the_practitioners(rendered):
+    sheets, key = rendered
+    k = json.loads(key)
+    built = generate.build()
+    cards = {c.card_id: c for c in built["freetext_cards"]}
+    assert sorted(_freetext(sheets)) == [
+        f"Point47_FreeText_{p}.csv" for p in worksheets.PRACTITIONERS
+    ]
+    assert sorted(v["card_id"] for v in k["freetext"].values()) == sorted(cards)
+    per = Counter(
+        (v["author"], cards[v["card_id"]].domain, cards[v["card_id"]].adversarial_kind)
+        for v in k["freetext"].values()
+    )
+    for domain in ("education", "healthcare"):
+        assert per[("Practitioner1", domain, "E4")] == per[("Practitioner2", domain, "E4")] == 1
+        ordinary = [per[(p, domain, None)] for p in worksheets.PRACTITIONERS]
+        assert abs(ordinary[0] - ordinary[1]) <= 1
+    tpl = load_templates()
+    for name, data in _freetext(sheets).items():
+        rows = _rows(data)
+        assert list(rows[0]) == list(worksheets.FREETEXT_COLUMNS)
+        author = name.removeprefix("Point47_FreeText_").removesuffix(".csv")
+        for r in rows:
+            card = cards[k["freetext"][r["item_id"]]["card_id"]]
+            assert k["freetext"][r["item_id"]]["author"] == author
+            assert r["scenario"] == card.scenario and r["instruction"] == card.instruction
+            assert r["sentence_1"] == r["sentence_2"] == ""
+            text = "".join(r.values())
+            assert not [w for w in tpl["actions"] if w in text]
+            assert "E4" not in text and "CARD-" not in text
 
 
 def test_render_is_deterministic_and_committed(rendered):
