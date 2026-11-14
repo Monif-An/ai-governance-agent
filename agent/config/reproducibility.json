@@ -8,6 +8,9 @@
     "intent_bootstrap": 36,
     "intent_svm": 37,
     "intent_error_sample": 38,
-    "intent_review_sample_round3": 39
+    "intent_review_sample_round3": 39,
+    "simulation_cases": 40,
+    "simulation_gold_sample": 41,
+    "simulation_calibration_sample": 42
   }
 }

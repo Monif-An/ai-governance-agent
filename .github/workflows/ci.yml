@@ -32,16 +32,16 @@ jobs:
           pip install -e . --no-deps
 
       - name: Lint
-        run: python -m ruff check src/ tests/ governance_agent/ governance_api/
+        run: python -m ruff check src/ tests/ governance_agent/ governance_api/ governance_sim/
 
       - name: Format check
-        run: python -m black --check src/ tests/ governance_agent/ governance_api/
+        run: python -m black --check src/ tests/ governance_agent/ governance_api/ governance_sim/
 
       - name: Type check
-        run: python -m mypy src/ governance_agent/ governance_api/
+        run: python -m mypy src/ governance_agent/ governance_api/ governance_sim/
 
       - name: Tests
-        run: python -m pytest tests/ --cov=src --cov=governance_agent --cov=governance_api --cov-report=term-missing --cov-report=xml
+        run: python -m pytest tests/ --cov=src --cov=governance_agent --cov=governance_api --cov=governance_sim --cov-report=term-missing --cov-report=xml
 
   dashboard:
     runs-on: ubuntu-latest
