@@ -144,3 +144,5 @@ stratified design, honest mix, per-class reporting). The guide's legal criteria 
 Gold comes from two independent human labellers.
 
 **Supervisor:** Md. Khalid Pervez ______________________   **Date:** ______________
+
+*Signed by Md. Khalid Pervez on 2026-11-13; the signed copy is held by the scholar.*
