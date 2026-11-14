@@ -25,7 +25,7 @@ dependencies = [
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["src*", "governance_agent*", "governance_api*", "governance_sim*"]
+include = ["src*", "governance_agent*", "governance_api*", "governance_sim*", "governance_eval*"]
 
 [tool.setuptools.package-data]
 governance_sim = ["templates.json"]
@@ -42,7 +42,7 @@ ignore = ["E501"]   # line-length: black is the sole authority
 fixable = ["ALL"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["src", "governance_agent", "governance_api", "governance_sim"]
+known-first-party = ["src", "governance_agent", "governance_api", "governance_sim", "governance_eval"]
 
 # ── black (formatting only) ───────────────────────────────────────────────────
 [tool.black]
@@ -54,7 +54,7 @@ target-version = ["py311"]
 python_version = "3.11"
 strict = false
 ignore_missing_imports = true
-files = ["src", "governance_agent", "governance_api", "governance_sim"]
+files = ["src", "governance_agent", "governance_api", "governance_sim", "governance_eval"]
 pretty = true
 show_error_codes = true
 
@@ -63,15 +63,15 @@ show_error_codes = true
 testpaths = ["tests"]
 addopts = "-v"
 
-# ── coverage (gate lives here; CI invokes `pytest --cov=src --cov=governance_agent --cov=governance_api --cov=governance_sim`) ──
+# ── coverage (gate lives here; CI invokes `pytest --cov=src --cov=governance_agent --cov=governance_api --cov=governance_sim --cov=governance_eval`) ──
 # Final ratchet after gap Phase E (M3a-P30AA). src + governance_agent measured
 # 88.4% on 2026-10-29 over 813 tests (91% on NLPClassification with the classifier);
 # the gate sits 3 points below. Without test_decision_engine.py and test_parse.py the
 # figure is 82.9%, so the gate bites. Never set this above the real number.
 [tool.coverage.run]
-source = ["src", "governance_agent", "governance_api", "governance_sim"]
+source = ["src", "governance_agent", "governance_api", "governance_sim", "governance_eval"]
 branch = false
-omit = ["src/__init__.py", "governance_agent/__init__.py", "governance_api/__init__.py", "governance_sim/__init__.py"]
+omit = ["src/__init__.py", "governance_agent/__init__.py", "governance_api/__init__.py", "governance_sim/__init__.py", "governance_eval/__init__.py"]
 
 [tool.coverage.report]
 fail_under = 85

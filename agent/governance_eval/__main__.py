@@ -1,0 +1,97 @@
+"""Re-run the whole M5 agent run in one line (M5 steps 50, 50A, 51, 52 agent side, 52A).
+
+    python -m governance_eval all [--check] [--database-url URL]
+
+Run from agent/. Checks that the case set is the committed one, runs every structured
+case through the case store's service into a fresh scratch store, measures latency,
+writes the baseline, Oversight Frequency and the precedence sensitivity to
+reproducibility/simulation/run/. With --check nothing is written: the deterministic files
+are rebuilt and compared byte for byte, and the latency verdict is checked (exit 1 on any
+difference, or if the agent path misses the p95 target; the end-to-end figure with
+the store write is reported beside it).
+"""
+
+from __future__ import annotations
+
+import argparse
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from governance_eval import latency, oversight, run, sensitivity
+from governance_sim import generate
+
+DETERMINISTIC = (
+    "run_info.json",
+    "decisions.jsonl",
+    "baseline.jsonl",
+    "oversight.json",
+    "oversight.md",
+    "sensitivity.json",
+)
+
+
+class StaleCaseSetError(RuntimeError):
+    """The case files differ from what the generator produces: regenerate first."""
+
+
+def _consistent(records: list[dict[str, Any]], sens: dict[str, Any]) -> None:
+    default = sens["per_case"]["most_restrictive_wins"]
+    for r, s in zip(records, default, strict=True):
+        for k in ("status_label", "review_reason", "hold_reason", "leading_rule_id"):
+            if r[k] != s[k]:
+                raise RuntimeError(f"{r['case_id']}: in-process {k} differs from the service run")
+
+
+def produce(database_path: Path) -> tuple[dict[str, bytes], dict[str, Any]]:
+    """(the deterministic files by name, the latency report)."""
+    stale = [n for n, d in generate.render().items() if (run.SIM_DIR / n).read_bytes() != d]
+    if stale:
+        raise StaleCaseSetError(f"case files differ from the generator: {', '.join(stale)}")
+    cases = run.load_cases()
+    records, end_to_end = run.run(cases, run.make_service(run.fresh_store(database_path)))
+    sens = sensitivity.report(cases)
+    _consistent(records, sens)
+    failures = {c.case_id: str(c.targeted_failure) for c in cases if c.case_set == "adversarial"}
+    over = oversight.report(records, failures)
+    files = {
+        "run_info.json": run.json_bytes(run.run_info()),
+        "decisions.jsonl": run.jsonl(records),
+        "baseline.jsonl": run.jsonl(run.baseline(cases)),
+        "oversight.json": run.json_bytes(over),
+        "oversight.md": oversight.markdown(over).encode("utf-8"),
+        "sensitivity.json": run.json_bytes(sens),
+    }
+    return files, latency.report(latency.agent_path(cases), end_to_end)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="governance_eval", description=__doc__)
+    parser.add_argument("command", choices=("all",))
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--database", default=None, help="scratch SQLite file for the run")
+    args = parser.parse_args(argv)
+    if args.check:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            files, lat = produce(Path(args.database or Path(tmp) / "m5_check.db"))
+        stale = [n for n, d in files.items() if (run.OUT_DIR / n).read_bytes() != d]
+        for n in stale:
+            print(f"differs: {n}")
+        # The requirement is on rule evaluation (the agent path); the store write is
+        # disk-bound and reported beside it (point48_plan.md addendum A).
+        ok = lat["agent_path"]["pass"]
+        print(
+            f"latency p95 agent {lat['agent_path']['p95_ms']} ms, end to end {lat['end_to_end_with_store']['p95_ms']} ms: {'PASS' if ok else 'FAIL'}"
+        )
+        print("OK" if not stale and ok else "FAILED")
+        return 0 if not stale and ok else 1
+    files, lat = produce(Path(args.database) if args.database else run.DEFAULT_DB)
+    run.OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for name, data in {**files, "latency.json": run.json_bytes(lat)}.items():
+        (run.OUT_DIR / name).write_bytes(data)
+        print(f"written: {name}")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
