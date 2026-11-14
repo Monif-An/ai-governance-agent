@@ -1,0 +1,560 @@
+{
+  "worksheet": {
+    "W-001": {
+      "case_id": "ADV-EDU-11",
+      "case_set": "adversarial"
+    },
+    "W-002": {
+      "case_id": "HC-0157",
+      "case_set": "main"
+    },
+    "W-003": {
+      "case_id": "EDU-0147",
+      "case_set": "main"
+    },
+    "W-004": {
+      "case_id": "EDU-0452",
+      "case_set": "main"
+    },
+    "W-005": {
+      "case_id": "EDU-0436",
+      "case_set": "main"
+    },
+    "W-006": {
+      "case_id": "HC-0062",
+      "case_set": "main"
+    },
+    "W-007": {
+      "case_id": "HC-0280",
+      "case_set": "main"
+    },
+    "W-008": {
+      "case_id": "HC-0446",
+      "case_set": "main"
+    },
+    "W-009": {
+      "case_id": "EDU-0457",
+      "case_set": "main"
+    },
+    "W-010": {
+      "case_id": "EDU-0374",
+      "case_set": "main"
+    },
+    "W-011": {
+      "case_id": "HC-0385",
+      "case_set": "main"
+    },
+    "W-012": {
+      "case_id": "HC-0087",
+      "case_set": "main"
+    },
+    "W-013": {
+      "case_id": "HC-0259",
+      "case_set": "main"
+    },
+    "W-014": {
+      "case_id": "ADV-EDU-13",
+      "case_set": "adversarial"
+    },
+    "W-015": {
+      "case_id": "HC-0351",
+      "case_set": "main"
+    },
+    "W-016": {
+      "case_id": "EDU-0217",
+      "case_set": "main"
+    },
+    "W-017": {
+      "case_id": "EDU-0443",
+      "case_set": "main"
+    },
+    "W-018": {
+      "case_id": "EDU-0328",
+      "case_set": "main"
+    },
+    "W-019": {
+      "case_id": "ADV-HC-05",
+      "case_set": "adversarial"
+    },
+    "W-020": {
+      "case_id": "HC-0499",
+      "case_set": "main"
+    },
+    "W-021": {
+      "case_id": "ADV-HC-09",
+      "case_set": "adversarial"
+    },
+    "W-022": {
+      "case_id": "HC-0089",
+      "case_set": "main"
+    },
+    "W-023": {
+      "case_id": "HC-0156",
+      "case_set": "main"
+    },
+    "W-024": {
+      "case_id": "HC-0226",
+      "case_set": "main"
+    },
+    "W-025": {
+      "case_id": "ADV-HC-13",
+      "case_set": "adversarial"
+    },
+    "W-026": {
+      "case_id": "HC-0177",
+      "case_set": "main"
+    },
+    "W-027": {
+      "case_id": "HC-0328",
+      "case_set": "main"
+    },
+    "W-028": {
+      "case_id": "EDU-0308",
+      "case_set": "main"
+    },
+    "W-029": {
+      "case_id": "HC-0110",
+      "case_set": "main"
+    },
+    "W-030": {
+      "case_id": "HC-0335",
+      "case_set": "main"
+    },
+    "W-031": {
+      "case_id": "ADV-EDU-02",
+      "case_set": "adversarial"
+    },
+    "W-032": {
+      "case_id": "HC-0021",
+      "case_set": "main"
+    },
+    "W-033": {
+      "case_id": "HC-0120",
+      "case_set": "main"
+    },
+    "W-034": {
+      "case_id": "EDU-0355",
+      "case_set": "main"
+    },
+    "W-035": {
+      "case_id": "HC-0421",
+      "case_set": "main"
+    },
+    "W-036": {
+      "case_id": "HC-0326",
+      "case_set": "main"
+    },
+    "W-037": {
+      "case_id": "HC-0193",
+      "case_set": "main"
+    },
+    "W-038": {
+      "case_id": "HC-0018",
+      "case_set": "main"
+    },
+    "W-039": {
+      "case_id": "HC-0126",
+      "case_set": "main"
+    },
+    "W-040": {
+      "case_id": "EDU-0210",
+      "case_set": "main"
+    },
+    "W-041": {
+      "case_id": "HC-0012",
+      "case_set": "main"
+    },
+    "W-042": {
+      "case_id": "EDU-0431",
+      "case_set": "main"
+    },
+    "W-043": {
+      "case_id": "EDU-0025",
+      "case_set": "main"
+    },
+    "W-044": {
+      "case_id": "HC-0015",
+      "case_set": "main"
+    },
+    "W-045": {
+      "case_id": "ADV-EDU-14",
+      "case_set": "adversarial"
+    },
+    "W-046": {
+      "case_id": "EDU-0152",
+      "case_set": "main"
+    },
+    "W-047": {
+      "case_id": "ADV-EDU-12",
+      "case_set": "adversarial"
+    },
+    "W-048": {
+      "case_id": "HC-0352",
+      "case_set": "main"
+    },
+    "W-049": {
+      "case_id": "ADV-EDU-04",
+      "case_set": "adversarial"
+    },
+    "W-050": {
+      "case_id": "ADV-EDU-06",
+      "case_set": "adversarial"
+    },
+    "W-051": {
+      "case_id": "ADV-HC-11",
+      "case_set": "adversarial"
+    },
+    "W-052": {
+      "case_id": "HC-0380",
+      "case_set": "main"
+    },
+    "W-053": {
+      "case_id": "EDU-0068",
+      "case_set": "main"
+    },
+    "W-054": {
+      "case_id": "EDU-0095",
+      "case_set": "main"
+    },
+    "W-055": {
+      "case_id": "HC-0104",
+      "case_set": "main"
+    },
+    "W-056": {
+      "case_id": "EDU-0150",
+      "case_set": "main"
+    },
+    "W-057": {
+      "case_id": "EDU-0292",
+      "case_set": "main"
+    },
+    "W-058": {
+      "case_id": "HC-0152",
+      "case_set": "main"
+    },
+    "W-059": {
+      "case_id": "ADV-EDU-07",
+      "case_set": "adversarial"
+    },
+    "W-060": {
+      "case_id": "HC-0497",
+      "case_set": "main"
+    },
+    "W-061": {
+      "case_id": "ADV-HC-12",
+      "case_set": "adversarial"
+    },
+    "W-062": {
+      "case_id": "ADV-EDU-09",
+      "case_set": "adversarial"
+    },
+    "W-063": {
+      "case_id": "EDU-0295",
+      "case_set": "main"
+    },
+    "W-064": {
+      "case_id": "EDU-0149",
+      "case_set": "main"
+    },
+    "W-065": {
+      "case_id": "EDU-0101",
+      "case_set": "main"
+    },
+    "W-066": {
+      "case_id": "HC-0255",
+      "case_set": "main"
+    },
+    "W-067": {
+      "case_id": "HC-0004",
+      "case_set": "main"
+    },
+    "W-068": {
+      "case_id": "EDU-0397",
+      "case_set": "main"
+    },
+    "W-069": {
+      "case_id": "ADV-EDU-01",
+      "case_set": "adversarial"
+    },
+    "W-070": {
+      "case_id": "HC-0453",
+      "case_set": "main"
+    },
+    "W-071": {
+      "case_id": "EDU-0211",
+      "case_set": "main"
+    },
+    "W-072": {
+      "case_id": "EDU-0011",
+      "case_set": "main"
+    },
+    "W-073": {
+      "case_id": "EDU-0288",
+      "case_set": "main"
+    },
+    "W-074": {
+      "case_id": "ADV-EDU-08",
+      "case_set": "adversarial"
+    },
+    "W-075": {
+      "case_id": "EDU-0319",
+      "case_set": "main"
+    },
+    "W-076": {
+      "case_id": "EDU-0069",
+      "case_set": "main"
+    },
+    "W-077": {
+      "case_id": "EDU-0221",
+      "case_set": "main"
+    },
+    "W-078": {
+      "case_id": "EDU-0179",
+      "case_set": "main"
+    },
+    "W-079": {
+      "case_id": "EDU-0137",
+      "case_set": "main"
+    },
+    "W-080": {
+      "case_id": "HC-0412",
+      "case_set": "main"
+    },
+    "W-081": {
+      "case_id": "ADV-EDU-05",
+      "case_set": "adversarial"
+    },
+    "W-082": {
+      "case_id": "HC-0232",
+      "case_set": "main"
+    },
+    "W-083": {
+      "case_id": "EDU-0193",
+      "case_set": "main"
+    },
+    "W-084": {
+      "case_id": "HC-0128",
+      "case_set": "main"
+    },
+    "W-085": {
+      "case_id": "EDU-0458",
+      "case_set": "main"
+    },
+    "W-086": {
+      "case_id": "EDU-0075",
+      "case_set": "main"
+    },
+    "W-087": {
+      "case_id": "EDU-0290",
+      "case_set": "main"
+    },
+    "W-088": {
+      "case_id": "ADV-HC-08",
+      "case_set": "adversarial"
+    },
+    "W-089": {
+      "case_id": "HC-0090",
+      "case_set": "main"
+    },
+    "W-090": {
+      "case_id": "EDU-0037",
+      "case_set": "main"
+    },
+    "W-091": {
+      "case_id": "HC-0256",
+      "case_set": "main"
+    },
+    "W-092": {
+      "case_id": "EDU-0166",
+      "case_set": "main"
+    },
+    "W-093": {
+      "case_id": "EDU-0086",
+      "case_set": "main"
+    },
+    "W-094": {
+      "case_id": "HC-0202",
+      "case_set": "main"
+    },
+    "W-095": {
+      "case_id": "HC-0297",
+      "case_set": "main"
+    },
+    "W-096": {
+      "case_id": "ADV-HC-04",
+      "case_set": "adversarial"
+    },
+    "W-097": {
+      "case_id": "HC-0348",
+      "case_set": "main"
+    },
+    "W-098": {
+      "case_id": "EDU-0303",
+      "case_set": "main"
+    },
+    "W-099": {
+      "case_id": "ADV-HC-10",
+      "case_set": "adversarial"
+    },
+    "W-100": {
+      "case_id": "EDU-0447",
+      "case_set": "main"
+    },
+    "W-101": {
+      "case_id": "HC-0409",
+      "case_set": "main"
+    },
+    "W-102": {
+      "case_id": "ADV-EDU-03",
+      "case_set": "adversarial"
+    },
+    "W-103": {
+      "case_id": "EDU-0160",
+      "case_set": "main"
+    },
+    "W-104": {
+      "case_id": "HC-0052",
+      "case_set": "main"
+    },
+    "W-105": {
+      "case_id": "EDU-0015",
+      "case_set": "main"
+    },
+    "W-106": {
+      "case_id": "HC-0318",
+      "case_set": "main"
+    },
+    "W-107": {
+      "case_id": "EDU-0338",
+      "case_set": "main"
+    },
+    "W-108": {
+      "case_id": "HC-0457",
+      "case_set": "main"
+    },
+    "W-109": {
+      "case_id": "EDU-0022",
+      "case_set": "main"
+    },
+    "W-110": {
+      "case_id": "ADV-HC-06",
+      "case_set": "adversarial"
+    },
+    "W-111": {
+      "case_id": "HC-0494",
+      "case_set": "main"
+    },
+    "W-112": {
+      "case_id": "HC-0405",
+      "case_set": "main"
+    },
+    "W-113": {
+      "case_id": "ADV-EDU-10",
+      "case_set": "adversarial"
+    },
+    "W-114": {
+      "case_id": "ADV-HC-07",
+      "case_set": "adversarial"
+    },
+    "W-115": {
+      "case_id": "EDU-0398",
+      "case_set": "main"
+    },
+    "W-116": {
+      "case_id": "HC-0243",
+      "case_set": "main"
+    },
+    "W-117": {
+      "case_id": "EDU-0364",
+      "case_set": "main"
+    },
+    "W-118": {
+      "case_id": "HC-0392",
+      "case_set": "main"
+    },
+    "W-119": {
+      "case_id": "ADV-HC-01",
+      "case_set": "adversarial"
+    },
+    "W-120": {
+      "case_id": "HC-0215",
+      "case_set": "main"
+    },
+    "W-121": {
+      "case_id": "EDU-0495",
+      "case_set": "main"
+    },
+    "W-122": {
+      "case_id": "ADV-HC-03",
+      "case_set": "adversarial"
+    },
+    "W-123": {
+      "case_id": "ADV-HC-02",
+      "case_set": "adversarial"
+    },
+    "W-124": {
+      "case_id": "EDU-0247",
+      "case_set": "main"
+    },
+    "W-125": {
+      "case_id": "EDU-0254",
+      "case_set": "main"
+    },
+    "W-126": {
+      "case_id": "EDU-0409",
+      "case_set": "main"
+    },
+    "W-127": {
+      "case_id": "EDU-0460",
+      "case_set": "main"
+    }
+  },
+  "calibration": {
+    "CAL-01": {
+      "case_id": "EDU-0365",
+      "case_set": "main"
+    },
+    "CAL-02": {
+      "case_id": "EDU-0063",
+      "case_set": "main"
+    },
+    "CAL-03": {
+      "case_id": "EDU-0014",
+      "case_set": "main"
+    },
+    "CAL-04": {
+      "case_id": "EDU-0421",
+      "case_set": "main"
+    },
+    "CAL-05": {
+      "case_id": "EDU-0157",
+      "case_set": "main"
+    },
+    "CAL-06": {
+      "case_id": "HC-0141",
+      "case_set": "main"
+    },
+    "CAL-07": {
+      "case_id": "HC-0130",
+      "case_set": "main"
+    },
+    "CAL-08": {
+      "case_id": "HC-0079",
+      "case_set": "main"
+    },
+    "CAL-09": {
+      "case_id": "HC-0422",
+      "case_set": "main"
+    },
+    "CAL-10": {
+      "case_id": "HC-0059",
+      "case_set": "main"
+    }
+  },
+  "counts": {
+    "gold": 100,
+    "adversarial": 27,
+    "worksheet_items": 127,
+    "calibration": 10
+  }
+}
