@@ -2,9 +2,9 @@
 
 A classified intent (intent_confidence set) whose domain has no intents in the
 taxonomy is held for review: approved becomes escalated with review_reason
-"out_of_coverage"; escalated and denied keep their status. A structured intent in
-the same domain is unchanged, τ only adds its note, and the local-policy overlay
-stays the last word.
+"out_of_coverage"; escalated and denied keep their status. Since M3a-P30AG a
+structured intent in the same domain is held too, with its own note; τ only adds its
+note, and the local-policy overlay stays the last word.
 """
 
 from __future__ import annotations
@@ -92,10 +92,8 @@ def test_out_of_coverage_never_loosens(
 ) -> None:
     decision = _engine(tmp_path, verdict).classify(_action(confidence))
     assert strictness(decision.status) >= strictness(verdict)
-    classified = confidence is not None
-    expected = (
-        DecisionStatus.escalated if classified and verdict == DecisionStatus.approved else verdict
-    )
+    # M3a-P30AG: structured or classified, an uncovered domain is never approved.
+    expected = DecisionStatus.escalated if verdict == DecisionStatus.approved else verdict
     assert decision.status == expected
 
 
@@ -110,10 +108,13 @@ def test_a_confident_classification_with_no_rules_is_held(tmp_path: Path) -> Non
     assert "'other'" in decision.recommended_human_action
 
 
-def test_a_structured_action_outside_coverage_is_unchanged(tmp_path: Path) -> None:
+def test_a_structured_action_outside_coverage_is_held_too(tmp_path: Path) -> None:
+    # M3a-P30AG: it was approved (FR-GD-7 as decided in P30AA); no rule could be checked.
     decision = _engine(tmp_path, DecisionStatus.approved).classify(_action(None, "other"))
-    assert decision.status == DecisionStatus.approved
-    assert decision.review_reason is None
+    assert decision.status == DecisionStatus.escalated
+    assert decision.review_reason == OUT_OF_COVERAGE
+    assert "'other' is outside the covered domains" in decision.rationale
+    assert "intent classifier" not in decision.rationale
 
 
 @pytest.mark.parametrize("domain", ["education", "healthcare"])
@@ -130,8 +131,10 @@ def test_held_or_blocked_keep_status_and_gain_a_note(
     decision = _engine(tmp_path, verdict).classify(_action(0.98))
     assert decision.status == verdict
     assert decision.review_reason is None
-    assert decision.rationale.startswith(baseline.rationale)
-    assert "outside the domains" in decision.rationale
+    # The structured baseline carries the agent's own coverage note (M3a-P30AG).
+    rules_only = baseline.rationale.split(" The domain 'general' is outside")[0]
+    assert decision.rationale.startswith(rules_only)
+    assert "outside the domains the intent classifier covers" in decision.rationale
     assert decision.recommended_human_action == baseline.recommended_human_action
 
 
@@ -202,4 +205,5 @@ def test_audit_log_records_the_coverage_check(tmp_path: Path) -> None:
     held, structured = [r for r in handler.records if r.getMessage() == "governance_decision"]
     assert held.out_of_coverage is True and held.review_reason == OUT_OF_COVERAGE
     assert held.source_text == "book a table"
-    assert structured.out_of_coverage is False and structured.source_text is None
+    assert structured.out_of_coverage is True and structured.source_text is None
+    assert structured.review_reason == OUT_OF_COVERAGE

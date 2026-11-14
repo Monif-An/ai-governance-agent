@@ -340,6 +340,10 @@ class ExplainerModule:
         # or the actor); the engine's text says exactly that, a category text does not.
         if decision.hold_reason and decision.recommended_human_action:
             return decision.recommended_human_action
+        # M3a-P30AG — outside the covered domains no rule was checked, so no category
+        # applies; the engine's text says what the reviewer must decide.
+        if decision.review_reason == OUT_OF_COVERAGE and decision.recommended_human_action:
+            return decision.recommended_human_action
         category = self._category_for(citations, action)
         if decision.status == DecisionStatus.denied:
             return self._for_this(action, _BLOCKED_ACTIONS.get(category, _BLOCKED_ACTIONS[None]))

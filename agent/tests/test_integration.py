@@ -173,26 +173,28 @@ class TestE2ENeedsReview:
 
 
 class TestE2ESafe:
-    def test_unknown_domain_produces_safe(self, tmp_path: Path) -> None:
+    def test_unknown_domain_is_held_out_of_coverage(self, tmp_path: Path) -> None:
+        # M3a-P30AG: outside the covered domains an action is never approved by default.
         rules = [_make_rule(applicable_domains=["education"])]
         decision, _ = _run(rules, tmp_path, domain="unknown_xyz")
-        assert decision.status == DecisionStatus.approved
+        assert decision.status == DecisionStatus.escalated
+        assert decision.review_reason == "out_of_coverage"
 
     def test_non_critical_non_oversight_produces_safe(self, tmp_path: Path) -> None:
         rules = [
             _make_rule(rule_id="R01", severity="high", oversight_required=False),
         ]
-        decision, _ = _run(rules, tmp_path)
+        decision, _ = _run(rules, tmp_path, domain="education")
         assert decision.status == DecisionStatus.approved
 
     def test_safe_explanation_summary_starts_safe(self, tmp_path: Path) -> None:
         rules = [_make_rule(rule_id="R01", severity="medium", oversight_required=False)]
-        _, explanation = _run(rules, tmp_path)
+        _, explanation = _run(rules, tmp_path, domain="education")
         assert explanation.summary.startswith("SAFE")
 
     def test_safe_recommended_action_none(self, tmp_path: Path) -> None:
         rules = [_make_rule(rule_id="R01", severity="medium", oversight_required=False)]
-        _, explanation = _run(rules, tmp_path)
+        _, explanation = _run(rules, tmp_path, domain="education")
         assert explanation.recommended_human_action is None
 
     def test_safe_empty_citations_when_no_domain_match(self, tmp_path: Path) -> None:
@@ -317,7 +319,7 @@ class TestE2ESyntheticScenarios:
         assert explanation.summary.startswith("NEEDS REVIEW")
         assert explanation.recommended_human_action is not None
 
-    def test_content_moderation_safe(self, tmp_path: Path) -> None:
+    def test_content_moderation_outside_coverage_is_held(self, tmp_path: Path) -> None:
         rules = [
             _make_rule(
                 rule_id="CONT-SAFE",
@@ -337,8 +339,10 @@ class TestE2ESyntheticScenarios:
         )
         decision = clf.classify(action)
         explanation = exp.explain(decision)
-        assert decision.status == DecisionStatus.approved
-        assert explanation.summary.startswith("SAFE")
+        # M3a-P30AG: outside the covered domains an action is never approved by default.
+        assert decision.status == DecisionStatus.escalated
+        assert decision.review_reason == "out_of_coverage"
+        assert explanation.summary.startswith("NEEDS REVIEW")
 
     def test_algorithmic_recommendation_needs_review(self, tmp_path: Path) -> None:
         rules = [
@@ -364,7 +368,7 @@ class TestE2ESyntheticScenarios:
         assert decision.status == DecisionStatus.escalated
         assert explanation.recommended_human_action == _CATEGORY_ACTIONS["transparency"]
 
-    def test_unregulated_domain_safe(self, tmp_path: Path) -> None:
+    def test_unregulated_domain_is_held(self, tmp_path: Path) -> None:
         rules = [
             _make_rule(
                 rule_id="EDU-RULE",
@@ -380,10 +384,11 @@ class TestE2ESyntheticScenarios:
             domain="art_generation",
         )
         decision = clf.classify(action)
-        explanation = exp.explain(decision)
-        assert decision.status == DecisionStatus.approved
+        explanation = exp.explain(decision, action)
+        # M3a-P30AG: outside the covered domains an action is never approved by default.
+        assert decision.status == DecisionStatus.escalated
         assert explanation.citations == []
-        assert explanation.recommended_human_action is None
+        assert explanation.recommended_human_action == decision.recommended_human_action
 
 
 # ---------------------------------------------------------------------------
@@ -434,7 +439,7 @@ class TestE2ERealCorpus:
         explanation = exp.explain(decision)
         assert explanation.summary.startswith("BLOCKED")
 
-    def test_real_unknown_domain_is_safe(self) -> None:
+    def test_real_unknown_domain_is_held(self) -> None:
         loader = PolicyLoader()
         clf = DecisionEngine(RuleEngine(loader))
         exp = ExplainerModule(loader)
@@ -445,7 +450,9 @@ class TestE2ERealCorpus:
             domain="nonexistent_domain_xyz",
         )
         decision = clf.classify(action)
-        explanation = exp.explain(decision)
-        assert decision.status == DecisionStatus.approved
+        explanation = exp.explain(decision, action)
+        # M3a-P30AG: outside the covered domains an action is never approved by default.
+        assert decision.status == DecisionStatus.escalated
+        assert decision.review_reason == "out_of_coverage"
         assert explanation.citations == []
-        assert explanation.recommended_human_action is None
+        assert explanation.recommended_human_action == decision.recommended_human_action
