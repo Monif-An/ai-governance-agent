@@ -108,7 +108,7 @@ class TestClassifyExitCode:
                 intent="summarise_notes",
                 actor="operator",
                 target="system",
-                domain="art_generation",
+                domain="healthcare",
                 rules_path=rules_path,
             ),
         )
@@ -177,7 +177,7 @@ class TestTextOutput:
                 intent="summarise_notes",
                 actor="operator",
                 target="system",
-                domain="art_generation",
+                domain="healthcare",
                 rules_path=rules_path,
             ),
         )

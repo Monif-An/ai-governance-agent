@@ -101,13 +101,15 @@ def test_coverage_says_why_a_decision_has_or_lacks_rules(
     assert _record(audit, "governance_decision").coverage == expected
 
 
-def test_an_uncovered_domain_stays_safe_and_says_so(tmp_path: Path) -> None:
-    # FR-GD-7: no rule -> Safe with a note; no verdict change for the structured path
+def test_an_uncovered_domain_is_held_and_says_so(tmp_path: Path) -> None:
+    # FR-GD-7 as amended in M3a-P30AG: no rule could be checked, so the action is never
+    # approved by default; it goes to a human (it was Safe with a note before).
     loader = _loader(tmp_path, [_RULE])
     decision = DecisionEngine(RuleEngine(loader)).classify(
         Action(intent="grade_override", actor="provider", target="x", domain="finance")
     )
-    assert str(decision.status) == "approved"
+    assert str(decision.status) == "escalated"
+    assert decision.review_reason == "out_of_coverage"
     assert "'finance' is outside the covered domains (education, healthcare)" in (
         decision.rationale
     )

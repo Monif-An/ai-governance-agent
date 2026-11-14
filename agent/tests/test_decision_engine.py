@@ -75,15 +75,17 @@ class TestNoMatchSafe:
         p = tmp_path / "empty.jsonl"
         p.write_text("", encoding="utf-8")
         clf = DecisionEngine(RuleEngine(PolicyLoader(rules_path=p)))
-        d = clf.classify(_make_action())
+        d = clf.classify(_make_action(domain="education"))
         assert d.status == DecisionStatus.approved
 
-    def test_wrong_domain_returns_approved(self, tmp_path: Path) -> None:
+    def test_wrong_domain_is_held_out_of_coverage(self, tmp_path: Path) -> None:
         # "finance" inherits nothing. "education" would now reach this fixture via
         # the P30D high_risk_systems tier, so it is no longer a "wrong" domain.
+        # M3a-P30AG: outside the covered domains an action is never approved by default.
         clf = _make_classifier([_VALID_RULE_DICT], tmp_path)
         d = clf.classify(_make_action(domain="finance"))
-        assert d.status == DecisionStatus.approved
+        assert d.status == DecisionStatus.escalated
+        assert d.review_reason == "out_of_coverage"
 
     def test_no_match_cited_rules_is_empty(self, tmp_path: Path) -> None:
         p = tmp_path / "empty.jsonl"
@@ -209,7 +211,7 @@ class TestSafeDecision:
     def test_non_critical_non_oversight_returns_approved(self, tmp_path: Path) -> None:
         rule = _make_rule(severity="medium", obligation="recommended", oversight_required=False)
         clf = _make_classifier([rule], tmp_path)
-        d = clf.classify(_make_action())
+        d = clf.classify(_make_action(domain="education"))
         assert d.status == DecisionStatus.approved
 
     def test_safe_cited_rules_contains_all_matched_ids(self, tmp_path: Path) -> None:
@@ -243,7 +245,7 @@ class TestSafeDecision:
             source_anchor="EU-Art14(1)",
         )
         clf = _make_classifier([rule], tmp_path)
-        d = clf.classify(_make_action())
+        d = clf.classify(_make_action(domain="education"))
         assert d.status == DecisionStatus.approved
         assert "1 applicable rule" in d.rationale
         assert "test_action" in d.rationale
@@ -281,7 +283,7 @@ class TestPriorityOrder:
     def test_non_critical_non_oversight_returns_approved(self, tmp_path: Path) -> None:
         rule = _make_rule(severity="low", oversight_required=False)
         clf = _make_classifier([rule], tmp_path)
-        d = clf.classify(_make_action())
+        d = clf.classify(_make_action(domain="education"))
         assert d.status == DecisionStatus.approved
 
 
@@ -390,7 +392,8 @@ class TestRealCorpus:
         d = clf.classify(action)
         assert len(d.rationale) > 0
 
-    def test_unknown_domain_returns_approved_with_no_cited_rules(self) -> None:
+    def test_unknown_domain_is_held_with_no_cited_rules(self) -> None:
+        # M3a-P30AG: outside the covered domains an action is never approved by default.
         clf = DecisionEngine(RuleEngine(PolicyLoader()))
         action = Action(
             intent="unknown_action",
@@ -399,7 +402,8 @@ class TestRealCorpus:
             domain="nonexistent_domain_xyz",
         )
         d = clf.classify(action)
-        assert d.status == DecisionStatus.approved
+        assert d.status == DecisionStatus.escalated
+        assert d.review_reason == "out_of_coverage"
         assert d.cited_rules == []
 
 

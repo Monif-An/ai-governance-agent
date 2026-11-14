@@ -9,6 +9,7 @@ too. Citation sentences are regulation text and are not checked.
 
 from __future__ import annotations
 
+import importlib
 import json
 import re
 import sys
@@ -190,10 +191,12 @@ def test_the_check_reaches_every_kind_of_decision_text(
     holds = {d.hold_reason for d in decisions if d.hold_reason}
     assert statuses == set(DecisionStatus)
     assert {"practice_review", "condition"} <= holds
-    # The classifier's floors exist where the classifier does (M3b), not on the core branch.
+    # The uncovered-domain floor exists on every branch (M3a-P30AG); the classifier's
+    # low-confidence floor only where the classifier does (M3b).
     if "review_reason" in Decision.model_fields:
         reviews = {d.review_reason for d in decisions} - {None}
-        assert reviews == {"low_confidence", "out_of_coverage"}
+        classifier = hasattr(importlib.import_module("src.models"), "LOW_CONFIDENCE")
+        assert reviews == {"out_of_coverage"} | ({"low_confidence"} if classifier else set())
     # Both outcomes of a declared context (P30AC): accepted for an advisory intent,
     # recorded but not accepted for an intent that acts on a person.
     assert {d.declared_control for d in decisions} >= {"accepted", "not_accepted"}

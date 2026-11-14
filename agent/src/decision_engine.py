@@ -458,6 +458,11 @@ class DecisionEngine:
                     cited_rules=[r.rule_id for r in matched],
                 )
 
+        # M3a-P30AG — an action outside the covered domains is never approved by
+        # default: no rule could be checked for it, so a human decides (tighten-only).
+        if not domain_covered:
+            decision = self._apply_uncovered_domain(action, decision)
+
         # M3a-P30I — final pass: an organisation's tighten-only local-policy overlay.
         # Applied last (most-restrictive-wins), it can only raise strictness.
         decision = self._apply_local_overrides(action, context, decision)
@@ -487,6 +492,33 @@ class DecisionEngine:
             },
         )
         return decision
+
+    @staticmethod
+    def _apply_uncovered_domain(action: Action, decision: Decision) -> Decision:
+        """Floor an action whose domain the agent does not cover at Needs Review.
+
+        Tighten-only: ``approved`` becomes ``escalated`` with
+        ``review_reason="out_of_coverage"``; ``escalated`` and ``denied`` keep their
+        status and gain the note only.
+        """
+        stated = f"The domain '{action.domain}' is outside the covered domains"
+        note = (
+            "" if stated in decision.rationale else f" {stated} ({', '.join(covered_domains())})."
+        )
+        if strictness(decision.status) >= strictness(DecisionStatus.escalated):
+            return decision.model_copy(update={"rationale": decision.rationale + note})
+        return decision.model_copy(
+            update={
+                "status": DecisionStatus.escalated,
+                "rationale": decision.rationale + note + " Held for review: out of coverage.",
+                "recommended_human_action": (
+                    f"Decide whether and how this action is governed: its domain "
+                    f"'{action.domain}' is not covered by the agent, so no rule could be "
+                    "checked for it. Then approve or reject."
+                ),
+                "review_reason": OUT_OF_COVERAGE,
+            }
+        )
 
     def _apply_local_overrides(
         self, action: Action, context: ActionContext, decision: Decision

@@ -258,6 +258,10 @@ class Decision(BaseModel):
     rationale: str
     cited_rules: list[str] = Field(default_factory=list)
     recommended_human_action: str | None = None
+    # M3a-P30AG: why a verdict was raised by something other than a cited rule.
+    # "out_of_coverage" when the action's domain is not covered (never approved by
+    # default). The classifier's reasons share this field on NLPClassification.
+    review_reason: str | None = None
     # M3a-P30N — why a would-be block was held for review (P30H/P30J):
     # "practice_review", "condition" or "actor_unresolved"; None otherwise.
     hold_reason: str | None = None
