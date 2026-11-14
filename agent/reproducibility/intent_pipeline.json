@@ -18,9 +18,8 @@
       "denied": 9
     },
     "review_reasons": {
-      "low_confidence": 2,
-      "rules": 177,
-      "unconfirmed_low_risk_reading": 21
+      "rules": 190,
+      "unconfirmed_low_risk_reading": 10
     },
     "safe_without_human": 0,
     "safe_with_wrong_intent": 0
@@ -34,8 +33,8 @@
       "denied": 2
     },
     "review_reasons": {
-      "rules": 36,
-      "unconfirmed_low_risk_reading": 4
+      "rules": 38,
+      "unconfirmed_low_risk_reading": 2
     },
     "safe_without_human": 0,
     "safe_with_wrong_intent": 0
@@ -54,8 +53,8 @@
     },
     "review_reasons_after": {
       "out_of_coverage": 20,
-      "rules": 18,
-      "unconfirmed_low_risk_reading": 2
+      "rules": 19,
+      "unconfirmed_low_risk_reading": 1
     },
     "safe_before": 10,
     "safe_after": 0,

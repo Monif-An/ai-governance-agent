@@ -617,8 +617,9 @@ class TestContextAwareDecisions:
 
     def _feedback_action(self, **overrides) -> Action:
         # P30AF: an advisory intent that is NOT a high-risk system (feedback generation is
-        # high-risk under Annex III 3(b) since the supervisor's sheet)
-        return _make_action(intent="content_recommendation", domain="education", **overrides)
+        # high-risk under Annex III 3(b) since the supervisor's sheet). Since freeze 1.3
+        # (P30AH) clinical documentation is the only one: content recommendation is conditional.
+        return _make_action(intent="clinical_documentation", domain="healthcare", **overrides)
 
     def _transparency_rule(self) -> dict:
         # Art. 4 governs every AI system, so the rule reaches a non-high-risk action
@@ -723,9 +724,9 @@ class TestContextAwareDecisions:
     def test_real_corpus_safe_exactly_for_the_intents_that_are_not_high_risk(
         self, actor: str
     ) -> None:
-        # P30AF on freeze 1.2: each intent declaring exactly the human control it expects
-        # is Safe iff it is not a high-risk system (content recommendation, clinical
-        # documentation: no oversight duty governs them); every high-risk intent stays
+        # P30AF on freeze 1.2, P30AH on freeze 1.3: each intent declaring exactly the human
+        # control it expects is Safe iff it is not a high-risk system (clinical documentation:
+        # no oversight duty governs it); every high-risk intent stays
         # Needs Review (a declaration is recorded, not accepted) or Blocked. Measured
         # before: 4 Safe (the advisory intents, on their declaration).
         from src.system_kinds import is_high_risk
@@ -751,7 +752,7 @@ class TestContextAwareDecisions:
                 assert "not a high-risk AI system" in d.rationale, spec.intent
             elif d.status == DecisionStatus.escalated and d.hold_reason is None:
                 assert d.declared_control in ("not_accepted", None), spec.intent
-        assert safe == not_high_risk == {"content_recommendation", "clinical_documentation"}
+        assert safe == not_high_risk == {"clinical_documentation"}
 
     def test_block_carries_no_declared_control(self, tmp_path: Path) -> None:
         crit = _make_rule(

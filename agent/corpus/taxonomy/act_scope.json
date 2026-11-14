@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "source": "docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv",
   "description": "Which kind of AI system the duties of each part of the EU AI Act govern, read by the supervisor (second sheet, section B). A rule applies to an action only where its part governs a kind of system the action is.",
   "parts": [

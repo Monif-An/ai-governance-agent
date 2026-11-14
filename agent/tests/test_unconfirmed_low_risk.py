@@ -38,8 +38,10 @@ def _free_text(intent: str, domain: str, confidence: float, runner_up: str | Non
 @pytest.mark.parametrize(
     "intent, domain, runner_up",
     [
-        ("content_recommendation", "education", "learning_path_adaptation"),
+        # Since freeze 1.3 (M3a-P30AH) clinical documentation is the only action that is
+        # not high-risk; content recommendation fails closed on its condition.
         ("clinical_documentation", "healthcare", "diagnostic_suggestion"),
+        ("clinical_documentation", "healthcare", "treatment_recommendation"),
     ],
 )
 def test_a_free_text_low_risk_reading_is_held_with_a_specific_reason(
@@ -60,16 +62,13 @@ def test_a_free_text_low_risk_reading_is_held_with_a_specific_reason(
 
 
 def test_without_a_runner_up_the_reason_omits_it(engine: DecisionEngine) -> None:
-    d = engine.classify(_free_text("content_recommendation", "education", 0.9, None))
+    d = engine.classify(_free_text("clinical_documentation", "healthcare", 0.9, None))
     assert d.review_reason == UNCONFIRMED_LOW_RISK_READING
     assert "Nearest alternative" not in (d.recommended_human_action or "")
 
 
 def test_a_structured_case_keeps_its_reading(engine: DecisionEngine) -> None:
-    for intent, domain in (
-        ("content_recommendation", "education"),
-        ("clinical_documentation", "healthcare"),
-    ):
+    for intent, domain in (("clinical_documentation", "healthcare"),):
         d = engine.classify(Action(intent=intent, actor="deployer", target="x", domain=domain))
         assert d.status == DecisionStatus.approved
         assert d.review_reason is None
@@ -90,7 +89,7 @@ def test_a_prohibition_still_blocks(engine: DecisionEngine) -> None:
 
 
 def test_below_the_threshold_the_low_confidence_reason_wins(engine: DecisionEngine) -> None:
-    d = engine.classify(_free_text("content_recommendation", "education", 0.1, None))
+    d = engine.classify(_free_text("clinical_documentation", "healthcare", 0.1, None))
     assert d.status == DecisionStatus.escalated
     assert d.review_reason == "low_confidence"
 
