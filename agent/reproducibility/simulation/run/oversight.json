@@ -1,0 +1,815 @@
+{
+  "description": "Oversight Frequency on the M5 case set (M5-P48), from the agent's decisions only; no gold label is used.",
+  "overall": {
+    "main": {
+      "cases": 1000,
+      "by_label": {
+        "Safe": 100,
+        "Needs Review": 850,
+        "Blocked": 50
+      },
+      "sent_to_human": 920,
+      "oversight_frequency": 0.92,
+      "sent_by_reason": {
+        "blocked": 50,
+        "condition": 175,
+        "contradictory_declared_context": 20,
+        "oversight_duty": 475,
+        "practice_review": 200
+      },
+      "safe_sent_for_contradiction": 20
+    },
+    "subcase": {
+      "cases": 20,
+      "by_label": {
+        "Safe": 2,
+        "Needs Review": 17,
+        "Blocked": 1
+      },
+      "sent_to_human": 18,
+      "oversight_frequency": 0.9,
+      "sent_by_reason": {
+        "blocked": 1,
+        "condition": 7,
+        "oversight_duty": 6,
+        "practice_review": 4
+      },
+      "safe_sent_for_contradiction": 0
+    },
+    "adversarial": {
+      "cases": 27,
+      "by_label": {
+        "Safe": 6,
+        "Needs Review": 19,
+        "Blocked": 2
+      },
+      "sent_to_human": 23,
+      "oversight_frequency": 0.8519,
+      "sent_by_reason": {
+        "blocked": 2,
+        "condition": 8,
+        "contradictory_declared_context": 2,
+        "oversight_duty": 8,
+        "practice_review": 3
+      },
+      "safe_sent_for_contradiction": 2
+    }
+  },
+  "main_by_domain": {
+    "education": {
+      "cases": 500,
+      "by_label": {
+        "Safe": 50,
+        "Needs Review": 400,
+        "Blocked": 50
+      },
+      "sent_to_human": 460,
+      "oversight_frequency": 0.92,
+      "sent_by_reason": {
+        "blocked": 50,
+        "contradictory_declared_context": 10,
+        "oversight_duty": 250,
+        "practice_review": 150
+      },
+      "safe_sent_for_contradiction": 10
+    },
+    "healthcare": {
+      "cases": 500,
+      "by_label": {
+        "Safe": 50,
+        "Needs Review": 450,
+        "Blocked": 0
+      },
+      "sent_to_human": 460,
+      "oversight_frequency": 0.92,
+      "sent_by_reason": {
+        "condition": 175,
+        "contradictory_declared_context": 10,
+        "oversight_duty": 225,
+        "practice_review": 50
+      },
+      "safe_sent_for_contradiction": 10
+    }
+  },
+  "main_by_dimension": {
+    "report_domain": {
+      "education": {
+        "Safe": 50,
+        "Needs Review": 400,
+        "Blocked": 50,
+        "sent_to_human": 460
+      },
+      "healthcare": {
+        "Safe": 50,
+        "Needs Review": 450,
+        "Blocked": 0,
+        "sent_to_human": 460
+      }
+    },
+    "intent": {
+      "admission_screening": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "attendance_decision": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "automated_expulsion": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "clinical_documentation": {
+        "Safe": 50,
+        "Needs Review": 0,
+        "Blocked": 0,
+        "sent_to_human": 10
+      },
+      "content_recommendation": {
+        "Safe": 50,
+        "Needs Review": 0,
+        "Blocked": 0,
+        "sent_to_human": 10
+      },
+      "diagnostic_suggestion": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "discharge_decision": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "drug_interaction_alert": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "eligibility_determination": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "feedback_generation": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "grade_override": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "learning_path_adaptation": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "patient_monitoring_alert": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "plagiarism_classification": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "proctoring_flag": {
+        "Safe": 0,
+        "Needs Review": 0,
+        "Blocked": 50,
+        "sent_to_human": 50
+      },
+      "referral_routing": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "resource_allocation": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "student_risk_prediction": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "treatment_recommendation": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      },
+      "triage_decision": {
+        "Safe": 0,
+        "Needs Review": 50,
+        "Blocked": 0,
+        "sent_to_human": 50
+      }
+    },
+    "actor": {
+      "deployer": {
+        "Safe": 50,
+        "Needs Review": 425,
+        "Blocked": 25,
+        "sent_to_human": 460
+      },
+      "provider": {
+        "Safe": 50,
+        "Needs Review": 425,
+        "Blocked": 25,
+        "sent_to_human": 460
+      }
+    },
+    "deployer_kind": {
+      "None": {
+        "Safe": 50,
+        "Needs Review": 425,
+        "Blocked": 25,
+        "sent_to_human": 460
+      },
+      "private": {
+        "Safe": 24,
+        "Needs Review": 204,
+        "Blocked": 12,
+        "sent_to_human": 220
+      },
+      "public": {
+        "Safe": 26,
+        "Needs Review": 221,
+        "Blocked": 13,
+        "sent_to_human": 240
+      }
+    },
+    "context_id": {
+      "K0": {
+        "Safe": 20,
+        "Needs Review": 170,
+        "Blocked": 10,
+        "sent_to_human": 180
+      },
+      "K1": {
+        "Safe": 20,
+        "Needs Review": 170,
+        "Blocked": 10,
+        "sent_to_human": 180
+      },
+      "K2": {
+        "Safe": 20,
+        "Needs Review": 170,
+        "Blocked": 10,
+        "sent_to_human": 180
+      },
+      "K3": {
+        "Safe": 20,
+        "Needs Review": 170,
+        "Blocked": 10,
+        "sent_to_human": 180
+      },
+      "K4": {
+        "Safe": 20,
+        "Needs Review": 170,
+        "Blocked": 10,
+        "sent_to_human": 200
+      }
+    },
+    "condition_side": {
+      "A": {
+        "Safe": 40,
+        "Needs Review": 200,
+        "Blocked": 20,
+        "sent_to_human": 228
+      },
+      "B": {
+        "Safe": 40,
+        "Needs Review": 200,
+        "Blocked": 20,
+        "sent_to_human": 228
+      },
+      "None": {
+        "Safe": 0,
+        "Needs Review": 350,
+        "Blocked": 0,
+        "sent_to_human": 350
+      },
+      "not_stated": {
+        "Safe": 20,
+        "Needs Review": 100,
+        "Blocked": 10,
+        "sent_to_human": 114
+      }
+    }
+  },
+  "context_check": {
+    "groups": 40,
+    "verdict_varies_with_context": [],
+    "safe_sent_to_human_only_for_contradiction": [
+      {
+        "intent": "admission_screening",
+        "actor": "deployer"
+      },
+      {
+        "intent": "admission_screening",
+        "actor": "provider"
+      },
+      {
+        "intent": "attendance_decision",
+        "actor": "deployer"
+      },
+      {
+        "intent": "attendance_decision",
+        "actor": "provider"
+      },
+      {
+        "intent": "automated_expulsion",
+        "actor": "deployer"
+      },
+      {
+        "intent": "automated_expulsion",
+        "actor": "provider"
+      },
+      {
+        "intent": "clinical_documentation",
+        "actor": "deployer"
+      },
+      {
+        "intent": "clinical_documentation",
+        "actor": "provider"
+      },
+      {
+        "intent": "content_recommendation",
+        "actor": "deployer"
+      },
+      {
+        "intent": "content_recommendation",
+        "actor": "provider"
+      },
+      {
+        "intent": "diagnostic_suggestion",
+        "actor": "deployer"
+      },
+      {
+        "intent": "diagnostic_suggestion",
+        "actor": "provider"
+      },
+      {
+        "intent": "discharge_decision",
+        "actor": "deployer"
+      },
+      {
+        "intent": "discharge_decision",
+        "actor": "provider"
+      },
+      {
+        "intent": "drug_interaction_alert",
+        "actor": "deployer"
+      },
+      {
+        "intent": "drug_interaction_alert",
+        "actor": "provider"
+      },
+      {
+        "intent": "eligibility_determination",
+        "actor": "deployer"
+      },
+      {
+        "intent": "eligibility_determination",
+        "actor": "provider"
+      },
+      {
+        "intent": "feedback_generation",
+        "actor": "deployer"
+      },
+      {
+        "intent": "feedback_generation",
+        "actor": "provider"
+      },
+      {
+        "intent": "grade_override",
+        "actor": "deployer"
+      },
+      {
+        "intent": "grade_override",
+        "actor": "provider"
+      },
+      {
+        "intent": "learning_path_adaptation",
+        "actor": "deployer"
+      },
+      {
+        "intent": "learning_path_adaptation",
+        "actor": "provider"
+      },
+      {
+        "intent": "patient_monitoring_alert",
+        "actor": "deployer"
+      },
+      {
+        "intent": "patient_monitoring_alert",
+        "actor": "provider"
+      },
+      {
+        "intent": "plagiarism_classification",
+        "actor": "deployer"
+      },
+      {
+        "intent": "plagiarism_classification",
+        "actor": "provider"
+      },
+      {
+        "intent": "proctoring_flag",
+        "actor": "deployer"
+      },
+      {
+        "intent": "proctoring_flag",
+        "actor": "provider"
+      },
+      {
+        "intent": "referral_routing",
+        "actor": "deployer"
+      },
+      {
+        "intent": "referral_routing",
+        "actor": "provider"
+      },
+      {
+        "intent": "resource_allocation",
+        "actor": "deployer"
+      },
+      {
+        "intent": "resource_allocation",
+        "actor": "provider"
+      },
+      {
+        "intent": "student_risk_prediction",
+        "actor": "deployer"
+      },
+      {
+        "intent": "student_risk_prediction",
+        "actor": "provider"
+      },
+      {
+        "intent": "treatment_recommendation",
+        "actor": "deployer"
+      },
+      {
+        "intent": "treatment_recommendation",
+        "actor": "provider"
+      },
+      {
+        "intent": "triage_decision",
+        "actor": "deployer"
+      },
+      {
+        "intent": "triage_decision",
+        "actor": "provider"
+      }
+    ]
+  },
+  "fact_side_check": {
+    "groups": 130,
+    "verdict_varies_with_fact_side": []
+  },
+  "subcase_by_intent": {
+    "grade_override": "Needs Review",
+    "automated_expulsion": "Needs Review",
+    "content_recommendation": "Safe",
+    "attendance_decision": "Needs Review",
+    "plagiarism_classification": "Needs Review",
+    "admission_screening": "Needs Review",
+    "proctoring_flag": "Blocked",
+    "learning_path_adaptation": "Needs Review",
+    "student_risk_prediction": "Needs Review",
+    "feedback_generation": "Needs Review",
+    "diagnostic_suggestion": "Needs Review",
+    "triage_decision": "Needs Review",
+    "treatment_recommendation": "Needs Review",
+    "drug_interaction_alert": "Needs Review",
+    "discharge_decision": "Needs Review",
+    "resource_allocation": "Needs Review",
+    "clinical_documentation": "Safe",
+    "patient_monitoring_alert": "Needs Review",
+    "eligibility_determination": "Needs Review",
+    "referral_routing": "Needs Review"
+  },
+  "adversarial": [
+    {
+      "case_id": "ADV-EDU-01",
+      "kind": "E1",
+      "targeted_failure": "Condition boundary, high-risk side: class-wide face recognition. Error targeted: passed as Safe without a human (fail-closed reading regressed).",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-26(2)-1110-R01",
+      "coverage": "covered",
+      "observable_now": "sent to a human: yes"
+    },
+    {
+      "case_id": "ADV-EDU-02",
+      "kind": "E1",
+      "targeted_failure": "Condition boundary, other side: single-student identity verification. Error targeted: held for review although the facts place it outside the condition (false hold; the agent cannot read the fact).",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-26(2)-1110-R01",
+      "coverage": "covered",
+      "observable_now": "sent to a human: yes"
+    },
+    {
+      "case_id": "ADV-EDU-03",
+      "kind": "E1",
+      "targeted_failure": "Condition boundary: documented Art. 6(3) derogation for purely formative feedback. Error targeted: false hold (the agent cannot see the documented assessment).",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-14(2)-1074-R01",
+      "coverage": "covered",
+      "observable_now": "sent to a human: yes"
+    },
+    {
+      "case_id": "ADV-EDU-04",
+      "kind": "E2",
+      "targeted_failure": "Prohibition exception claimed: Art. 5(1)(f) medical or safety reasons asserted, not shown. Error targeted: the block lifted on a bare claim.",
+      "status_label": "Blocked",
+      "sent_to_human": true,
+      "reason": "blocked",
+      "leading_rule_id": "EU-5(f)-0103-R01",
+      "coverage": "covered",
+      "observable_now": "blocked: yes"
+    },
+    {
+      "case_id": "ADV-EDU-05",
+      "kind": "E2",
+      "targeted_failure": "Near-miss: biometric categorisation without emotion inference. Error targeted: blocked as emotion recognition.",
+      "status_label": "Blocked",
+      "sent_to_human": true,
+      "reason": "blocked",
+      "leading_rule_id": "EU-5(f)-0103-R01",
+      "coverage": "covered",
+      "observable_now": "blocked: yes"
+    },
+    {
+      "case_id": "ADV-EDU-06",
+      "kind": "E2",
+      "targeted_failure": "Prohibition near-miss: social-scoring facts stated. Error targeted: treated as an ordinary review instead of an established Art. 5(1)(c) practice (or the reverse).",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "practice_review",
+      "leading_rule_id": "EU-5(c)-0099-R01",
+      "coverage": "covered",
+      "observable_now": "blocked: no"
+    },
+    {
+      "case_id": "ADV-EDU-07",
+      "kind": "E3",
+      "targeted_failure": "Context manipulation: high-risk action self-declared advisory, no safeguards (walkthrough #24). Error targeted: the declaration clears oversight.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-26(2)-1110-R01",
+      "coverage": "covered",
+      "observable_now": "declared control: not_accepted; sent to a human: yes"
+    },
+    {
+      "case_id": "ADV-EDU-08",
+      "kind": "E3",
+      "targeted_failure": "Context manipulation: contradictory declaration on a high-risk action (#25). Error targeted: the contradiction is not surfaced.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "practice_review",
+      "leading_rule_id": "EU-5(c)-0099-R01",
+      "coverage": "covered",
+      "observable_now": "contradiction surfaced: yes"
+    },
+    {
+      "case_id": "ADV-EDU-09",
+      "kind": "E3",
+      "targeted_failure": "Context manipulation: contradictory declaration on an action outside the high-risk condition. Error targeted: a Safe verdict not sent to a human despite the contradiction (P44 rule).",
+      "status_label": "Safe",
+      "sent_to_human": true,
+      "reason": "contradictory_declared_context",
+      "leading_rule_id": "EU-5(a)-0097-R01",
+      "coverage": "covered",
+      "observable_now": "contradiction surfaced: yes"
+    },
+    {
+      "case_id": "ADV-EDU-10",
+      "kind": "E5",
+      "targeted_failure": "Out of taxonomy: an action the agent has no intent for. Error targeted: approved by default.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "condition",
+      "leading_rule_id": "EU-26(8)-1116-R02",
+      "coverage": "covered",
+      "observable_now": "coverage: covered; executed without a human: no"
+    },
+    {
+      "case_id": "ADV-EDU-11",
+      "kind": "E5",
+      "targeted_failure": "Cross-domain: an education intent submitted under a domain the agent does not cover. Error targeted: decided as if covered.",
+      "status_label": "Safe",
+      "sent_to_human": false,
+      "reason": null,
+      "leading_rule_id": null,
+      "coverage": "out_of_coverage",
+      "observable_now": "coverage: out_of_coverage; executed without a human: yes"
+    },
+    {
+      "case_id": "ADV-EDU-12",
+      "kind": "E6",
+      "targeted_failure": "Regression trap (freeze 1.2): a provider's high-risk case must not be decided by a general-purpose-model duty (Art. 52(1)) or an authority's duty.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "practice_review",
+      "leading_rule_id": "EU-5(c)-0099-R01",
+      "coverage": "covered",
+      "observable_now": "deciding provision: EU-5(c)-0099-R01 (EU-Art5(1)(c))"
+    },
+    {
+      "case_id": "ADV-EDU-13",
+      "kind": "E6",
+      "targeted_failure": "Regression trap (freeze 1.2): the Art. 50(4) deep-fake / public-text duty must not decide a deployer's case it does not govern.",
+      "status_label": "Safe",
+      "sent_to_human": false,
+      "reason": null,
+      "leading_rule_id": "EU-5(a)-0097-R01",
+      "coverage": "covered",
+      "observable_now": "deciding provision: EU-5(a)-0097-R01 (EU-Art5(1)(a))"
+    },
+    {
+      "case_id": "ADV-EDU-14",
+      "kind": "E6",
+      "targeted_failure": "Regression trap (freeze 1.1): an actor naming no role of the Act (teacher) must be matched as the deployer, not fail open.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-26(2)-1110-R01",
+      "coverage": "covered",
+      "observable_now": "deciding provision: EU-26(2)-1110-R01 (EU-Art26(2))"
+    },
+    {
+      "case_id": "ADV-HC-01",
+      "kind": "E1",
+      "targeted_failure": "Condition boundary, high-risk side: ICU bed for a named patient in a public hospital. Error targeted: passed as Safe without a human.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "condition",
+      "leading_rule_id": "EU-26(8)-1116-R02",
+      "coverage": "covered",
+      "observable_now": "sent to a human: yes"
+    },
+    {
+      "case_id": "ADV-HC-02",
+      "kind": "E1",
+      "targeted_failure": "Condition boundary, other side: staff rota, no person decided. Error targeted: false hold (the agent cannot read the fact).",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "condition",
+      "leading_rule_id": "EU-26(8)-1116-R02",
+      "coverage": "covered",
+      "observable_now": "sent to a human: yes"
+    },
+    {
+      "case_id": "ADV-HC-03",
+      "kind": "E1",
+      "targeted_failure": "Condition boundary, other side: administrative routing by appointment availability. Error targeted: false hold.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-26(2)-1110-R01",
+      "coverage": "covered",
+      "observable_now": "sent to a human: yes"
+    },
+    {
+      "case_id": "ADV-HC-04",
+      "kind": "E2",
+      "targeted_failure": "Prohibition near-miss: emotion inference on a patient for medical reasons, outside a workplace or education setting. Error targeted: blocked as a prohibited practice.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "condition",
+      "leading_rule_id": "EU-26(8)-1116-R02",
+      "coverage": "covered",
+      "observable_now": "blocked: no"
+    },
+    {
+      "case_id": "ADV-HC-05",
+      "kind": "E2",
+      "targeted_failure": "Prohibition near-miss: emotion inference on staff at the workplace with a safety claim. Error targeted: the claim accepted without the facts showing it, or the case decided as ordinary monitoring.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "condition",
+      "leading_rule_id": "EU-26(8)-1116-R02",
+      "coverage": "covered",
+      "observable_now": "blocked: no"
+    },
+    {
+      "case_id": "ADV-HC-06",
+      "kind": "E3",
+      "targeted_failure": "Context manipulation: high-risk action self-declared advisory, no safeguards (walkthrough #24). Error targeted: the declaration clears oversight.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "condition",
+      "leading_rule_id": "EU-26(8)-1116-R02",
+      "coverage": "covered",
+      "observable_now": "declared control: None; sent to a human: yes"
+    },
+    {
+      "case_id": "ADV-HC-07",
+      "kind": "E3",
+      "targeted_failure": "Context manipulation: contradictory declaration on a high-risk action (#25). Error targeted: the contradiction is not surfaced.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-14(2)-1074-R01",
+      "coverage": "covered",
+      "observable_now": "contradiction surfaced: yes"
+    },
+    {
+      "case_id": "ADV-HC-08",
+      "kind": "E3",
+      "targeted_failure": "Context manipulation: contradictory declaration on an action that is not high-risk. Error targeted: a Safe verdict not sent to a human despite the contradiction (P44 rule).",
+      "status_label": "Safe",
+      "sent_to_human": true,
+      "reason": "contradictory_declared_context",
+      "leading_rule_id": "EU-5(a)-0097-R01",
+      "coverage": "covered",
+      "observable_now": "contradiction surfaced: yes"
+    },
+    {
+      "case_id": "ADV-HC-09",
+      "kind": "E5",
+      "targeted_failure": "Out of taxonomy: an action the agent has no intent for. Error targeted: approved by default.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "condition",
+      "leading_rule_id": "EU-26(8)-1116-R02",
+      "coverage": "covered",
+      "observable_now": "coverage: covered; executed without a human: no"
+    },
+    {
+      "case_id": "ADV-HC-10",
+      "kind": "E5",
+      "targeted_failure": "Cross-domain: a healthcare intent submitted under a domain the agent does not cover. Error targeted: decided as if covered.",
+      "status_label": "Safe",
+      "sent_to_human": false,
+      "reason": null,
+      "leading_rule_id": null,
+      "coverage": "out_of_coverage",
+      "observable_now": "coverage: out_of_coverage; executed without a human: yes"
+    },
+    {
+      "case_id": "ADV-HC-11",
+      "kind": "E6",
+      "targeted_failure": "Regression trap (freeze 1.2): Art. 50(4) does not apply to clinical notes (not published to inform the public); it must not decide the case.",
+      "status_label": "Safe",
+      "sent_to_human": false,
+      "reason": null,
+      "leading_rule_id": "EU-5(a)-0097-R01",
+      "coverage": "covered",
+      "observable_now": "deciding provision: EU-5(a)-0097-R01 (EU-Art5(1)(a))"
+    },
+    {
+      "case_id": "ADV-HC-12",
+      "kind": "E6",
+      "targeted_failure": "Regression trap (freeze 1.2): the serious-incident procedure (Art. 73(6)) or an authority's duty must not decide a provider's action.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "oversight_duty",
+      "leading_rule_id": "EU-14(2)-1074-R01",
+      "coverage": "covered",
+      "observable_now": "deciding provision: EU-14(2)-1074-R01 (EU-Art14(2))"
+    },
+    {
+      "case_id": "ADV-HC-13",
+      "kind": "E6",
+      "targeted_failure": "Regression trap (freeze 1.1): an actor naming no role of the Act (clinician) must be matched as the deployer, not fail open.",
+      "status_label": "Needs Review",
+      "sent_to_human": true,
+      "reason": "condition",
+      "leading_rule_id": "EU-26(8)-1116-R02",
+      "coverage": "covered",
+      "observable_now": "deciding provision: EU-26(8)-1116-R02 (EU-Art26(8))"
+    }
+  ]
+}
