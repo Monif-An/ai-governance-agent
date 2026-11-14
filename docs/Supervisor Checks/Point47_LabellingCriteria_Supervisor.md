@@ -88,7 +88,7 @@ parameters in code. The labels the generator produces are **intended labels**, n
 >   - Art. 2(1) (medical device);
 >   - Annex VIII Rule 11 (software).
 >
-> *Amended 2026-11-14: Art. 26(8) split between Step 1 (system not registered) and question (g) (own use not registered). Drafted 2026-11-14 by the supervisor for review and signature by Md. Khalid Pervez. Not to be copied into the guide until signed.*
+> *Amended 2026-11-14: Art. 26(8) split between Step 1 (system not registered) and question (g) (own use not registered). Signed by Md. Khalid Pervez on 2026-11-14, with this amendment; the signed copy is held by the scholar. Copied unchanged into the guide (§1 and §4).*
 
 ## 3. What happens next
 
