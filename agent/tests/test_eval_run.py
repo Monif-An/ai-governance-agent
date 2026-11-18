@@ -7,7 +7,7 @@ from collections import Counter
 import pytest
 
 import governance_eval.__main__ as cli
-from governance_eval import latency, oversight, run
+from governance_eval import gold, latency, oversight, run
 from governance_sim.cases import AGENT_ROOT
 
 
@@ -165,8 +165,12 @@ def test_fresh_store_replaces_an_earlier_file(tmp_path):
 def test_cli_writes_and_checks(produced, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "produce", lambda _path: produced)
     monkeypatch.setattr(run, "OUT_DIR", tmp_path)
+    monkeypatch.setattr(gold, "GOLD_DIR", tmp_path / "gold")
+    monkeypatch.setattr(gold, "SHEET_DIR", tmp_path / "sheets")
     assert cli.main(["all"]) == 0
     assert (tmp_path / "latency.json").exists()
+    assert (tmp_path / "gold" / "agreement.json").exists()
+    assert (tmp_path / "sheets" / "Point49_Adjudication_L1-HC.csv").exists()
     assert cli.main(["all", "--check"]) == 0
     (tmp_path / "oversight.md").write_bytes(b"changed\n")
     assert cli.main(["all", "--check"]) == 1

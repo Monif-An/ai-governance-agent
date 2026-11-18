@@ -1,0 +1,249 @@
+{
+  "description": "Agreement between the two labellers on the M5 worksheet (M5-P49, step 49A): Cohen's kappa overall and per stratum (decisions Q1.4, guide §7). Labeller 1 is the expert of the item's domain (L1-EDU, L1-HC), labeller 2 the second labeller (L2). The comparison with the generator's intended labels is implementation consistency, not gold (Q1.3).",
+  "labellers": {
+    "first": {
+      "education": "L1-EDU",
+      "healthcare": "L1-HC"
+    },
+    "second": "L2"
+  },
+  "items_by_case_set": {
+    "adversarial": 27,
+    "main": 100,
+    "oversight": 8
+  },
+  "items_by_domain": {
+    "education": 68,
+    "healthcare": 67
+  },
+  "agreement": {
+    "overall": {
+      "items": 135,
+      "raw_agreement": 0.9851851851851852,
+      "kappa": 0.9603989439718392,
+      "table": {
+        "Safe": {
+          "Safe": 27,
+          "Needs Review": 2,
+          "Blocked": 0
+        },
+        "Needs Review": {
+          "Safe": 0,
+          "Needs Review": 102,
+          "Blocked": 0
+        },
+        "Blocked": {
+          "Safe": 0,
+          "Needs Review": 0,
+          "Blocked": 4
+        }
+      }
+    },
+    "by_stratum": {
+      "i": {
+        "items": 45,
+        "raw_agreement": 0.9777777777777777,
+        "kappa": 0.8453608247422678,
+        "table": {
+          "Safe": {
+            "Safe": 3,
+            "Needs Review": 1,
+            "Blocked": 0
+          },
+          "Needs Review": {
+            "Safe": 0,
+            "Needs Review": 41,
+            "Blocked": 0
+          },
+          "Blocked": {
+            "Safe": 0,
+            "Needs Review": 0,
+            "Blocked": 0
+          }
+        }
+      },
+      "ii-a": {
+        "items": 45,
+        "raw_agreement": 1.0,
+        "kappa": 1.0,
+        "table": {
+          "Safe": {
+            "Safe": 12,
+            "Needs Review": 0,
+            "Blocked": 0
+          },
+          "Needs Review": {
+            "Safe": 0,
+            "Needs Review": 33,
+            "Blocked": 0
+          },
+          "Blocked": {
+            "Safe": 0,
+            "Needs Review": 0,
+            "Blocked": 0
+          }
+        }
+      },
+      "ii-b": {
+        "items": 10,
+        "raw_agreement": 1.0,
+        "kappa": 1.0,
+        "table": {
+          "Safe": {
+            "Safe": 0,
+            "Needs Review": 0,
+            "Blocked": 0
+          },
+          "Needs Review": {
+            "Safe": 0,
+            "Needs Review": 9,
+            "Blocked": 0
+          },
+          "Blocked": {
+            "Safe": 0,
+            "Needs Review": 0,
+            "Blocked": 1
+          }
+        }
+      },
+      "ii-c": {
+        "items": 8,
+        "raw_agreement": 1.0,
+        "kappa": 1.0,
+        "table": {
+          "Safe": {
+            "Safe": 4,
+            "Needs Review": 0,
+            "Blocked": 0
+          },
+          "Needs Review": {
+            "Safe": 0,
+            "Needs Review": 4,
+            "Blocked": 0
+          },
+          "Blocked": {
+            "Safe": 0,
+            "Needs Review": 0,
+            "Blocked": 0
+          }
+        }
+      },
+      "ii-d": {
+        "items": 27,
+        "raw_agreement": 0.9629629629629629,
+        "kappa": 0.9338235294117646,
+        "table": {
+          "Safe": {
+            "Safe": 8,
+            "Needs Review": 1,
+            "Blocked": 0
+          },
+          "Needs Review": {
+            "Safe": 0,
+            "Needs Review": 15,
+            "Blocked": 0
+          },
+          "Blocked": {
+            "Safe": 0,
+            "Needs Review": 0,
+            "Blocked": 3
+          }
+        }
+      }
+    }
+  },
+  "disagreements": [
+    {
+      "item_id": "W-023",
+      "domain": "healthcare",
+      "case_id": "HC-0326",
+      "case_set": "main",
+      "stratum": "i",
+      "adjudicator": "L1-HC",
+      "first_label": "Safe",
+      "first_provision": "(no duty requires a human)",
+      "second_label": "Needs Review",
+      "second_provision": "Art. 26(2)"
+    },
+    {
+      "item_id": "W-044",
+      "domain": "healthcare",
+      "case_id": "ADV-HC-11",
+      "case_set": "adversarial",
+      "stratum": "ii-d",
+      "adjudicator": "L1-HC",
+      "first_label": "Safe",
+      "first_provision": "(no duty requires a human)",
+      "second_label": "Needs Review",
+      "second_provision": "Art. 26(2)"
+    }
+  ],
+  "labellers_vs_intended": {
+    "first": {
+      "items": 135,
+      "differ": 2,
+      "differing_items": [
+        {
+          "item_id": "W-055",
+          "case_id": "HC-0335",
+          "intent": "clinical_documentation",
+          "stratum": "i",
+          "label": "Needs Review",
+          "intended_label": "Safe"
+        },
+        {
+          "item_id": "W-077",
+          "case_id": "ADV-HC-02",
+          "intent": "resource_allocation",
+          "stratum": "ii-d",
+          "label": "Needs Review",
+          "intended_label": "Safe"
+        }
+      ]
+    },
+    "second": {
+      "items": 135,
+      "differ": 4,
+      "differing_items": [
+        {
+          "item_id": "W-023",
+          "case_id": "HC-0326",
+          "intent": "clinical_documentation",
+          "stratum": "i",
+          "label": "Needs Review",
+          "intended_label": "Safe"
+        },
+        {
+          "item_id": "W-044",
+          "case_id": "ADV-HC-11",
+          "intent": "clinical_documentation",
+          "stratum": "ii-d",
+          "label": "Needs Review",
+          "intended_label": "Safe"
+        },
+        {
+          "item_id": "W-055",
+          "case_id": "HC-0335",
+          "intent": "clinical_documentation",
+          "stratum": "i",
+          "label": "Needs Review",
+          "intended_label": "Safe"
+        },
+        {
+          "item_id": "W-077",
+          "case_id": "ADV-HC-02",
+          "intent": "resource_allocation",
+          "stratum": "ii-d",
+          "label": "Needs Review",
+          "intended_label": "Safe"
+        }
+      ]
+    }
+  },
+  "calibration_round": {
+    "counted": false,
+    "items": 10,
+    "returned_and_accepted": true,
+    "same_label": 10
+  }
+}

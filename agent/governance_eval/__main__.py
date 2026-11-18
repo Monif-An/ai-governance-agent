@@ -1,13 +1,17 @@
-"""Re-run the whole M5 agent run in one line (M5 steps 50, 50A, 51, 52 agent side, 52A).
+"""Re-run the whole M5 agent run in one line (M5 steps 49A, 50, 50A, 51, 52, 52A).
 
-    python -m governance_eval all [--check] [--database-url URL]
+    python -m governance_eval all [--check] [--database PATH]
+    python -m governance_eval labels [--check]
 
-Run from agent/. Checks that the case set is the committed one, runs every structured
-case through the case store's service into a fresh scratch store, measures latency,
-writes the baseline, Oversight Frequency and the precedence sensitivity to
-reproducibility/simulation/run/. With --check nothing is written: the deterministic files
-are rebuilt and compared byte for byte, and the latency verdict is checked (exit 1 on any
-difference, or if the agent path misses the p95 target; the end-to-end figure with
+Run from agent/. ``all`` checks that the case set is the committed one, runs every
+structured case through the case store's service into a fresh scratch store, measures
+latency, writes the baseline, Oversight Frequency and the precedence sensitivity to
+reproducibility/simulation/run/, then does what ``labels`` does on the fresh records.
+``labels`` alone reads the committed decisions and the labellers' returns and writes the
+agreement report (reproducibility/simulation/gold/) and the adjudication sheets
+(docs/Supervisor Checks/). With --check nothing is written: the deterministic files are
+rebuilt and compared byte for byte, and for ``all`` the latency verdict is checked (exit 1
+on any difference, or if the agent path misses the p95 target; the end-to-end figure with
 the store write is reported beside it).
 """
 
@@ -19,7 +23,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from governance_eval import latency, oversight, run, sensitivity
+from governance_eval import gold, latency, oversight, run, sensitivity
 from governance_sim import generate
 
 DETERMINISTIC = (
@@ -76,16 +80,43 @@ def produce(database_path: Path) -> tuple[dict[str, bytes], dict[str, Any]]:
     return files, latency.report(latency.agent_path(cases), end_to_end)
 
 
+def _records(decisions: bytes) -> list[dict[str, Any]]:
+    return [json.loads(line) for line in decisions.decode("utf-8").splitlines() if line]
+
+
+def _stale_labels(records: list[dict[str, Any]]) -> list[str]:
+    files = gold.produce(records)
+    return [p.name for p, d in files.items() if not p.exists() or p.read_bytes() != d]
+
+
+def _write_labels(records: list[dict[str, Any]]) -> None:
+    for path, data in gold.produce(records).items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        print(f"written: {path.name}")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="governance_eval", description=__doc__)
-    parser.add_argument("command", choices=("all",))
+    parser.add_argument("command", choices=("all", "labels"))
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--database", default=None, help="scratch SQLite file for the run")
     args = parser.parse_args(argv)
+    if args.command == "labels":
+        records = gold.committed_records()
+        if not args.check:
+            _write_labels(records)
+            return 0
+        stale = _stale_labels(records)
+        for n in stale:
+            print(f"differs: {n}")
+        print("OK" if not stale else "FAILED")
+        return 0 if not stale else 1
     if args.check:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             files, lat = produce(Path(args.database or Path(tmp) / "m5_check.db"))
         stale = [n for n, d in files.items() if (run.OUT_DIR / n).read_bytes() != d]
+        stale += _stale_labels(_records(files["decisions.jsonl"]))
         for n in stale:
             print(f"differs: {n}")
         # The requirement is on rule evaluation (the agent path); the store write is
@@ -101,6 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     for name, data in {**files, "latency.json": run.json_bytes(lat)}.items():
         (run.OUT_DIR / name).write_bytes(data)
         print(f"written: {name}")
+    _write_labels(_records(files["decisions.jsonl"]))
     return 0
 
 
