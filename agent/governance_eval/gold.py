@@ -22,7 +22,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from governance_eval import labels, metrics
+from governance_eval import freetext, labels, metrics
 from governance_eval.run import SIM_DIR, json_bytes
 from governance_sim import worksheets
 from governance_sim.worksheets import COLUMNS, EXPERTS, SECOND
@@ -211,6 +211,11 @@ def produce(records: list[dict[str, Any]]) -> dict[Path, bytes]:
         GOLD_DIR / "agreement.md": markdown(doc).encode("utf-8"),
     }
     for name, data in adjudication_sheets(returned, issued).items():
+        files[SHEET_DIR / name] = data
+    # The free-text set's labelling sheets (M5-P50), issued in the same round.
+    sheets, ft_key = freetext.labelling_sheets(freetext.sentences(issued, key))
+    files[GOLD_DIR / "freetext_sheet_key.json"] = json_bytes(ft_key)
+    for name, data in sheets.items():
         files[SHEET_DIR / name] = data
     return files
 

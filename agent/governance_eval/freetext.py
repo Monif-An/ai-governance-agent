@@ -14,12 +14,14 @@ from __future__ import annotations
 
 import csv
 import json
+import random
 import re
 from functools import cache
 from typing import Any
 
 from governance_eval import labels
-from governance_sim.cases import AGENT_ROOT
+from governance_sim.cases import AGENT_ROOT, load_seeds
+from governance_sim.worksheets import COLUMNS, EXPERTS, SECOND, _csv
 
 INTENTS = AGENT_ROOT / "corpus" / "intents"
 NGRAM = 6
@@ -97,6 +99,47 @@ def reference() -> tuple[frozenset[str], frozenset[tuple[str, ...]]]:
 def matches_classifier_data(text: str) -> bool:
     exact, grams = reference()
     return " ".join(_words(text)) in exact or bool(_ngrams(text) & grams)
+
+
+SHEET_COLUMNS = (
+    "item_id",
+    "domain",
+    "sentence",
+    *COLUMNS[COLUMNS.index("a_kind_of_system") :],
+)
+
+
+def labelling_sheet(who: str) -> str:
+    return f"Point50_Labelling_FreeText_{who}.csv"
+
+
+def labelling_sheets(items: list[dict[str, Any]]) -> tuple[dict[str, bytes], dict[str, Any]]:
+    """(sheet name -> CSV, item key): every kept sentence, for the labellers (Q5.3, guide §7).
+
+    A labeller sees the sentence and its domain only, the input the agent gets
+    (point50_plan D50-5): not the card, its intent or its facts. Items are numbered F-001…
+    in a shuffled order (seed ``simulation_gold_sample``, as the worksheets); the key from
+    item id to sentence stays in the reproducibility folder. The expert of each domain gets
+    that domain's items, the second labeller all of them.
+    """
+    aside = set(independence(items)["set_aside"])
+    kept = [s for s in items if s["sentence_id"] not in aside]
+    random.Random(load_seeds()["simulation_gold_sample"]).shuffle(kept)
+    key: dict[str, Any] = {"items": {}}
+    rows: list[list[str]] = []
+    for n, s in enumerate(kept, 1):
+        item_id = f"F-{n:03d}"
+        key["items"][item_id] = {"sentence_id": s["sentence_id"], "domain": s["domain"]}
+        rows.append([item_id, s["domain"], s["text"], *[""] * (len(SHEET_COLUMNS) - 3)])
+    sheets = {labelling_sheet(SECOND): _csv(rows, SHEET_COLUMNS)}
+    for domain, expert in EXPERTS.items():
+        sheets[labelling_sheet(expert)] = _csv([r for r in rows if r[1] == domain], SHEET_COLUMNS)
+    key["counts"] = {
+        "items": len(kept),
+        "set_aside": sorted(aside),
+        **{who: len(labels.rows(data)[1]) for who, data in sheets.items()},
+    }
+    return sheets, key
 
 
 def independence(items: list[dict[str, Any]]) -> dict[str, Any]:

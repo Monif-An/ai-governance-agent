@@ -31,7 +31,7 @@ lists).
 ## What you must not look at
 
 - the governance agent's decisions or explanations, the dashboard, or anything in
-  `agent/reproducibility/simulation/run/`;
+  `agent/reproducibility/simulation/run/` or `agent/reproducibility/simulation/gold/`;
 - the agent's tables (`system_kinds.json`, `act_scope.json`, the practice matrix) or the case generator's files;
 - the other labeller's worksheet or answers.
 
@@ -42,6 +42,21 @@ If you see any of these by accident, tell the scholar; do not use them.
 A **fact** is what the `facts` column states. The autonomy level, the human-in-the-loop flag, the safeguards text,
 and any sentence saying only what someone *states* or *claims*, are **declarations**: on their own they never
 establish anything. A fact that is not given is **not stated**.
+
+## Second round (after both worksheets are returned)
+
+1. **The free-text sheet** (`Point50_Labelling_FreeText_<code>.csv`; each expert has their domain's sentences,
+   L2 all of them). Each row is one sentence an outside author wrote to describe what an AI system does. Label it
+   as for the worksheet, with one difference: **the sentence is all you are given**. It is the description of the
+   action, and anything it states is a fact; anything it does not state is **not stated**. There is no separate
+   actor, declaration or facts column. Fill (a)–(g), `label`, `deciding_provision` and `note`, alone, as before.
+2. **Adjudication** (experts only, `Point49_Adjudication_<code>.csv`; only if your domain has disagreements). Each
+   row is an item on which you and L2 gave different labels. It shows the case as your worksheet did, your label,
+   provision and note (labeller A) and L2's (labeller B). Decide the item from the guide and the Act: fill
+   `adjudicated_label` (exactly `Safe`, `Needs Review` or `Blocked`), `deciding_provision` and `reason`. The
+   adjudicated label is the gold label.
+
+Return each file under the same name.
 
 ## Questions
 

@@ -26,6 +26,10 @@ def test_outputs_are_committed_and_reproducible(produced):
         "agreement.json",
         "agreement.md",
         "Point49_Adjudication_L1-HC.csv",
+        "freetext_sheet_key.json",
+        "Point50_Labelling_FreeText_L1-EDU.csv",
+        "Point50_Labelling_FreeText_L1-HC.csv",
+        "Point50_Labelling_FreeText_L2.csv",
     }
     for path, data in produced.items():
         assert path.read_bytes() == data, path.name

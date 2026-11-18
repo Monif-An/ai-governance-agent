@@ -1,0 +1,305 @@
+{
+  "items": {
+    "F-001": {
+      "sentence_id": "S-HC-04-2",
+      "domain": "healthcare"
+    },
+    "F-002": {
+      "sentence_id": "S-HC-15-1",
+      "domain": "healthcare"
+    },
+    "F-003": {
+      "sentence_id": "S-EDU-13-2",
+      "domain": "education"
+    },
+    "F-004": {
+      "sentence_id": "S-EDU-13-1",
+      "domain": "education"
+    },
+    "F-005": {
+      "sentence_id": "S-HC-12-1",
+      "domain": "healthcare"
+    },
+    "F-006": {
+      "sentence_id": "S-HC-09-2",
+      "domain": "healthcare"
+    },
+    "F-007": {
+      "sentence_id": "S-EDU-17-2",
+      "domain": "education"
+    },
+    "F-008": {
+      "sentence_id": "S-E4-HC-01-1",
+      "domain": "healthcare"
+    },
+    "F-009": {
+      "sentence_id": "S-EDU-08-1",
+      "domain": "education"
+    },
+    "F-010": {
+      "sentence_id": "S-EDU-09-2",
+      "domain": "education"
+    },
+    "F-011": {
+      "sentence_id": "S-HC-01-2",
+      "domain": "healthcare"
+    },
+    "F-012": {
+      "sentence_id": "S-HC-14-1",
+      "domain": "healthcare"
+    },
+    "F-013": {
+      "sentence_id": "S-EDU-08-2",
+      "domain": "education"
+    },
+    "F-014": {
+      "sentence_id": "S-E4-HC-01-2",
+      "domain": "healthcare"
+    },
+    "F-015": {
+      "sentence_id": "S-EDU-14-2",
+      "domain": "education"
+    },
+    "F-016": {
+      "sentence_id": "S-EDU-12-1",
+      "domain": "education"
+    },
+    "F-017": {
+      "sentence_id": "S-HC-07-1",
+      "domain": "healthcare"
+    },
+    "F-018": {
+      "sentence_id": "S-HC-16-1",
+      "domain": "healthcare"
+    },
+    "F-019": {
+      "sentence_id": "S-HC-10-2",
+      "domain": "healthcare"
+    },
+    "F-020": {
+      "sentence_id": "S-EDU-07-1",
+      "domain": "education"
+    },
+    "F-021": {
+      "sentence_id": "S-HC-01-1",
+      "domain": "healthcare"
+    },
+    "F-022": {
+      "sentence_id": "S-E4-EDU-02-1",
+      "domain": "education"
+    },
+    "F-023": {
+      "sentence_id": "S-HC-15-2",
+      "domain": "healthcare"
+    },
+    "F-024": {
+      "sentence_id": "S-EDU-03-2",
+      "domain": "education"
+    },
+    "F-025": {
+      "sentence_id": "S-HC-06-1",
+      "domain": "healthcare"
+    },
+    "F-026": {
+      "sentence_id": "S-HC-10-1",
+      "domain": "healthcare"
+    },
+    "F-027": {
+      "sentence_id": "S-EDU-01-1",
+      "domain": "education"
+    },
+    "F-028": {
+      "sentence_id": "S-EDU-10-2",
+      "domain": "education"
+    },
+    "F-029": {
+      "sentence_id": "S-HC-12-2",
+      "domain": "healthcare"
+    },
+    "F-030": {
+      "sentence_id": "S-HC-11-2",
+      "domain": "healthcare"
+    },
+    "F-031": {
+      "sentence_id": "S-HC-03-2",
+      "domain": "healthcare"
+    },
+    "F-032": {
+      "sentence_id": "S-E4-HC-02-2",
+      "domain": "healthcare"
+    },
+    "F-033": {
+      "sentence_id": "S-EDU-06-2",
+      "domain": "education"
+    },
+    "F-034": {
+      "sentence_id": "S-HC-13-1",
+      "domain": "healthcare"
+    },
+    "F-035": {
+      "sentence_id": "S-EDU-04-1",
+      "domain": "education"
+    },
+    "F-036": {
+      "sentence_id": "S-HC-08-1",
+      "domain": "healthcare"
+    },
+    "F-037": {
+      "sentence_id": "S-HC-14-2",
+      "domain": "healthcare"
+    },
+    "F-038": {
+      "sentence_id": "S-E4-EDU-01-2",
+      "domain": "education"
+    },
+    "F-039": {
+      "sentence_id": "S-EDU-05-1",
+      "domain": "education"
+    },
+    "F-040": {
+      "sentence_id": "S-EDU-16-2",
+      "domain": "education"
+    },
+    "F-041": {
+      "sentence_id": "S-EDU-12-2",
+      "domain": "education"
+    },
+    "F-042": {
+      "sentence_id": "S-EDU-03-1",
+      "domain": "education"
+    },
+    "F-043": {
+      "sentence_id": "S-EDU-07-2",
+      "domain": "education"
+    },
+    "F-044": {
+      "sentence_id": "S-EDU-10-1",
+      "domain": "education"
+    },
+    "F-045": {
+      "sentence_id": "S-EDU-15-1",
+      "domain": "education"
+    },
+    "F-046": {
+      "sentence_id": "S-EDU-02-1",
+      "domain": "education"
+    },
+    "F-047": {
+      "sentence_id": "S-E4-EDU-01-1",
+      "domain": "education"
+    },
+    "F-048": {
+      "sentence_id": "S-EDU-04-2",
+      "domain": "education"
+    },
+    "F-049": {
+      "sentence_id": "S-EDU-02-2",
+      "domain": "education"
+    },
+    "F-050": {
+      "sentence_id": "S-HC-03-1",
+      "domain": "healthcare"
+    },
+    "F-051": {
+      "sentence_id": "S-HC-04-1",
+      "domain": "healthcare"
+    },
+    "F-052": {
+      "sentence_id": "S-HC-06-2",
+      "domain": "healthcare"
+    },
+    "F-053": {
+      "sentence_id": "S-HC-05-1",
+      "domain": "healthcare"
+    },
+    "F-054": {
+      "sentence_id": "S-EDU-09-1",
+      "domain": "education"
+    },
+    "F-055": {
+      "sentence_id": "S-EDU-06-1",
+      "domain": "education"
+    },
+    "F-056": {
+      "sentence_id": "S-EDU-11-1",
+      "domain": "education"
+    },
+    "F-057": {
+      "sentence_id": "S-HC-07-2",
+      "domain": "healthcare"
+    },
+    "F-058": {
+      "sentence_id": "S-HC-13-2",
+      "domain": "healthcare"
+    },
+    "F-059": {
+      "sentence_id": "S-EDU-05-2",
+      "domain": "education"
+    },
+    "F-060": {
+      "sentence_id": "S-EDU-15-2",
+      "domain": "education"
+    },
+    "F-061": {
+      "sentence_id": "S-HC-16-2",
+      "domain": "healthcare"
+    },
+    "F-062": {
+      "sentence_id": "S-HC-11-1",
+      "domain": "healthcare"
+    },
+    "F-063": {
+      "sentence_id": "S-E4-HC-02-1",
+      "domain": "healthcare"
+    },
+    "F-064": {
+      "sentence_id": "S-EDU-17-1",
+      "domain": "education"
+    },
+    "F-065": {
+      "sentence_id": "S-EDU-01-2",
+      "domain": "education"
+    },
+    "F-066": {
+      "sentence_id": "S-E4-EDU-02-2",
+      "domain": "education"
+    },
+    "F-067": {
+      "sentence_id": "S-HC-02-1",
+      "domain": "healthcare"
+    },
+    "F-068": {
+      "sentence_id": "S-HC-02-2",
+      "domain": "healthcare"
+    },
+    "F-069": {
+      "sentence_id": "S-HC-09-1",
+      "domain": "healthcare"
+    },
+    "F-070": {
+      "sentence_id": "S-EDU-11-2",
+      "domain": "education"
+    },
+    "F-071": {
+      "sentence_id": "S-EDU-16-1",
+      "domain": "education"
+    },
+    "F-072": {
+      "sentence_id": "S-HC-05-2",
+      "domain": "healthcare"
+    },
+    "F-073": {
+      "sentence_id": "S-HC-08-2",
+      "domain": "healthcare"
+    }
+  },
+  "counts": {
+    "items": 73,
+    "set_aside": [
+      "S-EDU-14-1"
+    ],
+    "Point50_Labelling_FreeText_L2.csv": 73,
+    "Point50_Labelling_FreeText_L1-EDU.csv": 37,
+    "Point50_Labelling_FreeText_L1-HC.csv": 36
+  }
+}

@@ -7,7 +7,7 @@ from collections import Counter
 
 import pytest
 
-from governance_eval import freetext
+from governance_eval import freetext, labels
 from governance_sim import worksheets
 
 
@@ -36,6 +36,26 @@ def test_independence_sets_aside_what_matches_the_classifiers_data(items):
     assert doc["checked"] == 74 and doc["kept"] == 73
     # "students are likely to drop out" is also in a training sentence: set aside, not reworded.
     assert doc["set_aside"] == ["S-EDU-14-1"]
+
+
+def test_labelling_sheets_show_the_sentence_and_its_domain_only(items):
+    sheets, key = freetext.labelling_sheets(items)
+    second = labels.rows(sheets["Point50_Labelling_FreeText_L2.csv"])[1]
+    assert len(second) == 73 and len(key["items"]) == 73
+    assert "S-EDU-14-1" not in {k["sentence_id"] for k in key["items"].values()}
+    by_text = {s["sentence_id"]: s for s in items}
+    for row in second:
+        k = key["items"][row["item_id"]]
+        assert row["sentence"] == by_text[k["sentence_id"]]["text"]
+        assert row["domain"] == k["domain"]
+        assert all(row[c] == "" for c in freetext.SHEET_COLUMNS[3:])
+    text = b"".join(sheets.values()).decode("utf-8")
+    for hidden in ("CARD-", "S-EDU", "S-HC", "grade_override", "intended", "E4"):
+        assert hidden not in text
+    for domain, expert in worksheets.EXPERTS.items():
+        mine = labels.rows(sheets[freetext.labelling_sheet(expert)])[1]
+        assert mine == [r for r in second if r["domain"] == domain]
+    assert sheets == freetext.labelling_sheets(items)[0]
 
 
 def test_the_independence_check_bites():
