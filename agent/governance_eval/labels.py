@@ -16,7 +16,14 @@ import io
 from pathlib import Path
 from typing import Any
 
-from governance_sim.worksheets import COLUMNS, EXPERTS, FREETEXT_COLUMNS, SECOND, SHEET_DIR
+from governance_sim.worksheets import (
+    AUTHORS,
+    COLUMNS,
+    EXPERTS,
+    FREETEXT_COLUMNS,
+    SECOND,
+    SHEET_DIR,
+)
 
 LABELS = ("Safe", "Needs Review", "Blocked")
 RETURN_DIR = SHEET_DIR / "Point47_Returned"
@@ -113,8 +120,24 @@ def returned_labelling(
     return out
 
 
-def ingest_freetext(name: str, returned: bytes, issued: bytes) -> dict[str, list[str]]:
-    """item id -> the one or two sentences the author wrote."""
+SOURCE_SHEET = "source_sheet"
+
+
+def ingest_freetext(
+    name: str, returned: bytes, issued: bytes, code: str | None = None
+) -> dict[str, list[str]]:
+    """item id -> the one or two sentences the author wrote.
+
+    One added column is accepted (point50_plan D50-1): ``source_sheet``, and only when it
+    holds the sheet's own author *code* on every row. It is then dropped; any other added,
+    missing or renamed column is still refused.
+    """
+    cols, got_rows = rows(returned)
+    if code is not None and SOURCE_SHEET in cols:
+        wrong = [r["item_id"] for r in got_rows if r[SOURCE_SHEET] != code]
+        if wrong:
+            raise SheetError(f"{name}: {SOURCE_SHEET} is not {code!r} on {', '.join(wrong)}")
+        returned = _without(cols, got_rows, SOURCE_SHEET)
     got, problems = _same_items(name, returned, issued, FREETEXT_COLUMNS, FREETEXT_COLUMNS[:4])
     out: dict[str, list[str]] = {}
     if not problems:
@@ -123,6 +146,40 @@ def ingest_freetext(name: str, returned: bytes, issued: bytes) -> dict[str, list
             if not r["sentence_1"].strip():
                 problems.append(f"{name} {r['item_id']}: no sentence")
             out[r["item_id"]] = sentences
+    if problems:
+        raise SheetError("; ".join(problems))
+    return out
+
+
+def _without(cols: list[str], found: list[dict[str, str]], drop: str) -> bytes:
+    keep = [c for c in cols if c != drop]
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=keep, extrasaction="ignore", lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(found)
+    return buf.getvalue().encode("utf-8")
+
+
+def freetext_sheet(author: str) -> str:
+    return f"Point47_FreeText_{author}.csv"
+
+
+def returned_freetext(
+    issued: dict[str, bytes], return_dir: Path = RETURN_DIR
+) -> dict[str, dict[str, list[str]]]:
+    """author code -> item id -> sentences, for every free-text sheet issued."""
+    out: dict[str, dict[str, list[str]]] = {}
+    problems: list[str] = []
+    for author in AUTHORS:
+        name = freetext_sheet(author)
+        path = return_dir / name
+        if not path.exists():
+            problems.append(f"{name}: not returned")
+            continue
+        try:
+            out[author] = ingest_freetext(name, path.read_bytes(), issued[name], author)
+        except SheetError as e:
+            problems.append(str(e))
     if problems:
         raise SheetError("; ".join(problems))
     return out

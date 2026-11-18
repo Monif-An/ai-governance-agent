@@ -49,6 +49,28 @@ def test_every_returned_labelling_sheet_is_accepted(returned):
     }
 
 
+def test_the_free_text_returns_are_accepted_with_their_source_column(issued):
+    got = labels.returned_freetext(issued)
+    assert {a: len(v) for a, v in got.items()} == {"A1": 13, "A2": 12, "A3": 12}
+    assert sum(len(s) for v in got.values() for s in v.values()) == 74
+    assert all(len(s) == 2 for v in got.values() for s in v.values())
+    # Without its code the added column is refused, as any other column change.
+    name = labels.freetext_sheet("A1")
+    data = (labels.RETURN_DIR / name).read_bytes()
+    with pytest.raises(labels.SheetError, match="columns differ"):
+        labels.ingest_freetext(name, data, issued[name])
+
+
+def test_a_source_column_must_name_the_sheet_itself(issued):
+    name = labels.freetext_sheet("A2")
+    data = (labels.RETURN_DIR / name).read_bytes()
+    with pytest.raises(labels.SheetError, match="source_sheet is not 'A1'"):
+        labels.ingest_freetext(name, data, issued[name], "A1")
+    extra = data.replace(b"source_sheet,", b"source_sheet,extra,", 1)
+    with pytest.raises(labels.SheetError, match="columns differ"):
+        labels.ingest_freetext(name, extra, issued[name], "A2")
+
+
 def test_a_missing_or_edited_return_stops_the_read(issued, tmp_path):
     for p in labels.RETURN_DIR.glob("Point47_Labelling_*.csv"):
         shutil.copy(p, tmp_path / p.name)
