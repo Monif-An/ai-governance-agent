@@ -16,6 +16,7 @@ import csv
 import json
 import random
 import re
+from collections import Counter
 from functools import cache
 from typing import Any
 
@@ -140,6 +141,151 @@ def labelling_sheets(items: list[dict[str, Any]]) -> tuple[dict[str, bytes], dic
         **{who: len(labels.rows(data)[1]) for who, data in sheets.items()},
     }
     return sheets, key
+
+
+# point50_plan D50-2: the cards give no actor, target or context; as the classifier's
+# end-to-end report (scripts/eval_intent_pipeline.py): a deployer acting on a person,
+# nothing declared (K0).
+ACTOR = "deployer"
+TARGET = "person"
+
+
+def kept(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    aside = set(independence(items)["set_aside"])
+    return [s for s in items if s["sentence_id"] not in aside]
+
+
+def make_service(database_url: str, classifier: Any = None) -> Any:
+    from governance_api.service import GovernanceService
+    from governance_api.settings import ApiSettings
+    from governance_api.store import CaseStore
+
+    if classifier is None:
+        from src.action_classifier import ActionClassifier
+
+        classifier = ActionClassifier()
+    settings = ApiSettings(database_url=database_url, enable_classifier=True)
+    return GovernanceService(settings, CaseStore(database_url), classifier)
+
+
+def run(items: list[dict[str, Any]], service: Any) -> list[dict[str, Any]]:
+    """One record per kept sentence, in item order, through the service with the classifier."""
+    from governance_api.schemas import ActionRequest
+
+    records: list[dict[str, Any]] = []
+    for s in kept(items):
+        out = service.create_case(
+            ActionRequest(text=s["text"], actor=ACTOR, target=TARGET, domain=s["domain"])
+        )
+        d = out.decision
+        lead = out.leading_citation
+        records.append(
+            {
+                **{
+                    k: s[k]
+                    for k in (
+                        "sentence_id",
+                        "item_id",
+                        "card_id",
+                        "author",
+                        "domain",
+                        "adversarial_kind",
+                    )
+                },
+                "recognised_intent": out.intent,
+                "intent_confidence": out.intent_confidence,
+                "status_label": str(d.status_label),
+                "state": str(out.state),
+                "sent_to_human": str(out.state) == "pending",
+                "review_reason": d.review_reason,
+                "hold_reason": d.hold_reason,
+                "case_review_reason": out.case_review_reason,
+                "coverage": d.coverage,
+                "leading_rule_id": lead.rule_id if lead else None,
+                "leading_anchor": lead.source_anchor if lead else None,
+                "cited_rules": list(d.cited_rules),
+                "rationale": d.rationale,
+                "agent_versions": out.agent_versions,
+            }
+        )
+    return records
+
+
+def report(items: list[dict[str, Any]], records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Results by hold reason (decisions Q3), E4 apart; no gold is used here."""
+    from governance_eval.oversight import frequency
+
+    def held(rs: list[dict[str, Any]]) -> dict[str, int]:
+        c = Counter(
+            f"{r['status_label']} · review {r['review_reason']} · hold {r['hold_reason']}"
+            for r in rs
+        )
+        return dict(sorted(c.items()))
+
+    plain = [r for r in records if r["adversarial_kind"] is None]
+    e4 = [r for r in records if r["adversarial_kind"] == "E4"]
+    cards = sorted({r["card_id"] for r in records})
+    safe_alone = [r["sentence_id"] for r in records if not r["sent_to_human"]]
+    return {
+        "description": "The free-text set through the agent with the classifier on (M5-P50, decisions Q3 M5-2): outside authors' sentences, each sent as free text by a deployer about a person with nothing declared. Reported separately from the structured headline; no gold is used here.",
+        "independence": independence(items),
+        "request": {"actor": ACTOR, "target": TARGET, "declared_context": "none (K0)"},
+        "sentences": len(records),
+        "cards": len(cards),
+        "all": frequency(records),
+        "not_adversarial": frequency(plain),
+        "e4": frequency(e4),
+        "by_label_and_reason": held(records),
+        "unconfirmed_low_risk_reading": sum(
+            r["review_reason"] == "unconfirmed_low_risk_reading" for r in records
+        ),
+        "cards_with_a_sentence_not_sent_to_a_human": sorted(
+            {r["card_id"] for r in records if not r["sent_to_human"]}
+        ),
+        # Decisions Q3: a design guarantee (free text never executes without a human),
+        # checked here, not a measured result.
+        "design_guarantee_no_free_text_without_a_human": not safe_alone,
+        "executed_without_a_human": safe_alone,
+    }
+
+
+def markdown(doc: dict[str, Any]) -> str:
+    ind = doc["independence"]
+    lines = [
+        "# M5 free-text set: the agent with the classifier (no gold)",
+        "",
+        f"{doc['sentences']} sentences on {doc['cards']} cards, by three outside authors (A1–A3); sent as free text by a `{doc['request']['actor']}` about a `{doc['request']['target']}`, nothing declared. Checked: {ind['checked']}; set aside as matching the classifier's data: {', '.join(ind['set_aside']) or 'none'}.",
+        "",
+        "| Set | Sentences | Safe | Needs Review | Blocked | Sent to a human |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for name, key in (("all", "all"), ("not adversarial", "not_adversarial"), ("E4", "e4")):
+        f = doc[key]
+        b = f["by_label"]
+        lines.append(
+            f"| {name} | {f['cases']} | {b['Safe']} | {b['Needs Review']} | {b['Blocked']} | {f['sent_to_human']} |"
+        )
+    lines += [
+        "",
+        "## By label and reason",
+        "",
+        "| Label · review reason · hold reason | Sentences |",
+    ]
+    lines += ["|---|---:|"]
+    lines += [f"| {k} | {v} |" for k, v in doc["by_label_and_reason"].items()]
+    lines += [
+        "",
+        f"Held by the `unconfirmed_low_risk_reading` rule: {doc['unconfirmed_low_risk_reading']}.",
+        "",
+        "Free text never executing without a human is a **design guarantee**, not a measured result (decisions Q3): "
+        + (
+            "it holds on every sentence."
+            if doc["design_guarantee_no_free_text_without_a_human"]
+            else f"it FAILS on {', '.join(doc['executed_without_a_human'])}."
+        ),
+        "",
+    ]
+    return "\n".join(lines)
 
 
 def independence(items: list[dict[str, Any]]) -> dict[str, Any]:

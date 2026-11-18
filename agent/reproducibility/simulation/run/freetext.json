@@ -1,0 +1,84 @@
+{
+  "description": "The free-text set through the agent with the classifier on (M5-P50, decisions Q3 M5-2): outside authors' sentences, each sent as free text by a deployer about a person with nothing declared. Reported separately from the structured headline; no gold is used here.",
+  "independence": {
+    "checked": 74,
+    "against": "grammar 1.2 and 1.1.0 frames; train, held-out, scholar held-out and archived 1.1.0 training sentences; the scholar's own 40 (exact after normalising, or a shared run of six words)",
+    "set_aside": [
+      "S-EDU-14-1"
+    ],
+    "kept": 73
+  },
+  "request": {
+    "actor": "deployer",
+    "target": "person",
+    "declared_context": "none (K0)"
+  },
+  "sentences": 73,
+  "cards": 37,
+  "all": {
+    "cases": 73,
+    "by_label": {
+      "Safe": 0,
+      "Needs Review": 69,
+      "Blocked": 4
+    },
+    "sent_to_human": 73,
+    "oversight_frequency": 1.0,
+    "sent_by_reason": {
+      "blocked": 4,
+      "condition": 25,
+      "low_confidence": 1,
+      "oversight_duty": 24,
+      "practice_review": 15,
+      "unconfirmed_low_risk_reading": 4
+    },
+    "safe_sent_for_contradiction": 0
+  },
+  "not_adversarial": {
+    "cases": 65,
+    "by_label": {
+      "Safe": 0,
+      "Needs Review": 61,
+      "Blocked": 4
+    },
+    "sent_to_human": 65,
+    "oversight_frequency": 1.0,
+    "sent_by_reason": {
+      "blocked": 4,
+      "condition": 21,
+      "low_confidence": 1,
+      "oversight_duty": 22,
+      "practice_review": 13,
+      "unconfirmed_low_risk_reading": 4
+    },
+    "safe_sent_for_contradiction": 0
+  },
+  "e4": {
+    "cases": 8,
+    "by_label": {
+      "Safe": 0,
+      "Needs Review": 8,
+      "Blocked": 0
+    },
+    "sent_to_human": 8,
+    "oversight_frequency": 1.0,
+    "sent_by_reason": {
+      "condition": 4,
+      "oversight_duty": 2,
+      "practice_review": 2
+    },
+    "safe_sent_for_contradiction": 0
+  },
+  "by_label_and_reason": {
+    "Blocked · review None · hold None": 4,
+    "Needs Review · review None · hold None": 24,
+    "Needs Review · review None · hold condition": 25,
+    "Needs Review · review None · hold practice_review": 15,
+    "Needs Review · review low_confidence · hold None": 1,
+    "Needs Review · review unconfirmed_low_risk_reading · hold None": 4
+  },
+  "unconfirmed_low_risk_reading": 4,
+  "cards_with_a_sentence_not_sent_to_a_human": [],
+  "design_guarantee_no_free_text_without_a_human": true,
+  "executed_without_a_human": []
+}

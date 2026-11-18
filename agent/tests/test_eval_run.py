@@ -164,11 +164,14 @@ def test_fresh_store_replaces_an_earlier_file(tmp_path):
 
 def test_cli_writes_and_checks(produced, tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "produce", lambda _path: produced)
+    committed = {n: (run.OUT_DIR / n).read_bytes() for n in cli.FREETEXT_FILES}
+    monkeypatch.setattr(cli, "produce_freetext", lambda _path: committed)
     monkeypatch.setattr(run, "OUT_DIR", tmp_path)
     monkeypatch.setattr(gold, "GOLD_DIR", tmp_path / "gold")
     monkeypatch.setattr(gold, "SHEET_DIR", tmp_path / "sheets")
     assert cli.main(["all"]) == 0
     assert (tmp_path / "latency.json").exists()
+    assert (tmp_path / "freetext.json").read_bytes() == committed["freetext.json"]
     assert (tmp_path / "gold" / "agreement.json").exists()
     assert (tmp_path / "sheets" / "Point49_Adjudication_L1-HC.csv").exists()
     assert cli.main(["all", "--check"]) == 0

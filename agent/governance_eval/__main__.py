@@ -2,11 +2,14 @@
 
     python -m governance_eval all [--check] [--database PATH]
     python -m governance_eval labels [--check]
+    python -m governance_eval freetext [--check] [--database PATH]
 
 Run from agent/. ``all`` checks that the case set is the committed one, runs every
 structured case through the case store's service into a fresh scratch store, measures
 latency, writes the baseline, Oversight Frequency and the precedence sensitivity to
-reproducibility/simulation/run/, then does what ``labels`` does on the fresh records.
+reproducibility/simulation/run/, then does what ``freetext`` and ``labels`` do.
+``freetext`` sends the outside authors' sentences through the service with the
+classifier on, into its own scratch store (M5-P50), and writes run/freetext_*.
 ``labels`` alone reads the committed decisions and the labellers' returns and writes the
 agreement report (reproducibility/simulation/gold/) and the adjudication sheets
 (docs/Supervisor Checks/). With --check nothing is written: the deterministic files are
@@ -23,7 +26,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from governance_eval import gold, latency, oversight, run, sensitivity
+from governance_eval import freetext, gold, latency, oversight, run, sensitivity
 from governance_sim import generate
 
 DETERMINISTIC = (
@@ -80,6 +83,24 @@ def produce(database_path: Path) -> tuple[dict[str, bytes], dict[str, Any]]:
     return files, latency.report(latency.agent_path(cases), end_to_end)
 
 
+FREETEXT_FILES = ("freetext_decisions.jsonl", "freetext.json", "freetext.md")
+
+
+def produce_freetext(database_path: Path) -> dict[str, bytes]:
+    """The free-text set through the service with the classifier (M5-P50), by file name."""
+    from governance_sim import worksheets
+
+    issued, key = worksheets.render()
+    items = freetext.sentences(issued, json.loads(key))
+    records = freetext.run(items, freetext.make_service(run.fresh_store(database_path)))
+    doc = freetext.report(items, records)
+    return {
+        "freetext_decisions.jsonl": run.jsonl(records),
+        "freetext.json": run.json_bytes(doc),
+        "freetext.md": freetext.markdown(doc).encode("utf-8"),
+    }
+
+
 def _records(decisions: bytes) -> list[dict[str, Any]]:
     return [json.loads(line) for line in decisions.decode("utf-8").splitlines() if line]
 
@@ -98,10 +119,23 @@ def _write_labels(records: list[dict[str, Any]]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="governance_eval", description=__doc__)
-    parser.add_argument("command", choices=("all", "labels"))
+    parser.add_argument("command", choices=("all", "labels", "freetext"))
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--database", default=None, help="scratch SQLite file for the run")
     args = parser.parse_args(argv)
+    if args.command == "freetext":
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+            ft = produce_freetext(Path(args.database or Path(tmp) / "m5_freetext.db"))
+        if not args.check:
+            for name, data in ft.items():
+                (run.OUT_DIR / name).write_bytes(data)
+                print(f"written: {name}")
+            return 0
+        stale = [n for n, d in ft.items() if (run.OUT_DIR / n).read_bytes() != d]
+        for n in stale:
+            print(f"differs: {n}")
+        print("OK" if not stale else "FAILED")
+        return 0 if not stale else 1
     if args.command == "labels":
         records = gold.committed_records()
         if not args.check:
@@ -115,7 +149,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             files, lat = produce(Path(args.database or Path(tmp) / "m5_check.db"))
-        stale = [n for n, d in files.items() if (run.OUT_DIR / n).read_bytes() != d]
+            ft = produce_freetext(Path(tmp) / "m5_freetext_check.db")
+        stale = [n for n, d in {**files, **ft}.items() if (run.OUT_DIR / n).read_bytes() != d]
         stale += _stale_labels(_records(files["decisions.jsonl"]))
         for n in stale:
             print(f"differs: {n}")
@@ -128,8 +163,10 @@ def main(argv: list[str] | None = None) -> int:
         print("OK" if not stale and ok else "FAILED")
         return 0 if not stale and ok else 1
     files, lat = produce(Path(args.database) if args.database else run.DEFAULT_DB)
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        ft = produce_freetext(Path(tmp) / "m5_freetext.db")
     run.OUT_DIR.mkdir(parents=True, exist_ok=True)
-    for name, data in {**files, "latency.json": run.json_bytes(lat)}.items():
+    for name, data in {**files, **ft, "latency.json": run.json_bytes(lat)}.items():
         (run.OUT_DIR / name).write_bytes(data)
         print(f"written: {name}")
     _write_labels(_records(files["decisions.jsonl"]))

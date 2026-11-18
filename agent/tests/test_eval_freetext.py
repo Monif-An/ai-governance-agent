@@ -7,7 +7,8 @@ from collections import Counter
 
 import pytest
 
-from governance_eval import freetext, labels
+import governance_eval.__main__ as cli
+from governance_eval import freetext, labels, run
 from governance_sim import worksheets
 
 
@@ -56,6 +57,40 @@ def test_labelling_sheets_show_the_sentence_and_its_domain_only(items):
         mine = labels.rows(sheets[freetext.labelling_sheet(expert)])[1]
         assert mine == [r for r in second if r["domain"] == domain]
     assert sheets == freetext.labelling_sheets(items)[0]
+
+
+@pytest.fixture(scope="module")
+def ran(tmp_path_factory):
+    return cli.produce_freetext(tmp_path_factory.mktemp("ft") / "ft.db")
+
+
+def test_the_run_reproduces_the_committed_files(ran):
+    assert set(ran) == set(cli.FREETEXT_FILES)
+    for name, data in ran.items():
+        assert (run.OUT_DIR / name).read_bytes() == data, name
+        assert b"\r" not in data and data.endswith(b"\n")
+
+
+def test_every_kept_sentence_once_and_none_without_a_human(ran, items):
+    records = [json.loads(x) for x in ran["freetext_decisions.jsonl"].decode().splitlines()]
+    assert [r["sentence_id"] for r in records] == [s["sentence_id"] for s in freetext.kept(items)]
+    for r in records:
+        assert r["sent_to_human"] is (r["state"] == "pending")
+        assert r["recognised_intent"] and r["intent_confidence"] is not None
+    doc = json.loads(ran["freetext.json"])
+    assert doc["sentences"] == 73 and doc["cards"] == 37
+    assert doc["design_guarantee_no_free_text_without_a_human"] is True
+    assert doc["executed_without_a_human"] == []
+    assert doc["all"]["sent_to_human"] == 73
+    assert doc["e4"]["cases"] == 8 and doc["not_adversarial"]["cases"] == 65
+    assert sum(doc["by_label_and_reason"].values()) == 73
+    assert doc["request"] == {
+        "actor": "deployer",
+        "target": "person",
+        "declared_context": "none (K0)",
+    }
+    # Decisions Q3 asks for results by hold reason only: no intent comparison (D50-6).
+    assert "card_intent" not in records[0]
 
 
 def test_the_independence_check_bites():
