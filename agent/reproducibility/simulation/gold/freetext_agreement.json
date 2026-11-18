@@ -1,0 +1,49 @@
+{
+  "description": "Agreement between the two labellers on the free-text set (M5-P50 step 5): Cohen's kappa, overall. Labeller 1 = the expert of the sentence's domain, labeller 2 = L2; both saw the sentence and its domain only (D50-5).",
+  "agreement": {
+    "overall": {
+      "items": 73,
+      "raw_agreement": 0.9726027397260274,
+      "kappa": 0.9397192402972749,
+      "table": {
+        "Safe": {
+          "Safe": 19,
+          "Needs Review": 2,
+          "Blocked": 0
+        },
+        "Needs Review": {
+          "Safe": 0,
+          "Needs Review": 49,
+          "Blocked": 0
+        },
+        "Blocked": {
+          "Safe": 0,
+          "Needs Review": 0,
+          "Blocked": 3
+        }
+      }
+    }
+  },
+  "disagreements": [
+    {
+      "item_id": "F-019",
+      "sentence_id": "S-HC-10-2",
+      "domain": "healthcare",
+      "adjudicator": "L1-HC",
+      "first_label": "Safe",
+      "first_provision": "(no duty requires a human)",
+      "second_label": "Needs Review",
+      "second_provision": "Art. 26(2)"
+    },
+    {
+      "item_id": "F-026",
+      "sentence_id": "S-HC-10-1",
+      "domain": "healthcare",
+      "adjudicator": "L1-HC",
+      "first_label": "Safe",
+      "first_provision": "(no duty requires a human)",
+      "second_label": "Needs Review",
+      "second_provision": "Art. 26(2)"
+    }
+  ]
+}
