@@ -239,3 +239,14 @@ def test_freetext_gold(produced):
     assert allset["unsafe_executed_without_a_human"] == []
     assert doc["not_adversarial"]["items"] + doc["e4"]["items"] == 73
     assert "intended_vs_gold" not in allset
+
+
+def test_reports_hold_no_full_precision_float(produced):
+    # Full-precision floats differ across Python versions (sum() changed in 3.12): the CI
+    # runner (3.11) and a local 3.14 disagreed in the last digit of a balanced accuracy.
+    import re
+
+    for path, data in produced.items():
+        if path.suffix == ".json":
+            assert re.findall(rb"\d\.\d{5,}", data) == [], path.name
+    assert gold.rounded({"a": [0.123456, 2, "x"], "b": 1.0}) == {"a": [0.1235, 2, "x"], "b": 1.0}

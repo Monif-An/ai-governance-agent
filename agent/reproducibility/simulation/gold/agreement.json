@@ -19,8 +19,8 @@
   "agreement": {
     "overall": {
       "items": 135,
-      "raw_agreement": 0.9851851851851852,
-      "kappa": 0.9603989439718392,
+      "raw_agreement": 0.9852,
+      "kappa": 0.9604,
       "table": {
         "Safe": {
           "Safe": 27,
@@ -42,8 +42,8 @@
     "by_stratum": {
       "i": {
         "items": 45,
-        "raw_agreement": 0.9777777777777777,
-        "kappa": 0.8453608247422678,
+        "raw_agreement": 0.9778,
+        "kappa": 0.8454,
         "table": {
           "Safe": {
             "Safe": 3,
@@ -130,8 +130,8 @@
       },
       "ii-d": {
         "items": 27,
-        "raw_agreement": 0.9629629629629629,
-        "kappa": 0.9338235294117646,
+        "raw_agreement": 0.963,
+        "kappa": 0.9338,
         "table": {
           "Safe": {
             "Safe": 8,

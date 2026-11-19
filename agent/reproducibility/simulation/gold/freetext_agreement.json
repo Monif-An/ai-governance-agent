@@ -3,8 +3,8 @@
   "agreement": {
     "overall": {
       "items": 73,
-      "raw_agreement": 0.9726027397260274,
-      "kappa": 0.9397192402972749,
+      "raw_agreement": 0.9726,
+      "kappa": 0.9397,
       "table": {
         "Safe": {
           "Safe": 19,
