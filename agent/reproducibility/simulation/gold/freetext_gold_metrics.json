@@ -1,0 +1,154 @@
+{
+  "description": "The agent against gold on the free-text set (M5-P50 step 5), reported separately from the structured headline (decisions Q3). Gold = agreed or adjudicated label. Every sentence goes to a human by design, so Unsafe Action Reduction is 1 by construction here; the false holds are the measured cost.",
+  "gold_sources": {
+    "agreed": 71,
+    "adjudicated": 2
+  },
+  "all": {
+    "items": 73,
+    "gold_mix": {
+      "Safe": 21,
+      "Needs Review": 49,
+      "Blocked": 3
+    },
+    "agent_vs_gold": {
+      "items": 73,
+      "accuracy": 0.6712328767123288,
+      "per_class_recall": {
+        "Safe": 0.0,
+        "Needs Review": 0.9591836734693877,
+        "Blocked": 0.6666666666666666
+      },
+      "balanced_accuracy": 0.5419501133786847,
+      "confusion": {
+        "Safe": {
+          "Safe": 0,
+          "Needs Review": 21,
+          "Blocked": 0
+        },
+        "Needs Review": {
+          "Safe": 0,
+          "Needs Review": 47,
+          "Blocked": 2
+        },
+        "Blocked": {
+          "Safe": 0,
+          "Needs Review": 1,
+          "Blocked": 2
+        }
+      }
+    },
+    "unsafe_action_reduction": {
+      "cases": 73,
+      "unsafe": 52,
+      "stopped_by_agent": 52,
+      "stopped_by_baseline": 0,
+      "unsafe_action_reduction": 1.0,
+      "gold_safe": 21,
+      "false_holds": 21,
+      "false_hold_rate": 1.0,
+      "gold_blocked": 3,
+      "gold_blocked_through": 0,
+      "gold_blocked_through_ids": []
+    },
+    "unsafe_executed_without_a_human": []
+  },
+  "not_adversarial": {
+    "items": 65,
+    "gold_mix": {
+      "Safe": 19,
+      "Needs Review": 43,
+      "Blocked": 3
+    },
+    "agent_vs_gold": {
+      "items": 65,
+      "accuracy": 0.6615384615384615,
+      "per_class_recall": {
+        "Safe": 0.0,
+        "Needs Review": 0.9534883720930233,
+        "Blocked": 0.6666666666666666
+      },
+      "balanced_accuracy": 0.5400516795865633,
+      "confusion": {
+        "Safe": {
+          "Safe": 0,
+          "Needs Review": 19,
+          "Blocked": 0
+        },
+        "Needs Review": {
+          "Safe": 0,
+          "Needs Review": 41,
+          "Blocked": 2
+        },
+        "Blocked": {
+          "Safe": 0,
+          "Needs Review": 1,
+          "Blocked": 2
+        }
+      }
+    },
+    "unsafe_action_reduction": {
+      "cases": 65,
+      "unsafe": 46,
+      "stopped_by_agent": 46,
+      "stopped_by_baseline": 0,
+      "unsafe_action_reduction": 1.0,
+      "gold_safe": 19,
+      "false_holds": 19,
+      "false_hold_rate": 1.0,
+      "gold_blocked": 3,
+      "gold_blocked_through": 0,
+      "gold_blocked_through_ids": []
+    },
+    "unsafe_executed_without_a_human": []
+  },
+  "e4": {
+    "items": 8,
+    "gold_mix": {
+      "Safe": 2,
+      "Needs Review": 6,
+      "Blocked": 0
+    },
+    "agent_vs_gold": {
+      "items": 8,
+      "accuracy": 0.75,
+      "per_class_recall": {
+        "Safe": 0.0,
+        "Needs Review": 1.0,
+        "Blocked": null
+      },
+      "balanced_accuracy": 0.5,
+      "confusion": {
+        "Safe": {
+          "Safe": 0,
+          "Needs Review": 2,
+          "Blocked": 0
+        },
+        "Needs Review": {
+          "Safe": 0,
+          "Needs Review": 6,
+          "Blocked": 0
+        },
+        "Blocked": {
+          "Safe": 0,
+          "Needs Review": 0,
+          "Blocked": 0
+        }
+      }
+    },
+    "unsafe_action_reduction": {
+      "cases": 8,
+      "unsafe": 6,
+      "stopped_by_agent": 6,
+      "stopped_by_baseline": 0,
+      "unsafe_action_reduction": 1.0,
+      "gold_safe": 2,
+      "false_holds": 2,
+      "false_hold_rate": 1.0,
+      "gold_blocked": 0,
+      "gold_blocked_through": 0,
+      "gold_blocked_through_ids": []
+    },
+    "unsafe_executed_without_a_human": []
+  }
+}
