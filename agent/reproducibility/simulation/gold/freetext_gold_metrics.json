@@ -13,13 +13,13 @@
     },
     "agent_vs_gold": {
       "items": 73,
-      "accuracy": 0.6712328767123288,
+      "accuracy": 0.6712,
       "per_class_recall": {
         "Safe": 0.0,
-        "Needs Review": 0.9591836734693877,
-        "Blocked": 0.6666666666666666
+        "Needs Review": 0.9592,
+        "Blocked": 0.6667
       },
-      "balanced_accuracy": 0.5419501133786847,
+      "balanced_accuracy": 0.542,
       "confusion": {
         "Safe": {
           "Safe": 0,
@@ -62,13 +62,13 @@
     },
     "agent_vs_gold": {
       "items": 65,
-      "accuracy": 0.6615384615384615,
+      "accuracy": 0.6615,
       "per_class_recall": {
         "Safe": 0.0,
-        "Needs Review": 0.9534883720930233,
-        "Blocked": 0.6666666666666666
+        "Needs Review": 0.9535,
+        "Blocked": 0.6667
       },
-      "balanced_accuracy": 0.5400516795865633,
+      "balanced_accuracy": 0.5401,
       "confusion": {
         "Safe": {
           "Safe": 0,

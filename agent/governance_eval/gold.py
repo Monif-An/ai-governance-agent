@@ -557,6 +557,26 @@ def freetext_gold(
     return rows, doc
 
 
+DIGITS = 4
+
+
+def rounded(doc: Any) -> Any:
+    """Every float in a report to DIGITS places, as the M3b reports and oversight.json.
+
+    Full-precision floats are not byte-reproducible across Python versions (3.12 changed
+    how sum() adds floats, so a balanced accuracy differed in its last digit between the
+    3.11 CI runner and 3.14 locally). The metrics are computed unrounded; only the report
+    is rounded.
+    """
+    if isinstance(doc, float):
+        return round(doc, DIGITS)
+    if isinstance(doc, dict):
+        return {k: rounded(v) for k, v in doc.items()}
+    if isinstance(doc, list):
+        return [rounded(v) for v in doc]
+    return doc
+
+
 def committed_freetext_records() -> list[dict[str, Any]]:
     path = SIM_DIR / "run" / "freetext_decisions.jsonl"
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
@@ -574,9 +594,11 @@ def produce(
     issued, key_bytes = worksheets.render()
     key = json.loads(key_bytes)
     returned = labels.returned_labelling(issued)
+    # JSON is rounded (rounded()); Markdown is formatted from the unrounded numbers, so a
+    # value is never rounded twice.
     doc = agreement_report(returned, key, records)
     files: dict[Path, bytes] = {
-        GOLD_DIR / "agreement.json": json_bytes(doc),
+        GOLD_DIR / "agreement.json": json_bytes(rounded(doc)),
         GOLD_DIR / "agreement.md": markdown(doc).encode("utf-8"),
     }
     adj_issued = adjudication_sheets(returned, issued)
@@ -586,7 +608,7 @@ def produce(
     if adjudicated is not None:
         rows, gdoc = structured_gold(returned, key, records, adjudicated)
         files[GOLD_DIR / "gold_labels.jsonl"] = run_jsonl(rows)
-        files[GOLD_DIR / "gold_metrics.json"] = json_bytes(gdoc)
+        files[GOLD_DIR / "gold_metrics.json"] = json_bytes(rounded(gdoc))
         files[GOLD_DIR / "gold_metrics.md"] = gold_markdown(
             gdoc,
             "The agent against gold (M5-P49 stage B)",
@@ -605,7 +627,7 @@ def produce(
     ft_returned = returned_freetext_labels(sheets)
     if ft_returned is not None:
         ft_doc = freetext_agreement(ft_returned, ft_key)
-        files[GOLD_DIR / "freetext_agreement.json"] = json_bytes(ft_doc)
+        files[GOLD_DIR / "freetext_agreement.json"] = json_bytes(rounded(ft_doc))
         files[GOLD_DIR / "freetext_agreement.md"] = freetext_agreement_md(ft_doc).encode("utf-8")
         ft_adj = freetext_adjudication_sheets(ft_returned, sheets)
         for name, data in ft_adj.items():
@@ -621,7 +643,7 @@ def produce(
                 ft_adjudicated,
             )
             files[GOLD_DIR / "freetext_gold_labels.jsonl"] = run_jsonl(ft_rows)
-            files[GOLD_DIR / "freetext_gold_metrics.json"] = json_bytes(ft_gdoc)
+            files[GOLD_DIR / "freetext_gold_metrics.json"] = json_bytes(rounded(ft_gdoc))
             files[GOLD_DIR / "freetext_gold_metrics.md"] = gold_markdown(
                 ft_gdoc,
                 "The agent against gold on the free-text set (M5-P50)",
