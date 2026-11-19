@@ -28,7 +28,6 @@ from governance_sim.worksheets import (
 LABELS = ("Safe", "Needs Review", "Blocked")
 RETURN_DIR = SHEET_DIR / "Point47_Returned"
 LABELLING_KINDS = ("Worksheet", "Calibration")
-_INPUT = COLUMNS[: COLUMNS.index("a_kind_of_system")]
 _ANSWERS = COLUMNS[COLUMNS.index("a_kind_of_system") : COLUMNS.index("label")]
 
 
@@ -67,9 +66,16 @@ def _same_items(
     return got, problems
 
 
-def ingest_labelling(name: str, returned: bytes, issued: bytes) -> dict[str, dict[str, Any]]:
-    """item id -> the labeller's label, deciding provision, answers (a)-(f) and note."""
-    got, problems = _same_items(name, returned, issued, COLUMNS, _INPUT)
+def ingest_labelling(
+    name: str, returned: bytes, issued: bytes, columns: tuple[str, ...] = COLUMNS
+) -> dict[str, dict[str, Any]]:
+    """item id -> the labeller's label, deciding provision, answers (a)-(g) and note.
+
+    *columns* is the sheet's layout: the worksheet's by default, or the free-text
+    labelling sheet's (M5-P50), whose given columns are the item, domain and sentence.
+    """
+    inputs = columns[: columns.index("a_kind_of_system")]
+    got, problems = _same_items(name, returned, issued, columns, inputs)
     out: dict[str, dict[str, Any]] = {}
     if not problems:
         for r in got:

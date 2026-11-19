@@ -1,0 +1,155 @@
+{
+  "description": "M5-P51: the numbers behind the four M5 figures (reproducibility/simulation/figures/), read from the committed run and gold files.",
+  "agent_vs_gold_confusion": {
+    "rows": "gold",
+    "columns": "agent",
+    "labels": [
+      "Safe",
+      "Needs Review",
+      "Blocked"
+    ],
+    "all": {
+      "n": 100,
+      "matrix": [
+        [
+          4,
+          12,
+          0
+        ],
+        [
+          1,
+          77,
+          5
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ]
+    },
+    "education": {
+      "n": 50,
+      "matrix": [
+        [
+          0,
+          6,
+          0
+        ],
+        [
+          0,
+          38,
+          5
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ]
+    },
+    "healthcare": {
+      "n": 50,
+      "matrix": [
+        [
+          4,
+          6,
+          0
+        ],
+        [
+          1,
+          39,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "unsafe_actions": {
+    "structured_main": {
+      "items": 100,
+      "unsafe": 84,
+      "gold_safe": 16,
+      "baseline": {
+        "unsafe_executed": 84,
+        "false_holds": 0
+      },
+      "agent": {
+        "unsafe_executed": 1,
+        "false_holds": 13
+      },
+      "unsafe_action_reduction": 0.9881,
+      "gold_blocked_through": 0
+    },
+    "free_text": {
+      "items": 73,
+      "unsafe": 52,
+      "gold_safe": 21,
+      "baseline": {
+        "unsafe_executed": 52,
+        "false_holds": 0
+      },
+      "agent": {
+        "unsafe_executed": 0,
+        "false_holds": 21
+      },
+      "unsafe_action_reduction": 1.0,
+      "gold_blocked_through": 0
+    }
+  },
+  "oversight_frequency": {
+    "cases": 1000,
+    "sent_to_human": 960,
+    "not_sent": 40,
+    "share": 0.96,
+    "by_reason": {
+      "blocked": 50,
+      "condition": 175,
+      "contradictory_declared_context": 10,
+      "oversight_duty": 525,
+      "practice_review": 200
+    }
+  },
+  "labeller_agreement": {
+    "structured": {
+      "overall": {
+        "items": 135,
+        "kappa": 0.9604
+      },
+      "i": {
+        "items": 45,
+        "kappa": 0.8454
+      },
+      "ii-a": {
+        "items": 45,
+        "kappa": 1.0
+      },
+      "ii-b": {
+        "items": 10,
+        "kappa": 1.0
+      },
+      "ii-c": {
+        "items": 8,
+        "kappa": 1.0
+      },
+      "ii-d": {
+        "items": 27,
+        "kappa": 0.9338
+      }
+    },
+    "free_text": {
+      "items": 73,
+      "kappa": 0.9397
+    }
+  },
+  "figures": [
+    "agent_vs_gold_confusion.png",
+    "unsafe_actions_baseline_vs_agent.png",
+    "oversight_frequency_by_reason.png",
+    "labeller_agreement.png"
+  ]
+}

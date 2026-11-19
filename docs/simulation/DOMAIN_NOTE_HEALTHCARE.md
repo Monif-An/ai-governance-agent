@@ -2,7 +2,7 @@
 
 **Scope:** the 10 healthcare actions of the frozen intent taxonomy (`agent/corpus/taxonomy/action_intents.json`).
 **Legal readings:** cited from the supervisor's sheet `docs/Supervisor Checks/Point30AF_SystemKinds_Supervisor.csv`,
-section A (row numbers `A-n` below), not restated. **Status:** drafted by the scholar for the supervisor's review.
+section A (row numbers `A-n` below), not restated. **Status:** drafted by the scholar; reviewed and agreed by the supervisor (2026-11-18).
 
 ## (a) Actors
 

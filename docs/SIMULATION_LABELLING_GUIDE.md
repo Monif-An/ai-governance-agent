@@ -2,7 +2,7 @@
 
 **Version:** 1.0 (2026-11-14) · **Status:** structure by the scholar; **§1 (label meanings) and §4 (the legal
 criteria) are the supervisor's, signed 2026-11-14** (sheet `docs/Supervisor Checks/Point47_LabellingCriteria_Supervisor.md`,
-signed copy held by the scholar), copied here unchanged. The worked examples (§6) are drafted for his review.
+signed copy held by the scholar), copied here unchanged. The worked examples (§6) were drafted by the scholar and reviewed and agreed by the supervisor (2026-11-18).
 
 This guide is for the people who label the M5 simulation cases. It is **not** the intent-labelling guide of the
 classifier (`agent/corpus/intents/labelling_guide.md`), which answers a different question.
@@ -110,7 +110,7 @@ The oversight duty binds a deployer in use (Art. 26) and a provider by design (A
 
 ## 6. Worked examples
 
-*Drafted by the scholar from §4 for the supervisor's review.* These are illustrations, **not** cases from your
+*Drafted by the scholar from §4; reviewed and agreed by the supervisor (2026-11-18).* These are illustrations, **not** cases from your
 worksheet. Each applies the steps of §4 in order; the first step that gives a label decides it.
 
 | # | Kind of reasoning | Case (actor · declared context · facts) | Steps | Label · deciding provision |
