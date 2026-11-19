@@ -77,6 +77,8 @@ def test_every_kept_sentence_once_and_none_without_a_human(ran, items):
     for r in records:
         assert r["sent_to_human"] is (r["state"] == "pending")
         assert r["recognised_intent"] and r["intent_confidence"] is not None
+        # Rounded to 4 places: the model's float varies by platform in its last digits.
+        assert r["intent_confidence"] == round(r["intent_confidence"], 4)
     doc = json.loads(ran["freetext.json"])
     assert doc["sentences"] == 73 and doc["cards"] == 37
     assert doc["design_guarantee_no_free_text_without_a_human"] is True

@@ -193,7 +193,12 @@ def run(items: list[dict[str, Any]], service: Any) -> list[dict[str, Any]]:
                     )
                 },
                 "recognised_intent": out.intent,
-                "intent_confidence": out.intent_confidence,
+                # Rounded as the M3b reports are (DIGITS = 4): the model's float differs in
+                # its last digits between platforms, which broke byte-reproducibility on CI.
+                # The decision used the unrounded value; only the record is rounded.
+                "intent_confidence": (
+                    None if out.intent_confidence is None else round(out.intent_confidence, 4)
+                ),
                 "status_label": str(d.status_label),
                 "state": str(out.state),
                 "sent_to_human": str(out.state) == "pending",
