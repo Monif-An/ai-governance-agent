@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master, GACoreDev, NLPClassification, OversightDashboard, DomainSimulation]
+    branches: [master, GACoreDev, NLPClassification, OversightDashboard, DomainSimulation, WriteEvalAnalysis]
   pull_request:
-    branches: [master, GACoreDev, NLPClassification, OversightDashboard, DomainSimulation]
+    branches: [master, GACoreDev, NLPClassification, OversightDashboard, DomainSimulation, WriteEvalAnalysis]
 
 jobs:
   lint-and-test:
