@@ -1,0 +1,33 @@
+{
+  "description": "M6-P53: the numbers behind latency_distribution.svg, from reproducibility/evaluation/latency_measurement.json.",
+  "environment": {
+    "date": "2026-11-20",
+    "os": "Windows-10-10.0.19045-SP0",
+    "cpu": "Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",
+    "cores": 4,
+    "python": "3.14.4",
+    "numpy": "2.4.5",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.9.2"
+  },
+  "classifier_startup_ms_excluded": 5670.0,
+  "requirement_ms_p95": 100.0,
+  "sets": {
+    "structured": {
+      "n": 1085,
+      "p50_ms": 1.216,
+      "p95_ms": 2.116,
+      "p99_ms": 2.965,
+      "max_ms": 7.404,
+      "meets_requirement": true
+    },
+    "free text": {
+      "n": 73,
+      "p50_ms": 26.386,
+      "p95_ms": 27.725,
+      "p99_ms": 28.037,
+      "max_ms": 28.55,
+      "meets_requirement": true
+    }
+  }
+}
