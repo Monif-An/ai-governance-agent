@@ -510,7 +510,7 @@ def error_analysis(rows: list[dict[str, Any]]) -> dict[str, Any]:
         if r["sup_confirm"].startswith("RELABEL")
     ]
     by_cat = Counter(r["category"] for r in rows)
-    examples = {}
+    examples: dict[str, str] = {}
     for r in rows:
         examples.setdefault(r["category"], r["item_id"])
     return {
