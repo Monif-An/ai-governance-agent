@@ -1,0 +1,6 @@
+{
+  "description": "Checksums of measurement files committed once as data (M6).",
+  "sha256": {
+    "latency_measurement.json": "228fc4920e794e09727131d4ac3d33dfa4080aedb6f7721b532782be89f7c155"
+  }
+}
