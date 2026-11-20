@@ -26,7 +26,7 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from governance_eval import freetext, gold, latency, oversight, run, sensitivity
+from governance_eval import final, freetext, gold, latency, oversight, run, sensitivity
 from governance_sim import generate
 
 DETERMINISTIC = (
@@ -119,7 +119,7 @@ def _write_labels(records: list[dict[str, Any]]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="governance_eval", description=__doc__)
-    parser.add_argument("command", choices=("all", "labels", "freetext"))
+    parser.add_argument("command", choices=("all", "labels", "freetext", "final"))
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--database", default=None, help="scratch SQLite file for the run")
     args = parser.parse_args(argv)
@@ -132,6 +132,20 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"written: {name}")
             return 0
         stale = [n for n, d in ft.items() if (run.OUT_DIR / n).read_bytes() != d]
+        for n in stale:
+            print(f"differs: {n}")
+        print("OK" if not stale else "FAILED")
+        return 0 if not stale else 1
+    if args.command == "final":
+        # M6-P52: reads committed files only; writes only under reproducibility/evaluation/.
+        produced = final.produce()
+        if not args.check:
+            for path, data in produced.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+                print(f"written: {path.name}")
+            return 0
+        stale = [p.name for p, d in produced.items() if not p.exists() or p.read_bytes() != d]
         for n in stale:
             print(f"differs: {n}")
         print("OK" if not stale else "FAILED")

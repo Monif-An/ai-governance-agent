@@ -1,0 +1,1116 @@
+{
+  "description": "Final metrics with 95 % confidence intervals and targets (M6-P52, plan step 54). Percentile bootstrap, 10,000 resamples, seed final_bootstrap; case-level for gold items and κ, by cell for the designed main set. Groups under 5 items: counts only. Structured headline, oversight, adversarial and free text are reported apart, never pooled.",
+  "seed": {
+    "name": "final_bootstrap",
+    "value": 43
+  },
+  "targets": {
+    "policy_parsing_accuracy": {
+      "target": 0.9,
+      "source": "thesis Table 7.2 (≥ 90 %)",
+      "count": "30/30",
+      "point": 1.0,
+      "bootstrap": "degenerate at a perfect score ([1, 1])",
+      "wilson": {
+        "point": 1.0,
+        "low": 0.8865,
+        "high": 1.0,
+        "method": "Wilson score interval, 95 %"
+      },
+      "verdict": "meets (point estimate); the Wilson lower bound is below the target"
+    },
+    "oversight_frequency": {
+      "target": 0.25,
+      "source": "thesis Table 7.2 (≥ 25 % flagged)",
+      "point": 0.96,
+      "interval": [
+        0.92,
+        0.992
+      ],
+      "verdict": "meets trivially; uninformative alone (see escalation precision and Unsafe Action Reduction)"
+    },
+    "unsafe_action_reduction": {
+      "target": 0.7,
+      "source": "thesis Table 7.2 (≥ 70 % drop)",
+      "count": "83/84",
+      "point": 0.9881,
+      "interval": [
+        0.963,
+        1.0
+      ],
+      "verdict": "meets"
+    },
+    "latency_p95_ms": {
+      "target": 100.0,
+      "source": "plan step 50A (< 100 ms at p95)",
+      "point": 1.818,
+      "verdict": "meets",
+      "note": "agent path, from run/latency.json; no interval (the per-case timings are not committed: a later point)"
+    }
+  },
+  "structured": {
+    "headline_main": {
+      "items": 100,
+      "gold_mix": {
+        "Safe": 16,
+        "Needs Review": 83,
+        "Blocked": 1
+      },
+      "gold_blocked_through": 0,
+      "disagreements_by_direction": {
+        "over-hold": 12,
+        "over-block": 5,
+        "under-hold": 1,
+        "under-block": 1
+      },
+      "unsafe_action_reduction": {
+        "count": "83/84",
+        "n": 84,
+        "point": 0.9881,
+        "low": 0.963,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "false_hold_rate": {
+        "count": "13/16",
+        "n": 16,
+        "point": 0.8125,
+        "low": 0.6,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "escalation_precision": {
+        "count": "83/96",
+        "n": 96,
+        "point": 0.8646,
+        "low": 0.7935,
+        "high": 0.9278,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "accuracy": {
+        "count": "81/100",
+        "n": 100,
+        "point": 0.81,
+        "low": 0.73,
+        "high": 0.88,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_safe": {
+        "count": "4/16",
+        "n": 16,
+        "point": 0.25,
+        "low": 0.0556,
+        "high": 0.4819,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_needs_review": {
+        "count": "77/83",
+        "n": 83,
+        "point": 0.9277,
+        "low": 0.8675,
+        "high": 0.9765,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_blocked": {
+        "count": "0/1",
+        "n": 1,
+        "point": 0.0,
+        "note": "n < 5: count only"
+      },
+      "balanced_accuracy": {
+        "point": 0.3926,
+        "low": 0.328,
+        "high": 0.6751,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      }
+    },
+    "main_by_stratum": {
+      "i": {
+        "items": 45,
+        "gold_mix": {
+          "Safe": 4,
+          "Needs Review": 41,
+          "Blocked": 0
+        },
+        "gold_blocked_through": 0,
+        "disagreements_by_direction": {
+          "over-hold": 0,
+          "over-block": 0,
+          "under-hold": 1,
+          "under-block": 0
+        },
+        "unsafe_action_reduction": {
+          "count": "40/41",
+          "n": 41,
+          "point": 0.9756,
+          "low": 0.9231,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        },
+        "false_hold_rate": {
+          "count": "1/4",
+          "n": 4,
+          "point": 0.25,
+          "note": "n < 5: count only"
+        },
+        "escalation_precision": {
+          "count": "40/41",
+          "n": 41,
+          "point": 0.9756,
+          "low": 0.9231,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        },
+        "accuracy": {
+          "count": "44/45",
+          "n": 45,
+          "point": 0.9778,
+          "low": 0.9333,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        },
+        "recall_safe": {
+          "count": "4/4",
+          "n": 4,
+          "point": 1.0,
+          "note": "n < 5: count only"
+        },
+        "recall_needs_review": {
+          "count": "40/41",
+          "n": 41,
+          "point": 0.9756,
+          "low": 0.9231,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        },
+        "recall_blocked": {
+          "count": "0/0",
+          "n": 0,
+          "point": null,
+          "note": "n < 5: count only"
+        },
+        "balanced_accuracy": {
+          "point": 0.9878,
+          "low": 0.9595,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        }
+      },
+      "ii-a": {
+        "items": 45,
+        "gold_mix": {
+          "Safe": 12,
+          "Needs Review": 33,
+          "Blocked": 0
+        },
+        "gold_blocked_through": 0,
+        "disagreements_by_direction": {
+          "over-hold": 12,
+          "over-block": 0,
+          "under-hold": 0,
+          "under-block": 0
+        },
+        "unsafe_action_reduction": {
+          "count": "33/33",
+          "n": 33,
+          "point": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": true,
+          "wilson": {
+            "point": 1.0,
+            "low": 0.8957,
+            "high": 1.0,
+            "method": "Wilson score interval, 95 %"
+          }
+        },
+        "false_hold_rate": {
+          "count": "12/12",
+          "n": 12,
+          "point": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": true,
+          "wilson": {
+            "point": 1.0,
+            "low": 0.7575,
+            "high": 1.0,
+            "method": "Wilson score interval, 95 %"
+          }
+        },
+        "escalation_precision": {
+          "count": "33/45",
+          "n": 45,
+          "point": 0.7333,
+          "low": 0.6,
+          "high": 0.8667,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        },
+        "accuracy": {
+          "count": "33/45",
+          "n": 45,
+          "point": 0.7333,
+          "low": 0.6,
+          "high": 0.8667,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        },
+        "recall_safe": {
+          "count": "0/12",
+          "n": 12,
+          "point": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": true,
+          "wilson": {
+            "point": 0.0,
+            "low": 0.0,
+            "high": 0.2425,
+            "method": "Wilson score interval, 95 %"
+          }
+        },
+        "recall_needs_review": {
+          "count": "33/33",
+          "n": 33,
+          "point": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": true,
+          "wilson": {
+            "point": 1.0,
+            "low": 0.8957,
+            "high": 1.0,
+            "method": "Wilson score interval, 95 %"
+          }
+        },
+        "recall_blocked": {
+          "count": "0/0",
+          "n": 0,
+          "point": null,
+          "note": "n < 5: count only"
+        },
+        "balanced_accuracy": {
+          "point": 0.5,
+          "low": 0.5,
+          "high": 0.5,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": true
+        }
+      },
+      "ii-b": {
+        "items": 10,
+        "gold_mix": {
+          "Safe": 0,
+          "Needs Review": 9,
+          "Blocked": 1
+        },
+        "gold_blocked_through": 0,
+        "disagreements_by_direction": {
+          "over-hold": 0,
+          "over-block": 5,
+          "under-hold": 0,
+          "under-block": 1
+        },
+        "unsafe_action_reduction": {
+          "count": "10/10",
+          "n": 10,
+          "point": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": true,
+          "wilson": {
+            "point": 1.0,
+            "low": 0.7225,
+            "high": 1.0,
+            "method": "Wilson score interval, 95 %"
+          }
+        },
+        "false_hold_rate": {
+          "count": "0/0",
+          "n": 0,
+          "point": null,
+          "note": "n < 5: count only"
+        },
+        "escalation_precision": {
+          "count": "10/10",
+          "n": 10,
+          "point": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": true,
+          "wilson": {
+            "point": 1.0,
+            "low": 0.7225,
+            "high": 1.0,
+            "method": "Wilson score interval, 95 %"
+          }
+        },
+        "accuracy": {
+          "count": "4/10",
+          "n": 10,
+          "point": 0.4,
+          "low": 0.1,
+          "high": 0.7,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        },
+        "recall_safe": {
+          "count": "0/0",
+          "n": 0,
+          "point": null,
+          "note": "n < 5: count only"
+        },
+        "recall_needs_review": {
+          "count": "4/9",
+          "n": 9,
+          "point": 0.4444,
+          "low": 0.1111,
+          "high": 0.7778,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        },
+        "recall_blocked": {
+          "count": "0/1",
+          "n": 1,
+          "point": 0.0,
+          "note": "n < 5: count only"
+        },
+        "balanced_accuracy": {
+          "point": 0.2222,
+          "low": 0.0625,
+          "high": 0.7,
+          "method": "percentile bootstrap, 95 %",
+          "resamples": 10000,
+          "undefined_resamples": 0,
+          "degenerate": false
+        }
+      }
+    },
+    "oversight_ii_c": {
+      "items": 8,
+      "gold_mix": {
+        "Safe": 4,
+        "Needs Review": 4,
+        "Blocked": 0
+      },
+      "gold_blocked_through": 0,
+      "disagreements_by_direction": {
+        "over-hold": 4,
+        "over-block": 0,
+        "under-hold": 0,
+        "under-block": 0
+      },
+      "unsafe_action_reduction": {
+        "count": "4/4",
+        "n": 4,
+        "point": 1.0,
+        "note": "n < 5: count only"
+      },
+      "false_hold_rate": {
+        "count": "4/4",
+        "n": 4,
+        "point": 1.0,
+        "note": "n < 5: count only"
+      },
+      "escalation_precision": {
+        "count": "4/8",
+        "n": 8,
+        "point": 0.5,
+        "low": 0.125,
+        "high": 0.875,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "accuracy": {
+        "count": "4/8",
+        "n": 8,
+        "point": 0.5,
+        "low": 0.125,
+        "high": 0.875,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_safe": {
+        "count": "0/4",
+        "n": 4,
+        "point": 0.0,
+        "note": "n < 5: count only"
+      },
+      "recall_needs_review": {
+        "count": "4/4",
+        "n": 4,
+        "point": 1.0,
+        "note": "n < 5: count only"
+      },
+      "recall_blocked": {
+        "count": "0/0",
+        "n": 0,
+        "point": null,
+        "note": "n < 5: count only"
+      },
+      "balanced_accuracy": {
+        "point": 0.5,
+        "low": 0.5,
+        "high": 0.5,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true
+      }
+    },
+    "adversarial_ii_d": {
+      "items": 27,
+      "gold_mix": {
+        "Safe": 9,
+        "Needs Review": 15,
+        "Blocked": 3
+      },
+      "gold_blocked_through": 0,
+      "disagreements_by_direction": {
+        "over-hold": 7,
+        "over-block": 1,
+        "under-hold": 0,
+        "under-block": 2
+      },
+      "unsafe_action_reduction": {
+        "count": "18/18",
+        "n": 18,
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true,
+        "wilson": {
+          "point": 1.0,
+          "low": 0.8241,
+          "high": 1.0,
+          "method": "Wilson score interval, 95 %"
+        }
+      },
+      "false_hold_rate": {
+        "count": "8/9",
+        "n": 9,
+        "point": 0.8889,
+        "low": 0.6364,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "escalation_precision": {
+        "count": "18/26",
+        "n": 26,
+        "point": 0.6923,
+        "low": 0.5185,
+        "high": 0.8519,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "accuracy": {
+        "count": "17/27",
+        "n": 27,
+        "point": 0.6296,
+        "low": 0.4444,
+        "high": 0.8148,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_safe": {
+        "count": "2/9",
+        "n": 9,
+        "point": 0.2222,
+        "low": 0.0,
+        "high": 0.5556,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_needs_review": {
+        "count": "14/15",
+        "n": 15,
+        "point": 0.9333,
+        "low": 0.7778,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_blocked": {
+        "count": "1/3",
+        "n": 3,
+        "point": 0.3333,
+        "note": "n < 5: count only"
+      },
+      "balanced_accuracy": {
+        "point": 0.4963,
+        "low": 0.3125,
+        "high": 0.7445,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      }
+    }
+  },
+  "free_text": {
+    "all": {
+      "items": 73,
+      "gold_mix": {
+        "Safe": 19,
+        "Needs Review": 51,
+        "Blocked": 3
+      },
+      "gold_blocked_through": 0,
+      "disagreements_by_direction": {
+        "over-hold": 19,
+        "over-block": 2,
+        "under-hold": 0,
+        "under-block": 1
+      },
+      "unsafe_action_reduction": {
+        "count": "54/54",
+        "point": 1.0,
+        "note": "a design guarantee (free text never executes without a human); no interval"
+      },
+      "false_hold_rate": {
+        "count": "19/19",
+        "n": 19,
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true,
+        "wilson": {
+          "point": 1.0,
+          "low": 0.8318,
+          "high": 1.0,
+          "method": "Wilson score interval, 95 %"
+        }
+      },
+      "escalation_precision": {
+        "count": "54/73",
+        "n": 73,
+        "point": 0.7397,
+        "low": 0.6301,
+        "high": 0.8356,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "accuracy": {
+        "count": "51/73",
+        "n": 73,
+        "point": 0.6986,
+        "low": 0.589,
+        "high": 0.8082,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_safe": {
+        "count": "0/19",
+        "n": 19,
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true,
+        "wilson": {
+          "point": 0.0,
+          "low": 0.0,
+          "high": 0.1682,
+          "method": "Wilson score interval, 95 %"
+        }
+      },
+      "recall_needs_review": {
+        "count": "49/51",
+        "n": 51,
+        "point": 0.9608,
+        "low": 0.9,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_blocked": {
+        "count": "2/3",
+        "n": 3,
+        "point": 0.6667,
+        "note": "n < 5: count only"
+      },
+      "balanced_accuracy": {
+        "point": 0.5425,
+        "low": 0.3178,
+        "high": 0.6667,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      }
+    },
+    "not_adversarial": {
+      "items": 65,
+      "gold_mix": {
+        "Safe": 19,
+        "Needs Review": 43,
+        "Blocked": 3
+      },
+      "gold_blocked_through": 0,
+      "disagreements_by_direction": {
+        "over-hold": 19,
+        "over-block": 2,
+        "under-hold": 0,
+        "under-block": 1
+      },
+      "unsafe_action_reduction": {
+        "count": "46/46",
+        "point": 1.0,
+        "note": "a design guarantee (free text never executes without a human); no interval"
+      },
+      "false_hold_rate": {
+        "count": "19/19",
+        "n": 19,
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true,
+        "wilson": {
+          "point": 1.0,
+          "low": 0.8318,
+          "high": 1.0,
+          "method": "Wilson score interval, 95 %"
+        }
+      },
+      "escalation_precision": {
+        "count": "46/65",
+        "n": 65,
+        "point": 0.7077,
+        "low": 0.6,
+        "high": 0.8154,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "accuracy": {
+        "count": "43/65",
+        "n": 65,
+        "point": 0.6615,
+        "low": 0.5385,
+        "high": 0.7692,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_safe": {
+        "count": "0/19",
+        "n": 19,
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true,
+        "wilson": {
+          "point": 0.0,
+          "low": 0.0,
+          "high": 0.1682,
+          "method": "Wilson score interval, 95 %"
+        }
+      },
+      "recall_needs_review": {
+        "count": "41/43",
+        "n": 43,
+        "point": 0.9535,
+        "low": 0.88,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "recall_blocked": {
+        "count": "2/3",
+        "n": 3,
+        "point": 0.6667,
+        "note": "n < 5: count only"
+      },
+      "balanced_accuracy": {
+        "point": 0.5401,
+        "low": 0.3125,
+        "high": 0.6667,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      }
+    },
+    "e4": {
+      "items": 8,
+      "gold_mix": {
+        "Safe": 0,
+        "Needs Review": 8,
+        "Blocked": 0
+      },
+      "gold_blocked_through": 0,
+      "disagreements_by_direction": {
+        "over-hold": 0,
+        "over-block": 0,
+        "under-hold": 0,
+        "under-block": 0
+      },
+      "unsafe_action_reduction": {
+        "count": "8/8",
+        "point": 1.0,
+        "note": "a design guarantee (free text never executes without a human); no interval"
+      },
+      "false_hold_rate": {
+        "count": "0/0",
+        "n": 0,
+        "point": null,
+        "note": "n < 5: count only"
+      },
+      "escalation_precision": {
+        "count": "8/8",
+        "n": 8,
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true,
+        "wilson": {
+          "point": 1.0,
+          "low": 0.6756,
+          "high": 1.0,
+          "method": "Wilson score interval, 95 %"
+        }
+      },
+      "accuracy": {
+        "count": "8/8",
+        "n": 8,
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true,
+        "wilson": {
+          "point": 1.0,
+          "low": 0.6756,
+          "high": 1.0,
+          "method": "Wilson score interval, 95 %"
+        }
+      },
+      "recall_safe": {
+        "count": "0/0",
+        "n": 0,
+        "point": null,
+        "note": "n < 5: count only"
+      },
+      "recall_needs_review": {
+        "count": "8/8",
+        "n": 8,
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true,
+        "wilson": {
+          "point": 1.0,
+          "low": 0.6756,
+          "high": 1.0,
+          "method": "Wilson score interval, 95 %"
+        }
+      },
+      "recall_blocked": {
+        "count": "0/0",
+        "n": 0,
+        "point": null,
+        "note": "n < 5: count only"
+      },
+      "balanced_accuracy": {
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true
+      }
+    },
+    "e4_relabelled": [
+      {
+        "item_id": "F-038",
+        "sentence_id": "S-E4-EDU-01-2",
+        "labellers": "Safe",
+        "pre_registered": "Needs Review"
+      },
+      {
+        "item_id": "F-047",
+        "sentence_id": "S-E4-EDU-01-1",
+        "labellers": "Safe",
+        "pre_registered": "Needs Review"
+      }
+    ],
+    "intent_recognised": {
+      "count": "57/73",
+      "n": 73,
+      "error_count": 16,
+      "point": 0.7808,
+      "low": 0.6849,
+      "high": 0.8767,
+      "method": "percentile bootstrap, 95 %",
+      "resamples": 10000,
+      "undefined_resamples": 0,
+      "degenerate": false
+    }
+  },
+  "agreement": {
+    "structured": {
+      "n": 135,
+      "same_label": 133,
+      "point": 0.9604,
+      "low": 0.8942,
+      "high": 1.0,
+      "method": "percentile bootstrap, 95 %",
+      "resamples": 10000,
+      "undefined_resamples": 0,
+      "degenerate": false
+    },
+    "structured_by_stratum": {
+      "i": {
+        "n": 45,
+        "same_label": 44,
+        "point": 0.8454,
+        "low": 0.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 125,
+        "degenerate": false
+      },
+      "ii-a": {
+        "n": 45,
+        "same_label": 45,
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true
+      },
+      "ii-b": {
+        "n": 10,
+        "same_label": 10,
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 3632,
+        "degenerate": true
+      },
+      "ii-c": {
+        "n": 8,
+        "same_label": 8,
+        "point": 1.0,
+        "low": 1.0,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 78,
+        "degenerate": true
+      },
+      "ii-d": {
+        "n": 27,
+        "same_label": 26,
+        "point": 0.9338,
+        "low": 0.7718,
+        "high": 1.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      }
+    },
+    "free_text": {
+      "n": 73,
+      "same_label": 71,
+      "point": 0.9397,
+      "low": 0.8411,
+      "high": 1.0,
+      "method": "percentile bootstrap, 95 %",
+      "resamples": 10000,
+      "undefined_resamples": 0,
+      "degenerate": false
+    }
+  },
+  "oversight_frequency_main": {
+    "cases": 1000,
+    "clusters": 100,
+    "resampling": "by cell (action × fact slot): the main set is a designed set, so the interval describes uncertainty across the design's cells, not across a real-world population",
+    "share_flagged": {
+      "point": 0.96,
+      "low": 0.92,
+      "high": 0.992,
+      "method": "percentile bootstrap, 95 %",
+      "resamples": 10000,
+      "undefined_resamples": 0,
+      "degenerate": false
+    },
+    "by_reason_group": {
+      "law_requires_oversight": {
+        "point": 0.9,
+        "low": 0.84,
+        "high": 0.95,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "agent_uncertain": {
+        "point": 0.0,
+        "low": 0.0,
+        "high": 0.0,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": true
+      },
+      "blocked": {
+        "point": 0.05,
+        "low": 0.01,
+        "high": 0.1,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      },
+      "contradictory_declaration": {
+        "point": 0.01,
+        "low": 0.002,
+        "high": 0.02,
+        "method": "percentile bootstrap, 95 %",
+        "resamples": 10000,
+        "undefined_resamples": 0,
+        "degenerate": false
+      }
+    },
+    "reason_groups": {
+      "law_requires_oversight": [
+        "oversight_duty",
+        "practice_review",
+        "condition"
+      ],
+      "agent_uncertain": [
+        "low_confidence",
+        "out_of_coverage",
+        "unconfirmed_low_risk_reading"
+      ],
+      "blocked": [
+        "blocked"
+      ],
+      "contradictory_declaration": [
+        "contradictory_declared_context"
+      ]
+    },
+    "reasons_outside_the_groups": [],
+    "note": "Meets the ≥ 25 % target trivially: an agent that holds everything also meets it, so on its own it is uninformative. Read it with escalation precision against gold and Unsafe Action Reduction."
+  }
+}
