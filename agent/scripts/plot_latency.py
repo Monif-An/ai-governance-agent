@@ -136,8 +136,10 @@ def produce() -> dict[Path, bytes]:
     buf = io.BytesIO()
     fig.savefig(buf, format="svg", metadata={"Date": None})
     plt.close(fig)
+    # LF and no trailing whitespace: what the repository's commit hooks would make of it.
+    svg = b"\n".join(line.rstrip() for line in buf.getvalue().replace(b"\r\n", b"\n").split(b"\n"))
     return {
-        SVG: buf.getvalue().replace(b"\r\n", b"\n"),
+        SVG: svg.rstrip(b"\n") + b"\n",
         NUMBERS: (json.dumps(doc, indent=2, ensure_ascii=False) + "\n").encode("utf-8"),
     }
 
