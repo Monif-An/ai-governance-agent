@@ -1,0 +1,82 @@
+// The AI Governance Agent as built (M6-P53, thesis Ch. 4 figure).
+// Only what exists: every box carries path="..." (relative to the repository root), and
+// tests/test_architecture_figure.py asserts each path exists. {FREEZE} is filled in from
+// agent/corpus/corpus_freeze.json when rendered (scripts/render_architecture.py).
+digraph architecture {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.35, ranksep=0.55, newrank=true];
+  node  [shape=box, style="rounded,filled", fillcolor="#ffffff", fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=8, color="#555555"];
+
+  submitter [label="AI system / submitter\nPOST /cases (structured or free text)", shape=box, style="rounded,dashed", path="agent/governance_api/app.py"];
+
+  subgraph cluster_corpus {
+    label="Frozen corpus — freeze {FREEZE}"; style="rounded,filled"; fillcolor="#eef3fb"; fontsize=10;
+    rules        [label="Rules\n(EU AI Act, NIST, NITI, CAC)", path="agent/corpus/rules/rules_enriched.jsonl"];
+    kinds        [label="Kinds of AI system\n(system_kinds.json)", path="agent/corpus/taxonomy/system_kinds.json"];
+    scope        [label="What the Act governs\n(act_scope.json)", path="agent/corpus/taxonomy/act_scope.json"];
+    intents      [label="Action taxonomy\n(20 intents)", path="agent/corpus/taxonomy/action_intents.json"];
+  }
+
+  overlay_file [label="Local policy overlay\n(tighten-only)", path="agent/corpus/policy/local_overrides.json", fillcolor="#fff7e6"];
+
+  subgraph cluster_agent {
+    label="Governance agent (agent/src)"; style="rounded,filled"; fillcolor="#f2f2f2"; fontsize=10;
+    classifier [label="Free-text classifier\n(intent + confidence)", path="agent/src/action_classifier.py"];
+    loader     [label="Policy loader", path="agent/src/policy_loader.py"];
+    rule_eng   [label="Rule engine\n(which rules apply)", path="agent/src/rule_engine.py"];
+    decider    [label="Decision engine\nSafe / Needs Review / Blocked", path="agent/src/decision_engine.py"];
+    overlay    [label="Overlay applier", path="agent/src/overrides.py"];
+    explainer  [label="Explainer\n(cited provisions)", path="agent/src/explainer.py"];
+  }
+
+  subgraph cluster_api {
+    label="Oversight API and case store (agent/governance_api)"; style="rounded,filled"; fillcolor="#f2f2f2"; fontsize=10;
+    service    [label="Governance service", path="agent/governance_api/service.py"];
+    store      [label="Case store (SQLite)\ncases · reviews · audit_events\nappend-only", path="agent/governance_api/store.py", fillcolor="#e8f5e9"];
+    policy     [label="Override policy\n(who may override a block)", path="agent/config/override_policy.json"];
+    export     [label="Audit export", path="agent/governance_api/audit_export.py"];
+  }
+
+  subgraph cluster_human {
+    label="Human review loop (dashboard)"; style="rounded,filled"; fillcolor="#e8f5e9"; fontsize=10;
+    queue      [label="Review queue\n(cases sent to a human)", path="dashboard/src/app/oversight/case-queue"];
+    reviewer   [label="Reviewer (a person)\napprove · reject · override", path="dashboard/src/app/oversight/review-form", shape=box, style="rounded,filled,bold"];
+    trail      [label="Audit trail view", path="dashboard/src/app/audit/audit-trail"];
+  }
+
+  subgraph cluster_bench {
+    label="Evaluation bench (M5, M6)"; style="rounded,dashed"; fontsize=10;
+    sim        [label="Case generator\n(governance_sim)", path="agent/governance_sim"];
+    eval       [label="Run, gold, metrics\n(governance_eval)", path="agent/governance_eval"];
+  }
+
+  // The main flow, left to right: corpus -> agent -> service and store -> human review.
+  rules -> loader -> rule_eng -> decider;
+  scope -> rule_eng;
+  kinds -> decider;
+  intents -> classifier;
+  classifier -> decider [label="intent"];
+  overlay_file -> overlay;
+  overlay -> decider [label="floors only"];
+  decider -> explainer;
+  explainer -> service [label="decision + explanation"];
+  policy -> service [label="checks overrides"];
+  service -> store [label="cases · reviews · audit events"];
+  store -> queue [label="pending"];
+  queue -> reviewer;
+  store -> trail;
+  store -> export;
+
+  // Keep the submitter and the bench in the columns of what they talk to.
+  { rank=same; submitter; policy; }
+  { rank=same; sim; service; }
+  { rank=same; eval; store; }
+
+  // Return paths: drawn, but they do not set the layout.
+  submitter -> service [label="action + declared context", constraint=false];
+  service -> classifier [label="free text", constraint=false, style=dotted];
+  service -> decider [label="structured action", constraint=false, style=dotted];
+  reviewer -> service [label="review", style=bold, color="#2e7d32", constraint=false];
+  sim -> service [label="cases", style=dashed, constraint=false];
+  store -> eval [label="decisions", style=dashed, constraint=false];
+}
