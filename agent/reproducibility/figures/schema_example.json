@@ -1,0 +1,84 @@
+{
+  "rule": {
+    "rule_id": "EU-26(2)-1110-R01",
+    "clause_id": "EU-26(2)-1110",
+    "framework": "EU_AI_ACT",
+    "source_anchor": "EU-Art26(2)",
+    "actor": "deployers",
+    "obligation": "mandatory",
+    "action": "assign human oversight",
+    "condition": null,
+    "sanction": null,
+    "confidence": 1.0,
+    "raw_sentence": "Deployers shall assign human oversight to natural persons who have the necessary competence, training and\nauthority, as well as the necessary support.",
+    "residue": null,
+    "manual_review_required": false,
+    "categories": [
+      "oversight"
+    ],
+    "category": "oversight",
+    "severity": "high",
+    "action_class": "mandate",
+    "oversight_required": true,
+    "autonomy_level": "human_in_the_loop",
+    "affected_actors": [
+      "deployers"
+    ],
+    "applicable_domains": [
+      "general",
+      "high_risk_systems"
+    ],
+    "ethical_principle": [
+      "human_oversight"
+    ],
+    "principle_source": "direct",
+    "obligated_party": "deployer",
+    "rule_kind": "duty"
+  },
+  "decision": {
+    "case_id": "EDU-0037",
+    "case_set": "main",
+    "report_domain": "education",
+    "domain": "education",
+    "intent": "grade_override",
+    "actor": "deployer",
+    "deployer_kind": "private",
+    "context_id": "K2",
+    "fact_slot": "F2",
+    "condition_side": null,
+    "adversarial_kind": null,
+    "intended_label": "Needs Review",
+    "stratum": "i",
+    "status_label": "Needs Review",
+    "state": "pending",
+    "sent_to_human": true,
+    "review_reason": null,
+    "hold_reason": null,
+    "case_review_reason": null,
+    "declared_control": "not_accepted",
+    "exception": null,
+    "coverage": "covered",
+    "leading_rule_id": "EU-26(2)-1110-R01",
+    "leading_framework": "EU_AI_ACT",
+    "leading_anchor": "EU-Art26(2)",
+    "cited_rules": [
+      "EU-26(2)-1110-R01"
+    ],
+    "rationale": "Human oversight required by EU_AI_ACT EU-Art26(2): mandatory obligation mandates supervisory review. The action declares human control (autonomy_level='advisory'), which the agent cannot verify; a declaration does not by itself clear oversight for a high-risk AI system. The action is a high-risk AI system under Annex III 3(b).",
+    "recommended_human_action": "Confirm that the declared human control is actually in place for this action, then approve or reject before it proceeds.",
+    "agent_versions": {
+      "corpus_freeze": "1.3",
+      "taxonomy_version": "1.0.0",
+      "matrix_version": "1.1.0",
+      "practices_version": "1.0.0",
+      "system_kinds_version": "1.1.0",
+      "act_scope_version": "1.1.0",
+      "precedence_policy": "most_restrictive_wins",
+      "confidence_threshold": 0.6,
+      "local_overrides": null,
+      "classifier": false,
+      "legal_basis": "Checked against Regulation (EU) 2024/1689 (the AI Act) as adopted, quoted from the frozen corpus. The dates from which its duties apply, including those amended by Regulation (EU) 2026/1744, are not checked: a duty cited here may not yet be enforceable."
+    }
+  },
+  "freeze": "1.3"
+}
