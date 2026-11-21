@@ -472,6 +472,38 @@
       "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
       "field": "headline_main.agent_vs_gold.confusion.Blocked.Blocked",
       "format": "{}"
+    },
+    {
+      "id": "INTENTS_TOTAL",
+      "where": "4.x; 6.3; 7.2",
+      "as_written": "20",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "intents.total",
+      "format": "{}"
+    },
+    {
+      "id": "KINDS_HIGH_RISK",
+      "where": "6.1; 7.2",
+      "as_written": "19",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "kinds_of_system.high_risk",
+      "format": "{}"
+    },
+    {
+      "id": "KINDS_CONDITIONAL",
+      "where": "6.1; 7.2",
+      "as_written": "9",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "kinds_of_system.conditional",
+      "format": "{}"
+    },
+    {
+      "id": "FREEZE_VERSION",
+      "where": "4.x; 5.x; 7.2",
+      "as_written": "1.3",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "freeze.version",
+      "format": "{}"
     }
   ]
 }
