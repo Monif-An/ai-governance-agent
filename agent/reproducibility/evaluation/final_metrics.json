@@ -43,9 +43,11 @@
     "latency_p95_ms": {
       "target": 100.0,
       "source": "plan step 50A (< 100 ms at p95)",
-      "point": 1.818,
+      "point": 2.116,
+      "free_text_p95_ms": 27.725,
+      "measured": "2026-11-20",
       "verdict": "meets",
-      "note": "agent path, from run/latency.json; no interval (the per-case timings are not committed: a later point)"
+      "note": "structured agent path; free text beside it (classification + decision + explanation). From the one dated measurement committed as data (reproducibility/evaluation/latency_measurement.json, M6-P53); timings vary by machine and run, so no interval"
     }
   },
   "structured": {

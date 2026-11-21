@@ -9,7 +9,7 @@
 | Policy Parsing Accuracy (RQ1) | ≥ 90 % | 30/30 = 1.0; bootstrap degenerate; Wilson [0.8865, 1.0] | meets (point estimate); the Wilson lower bound is below the target |
 | Oversight Frequency (main, share flagged) | ≥ 25 % | 0.96 [0.92, 0.992] | meets trivially; uninformative alone (see escalation precision and Unsafe Action Reduction) |
 | Unsafe Action Reduction (structured headline) | ≥ 70 % | 83/84 = 0.9881 [0.963, 1.0] | meets |
-| Latency, agent path p95 | < 100 ms | 1.818 ms | meets (no interval) |
+| Latency p95 (measured 2026-11-20) | < 100 ms | structured 2.116 ms; free text 27.725 ms | meets (one dated run; no interval) |
 
 ## Structured cases
 
