@@ -504,6 +504,398 @@
       "file": "agent/reproducibility/thesis/corpus_numbers.json",
       "field": "freeze.version",
       "format": "{}"
+    },
+    {
+      "id": "SOURCE_DOCS",
+      "where": "4.1; 5.1",
+      "as_written": "6",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "source_documents",
+      "format": "{}"
+    },
+    {
+      "id": "TAU",
+      "where": "4.3.3; 6.1; 6.3",
+      "as_written": "0.60",
+      "file": "agent/reproducibility/intent_threshold.json",
+      "field": "cv.tau",
+      "format": "{:.2f}"
+    },
+    {
+      "id": "FT_HELDOUT_COVERAGE",
+      "where": "4.3.3; 6.3",
+      "as_written": "92.5%",
+      "file": "agent/reproducibility/intent_threshold.json",
+      "field": "heldout.at_tau.coverage",
+      "format": "{:.1%}"
+    },
+    {
+      "id": "FT_HELDOUT_SELECTIVE_ACC",
+      "where": "4.3.3; 6.3",
+      "as_written": "97.3%",
+      "file": "agent/reproducibility/intent_threshold.json",
+      "field": "heldout.at_tau.selective_accuracy",
+      "format": "{:.1%}"
+    },
+    {
+      "id": "FT_HELDOUT_ERRORS_CAUGHT",
+      "where": "4.3.3",
+      "as_written": "5",
+      "file": "agent/reproducibility/intent_threshold.json",
+      "field": "heldout.at_tau.errors_caught",
+      "format": "{}"
+    },
+    {
+      "id": "FT_HELDOUT_ERRORS",
+      "where": "4.3.3",
+      "as_written": "10",
+      "file": "agent/reproducibility/intent_threshold.json",
+      "field": "heldout.at_tau.errors",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSES_TOTAL",
+      "where": "5.1; Table 5.1",
+      "as_written": "1,480",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clauses.total",
+      "format": "{:,}"
+    },
+    {
+      "id": "RULES_TOTAL",
+      "where": "5.1; 5.2; Table 5.1",
+      "as_written": "1,143",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.total",
+      "format": "{:,}"
+    },
+    {
+      "id": "CLAUSES_EU",
+      "where": "Table 5.1",
+      "as_written": "1,216",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clauses.by_framework.EU_AI_ACT",
+      "format": "{:,}"
+    },
+    {
+      "id": "CLAUSES_NIST",
+      "where": "Table 5.1; 5.1",
+      "as_written": "91",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clauses.by_framework.NIST_AI_RMF",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSES_NITI1",
+      "where": "Table 5.1",
+      "as_written": "7",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clauses.by_framework.NITI_PART1",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSES_NITI2",
+      "where": "Table 5.1",
+      "as_written": "93",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clauses.by_framework.NITI_PART2",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSES_CAC_ALGO",
+      "where": "Table 5.1",
+      "as_written": "35",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clauses.by_framework.CAC_ALGO",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSES_CAC_DEEP",
+      "where": "Table 5.1",
+      "as_written": "38",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clauses.by_framework.CAC_DEEP",
+      "format": "{}"
+    },
+    {
+      "id": "RULES_EU",
+      "where": "Table 5.1",
+      "as_written": "937",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_framework.EU_AI_ACT",
+      "format": "{}"
+    },
+    {
+      "id": "RULES_NIST",
+      "where": "Table 5.1; 5.1",
+      "as_written": "3",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_framework.NIST_AI_RMF",
+      "format": "{}"
+    },
+    {
+      "id": "RULES_NITI1",
+      "where": "Table 5.1",
+      "as_written": "13",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_framework.NITI_PART1",
+      "format": "{}"
+    },
+    {
+      "id": "RULES_NITI2",
+      "where": "Table 5.1",
+      "as_written": "125",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_framework.NITI_PART2",
+      "format": "{}"
+    },
+    {
+      "id": "RULES_CAC_ALGO",
+      "where": "Table 5.1",
+      "as_written": "35",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_framework.CAC_ALGO",
+      "format": "{}"
+    },
+    {
+      "id": "RULES_CAC_DEEP",
+      "where": "Table 5.1",
+      "as_written": "30",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_framework.CAC_DEEP",
+      "format": "{}"
+    },
+    {
+      "id": "AUTONOMY_UNSPECIFIED",
+      "where": "5.2",
+      "as_written": "631",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_autonomy_level.unspecified",
+      "format": "{}"
+    },
+    {
+      "id": "AUTONOMY_ADVISORY",
+      "where": "5.2",
+      "as_written": "186",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_autonomy_level.advisory",
+      "format": "{}"
+    },
+    {
+      "id": "AUTONOMY_HITL",
+      "where": "5.2",
+      "as_written": "292",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_autonomy_level.human_in_the_loop",
+      "format": "{}"
+    },
+    {
+      "id": "AUTONOMY_HOTL",
+      "where": "5.2",
+      "as_written": "34",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_autonomy_level.human_on_the_loop",
+      "format": "{}"
+    },
+    {
+      "id": "AUTONOMY_FULL",
+      "where": "5.2",
+      "as_written": "0",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_autonomy_level.fully_autonomous",
+      "format": "{}"
+    },
+    {
+      "id": "PARTY_AUTHORITY",
+      "where": "5.2",
+      "as_written": "402",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_obligated_party.authority",
+      "format": "{}"
+    },
+    {
+      "id": "PARTY_PROVIDER",
+      "where": "5.2",
+      "as_written": "183",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_obligated_party.provider",
+      "format": "{}"
+    },
+    {
+      "id": "PARTY_DEPLOYER",
+      "where": "5.2",
+      "as_written": "37",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_obligated_party.deployer",
+      "format": "{}"
+    },
+    {
+      "id": "PARTY_UNKNOWN",
+      "where": "5.2",
+      "as_written": "489",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_obligated_party.unknown",
+      "format": "{}"
+    },
+    {
+      "id": "KIND_DUTY",
+      "where": "5.2",
+      "as_written": "1,109",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_kind.duty",
+      "format": "{:,}"
+    },
+    {
+      "id": "KIND_EXCEPTION",
+      "where": "5.2",
+      "as_written": "34",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.by_kind.exception",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSES_FLAGGED",
+      "where": "5.3; 5.6",
+      "as_written": "111",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clauses.manual_review_required",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSEMAP_MAPPED",
+      "where": "5.3",
+      "as_written": "711",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clause_map.by_mapping_status.mapped",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSEMAP_NO_OBLIGATION",
+      "where": "5.3",
+      "as_written": "665",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clause_map.by_mapping_status.no_obligation",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSEMAP_STRUCTURAL",
+      "where": "5.3",
+      "as_written": "83",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clause_map.by_mapping_status.structural",
+      "format": "{}"
+    },
+    {
+      "id": "CLAUSEMAP_DEFINITIONAL",
+      "where": "5.3",
+      "as_written": "21",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "clause_map.by_mapping_status.definitional",
+      "format": "{}"
+    },
+    {
+      "id": "RULES_FLAGGED",
+      "where": "5.6",
+      "as_written": "404",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.manual_review_required",
+      "format": "{}"
+    },
+    {
+      "id": "RULES_PROHIBITED_CRITICAL",
+      "where": "6.1",
+      "as_written": "25",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "rules.prohibited_and_critical",
+      "format": "{}"
+    },
+    {
+      "id": "CASES_STRUCTURED",
+      "where": "6.2",
+      "as_written": "1,085",
+      "file": "agent/reproducibility/figures/latency_figure.json",
+      "field": "sets.structured.n",
+      "format": "{:,}"
+    },
+    {
+      "id": "SENS_LABEL_CHANGES_PERMISSIVE",
+      "where": "6.2",
+      "as_written": "0",
+      "file": "agent/reproducibility/simulation/run/sensitivity.json",
+      "field": "policies.most_permissive.label_changes_vs_default",
+      "format": "{}"
+    },
+    {
+      "id": "SENS_ORDER_PERMISSIVE",
+      "where": "6.2",
+      "as_written": "507",
+      "file": "agent/reproducibility/simulation/run/sensitivity.json",
+      "field": "policies.most_permissive.cited_rule_order_changes_vs_default",
+      "format": "{}"
+    },
+    {
+      "id": "SENS_ORDER_JURISDICTION",
+      "where": "6.2",
+      "as_written": "25",
+      "file": "agent/reproducibility/simulation/run/sensitivity.json",
+      "field": "policies.jurisdiction_priority.cited_rule_order_changes_vs_default",
+      "format": "{}"
+    },
+    {
+      "id": "FT_HELDOUT_MACRO_F1",
+      "where": "6.3",
+      "as_written": "0.950",
+      "file": "agent/reproducibility/intent_comparison.json",
+      "field": "heldout.macro_f1",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "FT_HELDOUT_F1_LOW",
+      "where": "6.3",
+      "as_written": "0.914",
+      "file": "agent/reproducibility/intent_comparison.json",
+      "field": "heldout.macro_f1_ci95.0",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "FT_HELDOUT_F1_HIGH",
+      "where": "6.3",
+      "as_written": "0.978",
+      "file": "agent/reproducibility/intent_comparison.json",
+      "field": "heldout.macro_f1_ci95.1",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "FT_SCHOLAR_CORRECT",
+      "where": "6.3",
+      "as_written": "39",
+      "file": "agent/reproducibility/intent_comparison.json",
+      "field": "scholar.correct",
+      "format": "{}"
+    },
+    {
+      "id": "FT_SCHOLAR_N",
+      "where": "6.3",
+      "as_written": "40",
+      "file": "agent/reproducibility/intent_comparison.json",
+      "field": "scholar.n",
+      "format": "{}"
+    },
+    {
+      "id": "ECE_CV",
+      "where": "6.3",
+      "as_written": "0.067",
+      "file": "agent/reproducibility/intent_calibration.json",
+      "field": "ece.cv",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "ECE_HELDOUT",
+      "where": "6.3",
+      "as_written": "0.058",
+      "file": "agent/reproducibility/intent_calibration.json",
+      "field": "ece.heldout",
+      "format": "{:.3f}"
     }
   ]
 }
