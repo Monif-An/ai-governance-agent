@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -118,6 +119,18 @@ def numbers() -> dict[str, Any]:
                 for r in rules
             ),
         },
+        # EU AI Act rules by article or annex (from the source anchor): which provisions
+        # the parser drew most rules from (thesis 2.2.1, C-05).
+        "eu_rules_by_provision": _counts(
+            [
+                (
+                    re.match(r"EU-(Art\d+|Annex[IVX]+)", r["source_anchor"])
+                    or [None, r["source_anchor"]]
+                )[1]
+                for r in rules
+                if r["framework"] == "EU_AI_ACT"
+            ]
+        ),
         "clause_map": {
             "by_mapping_status": _counts(
                 [m.get("mapping_status") for m in _jsonl(CORPUS / "clauses" / "clause_map.jsonl")]

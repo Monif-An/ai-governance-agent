@@ -59,3 +59,8 @@ def test_counts_agree_with_the_freeze_record(script):
     assert doc["intents"]["total"] == 20
     k = doc["kinds_of_system"]
     assert k["high_risk"] + k["not_high_risk"] == 20
+
+
+def test_eu_rules_by_provision_add_up(script):
+    doc = script.numbers()
+    assert sum(doc["eu_rules_by_provision"].values()) == doc["rules"]["by_framework"]["EU_AI_ACT"]
