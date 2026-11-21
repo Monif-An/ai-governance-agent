@@ -2512,6 +2512,62 @@
       "file": "agent/reproducibility/thesis/rq1_rounds.json",
       "field": "rounds.3.wilson_95.high",
       "format": "{:.4f}"
+    },
+    {
+      "id": "EU_ART13",
+      "where": "2.2.1",
+      "as_written": "6",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "eu_rules_by_provision.Art13",
+      "format": "{}"
+    },
+    {
+      "id": "EU_ART14",
+      "where": "2.2.1",
+      "as_written": "6",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "eu_rules_by_provision.Art14",
+      "format": "{}"
+    },
+    {
+      "id": "EU_ART15",
+      "where": "2.2.1",
+      "as_written": "10",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "eu_rules_by_provision.Art15",
+      "format": "{}"
+    },
+    {
+      "id": "EU_ART57",
+      "where": "2.2.1",
+      "as_written": "39",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "eu_rules_by_provision.Art57",
+      "format": "{}"
+    },
+    {
+      "id": "EU_ANNEXVII",
+      "where": "2.2.1",
+      "as_written": "35",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "eu_rules_by_provision.AnnexVII",
+      "format": "{}"
+    },
+    {
+      "id": "EU_ART5",
+      "where": "2.2.1",
+      "as_written": "32",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "eu_rules_by_provision.Art5",
+      "format": "{}"
+    },
+    {
+      "id": "EU_ART26",
+      "where": "2.2.1",
+      "as_written": "29",
+      "file": "agent/reproducibility/thesis/corpus_numbers.json",
+      "field": "eu_rules_by_provision.Art26",
+      "format": "{}"
     }
   ]
 }
