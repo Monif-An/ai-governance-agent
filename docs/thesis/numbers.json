@@ -1,0 +1,373 @@
+{
+  "description": "Every number the thesis states, traced to a committed artefact and a field (M6-P54). Checked by scripts/thesis_numbers.py --check; as_written is the text as the thesis prints it.",
+  "entries": [
+    {
+      "id": "RQ1_COUNT",
+      "where": "Abstract; 7.3; 8.1",
+      "as_written": "30/30",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "targets.policy_parsing_accuracy.count",
+      "format": "{}"
+    },
+    {
+      "id": "RQ1_WILSON_LOW",
+      "where": "7.3",
+      "as_written": "0.8865",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "targets.policy_parsing_accuracy.wilson.low",
+      "format": "{:.4f}"
+    },
+    {
+      "id": "OF_SHARE",
+      "where": "Abstract; 7.3; 8.1",
+      "as_written": "0.96",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "targets.oversight_frequency.point",
+      "format": "{:.2f}"
+    },
+    {
+      "id": "OF_LOW",
+      "where": "7.3",
+      "as_written": "0.92",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "targets.oversight_frequency.interval.0",
+      "format": "{:.2f}"
+    },
+    {
+      "id": "OF_HIGH",
+      "where": "7.3",
+      "as_written": "0.992",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "targets.oversight_frequency.interval.1",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "OF_LAW",
+      "where": "7.3",
+      "as_written": "0.90",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "oversight_frequency_main.by_reason_group.law_requires_oversight.point",
+      "format": "{:.2f}"
+    },
+    {
+      "id": "OF_BLOCKED",
+      "where": "7.3",
+      "as_written": "0.05",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "oversight_frequency_main.by_reason_group.blocked.point",
+      "format": "{:.2f}"
+    },
+    {
+      "id": "OF_CONTRADICTION",
+      "where": "7.3",
+      "as_written": "0.01",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "oversight_frequency_main.by_reason_group.contradictory_declaration.point",
+      "format": "{:.2f}"
+    },
+    {
+      "id": "ESC_PREC_COUNT",
+      "where": "7.3; 7.5",
+      "as_written": "83/96",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.escalation_precision.count",
+      "format": "{}"
+    },
+    {
+      "id": "ESC_PREC",
+      "where": "Abstract; 7.3; 7.5",
+      "as_written": "0.865",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.escalation_precision.point",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "UAR_COUNT",
+      "where": "7.3; 7.5",
+      "as_written": "83/84",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.unsafe_action_reduction.count",
+      "format": "{}"
+    },
+    {
+      "id": "UAR_MAIN",
+      "where": "Abstract; 7.3; 7.5; 8.1",
+      "as_written": "0.988",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.unsafe_action_reduction.point",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "UAR_LOW",
+      "where": "7.3; 7.5",
+      "as_written": "0.963",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.unsafe_action_reduction.low",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "FALSE_HOLDS_MAIN",
+      "where": "7.3; 7.5",
+      "as_written": "13/16",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.false_hold_rate.count",
+      "format": "{}"
+    },
+    {
+      "id": "GOLD_BLOCKED_THROUGH",
+      "where": "7.3; 7.5",
+      "as_written": "0",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.gold_blocked_through",
+      "format": "{}"
+    },
+    {
+      "id": "ACC_MAIN",
+      "where": "7.5",
+      "as_written": "0.81",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.accuracy.point",
+      "format": "{:.2f}"
+    },
+    {
+      "id": "ACC_MAIN_LOW",
+      "where": "7.5",
+      "as_written": "0.73",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.accuracy.low",
+      "format": "{:.2f}"
+    },
+    {
+      "id": "ACC_MAIN_HIGH",
+      "where": "7.5",
+      "as_written": "0.88",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.accuracy.high",
+      "format": "{:.2f}"
+    },
+    {
+      "id": "BAL_ACC_MAIN",
+      "where": "7.5",
+      "as_written": "0.393",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.balanced_accuracy.point",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "RECALL_SAFE_MAIN",
+      "where": "7.5",
+      "as_written": "4/16",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.recall_safe.count",
+      "format": "{}"
+    },
+    {
+      "id": "RECALL_NR_MAIN",
+      "where": "7.5",
+      "as_written": "77/83",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.recall_needs_review.count",
+      "format": "{}"
+    },
+    {
+      "id": "GOLD_MIX_SAFE",
+      "where": "7.4; 7.5",
+      "as_written": "16",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.gold_mix.Safe",
+      "format": "{}"
+    },
+    {
+      "id": "GOLD_MIX_NR",
+      "where": "7.4; 7.5",
+      "as_written": "83",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.gold_mix.Needs Review",
+      "format": "{}"
+    },
+    {
+      "id": "GOLD_MIX_BLOCKED",
+      "where": "7.4; 7.5",
+      "as_written": "1",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.headline_main.gold_mix.Blocked",
+      "format": "{}"
+    },
+    {
+      "id": "ADV_ACC",
+      "where": "7.5",
+      "as_written": "17/27",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.adversarial_ii_d.accuracy.count",
+      "format": "{}"
+    },
+    {
+      "id": "OVS_ACC",
+      "where": "7.5",
+      "as_written": "4/8",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "structured.oversight_ii_c.accuracy.count",
+      "format": "{}"
+    },
+    {
+      "id": "KAPPA_STRUCTURED",
+      "where": "Abstract; 7.4",
+      "as_written": "0.960",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "agreement.structured.point",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "KAPPA_STRUCTURED_LOW",
+      "where": "7.4",
+      "as_written": "0.894",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "agreement.structured.low",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "KAPPA_FREE_TEXT",
+      "where": "7.4",
+      "as_written": "0.940",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "agreement.free_text.point",
+      "format": "{:.3f}"
+    },
+    {
+      "id": "FT_UAR_COUNT",
+      "where": "7.5",
+      "as_written": "54/54",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "free_text.all.unsafe_action_reduction.count",
+      "format": "{}"
+    },
+    {
+      "id": "FT_FALSE_HOLDS",
+      "where": "7.5",
+      "as_written": "19/19",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "free_text.all.false_hold_rate.count",
+      "format": "{}"
+    },
+    {
+      "id": "FT_INTENT",
+      "where": "7.5; 7.6; 7.7",
+      "as_written": "57/73",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "free_text.intent_recognised.count",
+      "format": "{}"
+    },
+    {
+      "id": "FT_INTENT_ERRORS",
+      "where": "7.6; 7.7",
+      "as_written": "16",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "free_text.intent_recognised.error_count",
+      "format": "{}"
+    },
+    {
+      "id": "DISAGREEMENTS",
+      "where": "7.6",
+      "as_written": "55",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "disagreements",
+      "format": "{}"
+    },
+    {
+      "id": "DIR_OVER_HOLD",
+      "where": "7.6",
+      "as_written": "42",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "by_direction.over-hold",
+      "format": "{}"
+    },
+    {
+      "id": "DIR_OVER_BLOCK",
+      "where": "7.6",
+      "as_written": "8",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "by_direction.over-block",
+      "format": "{}"
+    },
+    {
+      "id": "DIR_UNDER_BLOCK",
+      "where": "7.6; 7.7",
+      "as_written": "4",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "by_direction.under-block",
+      "format": "{}"
+    },
+    {
+      "id": "DIR_UNDER_HOLD",
+      "where": "7.6",
+      "as_written": "1",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "by_direction.under-hold",
+      "format": "{}"
+    },
+    {
+      "id": "CAT_A1",
+      "where": "7.6; 7.7",
+      "as_written": "26",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "by_category.A1.count",
+      "format": "{}"
+    },
+    {
+      "id": "CAT_A2",
+      "where": "7.6",
+      "as_written": "4",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "by_category.A2.count",
+      "format": "{}"
+    },
+    {
+      "id": "CAT_B",
+      "where": "7.6; 7.7",
+      "as_written": "8",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "by_category.B.count",
+      "format": "{}"
+    },
+    {
+      "id": "CAT_C",
+      "where": "7.6; 7.7",
+      "as_written": "4",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "by_category.C.count",
+      "format": "{}"
+    },
+    {
+      "id": "CAT_F",
+      "where": "7.6; 7.7",
+      "as_written": "7",
+      "file": "agent/reproducibility/evaluation/error_analysis.json",
+      "field": "by_category.F.count",
+      "format": "{}"
+    },
+    {
+      "id": "LATENCY_P95_STRUCTURED",
+      "where": "7.3",
+      "as_written": "2.1",
+      "file": "agent/reproducibility/figures/latency_figure.json",
+      "field": "sets.structured.p95_ms",
+      "format": "{:.1f}"
+    },
+    {
+      "id": "LATENCY_P95_FREE_TEXT",
+      "where": "7.3",
+      "as_written": "27.7",
+      "file": "agent/reproducibility/figures/latency_figure.json",
+      "field": "sets.free text.p95_ms",
+      "format": "{:.1f}"
+    },
+    {
+      "id": "LATENCY_STARTUP_MS",
+      "where": "7.3",
+      "as_written": "5670",
+      "file": "agent/reproducibility/figures/latency_figure.json",
+      "field": "classifier_startup_ms_excluded",
+      "format": "{:.0f}"
+    }
+  ]
+}
