@@ -368,6 +368,110 @@
       "file": "agent/reproducibility/figures/latency_figure.json",
       "field": "classifier_startup_ms_excluded",
       "format": "{:.0f}"
+    },
+    {
+      "id": "CASES_MAIN",
+      "where": "7.2; 7.3",
+      "as_written": "1,000",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "oversight_frequency_main.cases",
+      "format": "{:,}"
+    },
+    {
+      "id": "GOLD_ITEMS",
+      "where": "7.2; 7.4",
+      "as_written": "135",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "agreement.structured.n",
+      "format": "{}"
+    },
+    {
+      "id": "KAPPA_SAME_LABEL",
+      "where": "7.4",
+      "as_written": "133",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "agreement.structured.same_label",
+      "format": "{}"
+    },
+    {
+      "id": "FT_SENTENCES",
+      "where": "7.2; 7.4",
+      "as_written": "73",
+      "file": "agent/reproducibility/evaluation/final_metrics.json",
+      "field": "agreement.free_text.n",
+      "format": "{}"
+    },
+    {
+      "id": "CONF_S_S",
+      "where": "7.5 (Table 7.3)",
+      "as_written": "4",
+      "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
+      "field": "headline_main.agent_vs_gold.confusion.Safe.Safe",
+      "format": "{}"
+    },
+    {
+      "id": "CONF_S_NR",
+      "where": "7.5 (Table 7.3)",
+      "as_written": "12",
+      "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
+      "field": "headline_main.agent_vs_gold.confusion.Safe.Needs Review",
+      "format": "{}"
+    },
+    {
+      "id": "CONF_S_B",
+      "where": "7.5 (Table 7.3)",
+      "as_written": "0",
+      "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
+      "field": "headline_main.agent_vs_gold.confusion.Safe.Blocked",
+      "format": "{}"
+    },
+    {
+      "id": "CONF_NR_S",
+      "where": "7.5 (Table 7.3)",
+      "as_written": "1",
+      "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
+      "field": "headline_main.agent_vs_gold.confusion.Needs Review.Safe",
+      "format": "{}"
+    },
+    {
+      "id": "CONF_NR_NR",
+      "where": "7.5 (Table 7.3)",
+      "as_written": "77",
+      "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
+      "field": "headline_main.agent_vs_gold.confusion.Needs Review.Needs Review",
+      "format": "{}"
+    },
+    {
+      "id": "CONF_NR_B",
+      "where": "7.5 (Table 7.3)",
+      "as_written": "5",
+      "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
+      "field": "headline_main.agent_vs_gold.confusion.Needs Review.Blocked",
+      "format": "{}"
+    },
+    {
+      "id": "CONF_B_S",
+      "where": "7.5 (Table 7.3)",
+      "as_written": "0",
+      "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
+      "field": "headline_main.agent_vs_gold.confusion.Blocked.Safe",
+      "format": "{}"
+    },
+    {
+      "id": "CONF_B_NR",
+      "where": "7.5 (Table 7.3)",
+      "as_written": "1",
+      "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
+      "field": "headline_main.agent_vs_gold.confusion.Blocked.Needs Review",
+      "format": "{}"
+    },
+    {
+      "id": "CONF_B_B",
+      "where": "7.5 (Table 7.3)",
+      "as_written": "0",
+      "file": "agent/reproducibility/simulation/gold/gold_metrics.json",
+      "field": "headline_main.agent_vs_gold.confusion.Blocked.Blocked",
+      "format": "{}"
     }
   ]
 }
