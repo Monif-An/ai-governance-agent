@@ -40,8 +40,52 @@ def numbers() -> dict[str, Any]:
     kinds = json.loads((CORPUS / "taxonomy" / "system_kinds.json").read_text(encoding="utf-8"))[
         "intents"
     ]
+    frameworks = sorted({r["framework"] for r in rules})
+    principles = sorted({p for r in rules for p in (r.get("ethical_principle") or [])})
+    overlay = {
+        # Rules carrying each ethical principle (multi-label), per framework, and each
+        # framework's share: the EU contributes most rules, so shares compare frameworks.
+        "principle_by_framework": {
+            p: {
+                fw: sum(
+                    r["framework"] == fw and p in (r.get("ethical_principle") or []) for r in rules
+                )
+                for fw in frameworks
+            }
+            for p in principles
+        },
+        "principle_share_by_framework": {
+            p: {
+                fw: round(
+                    sum(
+                        r["framework"] == fw and p in (r.get("ethical_principle") or [])
+                        for r in rules
+                    )
+                    / sum(r["framework"] == fw for r in rules),
+                    4,
+                )
+                for fw in frameworks
+            }
+            for p in principles
+        },
+        # As corpus/overlay/overlay_long.csv: primary category x obligation x framework.
+        "category_obligation_framework": {
+            f"{r_cat}|{obl}|{fw}": n
+            for (r_cat, obl, fw), n in sorted(
+                Counter(
+                    (r.get("category") or "null", r.get("obligation"), r["framework"])
+                    for r in rules
+                ).items()
+            )
+        },
+        "oversight_principle_tag": sum(
+            "human_oversight" in (r.get("ethical_principle") or []) for r in rules
+        ),
+        "oversight_category_primary": sum(r.get("category") == "oversight" for r in rules),
+    }
     return {
         "description": "Counts over the frozen corpus, for the thesis (scripts/corpus_numbers.py). Source documents are the corpus's frameworks: the EU AI Act, NIST AI RMF, NITI Aayog parts 1 and 2, and the two CAC regulations.",
+        "overlay": overlay,
         "freeze": {"version": freeze["version"], "date": freeze["date"]},
         "source_documents": len({c["framework"] for c in clauses}),
         "clauses": {

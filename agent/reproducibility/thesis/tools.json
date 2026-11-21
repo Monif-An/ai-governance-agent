@@ -1,0 +1,63 @@
+{
+  "description": "Tools and pinned versions for the thesis's Table 3.2 (scripts/thesis_tools.py), read from the lockfiles.",
+  "python": {
+    "local": "3.14.4",
+    "ci": "3.11",
+    "requires": ">=3.11"
+  },
+  "libraries": {
+    "spacy": {
+      "version": "3.8.13",
+      "role": "NLP parsing (dependency parse)"
+    },
+    "pdfplumber": {
+      "version": "0.11.4",
+      "role": "PDF text extraction"
+    },
+    "jsonschema": {
+      "version": "4.26.0",
+      "role": "schema validation (Draft 2020-12)"
+    },
+    "scikit-learn": {
+      "version": "1.9.1",
+      "role": "free-text intent classifier"
+    },
+    "numpy": {
+      "version": "2.4.5",
+      "role": "numerics, bootstrap intervals"
+    },
+    "pydantic": {
+      "version": "2.13.4",
+      "role": "data model"
+    },
+    "fastapi": {
+      "version": "0.162.0",
+      "role": "oversight API"
+    },
+    "uvicorn": {
+      "version": "0.54.0",
+      "role": "API server"
+    },
+    "sqlalchemy": {
+      "version": "2.1.6",
+      "role": "case store (SQLite)"
+    },
+    "matplotlib": {
+      "version": "3.9.2",
+      "role": "figures"
+    }
+  },
+  "test": {
+    "pytest": "8.3.4"
+  },
+  "frontend": {
+    "@angular/core": {
+      "version": "19.2.21",
+      "role": "oversight dashboard"
+    },
+    "typescript": {
+      "version": "5.7.3",
+      "role": "dashboard language"
+    }
+  }
+}

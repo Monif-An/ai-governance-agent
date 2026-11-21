@@ -1,5 +1,219 @@
 {
   "description": "Counts over the frozen corpus, for the thesis (scripts/corpus_numbers.py). Source documents are the corpus's frameworks: the EU AI Act, NIST AI RMF, NITI Aayog parts 1 and 2, and the two CAC regulations.",
+  "overlay": {
+    "principle_by_framework": {
+      "accountability": {
+        "CAC_ALGO": 5,
+        "CAC_DEEP": 2,
+        "EU_AI_ACT": 120,
+        "NIST_AI_RMF": 0,
+        "NITI_PART1": 1,
+        "NITI_PART2": 17
+      },
+      "bias": {
+        "CAC_ALGO": 1,
+        "CAC_DEEP": 0,
+        "EU_AI_ACT": 12,
+        "NIST_AI_RMF": 0,
+        "NITI_PART1": 4,
+        "NITI_PART2": 16
+      },
+      "fairness": {
+        "CAC_ALGO": 2,
+        "CAC_DEEP": 0,
+        "EU_AI_ACT": 5,
+        "NIST_AI_RMF": 0,
+        "NITI_PART1": 1,
+        "NITI_PART2": 11
+      },
+      "human_oversight": {
+        "CAC_ALGO": 0,
+        "CAC_DEEP": 0,
+        "EU_AI_ACT": 7,
+        "NIST_AI_RMF": 0,
+        "NITI_PART1": 0,
+        "NITI_PART2": 0
+      },
+      "privacy": {
+        "CAC_ALGO": 1,
+        "CAC_DEEP": 2,
+        "EU_AI_ACT": 58,
+        "NIST_AI_RMF": 1,
+        "NITI_PART1": 2,
+        "NITI_PART2": 36
+      },
+      "prohibited_practice": {
+        "CAC_ALGO": 11,
+        "CAC_DEEP": 5,
+        "EU_AI_ACT": 121,
+        "NIST_AI_RMF": 0,
+        "NITI_PART1": 0,
+        "NITI_PART2": 1
+      },
+      "robustness": {
+        "CAC_ALGO": 0,
+        "CAC_DEEP": 0,
+        "EU_AI_ACT": 13,
+        "NIST_AI_RMF": 0,
+        "NITI_PART1": 0,
+        "NITI_PART2": 6
+      },
+      "safety": {
+        "CAC_ALGO": 1,
+        "CAC_DEEP": 2,
+        "EU_AI_ACT": 92,
+        "NIST_AI_RMF": 0,
+        "NITI_PART1": 4,
+        "NITI_PART2": 29
+      },
+      "transparency": {
+        "CAC_ALGO": 1,
+        "CAC_DEEP": 0,
+        "EU_AI_ACT": 79,
+        "NIST_AI_RMF": 1,
+        "NITI_PART1": 0,
+        "NITI_PART2": 23
+      },
+      "user_rights": {
+        "CAC_ALGO": 0,
+        "CAC_DEEP": 0,
+        "EU_AI_ACT": 3,
+        "NIST_AI_RMF": 0,
+        "NITI_PART1": 0,
+        "NITI_PART2": 1
+      }
+    },
+    "principle_share_by_framework": {
+      "accountability": {
+        "CAC_ALGO": 0.1429,
+        "CAC_DEEP": 0.0667,
+        "EU_AI_ACT": 0.1281,
+        "NIST_AI_RMF": 0.0,
+        "NITI_PART1": 0.0769,
+        "NITI_PART2": 0.136
+      },
+      "bias": {
+        "CAC_ALGO": 0.0286,
+        "CAC_DEEP": 0.0,
+        "EU_AI_ACT": 0.0128,
+        "NIST_AI_RMF": 0.0,
+        "NITI_PART1": 0.3077,
+        "NITI_PART2": 0.128
+      },
+      "fairness": {
+        "CAC_ALGO": 0.0571,
+        "CAC_DEEP": 0.0,
+        "EU_AI_ACT": 0.0053,
+        "NIST_AI_RMF": 0.0,
+        "NITI_PART1": 0.0769,
+        "NITI_PART2": 0.088
+      },
+      "human_oversight": {
+        "CAC_ALGO": 0.0,
+        "CAC_DEEP": 0.0,
+        "EU_AI_ACT": 0.0075,
+        "NIST_AI_RMF": 0.0,
+        "NITI_PART1": 0.0,
+        "NITI_PART2": 0.0
+      },
+      "privacy": {
+        "CAC_ALGO": 0.0286,
+        "CAC_DEEP": 0.0667,
+        "EU_AI_ACT": 0.0619,
+        "NIST_AI_RMF": 0.3333,
+        "NITI_PART1": 0.1538,
+        "NITI_PART2": 0.288
+      },
+      "prohibited_practice": {
+        "CAC_ALGO": 0.3143,
+        "CAC_DEEP": 0.1667,
+        "EU_AI_ACT": 0.1291,
+        "NIST_AI_RMF": 0.0,
+        "NITI_PART1": 0.0,
+        "NITI_PART2": 0.008
+      },
+      "robustness": {
+        "CAC_ALGO": 0.0,
+        "CAC_DEEP": 0.0,
+        "EU_AI_ACT": 0.0139,
+        "NIST_AI_RMF": 0.0,
+        "NITI_PART1": 0.0,
+        "NITI_PART2": 0.048
+      },
+      "safety": {
+        "CAC_ALGO": 0.0286,
+        "CAC_DEEP": 0.0667,
+        "EU_AI_ACT": 0.0982,
+        "NIST_AI_RMF": 0.0,
+        "NITI_PART1": 0.3077,
+        "NITI_PART2": 0.232
+      },
+      "transparency": {
+        "CAC_ALGO": 0.0286,
+        "CAC_DEEP": 0.0,
+        "EU_AI_ACT": 0.0843,
+        "NIST_AI_RMF": 0.3333,
+        "NITI_PART1": 0.0,
+        "NITI_PART2": 0.184
+      },
+      "user_rights": {
+        "CAC_ALGO": 0.0,
+        "CAC_DEEP": 0.0,
+        "EU_AI_ACT": 0.0032,
+        "NIST_AI_RMF": 0.0,
+        "NITI_PART1": 0.0,
+        "NITI_PART2": 0.008
+      }
+    },
+    "category_obligation_framework": {
+      "ethics|mandatory|EU_AI_ACT": 12,
+      "ethics|mandatory|NIST_AI_RMF": 1,
+      "ethics|mandatory|NITI_PART2": 2,
+      "ethics|permitted|EU_AI_ACT": 5,
+      "ethics|permitted|NITI_PART2": 7,
+      "ethics|recommended|NITI_PART1": 2,
+      "ethics|recommended|NITI_PART2": 3,
+      "null|mandatory|CAC_ALGO": 5,
+      "null|mandatory|CAC_DEEP": 2,
+      "null|mandatory|EU_AI_ACT": 391,
+      "null|mandatory|NITI_PART1": 2,
+      "null|mandatory|NITI_PART2": 33,
+      "null|permitted|CAC_ALGO": 2,
+      "null|permitted|EU_AI_ACT": 85,
+      "null|permitted|NIST_AI_RMF": 1,
+      "null|permitted|NITI_PART2": 54,
+      "null|prohibited|EU_AI_ACT": 8,
+      "null|recommended|EU_AI_ACT": 2,
+      "null|recommended|NIST_AI_RMF": 1,
+      "null|recommended|NITI_PART1": 6,
+      "null|recommended|NITI_PART2": 11,
+      "oversight|mandatory|CAC_ALGO": 2,
+      "oversight|mandatory|EU_AI_ACT": 149,
+      "oversight|permitted|EU_AI_ACT": 19,
+      "oversight|permitted|NITI_PART2": 3,
+      "oversight|prohibited|EU_AI_ACT": 1,
+      "oversight|recommended|EU_AI_ACT": 2,
+      "oversight|recommended|NITI_PART1": 1,
+      "safety|mandatory|CAC_ALGO": 1,
+      "safety|mandatory|CAC_DEEP": 2,
+      "safety|mandatory|EU_AI_ACT": 219,
+      "safety|mandatory|NITI_PART1": 1,
+      "safety|mandatory|NITI_PART2": 3,
+      "safety|permitted|EU_AI_ACT": 16,
+      "safety|permitted|NITI_PART2": 9,
+      "safety|prohibited|EU_AI_ACT": 4,
+      "safety|recommended|NITI_PART1": 1,
+      "transparency|mandatory|CAC_ALGO": 17,
+      "transparency|mandatory|CAC_DEEP": 21,
+      "transparency|mandatory|EU_AI_ACT": 23,
+      "transparency|permitted|CAC_DEEP": 1,
+      "transparency|permitted|EU_AI_ACT": 1,
+      "transparency|prohibited|CAC_ALGO": 8,
+      "transparency|prohibited|CAC_DEEP": 4
+    },
+    "oversight_principle_tag": 7,
+    "oversight_category_primary": 177
+  },
   "freeze": {
     "version": "1.3",
     "date": "2026-11-14"

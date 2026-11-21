@@ -27,6 +27,19 @@ def test_committed_file_is_rebuilt_exactly(script):
     assert script.main(["--check"]) == 0
 
 
+def test_overlay_counts_equal_the_overlay_files(script):
+    import csv
+
+    doc = script.numbers()["overlay"]
+    rows = list(
+        csv.DictReader((_AGENT / "corpus" / "overlay" / "overlay_long.csv").open(encoding="utf-8"))
+    )
+    from_csv = {
+        f"{r['category']}|{r['obligation']}|{r['framework']}": int(r["rule_count"]) for r in rows
+    }
+    assert doc["category_obligation_framework"] == from_csv
+
+
 def test_counts_agree_with_the_freeze_record(script):
     doc = script.numbers()
     freeze_md = (_AGENT.parent / "docs" / "CORPUS_FREEZE.md").read_text(encoding="utf-8")

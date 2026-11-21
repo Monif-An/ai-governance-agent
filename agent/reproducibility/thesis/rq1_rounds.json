@@ -1,0 +1,90 @@
+{
+  "description": "RQ1, policy parsing accuracy, in every annotation round (scripts/thesis_rq1.py). A clause passes when its text, anchor and segmentation are all judged correct (scripts/eval_gold.py). Rounds annotated the corpus as it then was; the corpus was repaired between rounds, never the annotations to raise the score.",
+  "target_percent": 90.0,
+  "rounds": [
+    {
+      "round": 1,
+      "count": "22/30",
+      "percent": 73.3,
+      "wilson_95": {
+        "point": 0.7333,
+        "low": 0.5555,
+        "high": 0.8582,
+        "method": "Wilson score interval, 95 %"
+      },
+      "by_framework": {
+        "EU_AI_ACT": "9/10",
+        "NIST_AI_RMF": "3/6",
+        "NITI_PART1": "3/4",
+        "NITI_PART2": "2/4",
+        "CAC_ALGO": "2/3",
+        "CAC_DEEP": "3/3"
+      },
+      "verdicts_changed_from_previous": null,
+      "clauses_new_since_previous": null
+    },
+    {
+      "round": 2,
+      "count": "24/30",
+      "percent": 80.0,
+      "wilson_95": {
+        "point": 0.8,
+        "low": 0.6269,
+        "high": 0.9049,
+        "method": "Wilson score interval, 95 %"
+      },
+      "by_framework": {
+        "EU_AI_ACT": "5/10",
+        "NIST_AI_RMF": "6/6",
+        "NITI_PART1": "3/4",
+        "NITI_PART2": "4/4",
+        "CAC_ALGO": "3/3",
+        "CAC_DEEP": "3/3"
+      },
+      "verdicts_changed_from_previous": 8,
+      "clauses_new_since_previous": 2
+    },
+    {
+      "round": 3,
+      "count": "28/30",
+      "percent": 93.3,
+      "wilson_95": {
+        "point": 0.9333,
+        "low": 0.7868,
+        "high": 0.9815,
+        "method": "Wilson score interval, 95 %"
+      },
+      "by_framework": {
+        "EU_AI_ACT": "9/10",
+        "NIST_AI_RMF": "6/6",
+        "NITI_PART1": "3/4",
+        "NITI_PART2": "4/4",
+        "CAC_ALGO": "3/3",
+        "CAC_DEEP": "3/3"
+      },
+      "verdicts_changed_from_previous": 6,
+      "clauses_new_since_previous": 0
+    },
+    {
+      "round": 4,
+      "count": "30/30",
+      "percent": 100.0,
+      "wilson_95": {
+        "point": 1.0,
+        "low": 0.8865,
+        "high": 1.0,
+        "method": "Wilson score interval, 95 %"
+      },
+      "by_framework": {
+        "EU_AI_ACT": "10/10",
+        "NIST_AI_RMF": "6/6",
+        "NITI_PART1": "4/4",
+        "NITI_PART2": "4/4",
+        "CAC_ALGO": "3/3",
+        "CAC_DEEP": "3/3"
+      },
+      "verdicts_changed_from_previous": 2,
+      "clauses_new_since_previous": 0
+    }
+  ]
+}
