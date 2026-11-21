@@ -1,0 +1,44 @@
+{
+  "description": "One dated capture of the oversight dashboard for Figure 6.3 (scripts/capture_dashboard.py, M6-P59). A fresh scratch store seeded with the walkthrough's 15 cases; one review recorded through the API; not byte-reproducible (fonts, machine).",
+  "date": "2026-11-21",
+  "browser": "Google Chrome 157.0.8103.80",
+  "os": "Windows-10-10.0.19045-SP0",
+  "window": {
+    "width": 1600,
+    "height": 1000
+  },
+  "store": "fresh scratch store seeded by governance_api.seed (15 cases)",
+  "cases": {
+    "blocked_unreviewed": 11,
+    "blocked_reviewed": 3,
+    "held": 13
+  },
+  "review_recorded": {
+    "case": 3,
+    "reviewer_id": "rev-supervisor",
+    "verdict": "reject",
+    "notes": "Block upheld: the provision's medical-or-safety exception is not established for this flag."
+  },
+  "screens": {
+    "dashboard_queue.png": {
+      "path": "/queue",
+      "height": 1000
+    },
+    "dashboard_case_blocked.png": {
+      "path": "/queue?case=11",
+      "height": 2300
+    },
+    "dashboard_case_reviewed.png": {
+      "path": "/queue?case=3",
+      "height": 2300
+    },
+    "dashboard_audit.png": {
+      "path": "/audit",
+      "height": 1000
+    },
+    "dashboard_case_held.png": {
+      "path": "/queue?case=13",
+      "height": 2300
+    }
+  }
+}
