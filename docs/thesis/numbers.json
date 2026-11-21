@@ -2568,6 +2568,22 @@
       "file": "agent/reproducibility/thesis/corpus_numbers.json",
       "field": "eu_rules_by_provision.Art26",
       "format": "{}"
+    },
+    {
+      "id": "FT_TRAIN_CV_N",
+      "where": "App. F",
+      "as_written": "6,000",
+      "file": "agent/reproducibility/intent_calibration.json",
+      "field": "n.cv",
+      "format": "{:,}"
+    },
+    {
+      "id": "FT_HELDOUT_N",
+      "where": "App. F; 6.3",
+      "as_written": "200",
+      "file": "agent/reproducibility/intent_calibration.json",
+      "field": "n.heldout",
+      "format": "{}"
     }
   ]
 }
