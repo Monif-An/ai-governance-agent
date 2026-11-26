@@ -11,13 +11,20 @@ index) and ``format`` (a Python format string applied to the stored value).
 
 ``--check`` fails when a stored value, formatted, no longer equals ``as_written``: a
 stale number is caught as soon as an artefact changes. ``--docx`` (local; the thesis is not
-in the repository) lists the registered numbers not found in the draft, and the numbers in
-Chapter 7 that have no entry.
+in the repository) is the pre-send check (M6-P60). It prints the file's SHA-256, for the
+logs in ``docs/Supervisor Checks/``, and lists:
+- the registered numbers not found in the draft;
+- the numbers in Chapter 7 that have no entry;
+- draft markers left behind (``[KEEP]``, ``[REVISED …]``, ``[NEW …]``, ``[SOURCE_DOCS]``,
+  ``[DATE]``, ``[as at submission]``, and lists of registry ids in brackets);
+- AI tool names, with the hygiene scan's word list, to review: some are legitimate (a
+  reference, a URL, "Assistant Professor").
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -29,6 +36,11 @@ REPO = Path(__file__).resolve().parent.parent.parent
 REGISTRY = REPO / "docs" / "thesis" / "numbers.json"
 SHEET = REPO / "docs" / "thesis" / "numbers_sheet.md"
 ALLOWED = ("agent/reproducibility/", "agent/corpus/")
+MARKER = re.compile(r"\[(?:KEEP|REVISED|NEW|DATE|SOURCE_DOCS|as at submission)\b[^\]]*\]")
+ID_LIST = re.compile(r"\[([A-Z][A-Z0-9_]*(?:,\s*[A-Z][A-Z0-9_]*)*)\]")
+TOOL_NAMES = re.compile(
+    r"claude|anthropic|chatgpt|openai|copilot|gemini|\bLLM\b|assistant", re.IGNORECASE
+)
 
 
 def load() -> list[dict[str, str]]:
@@ -115,7 +127,20 @@ def docx_report(path: Path, entries: list[dict[str, str]]) -> list[str]:
             n = number.strip()
             if len(n) >= 2 and n not in known and not re.fullmatch(r"(19|20)\d\d", n):
                 out.append(f"Chapter 7 number with no entry: {n!r} in: {p.strip()[:80]}")
+    ids = {e["id"] for e in entries}
+    for p in paragraphs:
+        for m in MARKER.finditer(p):
+            out.append(f"draft marker left: {m.group(0)!r} in: {p.strip()[:80]}")
+        for m in ID_LIST.finditer(p):
+            if ids & {s.strip() for s in m.group(1).split(",")}:
+                out.append(f"registry id list left: {m.group(0)[:60]!r}")
+        for m in TOOL_NAMES.finditer(p):
+            out.append(f"tool name to review: {m.group(0)!r} in: {p.strip()[:80]}")
     return out
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -132,6 +157,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.docx:
         report = docx_report(args.docx, entries)
+        print(f"{args.docx.name} sha256 {sha256(args.docx)}")
         for line in report:
             print(line)
         print(f"{len(report)} item(s) to look at")
