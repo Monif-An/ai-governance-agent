@@ -2571,7 +2571,7 @@
     },
     {
       "id": "FT_TRAIN_CV_N",
-      "where": "App. F",
+      "where": "6.3",
       "as_written": "6,000",
       "file": "agent/reproducibility/intent_calibration.json",
       "field": "n.cv",
